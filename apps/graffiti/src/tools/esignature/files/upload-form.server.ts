@@ -1,7 +1,6 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import { ZJsonTextSchema } from "@graffiti/shared/utils/json-text.ts";
 import { z } from "zod";
-
-import { ZJsonTextSchema } from "../documents/json-text";
 
 /**
  * The request's multipart body. A body that is not one is refused, never read as an empty upload.

@@ -7,7 +7,7 @@ import { eq } from "drizzle-orm";
 import { nanoid } from "nanoid";
 
 import { apiSignin } from "../fixtures/authentication";
-import { getDevInboxCode } from "../fixtures/dev-inbox";
+import { getDevInboxCode, getDevInboxLink } from "../fixtures/dev-inbox";
 import { searchMembers } from "../fixtures/members";
 import { expect, test } from "../fixtures/test";
 
@@ -84,7 +84,9 @@ const isBanned = async (userId: number) =>
     })
   )?.banned;
 
-test("[PEOPLE]: only the member confirms a new sign-in email with both codes", async ({ page }) => {
+test("[PEOPLE]: only the member confirms a new sign-in email with the link and current inbox code", async ({
+  page,
+}) => {
   const { token, admin, agent } = await openPeople();
   const email = `updated-${token.toLowerCase()}@test.graffiti.test`;
   await apiSignin({ page, email: admin.email, redirectPath: "/settings/estate" });
@@ -93,21 +95,25 @@ test("[PEOPLE]: only the member confirms a new sign-in email with both codes", a
   await page.getByRole("button", { name: "Change email", exact: true }).click();
   const request = page.getByRole("dialog", { name: "Change email", exact: true });
   await request.getByLabel("New email").fill(email);
-  await request.getByRole("button", { name: "Send codes" }).click();
-  await expect(page.getByText("Codes sent", { exact: true })).toBeVisible();
+  await request.getByRole("button", { name: "Send request" }).click();
+  await expect(page.getByText("Request sent", { exact: true })).toBeVisible();
   const currentCode = await getDevInboxCode({ to: agent.email });
-  const newCode = await getDevInboxCode({ to: email });
+  const link = await getDevInboxLink({ to: email, pathIncludes: "/settings?emailChange=" });
   await page.context().clearCookies();
-  await apiSignin({ page, email: agent.email, redirectPath: "/settings" });
-  await page.getByRole("button", { name: "Confirm change", exact: true }).click();
+  await page.goto(link);
+  await page.getByLabel("Email").fill(agent.email);
+  await page.getByLabel("Password", { exact: true }).fill("password");
+  await page.getByRole("button", { name: "Sign In" }).click();
   const confirm = page.getByRole("dialog", { name: "Confirm email change" });
-  await confirm.getByLabel("New email", { exact: true }).fill(email);
+  await expect(confirm.getByText(email, { exact: true })).toBeVisible();
   await confirm.getByLabel(`Code sent to ${agent.email}`).fill(currentCode);
-  await confirm.getByLabel("Code sent to new email").fill(newCode);
   await confirm.getByRole("button", { name: "Change email" }).click();
+  await expect(page).toHaveURL("/settings#profile");
   await expect(confirm).toBeHidden();
   await expect(page.getByText(email, { exact: true }).first()).toBeVisible();
   await page.context().clearCookies();
   await apiSignin({ page, email, redirectPath: "/settings" });
+  await page.goto(link);
+  await expect(page.getByText("This email change link is unavailable")).toBeVisible();
   await expect(page.getByText(email, { exact: true }).first()).toBeVisible();
 });

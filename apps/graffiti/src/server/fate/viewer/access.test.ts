@@ -82,7 +82,7 @@ describe("a viewer's own account", () => {
       ["viewer.updateProfile", { name: "Taken Over", signature: "" }],
       [
         "viewer.confirmEmailChange",
-        { email: "change@example.com", currentCode: "12345678", newCode: "23456789" },
+        { email: "change@example.com", currentCode: "12345678", token: "a".repeat(32) },
       ],
       ["passkeyProof.createChallenge", {}],
       ["passkeyProof.sendCode", {}],

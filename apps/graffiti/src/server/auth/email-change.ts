@@ -8,10 +8,17 @@ import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
 import { UserSecurityAuditLogType } from "@graffiti/shared/records/enums.ts";
-import { EMAIL_CHANGE_MINUTES } from "@graffiti/shared/types/auth/email-change.ts";
+import {
+  EMAIL_CHANGE_MINUTES,
+  ZEmailChangeSchema,
+  ZEmailChangeToken,
+} from "@graffiti/shared/types/auth/email-change.ts";
 import type { EmailChangeProof } from "@graffiti/shared/types/auth/email-change.ts";
+import { ZJsonTextSchema } from "@graffiti/shared/utils/json-text.ts";
 import { and, eq, gt, like, ne, sql } from "drizzle-orm";
+import { nanoid } from "nanoid";
 import { createElement } from "react";
+import { z } from "zod";
 
 import { db } from "../../../db/client";
 import type { Tx } from "../../../db/client";
@@ -53,7 +60,7 @@ export const requestEmailChange = async ({
   if (await isBlockedEmail(email)) {
     throw unavailable();
   }
-  const proof = { email, currentCode: createCode(), newCode: createCode() };
+  const proof = { email, currentCode: createCode(), token: nanoid(32) };
   const { currentEmail, requestId } = await db.transaction(async (tx) => {
     const member = await lockMember(tx, id, admin.estateId);
     await checkAddress(tx, email);
@@ -64,7 +71,7 @@ export const requestEmailChange = async ({
       .insert(verifications)
       .values({
         identifier,
-        value: hashProof(member, proof),
+        value: verificationValue(member, proof),
         createdAt: now,
         expiresAt: new Date(now.getTime() + EMAIL_CHANGE_MINUTES * 60_000),
       })
@@ -75,8 +82,23 @@ export const requestEmailChange = async ({
   });
 
   try {
-    await sendCode(currentEmail, proof.currentCode, email);
-    await sendCode(email, proof.newCode, null);
+    await sendMail({
+      to: { address: currentEmail, name: "" },
+      subject: "Approve your Graffiti email change",
+      react: createElement(EmailChangeTemplate, {
+        code: proof.currentCode,
+        newEmail: email,
+        expiresInMinutes: EMAIL_CHANGE_MINUTES,
+      }),
+    });
+    await sendMail({
+      to: { address: email, name: "" },
+      subject: "Verify your new Graffiti email",
+      react: createElement(EmailChangeTemplate, {
+        confirmationUrl: getAppUrl() + "/settings?emailChange=" + proof.token,
+        expiresInMinutes: EMAIL_CHANGE_MINUTES,
+      }),
+    });
   } catch (error) {
     await db.delete(verifications).where(eq(verifications.id, requestId));
     throw error;
@@ -109,7 +131,7 @@ export const confirmEmailChange = async ({
         .where(
           and(
             eq(verifications.identifier, changeKey(userId)),
-            eq(verifications.value, hashProof(member, proof)),
+            eq(verifications.value, verificationValue(member, proof)),
             gt(verifications.expiresAt, new Date()),
           ),
         )
@@ -118,7 +140,7 @@ export const confirmEmailChange = async ({
         });
       if (!used) {
         throw new AppError(AppErrorCode.INVALID_REQUEST, {
-          message: "Check the new address and both codes, or ask an admin to send new codes.",
+          message: "Check the code or ask an admin to send a new link.",
         });
       }
       await checkAddress(tx, proof.email);
@@ -189,10 +211,39 @@ const lockMember = async (tx: Tx, userId: number, estateId?: number) => {
   return member;
 };
 
-const hashProof = (member: { memberId: string; email: string }, proof: EmailChangeProof) =>
-  hashString(
-    JSON.stringify([member.memberId, member.email, proof.email, proof.currentCode, proof.newCode]),
-  );
+const ZStoredChange = ZEmailChangeSchema.extend({
+  linkHash: z.string(),
+  proofHash: z.string(),
+});
+
+const verificationValue = (member: { memberId: string; email: string }, proof: EmailChangeProof) =>
+  JSON.stringify({
+    email: proof.email,
+    linkHash: hashString(proof.token),
+    proofHash: hashString(
+      JSON.stringify([member.memberId, member.email, proof.email, proof.currentCode, proof.token]),
+    ),
+  });
+
+// Opening the email, including a mail scanner's visit, must never consume the request.
+export const readEmailChange = async (userId: number, token: string) => {
+  if (!ZEmailChangeToken.safeParse(token).success) {
+    return null;
+  }
+  const request = await db.query.verifications.findFirst({
+    where: and(
+      eq(verifications.identifier, changeKey(userId)),
+      gt(verifications.expiresAt, new Date()),
+    ),
+    columns: {
+      value: true,
+    },
+  });
+  const result = ZJsonTextSchema.pipe(ZStoredChange).safeParse(request?.value);
+  return result.success && result.data.linkHash === hashString(token)
+    ? { email: result.data.email, token }
+    : null;
+};
 
 const unavailable = () =>
   new AppError(AppErrorCode.ALREADY_EXISTS, {
@@ -215,17 +266,4 @@ const checkAddress = async (tx: Tx, email: string) => {
   if (existing || invite) {
     throw unavailable();
   }
-};
-
-const sendCode = async (address: string, code: string, newEmail: string | null) => {
-  await sendMail({
-    to: { address, name: "" },
-    subject: newEmail ? "Approve your Graffiti email change" : "Verify your new Graffiti email",
-    react: createElement(EmailChangeTemplate, {
-      code,
-      newEmail,
-      settingsUrl: getAppUrl() + "/settings#profile",
-      expiresInMinutes: EMAIL_CHANGE_MINUTES,
-    }),
-  });
 };
