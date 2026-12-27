@@ -14,11 +14,15 @@ export type Category = {
   id: string;
   name: string;
   description: string;
+  aliases?: readonly string[];
   filingRules?: readonly string[];
   rulesEnabled?: boolean;
 };
 
-export type CategoryDraft = Omit<Category, "id" | "filingRules"> & { filingRules?: string[] };
+export type CategoryDraft = Omit<Category, "id" | "aliases" | "filingRules"> & {
+  aliases?: string[];
+  filingRules?: string[];
+};
 
 const MAX_NAME = 60;
 const MAX_DESCRIPTION = 500;
@@ -35,6 +39,16 @@ type CategoryDialogProps = {
 export const CategoryDialog = ({ category, onSave, onClose }: CategoryDialogProps) => {
   const [name, setName] = useState(category?.name ?? "");
   const [description, setDescription] = useState(category?.description ?? "");
+  const [synonyms, setSynonyms] = useState(category?.aliases?.join(", ") ?? "");
+  const aliases = [
+    ...new Set(
+      synonyms
+        .split(",")
+        .map((term) => term.trim())
+        .filter(Boolean),
+    ),
+  ];
+  const badAliases = aliases.length > 12 || aliases.some((term) => term.length > 60);
   const [rules, setRules] = useState(category?.filingRules?.join("\n") ?? "");
   const [rulesEnabled, setEnabled] = useState(category?.rulesEnabled ?? true);
   const filingRules = [
@@ -46,7 +60,13 @@ export const CategoryDialog = ({ category, onSave, onClose }: CategoryDialogProp
     ),
   ];
   const invalid = filingRules.length > 8 || filingRules.some((line) => line.length > 240);
-  const draft = { name: name.trim(), description: description.trim(), filingRules, rulesEnabled };
+  const draft = {
+    aliases,
+    name: name.trim(),
+    description: description.trim(),
+    filingRules,
+    rulesEnabled,
+  };
 
   const save = usePendingAction(async () => {
     const message = await onSave(draft);
@@ -63,7 +83,7 @@ export const CategoryDialog = ({ category, onSave, onClose }: CategoryDialogProp
       opened
       onClose={onClose}
       icon={TagIcon}
-      title={category ? "Edit category" : "New category"}
+      title={category ? "Edit tag" : "New tag"}
       error={save.error}
       footer={
         <>
@@ -76,6 +96,7 @@ export const CategoryDialog = ({ category, onSave, onClose }: CategoryDialogProp
             loadingLabel={category ? "Saving…" : "Creating…"}
             disabled={
               invalid ||
+              badAliases ||
               draft.name === "" ||
               draft.description === "" ||
               draft.description.length > MAX_DESCRIPTION
@@ -100,6 +121,14 @@ export const CategoryDialog = ({ category, onSave, onClose }: CategoryDialogProp
             value={name}
             onChange={(event) => setName(event.currentTarget.value)}
           />
+          <TextInput
+            label="Search aliases"
+            description="Separate other names for this tag with commas."
+            placeholder="Elevator, passenger lift"
+            value={synonyms}
+            onChange={(event) => setSynonyms(event.currentTarget.value)}
+            error={badAliases ? "Use up to 12 aliases of 60 characters each." : undefined}
+          />
           <CountedTextarea
             label="What belongs in it"
             max={MAX_DESCRIPTION}
@@ -108,7 +137,7 @@ export const CategoryDialog = ({ category, onSave, onClose }: CategoryDialogProp
           />
           <Textarea
             label="Filing rules"
-            description="Describe one kind of document per line. A match adds this category. Use content and layout only."
+            description="Describe one kind of document per line. A match adds this tag. Use content and layout only."
             placeholder="Monthly invoice summaries with a table of suppliers and amounts"
             autosize
             minRows={2}
@@ -121,7 +150,7 @@ export const CategoryDialog = ({ category, onSave, onClose }: CategoryDialogProp
             label="Apply filing rules"
             description={
               name.trim().toLowerCase() === "finance"
-                ? "Includes the default for monthly invoice submissions unless another category’s rule matches."
+                ? "Includes the default for monthly invoice submissions unless another tag’s rule matches."
                 : "Turn off to pause these rules without losing them."
             }
             checked={rulesEnabled}

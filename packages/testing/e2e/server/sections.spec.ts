@@ -22,7 +22,7 @@ test("[SECTIONS]: an agent gets only the categories of the estate's settings", a
   for (const path of ["/settings/estate", "/admin/users"]) {
     await page.goto(path);
 
-    await expect(page.getByRole("region", { name: "Categories" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Tags" })).toBeVisible();
     await expect(page.getByRole("region")).toHaveCount(1);
   }
 });

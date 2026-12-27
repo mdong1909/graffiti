@@ -40,10 +40,10 @@ export function Files() {
       <Entry
         name="FileTile"
         from="@graffiti/ui/files/FileTile"
-        purpose="A file as its name, its first page and one thing about it. All of it opens the file, and its menu shows when it’s pointed at. It can also say its category. Rest the pointer on one or press it, and it says so, for what it opens to start loading. Lay them out in FileTiles, which draws a long list as it’s scrolled to: a tile further down is only its name until then."
+        purpose="A file as its name, its first page and one thing about it. All of it opens the file, and its menu shows when it’s pointed at. It can also say its tag. Rest the pointer on one or press it, and it says so, for what it opens to start loading. Lay them out in FileTiles, which draws a long list as it’s scrolled to: a tile further down is only its name until then."
       >
         <Stack gap="lg">
-          <Variant label="For a page of files, with their categories">
+          <Variant label="For a page of files, with their descriptions">
             <TilesDemo />
           </Variant>
           <Variant label="For a photo, which fills the space with its middle">
@@ -103,14 +103,14 @@ export function Files() {
       <Entry
         name="FileCategoriesDialog"
         from="@graffiti/ui/files/FileCategoriesDialog"
-        purpose="Picks what one file is about, and adds a category when none fits. Both it and CategoriesSection open CategoryDialog for one."
+        purpose="Picks what one file is about, and adds a tag when none fits. Both it and CategoriesSection open CategoryDialog for one."
       >
         <CategoriesDemo />
       </Entry>
       <Entry
         name="CategoriesSection"
         from="@graffiti/ui/files/CategoriesSection"
-        purpose="Estate filing rules and categories, to add to or change, as a section of a settings page. Each saves on its own, apart from the page’s bar."
+        purpose="Estate filing rules and tags, to add to or change, as a section of a settings page. Each saves on its own, apart from the page’s bar."
       >
         <CategoriesSection
           categories={ESTATE_CATEGORIES.slice(0, 3)}
@@ -206,10 +206,10 @@ function CategoriesDemo() {
   return (
     <Group>
       <Button variant="default" onClick={() => setOpened("file")}>
-        A file’s categories
+        A file’s tags
       </Button>
       <Button variant="default" onClick={() => setOpened("one")}>
-        One category
+        One tag
       </Button>
       {opened === "file" && (
         <FileCategoriesDialog
@@ -218,6 +218,7 @@ function CategoriesDemo() {
             example: null,
           }}
           fileName="Lift maintenance"
+          description="Annual lift servicing agreement"
           categories={ESTATE_CATEGORIES}
           current={["Lifts"]}
           unsure={["Building repairs"]}

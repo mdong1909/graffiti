@@ -58,6 +58,7 @@ export const categoryDataView = dataView<CategoryDetails>("Category")({
   id: true,
   name: true,
   description: true,
+  aliases: true,
   filingRules: true,
   rulesEnabled: true,
 });

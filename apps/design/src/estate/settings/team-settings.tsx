@@ -145,7 +145,7 @@ const MEMBERS_LINK = { id: "members", label: "Members", icon: UsersIcon };
 
 const MAP_LINK = { id: "map", label: "Map", icon: MapTrifoldIcon };
 
-const CATEGORIES_LINK = { id: "categories", label: "Categories", icon: TagIcon };
+const CATEGORIES_LINK = { id: "categories", label: "Tags", icon: TagIcon };
 
 const TeamPicture = () => (
   <SettingsRow

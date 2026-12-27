@@ -94,7 +94,7 @@ const getEstateNote = (access: MemberAccess) => {
   }
 
   return hasPermission(access, "estate.manage")
-    ? "Only admins can open these, apart from Categories."
+    ? "Only admins can open these, apart from Tags."
     : "Only admins can open the rest.";
 };
 
@@ -117,5 +117,5 @@ const ESTATE_SECTIONS: ReadonlyArray<SettingsNavItem & { permission: Permission 
   { id: "documents", label: "Documents", icon: FileTextIcon, permission: "estate.manage" },
   { id: "issues", label: "Issues", icon: ListChecksIcon, permission: "estate.manage" },
   { id: "map", label: "Map", icon: MapTrifoldIcon, permission: "map.manage" },
-  { id: "categories", label: "Categories", icon: TagIcon, permission: "files.manage" },
+  { id: "categories", label: "Tags", icon: TagIcon, permission: "files.manage" },
 ];

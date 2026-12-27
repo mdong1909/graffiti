@@ -56,7 +56,7 @@ export const FileDetails = ({ file, onEditCategories, onEditVendor }: FileDetail
         )}
         {canManage && (
           <Button variant="default" leftSection={<TagIcon size={16} />} onClick={onEditCategories}>
-            Edit categories
+            Edit tags
           </Button>
         )}
       </Group>
@@ -93,7 +93,7 @@ const CheckFiling = ({ id }: { id: string }) => {
         {check.error ??
           (queued
             ? "Review queued. Refresh Files in a moment to see the results."
-            : "Checks categories and insurance vendors. Keeps your edits.")}
+            : "Checks tags and insurance vendors. Keeps your edits.")}
       </Text>
     </Stack>
   );
@@ -136,7 +136,7 @@ const getFacts = (file: FileRow, onEditVendor: (() => void) | undefined) => [
       ),
     },
     {
-      label: "Categories",
+      label: "Tags",
       value:
         file.categories.length + file.unsureCategories.length > 0 ? (
           <Group gap={6}>
@@ -147,7 +147,7 @@ const getFacts = (file: FileRow, onEditVendor: (() => void) | undefined) => [
               <Badge
                 key={name}
                 tone="warning"
-                tip={`It may be ${name}, but the AI isn’t sure. Say which under Edit categories.`}
+                tip={`It may be ${name}, but the AI isn’t sure. Say which under Edit tags.`}
               >
                 {`${name}?`}
               </Badge>

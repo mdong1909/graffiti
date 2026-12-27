@@ -183,13 +183,14 @@ describe("the panel of an open file", () => {
           name: "Finance",
           description: "Estate accounts",
           rulesEnabled: true,
+          aliases: [],
           filingRules: [],
         },
       ],
     });
     const panel = await openDetails(LIFT.name);
-    await panel.getByRole("button", { name: "Edit categories" }).click();
-    const editor = page.getByRole("dialog", { name: "Edit categories" });
+    await panel.getByRole("button", { name: "Edit tags" }).click();
+    const editor = page.getByRole("dialog", { name: "Edit tags" });
     const remember = editor.getByText("Remember this type of document");
     const rule = editor.getByText("Always file matches under Finance");
     await editor.getByRole("checkbox", { name: /Finance/ }).click();
@@ -212,7 +213,7 @@ describe("the panel of an open file", () => {
     const panel = await openDetails(LIFT.name);
 
     await expect.element(panel.getByRole("link", { name: "Download" })).toBeVisible();
-    await expect.element(panel.getByRole("button", { name: "Edit categories" })).toBeVisible();
+    await expect.element(panel.getByRole("button", { name: "Edit tags" })).toBeVisible();
   });
 
   it("takes a PDF dropped on it, and stays open when the notice about it is dismissed", async () => {
@@ -518,39 +519,46 @@ describe("a file's request for signatures", () => {
 
 const CATEGORIZED = {
   files: [
-    { ...LIFT, categories: ["Lifts"] },
+    { ...LIFT, description: "Lift flooring repairs", categories: ["Lifts"] },
     { ...GARDEN, categories: ["Gardens"] },
     { id: "minutes", name: "Minutes" },
   ],
   categories: [
-    { id: "lifts", name: "Lifts", description: "", filingRules: [], rulesEnabled: true },
-    { id: "gardens", name: "Gardens", description: "", filingRules: [], rulesEnabled: true },
+    {
+      id: "lifts",
+      name: "Lifts",
+      description: "",
+      aliases: [],
+      filingRules: [],
+      rulesEnabled: true,
+    },
+    {
+      id: "gardens",
+      name: "Gardens",
+      description: "",
+      aliases: [],
+      filingRules: [],
+      rulesEnabled: true,
+    },
   ],
 };
 
-describe("the category filter", () => {
-  it("is on from the start when the address has it", async () => {
+describe("tag results from shell search", () => {
+  it("keeps old category links usable and offers a way back to all files", async () => {
     await drawFilesPage({ ...CATEGORIZED, address: "/files?category=lifts,gardens" });
-
-    await expect.element(page.getByRole("button", { name: "Category: 2 picked" })).toBeVisible();
-    await expect.element(tileOf(LIFT.name)).toBeVisible();
     await expect.element(tileOf("Minutes")).not.toBeInTheDocument();
+    await page.getByRole("button", { name: "Clear search" }).click();
+    await expect.element(tileOf("Minutes")).toBeVisible();
   });
-
-  it("keeps both of two picks made straight after each other", async () => {
+  it("shows the description for an exact alias match without a local filter", async () => {
     await drawFilesPage(CATEGORIZED);
-
-    await page.getByRole("button", { name: "Category" }).click();
-    await page.getByRole("menuitemcheckbox", { name: /^Lifts/ }).click();
-    await page.getByRole("menuitemcheckbox", { name: /^Gardens/ }).click();
-
-    await expect.element(page.getByText("Category: 2 picked")).toBeVisible();
-    await expect.element(tileOf(LIFT.name)).toBeVisible();
-    await expect.element(tileOf(GARDEN.name)).toBeVisible();
-    await expect.element(tileOf("Minutes")).not.toBeInTheDocument();
+    await page.getByLabelText("Search files").fill("#elevator");
     await expect
-      .poll(() => decodeURIComponent(page.getByTestId("address").element().textContent))
-      .toBe("/files?category=lifts,gardens");
+      .element(page.getByRole("heading", { name: "1 file for “#elevator”" }))
+      .toBeVisible();
+    await expect.element(tileOf(LIFT.name)).toMatchTextContent(/Lift flooring repairs/);
+    await expect.element(tileOf(GARDEN.name)).not.toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: "Category" })).not.toBeInTheDocument();
   });
 });
 

@@ -106,6 +106,7 @@ export const drawFilesPage = async ({
       id: String(query),
       total: 0,
       files: "[]",
+      tags: [],
       fileIds: Object.keys(words).filter((id) => words[id].includes(String(query))),
     }),
     envelope: ({ id }) => readRequest(id),

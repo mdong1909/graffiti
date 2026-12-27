@@ -1,5 +1,6 @@
 import { DEFAULT_DOCUMENT_TIME_ZONE } from "@graffiti/shared/constants/time-zones.ts";
 import { isPhotoType } from "@graffiti/shared/files/file-types.ts";
+import type { TagTerm } from "@graffiti/shared/tags/vocabulary.ts";
 import { and, asc, desc, eq, exists, isNull, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 
@@ -28,7 +29,7 @@ import type { SearchedFile } from "./views";
  */
 export const findSearchedFiles = async (
   estateId: number,
-): Promise<Array<SearchedFile & { id: string; isPhoto: boolean }>> => {
+): Promise<Array<SearchedFile & { id: string; isPhoto: boolean; tags: Array<TagTerm> }>> => {
   const rows = await db
     .select({
       id: files.id,
@@ -94,6 +95,7 @@ export const findSearchedFiles = async (
     return {
       ...file,
       isPhoto: isPhotoType(contentType),
+      tags: categoryNames.get(file.id)?.terms ?? [],
       categories: categoryNames.get(file.id)?.applied ?? [],
       // Worked out when read, because most searches need the days of none of the files.
       get addedOn() {

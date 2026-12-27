@@ -19,12 +19,14 @@ type FileSearchRecord = {
   files: string;
   /** Every file that matches, for a page that has their details. */
   fileIds: Array<string>;
+  tags: Array<string>;
 };
 
 export const fileSearchDataView = dataView<FileSearchRecord>("FileSearch")({
   id: true,
   total: true,
   files: true,
+  tags: true,
   fileIds: true,
 });
 
@@ -49,6 +51,7 @@ export const fileSearchType = fateType<FileSearchRecord>({
         const {
           total,
           files,
+          tags,
           ids: fileIds,
         } = await searchFiles({
           membership,
@@ -59,6 +62,7 @@ export const fileSearchType = fateType<FileSearchRecord>({
         return {
           id,
           total,
+          tags,
           files: JSON.stringify(files),
           fileIds,
         };

@@ -51,16 +51,14 @@ export const filesEvents = defineToolEvents({
       ({ categories, isUnsure, reason }) => {
         if (categories.length > 0) {
           return {
-            sentence: "The AI chose its categories",
+            sentence: "The AI chose its tags",
             detail: [categories.join(", "), reason].filter(Boolean).join(" · "),
           };
         }
 
         return {
           ...(reason && { detail: reason }),
-          sentence: isUnsure
-            ? "The AI wasn’t sure of its category"
-            : "The AI found no category that fits",
+          sentence: isUnsure ? "The AI wasn’t sure of its tag" : "The AI found no matching tags",
         };
       },
       { isPosted: false },
@@ -68,7 +66,7 @@ export const filesEvents = defineToolEvents({
     "files.categorizingFailed": defineEvent(
       ZFileEventSchema,
       () => ({
-        sentence: "The AI couldn’t check its categories",
+        sentence: "The AI couldn’t check its tags",
       }),
       { isPosted: false },
     ),

@@ -15,7 +15,7 @@ test.describe("Settings", () => {
     await apiSignin({ page, email: owner.email, redirectPath: "/settings" });
 
     const adminsOnly = page
-      .getByText("Only admins can open these, apart from Categories.")
+      .getByText("Only admins can open these, apart from Tags.")
       .filter({ visible: true });
     const teamSwitch = page.getByRole("radio", { name: "Estate", exact: true });
 
@@ -195,7 +195,7 @@ test.describe("Settings", () => {
     await expect(page.getByRole("radio", { name: "Estate", exact: true })).toBeEnabled();
 
     await page.goto("/settings/estate");
-    await expect(page.getByRole("button", { name: "New category" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "New tag" })).toBeVisible();
     await expect(page.getByRole("region", { name: "Members" })).toHaveCount(0);
   });
 

@@ -131,7 +131,7 @@ describe("home", () => {
     await expect.element(panel).toBeVisible();
     await panel.getByText("Details", { exact: true }).click();
     await expect.element(panel.getByText("Every lift, twice a year")).toBeVisible();
-    await panel.getByRole("button", { name: "Edit categories" }).click();
+    await panel.getByRole("button", { name: "Edit tags" }).click();
     await expect.element(page.getByText("Lifts", { exact: true })).toBeVisible();
   });
 
@@ -239,7 +239,7 @@ describe("home", () => {
 
     await page.getByRole("button", { name: "Open Lift contract" }).first().click();
     await page.getByText("Details", { exact: true }).click();
-    await page.getByRole("button", { name: "Edit categories" }).click();
+    await page.getByRole("button", { name: "Edit tags" }).click();
     await page.getByRole("checkbox", { name: "Lifts" }).click();
     reads.length = 0;
     await page.getByRole("button", { name: "Save" }).click();
