@@ -67,7 +67,15 @@ export const starterTags = [
 
 export const formatTagQuery = (name: string) => "#" + name.replaceAll(/[\\#]/g, String.raw`\$&`);
 
-export const requestedTags = (words: string) => {
+export const requestedTags = (words: string) => readTagQuery(words).map(tagKey);
+
+/** A search as people read it: a tag query as its tags' names, without the `#` that marks them. */
+export const describeSearch = (words: string) =>
+  readTagQuery(words)
+    .map((name) => name.trim())
+    .join(", ") || words;
+
+const readTagQuery = (words: string) => {
   const query = words.trim();
   if (!query.startsWith("#")) {
     return [];
@@ -77,7 +85,7 @@ export const requestedTags = (words: string) => {
   for (let i = 1; i < query.length; i++) {
     const char = query[i];
     if (char === "#") {
-      terms.push(tagKey(term));
+      terms.push(term);
       term = "";
     } else if (char === "\\" && (query[i + 1] === "#" || query[i + 1] === "\\")) {
       i++;
@@ -86,7 +94,7 @@ export const requestedTags = (words: string) => {
       term += char;
     }
   }
-  return [...terms, tagKey(term)].filter(Boolean);
+  return [...terms, term].filter((name) => name.trim() !== "");
 };
 
 export const selectTags = (vocabulary: ReadonlyArray<TagTerm>, keys: ReadonlyArray<string>) => {

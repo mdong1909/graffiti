@@ -1,4 +1,5 @@
 import type { SearchPickKind } from "@graffiti/shared/search/log.ts";
+import { describeSearch } from "@graffiti/shared/tags/vocabulary.ts";
 import type { TeamSession } from "@graffiti/shared/types/team/team-session.ts";
 import { rankBySearch } from "@graffiti/shared/utils/search-match.ts";
 import {
@@ -203,7 +204,7 @@ export const AppSearch = () => {
           <SearchOption value={ALL_FILES}>
             <ResultRow
               icon={<Mark color="gray" icon={MagnifyingGlassIcon} />}
-              title={`Show every file for “${words}”`}
+              title={`Show every file for “${describeSearch(words)}”`}
             />
           </SearchOption>
         )}
@@ -216,7 +217,9 @@ export const AppSearch = () => {
 
         {!remote.loading && sections.length === 0 && (
           <SearchEmpty>
-            {remote.failed ? "The search didn’t work. Try again." : `Nothing matches “${words}”`}
+            {remote.failed
+              ? "The search didn’t work. Try again."
+              : `Nothing matches “${describeSearch(words)}”`}
           </SearchEmpty>
         )}
       </SearchHighlight>
