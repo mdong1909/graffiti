@@ -5,7 +5,6 @@ import {
   FiledValueSetBy,
   FileVersionKind,
 } from "@graffiti/shared/records/enums.ts";
-import { resolveTag } from "@graffiti/shared/tags/vocabulary.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { and, asc, desc, eq, gt, inArray, isNull, notExists } from "drizzle-orm";
 
@@ -16,12 +15,7 @@ import { recordEvent } from "../../server/events/record-event";
 import { lockVendorNames } from "../vendors/find-or-create-vendor.server";
 import { findCategories } from "./categories.server";
 import type { CategoryDetails } from "./categories.server";
-import {
-  buildQuestions,
-  findExamples,
-  hasInvoiceHeading,
-  ruleMatches,
-} from "./filing-evidence.server";
+import { buildQuestions, findExamples, ruleMatches } from "./filing-evidence.server";
 import type { Evidence } from "./filing-evidence.server";
 import { filePolicy } from "./policy-vendors.server";
 import type { FileSample } from "./sample";
@@ -99,7 +93,7 @@ export const categorizeFile = async ({
   const checks = evidence?.tags
     ? asked.filter((tag) => overflow.has(tag.id) || (tag.rulesEnabled && tag.filingRules.length))
     : asked;
-  const questionsToAsk = buildQuestions(checks, examples, evidence, sample.pictures.length > 0);
+  const questionsToAsk = buildQuestions(checks, examples, evidence);
   const scores =
     questionsToAsk.size === 0
       ? new Map<string, number>()
@@ -150,23 +144,12 @@ export const categorizeFile = async ({
 
     const valid = asked.filter(isCurrent);
     const matches = valid.filter((category) => ruleMatches(category, scores));
-    const monthly =
-      evidence?.kind === "monthly_invoice_submission" ||
-      hasInvoiceHeading(sample.text) ||
-      (scores.get("invoice-cover") ?? 0) >= 0.85;
     const left = asked.filter((category) => !isCurrent(category)).map(({ id }) => id);
-    // A renamed alias or rule can affect the whole selection, including the monthly default.
-    if ((monthly || evidence?.tags) && left.length > 0) {
+    // A renamed alias or rule can affect the entire set of suggested tags.
+    if (evidence?.tags && left.length > 0) {
       return { left, found: undefined };
     }
-    const selected = await ensureSuggestedTags(
-      tx,
-      file.estateId,
-      valid,
-      evidence?.tags ? (monthly ? ["Finance", "Invoice"] : evidence.tags) : [],
-    );
-    const finance = resolveTag(valid, "Finance");
-    const useDefault = monthly && matches.length === 0 && finance?.rulesEnabled;
+    const selected = await ensureSuggestedTags(tx, file.estateId, valid, evidence?.tags ?? []);
     const decisions = await tx
       .select({
         categoryId: fileCategories.categoryId,
@@ -180,25 +163,18 @@ export const categorizeFile = async ({
       .filter((category) => !fixed.has(category.id))
       .map((category) => {
         const applied = { category, status: FileCategoryStatus.APPLIED };
-        if (matches.includes(category) || (useDefault && category === finance)) {
+        if (matches.includes(category) || selected.has(category.id)) {
           return applied;
         }
-        if (selected.has(category.id) && (!monthly || category !== finance)) {
-          return applied;
-        }
-        const skipped = monthly && (evidence?.tags || matches.length || useDefault);
         const scored = !evidence?.tags || overflow.has(category.id);
         return {
           category,
-          status: !skipped && scored ? getStatus(scores.get(category.id) ?? 0) : null,
+          status: scored ? getStatus(scores.get(category.id) ?? 0) : null,
         };
       });
     const notes = matches
       .filter((category) => !fixed.has(category.id))
       .map((category) => "Estate rule matched " + category.name);
-    if (useDefault && finance && !fixed.has(finance.id)) {
-      notes.push("Monthly invoice submission filed under Finance");
-    }
     // The immutable activity log must not contain amounts, policy dates or extracted parties.
     const policyDetails =
       evidence?.kind === "issued_policy" ? await filePolicy(tx, current, evidence, scores) : null;

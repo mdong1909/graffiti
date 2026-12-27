@@ -14,7 +14,6 @@ export const ESTATE_CATEGORIES: ReadonlyArray<Category> = [
   {
     id: "finance",
     name: "Finance",
-    filingRules: ["Monthly consolidated supplier invoices with supporting bills"],
     description: "Monthly financial statements, payment listings, budgets and audits",
   },
   {
