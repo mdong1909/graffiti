@@ -177,7 +177,7 @@ export const AppSearch = () => {
     <SearchBox
       store={store}
       label="Search"
-      placeholder="Search records, tags and settings"
+      placeholder="Search Graffiti…"
       query={query}
       onQueryChange={(next) => {
         setQuery(next);
