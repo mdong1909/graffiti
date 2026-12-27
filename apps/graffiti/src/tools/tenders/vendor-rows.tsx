@@ -1,15 +1,15 @@
-import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
 import { Badge } from "@graffiti/ui/Badge";
+import { ConfirmModal } from "@graffiti/ui/ConfirmModal";
 import { ListRow } from "@graffiti/ui/ListRow";
-import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Notice } from "@graffiti/ui/Notice";
 import { RowList } from "@graffiti/ui/RowList";
 import { useTimeClock } from "@graffiti/ui/TimeProvider";
-import { Stack, Tooltip } from "@mantine/core";
-import { StorefrontIcon } from "@phosphor-icons/react";
+import { Button, Stack } from "@mantine/core";
+import { EnvelopeSimpleIcon, StorefrontIcon } from "@phosphor-icons/react";
+import { useState } from "react";
 import { useFateClient } from "react-fate";
 
 import { unwrapMutation } from "../../client/fate/unwrap-mutation";
@@ -36,7 +36,12 @@ export const VendorRows = ({ tender, onOpenBid }: VendorRowsProps) => {
   const canManage = hasPermission(access, "tenders.manage");
   const canSeeVendors = hasPermission(access, "vendors.view");
 
-  const resend = usePendingAction(async (inviteId: string) => {
+  const [recipient, setRecipient] = useState<TenderRow["vendors"][number] | null>(null);
+
+  const [resentId, setResentId] = useState<string | null>(null);
+  const resent = vendors.find(({ id, isInviteSent }) => id === resentId && isInviteSent);
+  const resend = async (inviteId: string) => {
+    setResentId(null);
     try {
       await unwrapMutation(
         fate.mutations.tender.resendInvite({
@@ -47,45 +52,41 @@ export const VendorRows = ({ tender, onOpenBid }: VendorRowsProps) => {
           view: TenderView,
         }),
       );
+      setResentId(inviteId);
     } catch (error) {
       return AppError.parseError(error).userMessage ?? "Couldn’t resend the invite. Try again.";
     }
-  });
+  };
 
   return (
     <Stack gap="sm">
-      {resend.error && (
-        <Notice tone="danger" onDismiss={resend.clearError}>
-          {resend.error}
+      {!isClosed && resent && (
+        <Notice tone="positive" onDismiss={() => setResentId(null)}>
+          New link sent to {resent.email}.
         </Notice>
       )}
       <RowList bordered>
         {vendors.map((vendor) => {
-          const { id, vendorId, name, email, bid } = vendor;
+          const { id, vendorId, name, email, bid, hasBid } = vendor;
           const href = vendorId !== null && canSeeVendors ? formatVendorPath(vendorId) : undefined;
           const badge = getVendorBadge(vendor, isClosed);
+          const emailFailed = !isClosed && !vendor.isInviteSent;
 
           return (
             <ListRow
               key={id}
               href={bid ? undefined : href}
               onClick={bid ? () => onOpenBid(bid.id) : undefined}
-              actions={
-                href !== undefined && bid
-                  ? () => [
-                      {
-                        label: `See ${name} in Vendors`,
-                        icon: StorefrontIcon,
-                        group: "open",
-                        href,
-                      },
-                    ]
-                  : undefined
-              }
               dim={isClosed && !bid}
               mark={<AccountAvatar name={name} size={28} />}
               title={name}
-              summary={[bid && formatBidCompany(bid), email].filter(Boolean).join(" · ")}
+              summary={[
+                bid && formatBidCompany(bid),
+                email,
+                emailFailed && badge.label !== "Email not sent" && "Email not sent",
+              ]
+                .filter(Boolean)
+                .join(" · ")}
               extra={
                 bid &&
                 `${bid.fileName}, sent ${formatZonedTime(new Date(bid.submittedAt), timeZone)}`
@@ -95,27 +96,63 @@ export const VendorRows = ({ tender, onOpenBid }: VendorRowsProps) => {
                   {badge.label}
                 </Badge>
               }
+              label={name}
+              actions={
+                canManage && !isClosed && hasBid
+                  ? () => [
+                      {
+                        group: "other",
+                        label: "Restore vendor access",
+                        icon: EnvelopeSimpleIcon,
+                        asks: true,
+                        onSelect: () => setRecipient(vendor),
+                      },
+                    ]
+                  : href !== undefined && bid
+                    ? () => [
+                        {
+                          label: `See ${name} in Vendors`,
+                          icon: StorefrontIcon,
+                          group: "open",
+                          href,
+                        },
+                      ]
+                    : undefined
+              }
               end={
+                !hasBid &&
                 canManage &&
                 !isClosed && (
-                  <Tooltip label="Emails a new link. The old one stops working.">
-                    <LoadingButton
-                      size="compact-xs"
-                      variant="subtle"
-                      aria-label={`Resend ${name} their invite`}
-                      loading={resend.running?.[0] === id}
-                      loadingLabel="Sending…"
-                      onClick={() => resend.run(id)}
-                    >
-                      Resend
-                    </LoadingButton>
-                  </Tooltip>
+                  <Button
+                    size="compact-xs"
+                    variant="subtle"
+                    aria-label={`Resend ${name} their invite`}
+                    onClick={() => setRecipient(vendor)}
+                  >
+                    Resend
+                  </Button>
                 )
               }
             />
           );
         })}
       </RowList>
+      {recipient && !isClosed && canManage && (
+        <ConfirmModal
+          opened
+          onClose={() => setRecipient(null)}
+          icon={EnvelopeSimpleIcon}
+          title={recipient.hasBid ? "Restore vendor access?" : "Send a new link?"}
+          action={recipient.hasBid ? "Send recovery link" : "Resend invite"}
+          loadingLabel="Sending…"
+          onConfirm={() => resend(recipient.id)}
+        >
+          {recipient.hasBid
+            ? `Only do this if ${recipient.name} lost access. A new link to ${recipient.email} lets them download or replace their sealed bid until closing. Their bid stays in place.`
+            : `The new link goes to ${recipient.email}.`}{" "}
+          Their previous link will stop working.
+        </ConfirmModal>
+      )}
     </Stack>
   );
 };

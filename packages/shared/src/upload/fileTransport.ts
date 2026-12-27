@@ -59,6 +59,7 @@ export interface FileRequest {
  */
 export function xhrTransport(
   request: () => FileRequest = () => new XMLHttpRequest(),
+  headers: Readonly<Record<string, string>> = {},
 ): FileTransport {
   return ({ url, file, body }, events) => {
     const xhr = request();
@@ -72,6 +73,9 @@ export function xhrTransport(
     xhr.open("POST", url);
     if (body === file) {
       xhr.setRequestHeader("Content-Type", file.type || "application/octet-stream");
+    }
+    for (const [name, value] of Object.entries(headers)) {
+      xhr.setRequestHeader(name, value);
     }
     xhr.send(body);
     return () => xhr.abort();

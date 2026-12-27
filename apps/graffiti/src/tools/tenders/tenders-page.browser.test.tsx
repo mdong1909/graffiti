@@ -85,7 +85,7 @@ const GARDEN: TenderRow = {
   ],
 };
 
-const drawTenders = async () => {
+const drawTenders = async (tenders = [LIFTS, GARDEN]) => {
   const pdf = await loadExamplePdf();
 
   vi.stubGlobal("fetch", async () => new Response(pdf));
@@ -104,7 +104,7 @@ const drawTenders = async () => {
         <TimeProvider clock={{ timeZone: "UTC" }} renderedAt={0}>
           <Box component="main" p="md">
             <TenderList
-              tenders={[LIFTS, GARDEN]}
+              tenders={tenders}
               vendorChoices={[
                 { id: "up", name: "Up Example", email: "up@example.com" },
                 { id: "down", name: "Down Example", email: "down@example.com" },
@@ -133,10 +133,36 @@ describe("the tenders page", () => {
     await expect.element(rows.filter({ hasText: "Down Example" })).toMatchTextContent(/Declined/);
     await expect.element(rows.filter({ hasText: "Level Example" })).toMatchTextContent(/Invited/);
     expect(
-      panelOf(LIFTS.title)
-        .getByRole("button", { name: /Up Example$/ })
-        .query(),
+      panelOf(LIFTS.title).getByRole("button", { name: "Up Example", exact: true }).query(),
     ).toBeNull();
+  });
+
+  it("flags a failed replacement email even when the vendor already bid", async () => {
+    await drawTenders([
+      {
+        ...LIFTS,
+        vendors: LIFTS.vendors.map((vendor) => ({ ...vendor, isInviteSent: !vendor.hasBid })),
+      },
+    ]);
+    await tileOf(LIFTS.title).click();
+    const panel = panelOf(LIFTS.title);
+    await expect.element(panel.getByText(/Email not sent/)).toBeVisible();
+    await expect.element(panel.getByText("Up Example")).toBeVisible();
+    await expect.element(panel.getByText("Bid sent", { exact: true })).toBeVisible();
+  });
+
+  it("lets the creator back out before invalidating a link", async () => {
+    await drawTenders();
+    await tileOf(LIFTS.title).click();
+    const panel = panelOf(LIFTS.title);
+    expect(panel.getByRole("button", { name: /Resend Up Example/ }).query()).toBeNull();
+    await expect.element(panel.getByText(/1 of 3 vendors have bid/)).toBeVisible();
+    expect(panel.getByText(/Awaiting reply/).query()).toBeNull();
+    await panel.getByRole("button", { name: "Resend Level Example their invite" }).click();
+    const confirm = panelOf("Send a new link?");
+    await expect.element(confirm.getByText(/level@example.com/)).toBeVisible();
+    await confirm.getByRole("button", { name: "Cancel" }).click();
+    await expect.element(panel.getByText("Level Example")).toBeVisible();
   });
 
   it("opens a closed tender's bid in the panel, and goes back to them all", async () => {
@@ -236,7 +262,7 @@ describe("the tenders page", () => {
     await form.getByLabelText(/^Deadline/).fill("2099-01-31T09:00");
     await form.getByRole("combobox", { name: "Vendor name" }).fill("Up Example");
     await form.getByRole("textbox", { name: "Vendor email" }).fill("up@example.c");
-    await form.getByRole("button", { name: "Open tender" }).click();
+    await form.getByRole("button", { name: "Review tender" }).click();
     await expect.element(form.getByText(/Check Up Example’s email/)).toBeVisible();
   });
 

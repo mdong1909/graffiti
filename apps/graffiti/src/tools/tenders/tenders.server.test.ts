@@ -1,4 +1,5 @@
 import { setEmailSender } from "@graffiti/email/mailer";
+import { hashBytes } from "@graffiti/server/crypto/hash-bytes.ts";
 import { setStorageProvider } from "@graffiti/server/upload/providers/index.ts";
 import { AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
@@ -248,6 +249,20 @@ const openFilePdf = async (userId: number, versionId: string) =>
   );
 
 describe("a bid in Files", () => {
+  it("opens all parts of a streamed bid after closing", async () => {
+    const { agent, tender, invite, token } = await openTender();
+    vi.stubGlobal("fetch", async () => registerAnswer());
+    const body = new Blob([FIRST, new Uint8Array(6_000_000), SECOND]);
+    await submitBid(token, { name: "parts.pdf", stream: body.stream(), size: body.size, uen: UEN });
+    const { versionId } = await findBidFile(invite.id);
+    expect((await openFilePdf(agent.id, versionId)).status).toBe(404);
+    await closeTender(tender.id);
+    const opened = await openFilePdf(agent.id, versionId);
+    expect(hashBytes(new Uint8Array(await opened.arrayBuffer()))).toBe(
+      hashBytes(new Uint8Array(await body.arrayBuffer())),
+    );
+  });
+
   it("is listed but locked until the deadline, for an admin too, then opens", async () => {
     const { agent, team, tender, invite, token } = await openTender();
     const admin = await seedTeamMember({ teamId: team.id, isAdmin: true });
@@ -755,18 +770,46 @@ describe("the bid routes", () => {
     expect((await send(token, pdf("page.pdf", new TextEncoder().encode("<html>")))).status).toBe(
       415,
     );
-    // Just over the limit, and so far over that its length header is enough.
-    for (const megabytes of [1.5, 3]) {
-      const large = new Uint8Array(megabytes * 1024 * 1024);
-
-      large.set(FIRST);
-      expect((await send(token, pdf("large.pdf", large))).status).toBe(413);
-    }
+    const tooLarge = await callRouteAs(
+      null,
+      { pattern: "/api/bid/:token", route: postBid },
+      `/api/bid/${token}`,
+      {
+        method: "POST",
+        body: FIRST,
+        headers: {
+          origin: "http://localhost",
+          "content-length": "70000001",
+          "X-Bid-Name": "bid.pdf",
+          "X-Bid-Uen": UEN,
+        },
+      },
+    );
+    expect(tooLarge.status).toBe(413);
 
     expect((await send(token, null)).status).toBe(400);
     expect((await send(token, "just text")).status).toBe(400);
     expect(await findBid(invite.id)).toEqual(before);
     expect(stored.size).toBe(filesBefore);
+  });
+
+  it("discards a truncated upload without changing the sealed bid", async () => {
+    const { token, invite } = await openTender();
+    await submitBid(token, { name: "original.pdf", uen: UEN, bytes: FIRST });
+    const before = await findBid(invite.id);
+    const keys = [...stored.keys()];
+    const body = new Uint8Array(5_000_000);
+    body.set(FIRST);
+    await expect(
+      submitBid(token, {
+        name: "replacement.pdf",
+        uen: UEN,
+        stream: new Blob([body]).stream(),
+        size: 5_000_001,
+      }),
+    ).rejects.toMatchObject({ code: AppErrorCode.INVALID_BODY });
+    expect([...stored.keys()]).toEqual(keys);
+    expect(await findBid(invite.id)).toEqual(before);
   });
 
   it("need a UEN, and tell the estate it and its name at ACRA once the tender closes", async () => {
