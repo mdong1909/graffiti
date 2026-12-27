@@ -156,6 +156,16 @@ it("puts the record a search names first, so Enter opens it", async () => {
   await expect.element(address).toHaveTextContent("/issues?issue=42");
 });
 
+it("opens the first result after an arrow key pressed before anything was listed", async () => {
+  const answer = await searchSlowly("#42", ISSUE.id);
+
+  await userEvent.keyboard("{ArrowDown}");
+  answer();
+  await expect.poll(() => readOption(0)).toContain("Feed pump leaks");
+  await userEvent.keyboard("{Enter}");
+  await expect.element(address).toHaveTextContent("/issues?issue=42");
+});
+
 it("puts late results above the pages while nobody is choosing", async () => {
   const answer = await searchSlowly("home");
 

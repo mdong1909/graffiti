@@ -21,7 +21,8 @@ export function useHeldRows<Row extends { key: string }>(ranked: Array<Row>, sea
   if (showing !== shown) {
     setShown(showing);
   }
-  if (!held && showing !== rankedKey) {
+  // Nothing was there to keep still, so the first rows to come are ranked even while held.
+  if ((!held || shown === "") && showing !== rankedKey) {
     setRankedKey(showing);
   }
 
