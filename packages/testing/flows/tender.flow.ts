@@ -6,7 +6,7 @@ import { tenderBids, tenderInvites, tenders } from "@db/schema/index";
 import { insertSeedTeam } from "@db/seed/insert-team";
 import { insertSeedUser } from "@db/seed/insert-user";
 import { seedTeamMembers } from "@db/seed/teams";
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import type { Page } from "@playwright/test";
 import { eq, sql } from "drizzle-orm";
 import { DateTime } from "luxon";
@@ -53,12 +53,12 @@ test("tender", async ({ page, browser }) => {
     url: `harbour-${id}`,
   });
   const [council] = await seedTeamMembers({
-    teamId: estate.id,
+    estateId: estate.id,
     members: [
       {
         name: "Madeup Tan",
         email: `madeup-${id}@test.graffiti.test`,
-        role: TeamMemberRole.COUNCIL,
+        role: EstateMemberRole.COUNCIL,
       },
     ],
   });
@@ -106,7 +106,7 @@ test("tender", async ({ page, browser }) => {
       id: tenders.id,
     })
     .from(tenders)
-    .where(eq(tenders.teamId, estate.id));
+    .where(eq(tenders.estateId, estate.id));
   const tenderPath = `/tenders?tender=${tenderId}`;
   const panel = page.getByRole("dialog", { name: TITLE });
 
@@ -198,13 +198,13 @@ test("tender", async ({ page, browser }) => {
   expect(sent.ok()).toBe(true);
 
   await seedClosedTender({
-    teamId: estate.id,
+    estateId: estate.id,
     createdById: agent.id,
     title: "Garden upkeep",
     bids: 2,
   });
   await seedClosedTender({
-    teamId: estate.id,
+    estateId: estate.id,
     createdById: agent.id,
     title: "Repainting",
     bids: 0,
@@ -291,18 +291,18 @@ const waitUntilHydrated = async (page: Page) => {
 };
 
 type ClosedTender = {
-  teamId: number;
+  estateId: number;
   createdById: number;
   title: string;
   bids: number;
 };
 
 /** One more tender for the list, closed. Its bids are only counted there, so there are no files behind them. */
-const seedClosedTender = async ({ teamId, createdById, title, bids }: ClosedTender) => {
+const seedClosedTender = async ({ estateId, createdById, title, bids }: ClosedTender) => {
   const [tender] = await db
     .insert(tenders)
     .values({
-      teamId,
+      estateId,
       createdById,
       title,
       description: "",

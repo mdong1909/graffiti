@@ -7,8 +7,8 @@ import {
   IdentityConfirmationPurpose,
   RecipientRole,
   SigningStatus,
-  TeamMemberInviteStatus,
-  TeamMemberRole,
+  EstateMemberInviteStatus,
+  EstateMemberRole,
 } from "@graffiti/shared/records/enums.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import { setConfigSource, getConfig } from "@graffiti/shared/utils/config.ts";
@@ -25,7 +25,7 @@ import {
   identityConfirmations,
   recipients,
   sessions,
-  teamMembers,
+  estateMembers,
   users,
 } from "../../../../db/schema/index";
 import { seedPendingDocumentWithFullFields } from "../../../../db/seed/documents";
@@ -56,7 +56,7 @@ afterAll(async () => {
 
 const seedEstate = async () => {
   const { user: owner, team } = await seedUser();
-  const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+  const council = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.COUNCIL });
 
   return { owner, team, council };
 };
@@ -71,7 +71,7 @@ const sendContract = async (
 ) => {
   const { document, recipients: seeded } = await seedPendingDocumentWithFullFields({
     owner,
-    teamId: team.id,
+    estateId: team.id,
     recipients: [email],
     updateDocumentOptions: {
       authOptions: createDocumentAuthOptions({
@@ -271,7 +271,10 @@ describe("completing as someone with an account", () => {
 
   it("refuses a confirmation made for another contract, at another session or by another member", async () => {
     const estate = await seedEstate();
-    const other = await seedTeamMember({ teamId: estate.team.id, role: TeamMemberRole.COUNCIL });
+    const other = await seedTeamMember({
+      estateId: estate.team.id,
+      role: EstateMemberRole.COUNCIL,
+    });
     const contract = await sendContract(estate, estate.council.email);
     const otherContract = await sendContract(estate, estate.council.email);
     const viewer = await signIn(estate.council.id);
@@ -354,7 +357,7 @@ describe("completing as someone with an account", () => {
     const estate = await seedEstate();
     const { document, recipients: signers } = await seedPendingDocumentWithFullFields({
       owner: estate.owner,
-      teamId: estate.team.id,
+      estateId: estate.team.id,
       recipients: [seedTestEmail(), estate.council.email],
       recipientsCreateOptions: [{ signingOrder: 1 }, { signingOrder: 2 }],
       fields: [],
@@ -397,11 +400,11 @@ describe("completing as someone with an account", () => {
 
     const end = async (endedAt: Date | null) =>
       await db
-        .update(teamMembers)
+        .update(estateMembers)
         .set({
           endedAt,
         })
-        .where(eq(teamMembers.userId, estate.council.id));
+        .where(eq(estateMembers.userId, estate.council.id));
 
     await end(new Date());
     await expect(contract.complete(viewer, confirmationId)).rejects.toMatchObject(WRONG_ACCOUNT);
@@ -537,7 +540,7 @@ describe("findRecipientAccess", () => {
 
     await seedInvite({
       email: email.toUpperCase(),
-      teamId: estate.team.id,
+      estateId: estate.team.id,
       expiresAt: new Date(Date.now() - 1000),
     });
 
@@ -553,8 +556,8 @@ describe("findRecipientAccess", () => {
 
     await seedInvite({
       email,
-      teamId: estate.team.id,
-      status: TeamMemberInviteStatus.DECLINED,
+      estateId: estate.team.id,
+      status: EstateMemberInviteStatus.DECLINED,
     });
 
     expect(await contract.accessFor()).toBe("ALLOWED");
@@ -587,7 +590,7 @@ describe("findRecipientAccess", () => {
     const contract = await sendContract(estate, email);
 
     await contract.complete();
-    await seedInvite({ email, teamId: estate.team.id });
+    await seedInvite({ email, estateId: estate.team.id });
 
     expect(await contract.accessFor()).toBe("ALLOWED");
     await expect(contract.complete()).rejects.toThrow();

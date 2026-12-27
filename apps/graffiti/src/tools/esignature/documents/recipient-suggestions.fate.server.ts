@@ -8,7 +8,7 @@ import { argsRecordId, parseArgsRecordId } from "../../../server/fate/team/args-
 import { getRecipientSuggestions } from "./get-recipient-suggestions.server";
 
 const ZRecipientSuggestionsArgsSchema = z.object({
-  teamId: z.number().int(),
+  estateId: z.number().int(),
   query: z.string().max(200).default(""),
 });
 
@@ -48,7 +48,7 @@ export const recipientSuggestionsType = fateType<RecipientSuggestionsRecord>({
 
         const results = await getRecipientSuggestions({
           userId: viewer.id,
-          teamId: args.teamId,
+          estateId: args.estateId,
           query: args.query,
         });
 

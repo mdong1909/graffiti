@@ -3,15 +3,15 @@ import { isTokenExpired } from "@graffiti/shared/utils/token-verification.ts";
 import { and, eq, lt, or } from "drizzle-orm";
 
 import { db } from "../../../db/client";
-import { teamEmails, teamEmailVerifications } from "../../../db/schema/index";
+import { estateEmails, estateEmailVerifications } from "../../../db/schema/index";
 
 /**
  * Completes a team email verification from the link in its email. The token is the only credential: the person
  * verifying may have no account.
  */
 export const completeTeamEmailVerification = async ({ token }: { token: string }) => {
-  const teamEmailVerification = await db.query.teamEmailVerifications.findFirst({
-    where: eq(teamEmailVerifications.token, token),
+  const teamEmailVerification = await db.query.estateEmailVerifications.findFirst({
+    where: eq(estateEmailVerifications.token, token),
     with: {
       team: {
         columns: {
@@ -37,8 +37,8 @@ export const completeTeamEmailVerification = async ({ token }: { token: string }
   }
 
   await db.transaction(async (tx) => {
-    const existingTeamEmail = await tx.query.teamEmails.findFirst({
-      where: or(eq(teamEmails.email, email), eq(teamEmails.teamId, team.id)),
+    const existingTeamEmail = await tx.query.estateEmails.findFirst({
+      where: or(eq(estateEmails.email, email), eq(estateEmails.estateId, team.id)),
     });
 
     if (existingTeamEmail) {
@@ -48,25 +48,28 @@ export const completeTeamEmailVerification = async ({ token }: { token: string }
     }
 
     await tx
-      .update(teamEmailVerifications)
+      .update(estateEmailVerifications)
       .set({
         completed: true,
       })
       .where(
-        and(eq(teamEmailVerifications.teamId, team.id), eq(teamEmailVerifications.email, email)),
-      );
-
-    await tx
-      .delete(teamEmailVerifications)
-      .where(
         and(
-          eq(teamEmailVerifications.teamId, team.id),
-          lt(teamEmailVerifications.expiresAt, new Date()),
+          eq(estateEmailVerifications.estateId, team.id),
+          eq(estateEmailVerifications.email, email),
         ),
       );
 
-    await tx.insert(teamEmails).values({
-      teamId: team.id,
+    await tx
+      .delete(estateEmailVerifications)
+      .where(
+        and(
+          eq(estateEmailVerifications.estateId, team.id),
+          lt(estateEmailVerifications.expiresAt, new Date()),
+        ),
+      );
+
+    await tx.insert(estateEmails).values({
+      estateId: team.id,
       email,
       name,
     });

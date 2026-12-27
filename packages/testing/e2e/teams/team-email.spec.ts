@@ -1,5 +1,5 @@
 import { db } from "@db/client";
-import { teamEmails } from "@db/schema/index";
+import { estateEmails } from "@db/schema/index";
 import { seedTeamEmailVerification } from "@db/seed/teams";
 import { seedUser } from "@db/seed/users";
 import { eq } from "drizzle-orm";
@@ -35,12 +35,12 @@ test("[TEAMS]: accept team email request", async ({ page }) => {
 
   const teamEmailVerification = await seedTeamEmailVerification({
     email: `team-email-verification--${team.url}@test.graffiti.test`,
-    teamId: team.id,
+    estateId: team.id,
   });
 
   const getTeamEmail = async () =>
-    await db.query.teamEmails.findFirst({
-      where: eq(teamEmails.teamId, team.id),
+    await db.query.estateEmails.findFirst({
+      where: eq(estateEmails.estateId, team.id),
     });
 
   expect(await getTeamEmail()).toBeUndefined();

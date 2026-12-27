@@ -1,15 +1,15 @@
 import { z } from "zod";
 
-import { TeamMemberRole } from "../../records/enums.ts";
-import { TeamMemberSchema } from "../../records/rows.ts";
+import { EstateMemberRole } from "../../records/enums.ts";
+import { EstateMemberSchema } from "../../records/rows.ts";
 
-const ZGetTeamMembersResponseSchema = TeamMemberSchema.pick({
+const ZGetTeamMembersResponseSchema = EstateMemberSchema.pick({
   id: true,
   createdAt: true,
   userId: true,
 })
   .extend({
-    role: z.nativeEnum(TeamMemberRole),
+    role: z.nativeEnum(EstateMemberRole),
     isAdmin: z.boolean(),
     email: z.string(),
     name: z.string().nullable(),

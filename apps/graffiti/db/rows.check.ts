@@ -11,10 +11,10 @@ type Expect<T extends true> = T;
 
 export type RowMirrors = [
   Expect<IsSame<rows.User, typeof schema.users.$inferSelect>>,
-  Expect<IsSame<rows.Team, typeof schema.teams.$inferSelect>>,
-  Expect<IsSame<rows.TeamMember, typeof schema.teamMembers.$inferSelect>>,
-  Expect<IsSame<rows.TeamEmail, typeof schema.teamEmails.$inferSelect>>,
-  Expect<IsSame<rows.TeamGlobalSettings, typeof schema.teamGlobalSettings.$inferSelect>>,
+  Expect<IsSame<rows.Estate, typeof schema.estates.$inferSelect>>,
+  Expect<IsSame<rows.EstateMember, typeof schema.estateMembers.$inferSelect>>,
+  Expect<IsSame<rows.EstateEmail, typeof schema.estateEmails.$inferSelect>>,
+  Expect<IsSame<rows.EstateGlobalSettings, typeof schema.estateGlobalSettings.$inferSelect>>,
   Expect<IsSame<rows.Envelope, typeof schema.envelopes.$inferSelect>>,
   Expect<IsSame<rows.EnvelopeItem, typeof schema.envelopeItems.$inferSelect>>,
   Expect<IsSame<rows.DocumentMeta, typeof schema.documentMetas.$inferSelect>>,

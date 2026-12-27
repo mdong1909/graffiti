@@ -2,11 +2,11 @@ import type { IssueStatus } from "@graffiti/shared/records/enums.ts";
 import { eq, max, sql } from "drizzle-orm";
 
 import type { Tx } from "../../../db/client";
-import { issueFollowers, issueReads, issues, teams } from "../../../db/schema/index";
+import { issueFollowers, issueReads, issues, estates } from "../../../db/schema/index";
 import { findDefaultOwner } from "./default-owner.server";
 
 type InsertIssueOptions = {
-  teamId: number;
+  estateId: number;
   createdById: number;
   /** Whoever gets new ones, when left out. */
   ownerId?: number;
@@ -18,25 +18,25 @@ type InsertIssueOptions = {
 /** Adds an issue, which whoever opened it follows unless it is theirs. The caller reports that it was opened. */
 export const insertIssue = async (
   tx: Tx,
-  { teamId, createdById, title, description, status, ...given }: InsertIssueOptions,
+  { estateId, createdById, title, description, status, ...given }: InsertIssueOptions,
 ) => {
   const now = new Date();
 
   // The next number is read under this lock, so two issues opened at once can't get the same one.
-  await lockTeam(tx, teamId);
+  await lockTeam(tx, estateId);
 
   const [{ last }] = await tx
     .select({
       last: max(issues.number),
     })
     .from(issues)
-    .where(eq(issues.teamId, teamId));
-  const ownerId = given.ownerId ?? (await findDefaultOwner(tx, teamId));
+    .where(eq(issues.estateId, estateId));
+  const ownerId = given.ownerId ?? (await findDefaultOwner(tx, estateId));
 
   const [{ id }] = await tx
     .insert(issues)
     .values({
-      teamId,
+      estateId,
       number: (last ?? 0) + 1,
       title,
       description,
@@ -66,13 +66,13 @@ export const insertIssue = async (
  * Someone's membership can't end while this is held, so nobody keeps an issue they were given as they left. Ending one
  * takes it before the issues, so everything else has to as well, or the two could wait on each other.
  */
-export const lockTeam = async (tx: Tx, teamId: number) => {
+export const lockTeam = async (tx: Tx, estateId: number) => {
   await tx
     .select({
-      id: teams.id,
+      id: estates.id,
     })
-    .from(teams)
-    .where(eq(teams.id, teamId))
+    .from(estates)
+    .where(eq(estates.id, estateId))
     .for("no key update");
 };
 

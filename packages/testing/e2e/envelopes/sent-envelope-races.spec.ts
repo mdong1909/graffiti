@@ -10,7 +10,7 @@ import {
   FieldType,
   RecipientRole,
   SigningStatus,
-  TeamMemberRole,
+  EstateMemberRole,
 } from "@graffiti/shared/records/enums.ts";
 import { eq, sql } from "drizzle-orm";
 
@@ -60,7 +60,7 @@ test("[SENT_ENVELOPE]: an edit that started on the draft is refused when the sen
         kind: "mutation",
         name: "envelope.setRecipients",
         input: {
-          teamId: team.id,
+          estateId: team.id,
           envelopeId: draft.id,
           recipients: [
             { email: seedTestEmail(), name: "Late", role: RecipientRole.SIGNER, signingOrder: 1 },
@@ -87,7 +87,7 @@ for (const action of ["complete", "reject"] as const) {
     const { user: owner, team } = await seedUser();
     const { document, recipients: signers } = await seedPendingDocumentWithFullFields({
       owner,
-      teamId: team.id,
+      estateId: team.id,
       recipients: [seedTestEmail()],
       fields: [],
     });
@@ -121,7 +121,7 @@ test("[SENT_ENVELOPE]: a field saved with the old link is refused when the link 
   const { user: owner, team } = await seedUser();
   const { document, recipients: signers } = await seedPendingDocumentWithFullFields({
     owner,
-    teamId: team.id,
+    estateId: team.id,
     recipients: [seedTestEmail()],
     fields: [FieldType.TEXT],
   });
@@ -161,20 +161,20 @@ test("[SENT_ENVELOPE]: an agent replaces a signer who left, and only the new lin
   page,
 }) => {
   const { user: owner, team } = await seedUser();
-  const agent = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.AGENT });
+  const agent = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.AGENT });
   const leaver = await seedTeamMember({
-    teamId: team.id,
-    role: TeamMemberRole.COUNCIL,
+    estateId: team.id,
+    role: EstateMemberRole.COUNCIL,
     name: "Former Member",
   });
   const successor = await seedTeamMember({
-    teamId: team.id,
-    role: TeamMemberRole.COUNCIL,
+    estateId: team.id,
+    role: EstateMemberRole.COUNCIL,
     name: "New Member",
   });
   const { document, recipients: signers } = await seedPendingDocumentWithFullFields({
     owner,
-    teamId: team.id,
+    estateId: team.id,
     recipients: [leaver.email],
     fields: [],
   });

@@ -1,10 +1,10 @@
 import { setStorageProvider } from "@graffiti/server/upload/providers/index.ts";
-import { DocumentStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus, EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { db } from "../../db/client";
-import { envelopes, teamMembers } from "../../db/schema/index";
+import { envelopes, estateMembers } from "../../db/schema/index";
 import { seedDraftDocument, seedPendingDocument } from "../../db/seed/documents";
 import { seedTeamMember } from "../../db/seed/teams";
 import { seedUser } from "../../db/seed/users";
@@ -37,9 +37,9 @@ afterAll(async () => {
   await testDb.dispose();
 });
 
-const seedEstate = async (role: TeamMemberRole, isAdmin = false) => {
+const seedEstate = async (role: EstateMemberRole, isAdmin = false) => {
   const { user: owner, team } = await seedUser();
-  const member = await seedTeamMember({ teamId: team.id, role, isAdmin });
+  const member = await seedTeamMember({ estateId: team.id, role, isAdmin });
 
   return {
     owner,
@@ -62,7 +62,7 @@ const mutate = async (userId: number, name: string, input: unknown) =>
 
 const documentMutations = ({ team, pending, draft }: Estate) => {
   const target = {
-    teamId: team.id,
+    estateId: team.id,
     envelopeId: draft.id,
   };
 
@@ -80,21 +80,21 @@ const documentMutations = ({ team, pending, draft }: Estate) => {
       name: "envelope.redistribute",
       input: { ...target, envelopeId: pending.id, recipients: [pending.recipients[0].id] },
     },
-    { name: "envelope.delete", input: { teamId: team.id, id: `${team.id}:${draft.id}` } },
-    { name: "envelope.bulkCancel", input: { teamId: team.id, envelopeIds: [pending.id] } },
+    { name: "envelope.delete", input: { estateId: team.id, id: `${team.id}:${draft.id}` } },
+    { name: "envelope.bulkCancel", input: { estateId: team.id, envelopeIds: [pending.id] } },
     { name: "category.create", input: { name: "Planted", description: "Planted" } },
   ];
 };
 
 const estateMutations = ({ team, owner }: Estate) => [
-  { name: "team.update", input: { teamId: team.id, data: { name: "Taken over" } } },
+  { name: "team.update", input: { estateId: team.id, data: { name: "Taken over" } } },
   {
     name: "team.updateSettings",
-    input: { teamId: team.id, data: { includeSigningCertificate: false } },
+    input: { estateId: team.id, data: { includeSigningCertificate: false } },
   },
   {
     name: "teamEmail.sendVerification",
-    input: { teamId: team.id, name: "Estate", email: VENDOR },
+    input: { estateId: team.id, name: "Estate", email: VENDOR },
   },
   { name: "adminUser.update", input: { id: owner.id, name: "Taken over" } },
   { name: "adminUser.disable", input: { id: owner.id } },
@@ -111,7 +111,7 @@ const expectMutationsRefused = async (
 
 const expectDocumentsUntouched = async ({ team, pending, draft }: Estate) => {
   const stored = await db.query.envelopes.findMany({
-    where: eq(envelopes.teamId, team.id),
+    where: eq(envelopes.estateId, team.id),
     columns: {
       id: true,
       title: true,
@@ -128,10 +128,10 @@ const expectDocumentsUntouched = async ({ team, pending, draft }: Estate) => {
   );
 };
 
-const uploadForm = (teamId: number, fields: Record<string, string> = {}) => {
+const uploadForm = (estateId: number, fields: Record<string, string> = {}) => {
   const form = new FormData();
 
-  form.append("teamId", String(teamId));
+  form.append("estateId", String(estateId));
   form.append("file", new File([PDF], "example.pdf", { type: "application/pdf" }));
 
   for (const [name, value] of Object.entries(fields)) {
@@ -171,7 +171,7 @@ const callDocumentRoutes = async (userId: number, { team, draft }: Estate) => {
   const certificate = await callRouteAs(
     userId,
     { pattern: "/api/files/envelope/:envelopeId/certificate.pdf", route: getCertificate },
-    `${document}/certificate.pdf?teamId=${team.id}`,
+    `${document}/certificate.pdf?estateId=${team.id}`,
   );
   const download = await callRouteAs(
     userId,
@@ -190,7 +190,7 @@ const callDocumentRoutes = async (userId: number, { team, draft }: Estate) => {
 
 describe("a council member", () => {
   it("reads a draft in their estate", async () => {
-    const estate = await seedEstate(TeamMemberRole.COUNCIL);
+    const estate = await seedEstate(EstateMemberRole.COUNCIL);
     const { member, draft } = estate;
 
     expect(
@@ -204,7 +204,7 @@ describe("a council member", () => {
   });
 
   it("gets the signing links for all recipients", async () => {
-    const { member, pending } = await seedEstate(TeamMemberRole.COUNCIL);
+    const { member, pending } = await seedEstate(EstateMemberRole.COUNCIL);
 
     const result = await callFateAs(member.id, {
       kind: "query",
@@ -223,12 +223,12 @@ describe("a council member", () => {
   });
 
   it("cannot delete a pending document even when signing it", async () => {
-    const estate = await seedEstate(TeamMemberRole.COUNCIL);
+    const estate = await seedEstate(EstateMemberRole.COUNCIL);
     const { member, team, pending } = estate;
 
     expect(
       await mutate(member.id, "envelope.delete", {
-        teamId: team.id,
+        estateId: team.id,
         id: `${team.id}:${pending.id}`,
       }),
     ).toMatchObject({ ok: false });
@@ -236,7 +236,7 @@ describe("a council member", () => {
   });
 });
 
-describe.each([TeamMemberRole.AGENT, TeamMemberRole.COUNCIL])("%s", (role) => {
+describe.each([EstateMemberRole.AGENT, EstateMemberRole.COUNCIL])("%s", (role) => {
   it("changes documents but does not run the estate", async () => {
     const estate = await seedEstate(role);
     const { member, team, draft, pending } = estate;
@@ -256,30 +256,30 @@ describe.each([TeamMemberRole.AGENT, TeamMemberRole.COUNCIL])("%s", (role) => {
 
     expect(
       await mutate(member.id, "envelope.update", {
-        teamId: team.id,
+        estateId: team.id,
         envelopeId: draft.id,
         data: { title: "Renamed by a member" },
       }),
     ).toMatchObject({ ok: true });
     expect(
-      await mutate(member.id, "envelope.cancel", { teamId: team.id, envelopeId: pending.id }),
+      await mutate(member.id, "envelope.cancel", { estateId: team.id, envelopeId: pending.id }),
     ).toMatchObject({ ok: true });
   });
 });
 
 describe("a council member who is an admin", () => {
   it("changes documents and categories, and runs the estate", async () => {
-    const estate = await seedEstate(TeamMemberRole.COUNCIL, true);
+    const estate = await seedEstate(EstateMemberRole.COUNCIL, true);
     const { member, team, draft, pending } = estate;
 
     for (const { name, input } of [
       {
         name: "envelope.update",
-        input: { teamId: team.id, envelopeId: draft.id, data: { title: "Renamed by the chair" } },
+        input: { estateId: team.id, envelopeId: draft.id, data: { title: "Renamed by the chair" } },
       },
-      { name: "envelope.cancel", input: { teamId: team.id, envelopeId: pending.id } },
+      { name: "envelope.cancel", input: { estateId: team.id, envelopeId: pending.id } },
       { name: "category.create", input: { name: "Parking", description: "Season parking" } },
-      { name: "team.update", input: { teamId: team.id, data: { name: "Harbour View" } } },
+      { name: "team.update", input: { estateId: team.id, data: { name: "Harbour View" } } },
     ]) {
       expect(await mutate(member.id, name, input), name).toMatchObject({ ok: true });
     }
@@ -288,19 +288,19 @@ describe("a council member who is an admin", () => {
 
 describe("a session still open after the membership ended", () => {
   it.each([
-    { role: TeamMemberRole.AGENT, isAdmin: false },
-    { role: TeamMemberRole.COUNCIL, isAdmin: false },
-    { role: TeamMemberRole.AGENT, isAdmin: true },
+    { role: EstateMemberRole.AGENT, isAdmin: false },
+    { role: EstateMemberRole.COUNCIL, isAdmin: false },
+    { role: EstateMemberRole.AGENT, isAdmin: true },
   ])("does nothing for $role, admin $isAdmin", async ({ role, isAdmin }) => {
     const estate = await seedEstate(role, isAdmin);
     const { team, member, draft } = estate;
 
     await db
-      .update(teamMembers)
+      .update(estateMembers)
       .set({
         endedAt: new Date(),
       })
-      .where(eq(teamMembers.userId, member.id));
+      .where(eq(estateMembers.userId, member.id));
 
     await expectMutationsRefused(member.id, [
       ...documentMutations(estate),
@@ -312,7 +312,7 @@ describe("a session still open after the membership ended", () => {
       { name: "envelope", args: { id: draft.id }, select: ["title"] },
       { name: "people", args: {}, select: ["people.name"] },
       { name: "person", args: { id: String(member.id) }, select: ["name"] },
-      { name: "teamMembers", args: { teamId: team.id }, select: ["count"] },
+      { name: "estateMembers", args: { estateId: team.id }, select: ["count"] },
       { name: "adminUsers", args: {}, select: ["count"] },
     ]) {
       const result = await callFateAs(member.id, { kind: "query", name, args, select });

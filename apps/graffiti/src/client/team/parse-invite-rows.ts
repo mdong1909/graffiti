@@ -1,4 +1,4 @@
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { zEmail } from "@graffiti/shared/utils/zod.ts";
 import { z } from "zod";
 
@@ -6,7 +6,7 @@ const ZInviteRowsSchema = z.array(
   z
     .object({
       email: zEmail(),
-      role: z.nativeEnum(TeamMemberRole),
+      role: z.nativeEnum(EstateMemberRole),
       admin: z.enum(["", "NO", "YES"]),
     })
     .transform(({ email, role, admin }) => ({

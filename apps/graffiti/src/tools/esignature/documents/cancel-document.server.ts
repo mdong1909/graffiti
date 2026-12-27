@@ -16,7 +16,7 @@ import { lockEnvelope } from "./lock-envelope.server";
 export type CancelDocumentOptions = {
   id: EnvelopeIdOptions;
   userId: number;
-  teamId: number;
+  estateId: number;
   reason?: string;
   requestMetadata: ApiRequestMetadata;
 };
@@ -24,14 +24,14 @@ export type CancelDocumentOptions = {
 export const cancelDocument = async ({
   id,
   userId,
-  teamId,
+  estateId,
   reason,
   requestMetadata,
 }: CancelDocumentOptions) => {
   const { envelopeWhere } = await getEnvelopeWhere({
     id,
     userId,
-    teamId,
+    estateId,
     permission: "esignature.send",
   });
 
@@ -76,7 +76,7 @@ export const cancelDocument = async ({
 
     await recordEvent(tx, {
       kind: "esignature.cancelled",
-      teamId: updated.teamId,
+      estateId: updated.estateId,
       actor: {
         userId,
       },

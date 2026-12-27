@@ -89,9 +89,9 @@ export const findFileRecords = async (ctx: FateContext, ids?: ReadonlyArray<stri
     return [];
   }
 
-  const { teamId } = membership;
+  const { estateId } = membership;
   const files = await findFiles({
-    teamId,
+    estateId,
     viewer: {
       id: ctx.viewer.id,
       canManage: hasPermission(membership, "files.manage"),
@@ -102,7 +102,7 @@ export const findFileRecords = async (ctx: FateContext, ids?: ReadonlyArray<stri
     now: new Date(),
   });
   const activity = await findActivity({
-    teamId,
+    estateId,
     thingType: filesEvents.thingType,
     thingIds: files.map(({ id }) => id),
   });
@@ -151,7 +151,7 @@ export const findLinkedFileRecords = async (
   }
 
   const files = await findBriefFiles({
-    teamId: membership.teamId,
+    estateId: membership.estateId,
     viewer: {
       id: ctx.viewer.id,
       canManage: hasPermission(membership, "files.manage"),
@@ -176,7 +176,7 @@ export const fileType = fateType<FileDetailsRecord>({
 export const findCategoryRecords = async (ctx: FateContext, ids: ReadonlyArray<string>) => {
   const membership = await ctx.getMembership();
 
-  return membership ? await findCategories(membership.teamId, ids) : [];
+  return membership ? await findCategories(membership.estateId, ids) : [];
 };
 
 export const categoryType = fateType<CategoryDetails>({
@@ -190,20 +190,20 @@ export const filesPageType = fateType<FilesPageRecord>({
   byIds: async ({ ctx, ids, plan }) => {
     const membership = await ctx.getMembership();
 
-    if (!membership || !ids.includes(String(membership.teamId))) {
+    if (!membership || !ids.includes(String(membership.estateId))) {
       return [];
     }
 
-    const { teamId } = membership;
+    const { estateId } = membership;
     const [files, categories, vendorChoices] = await Promise.all([
       plan.root.relations.has("files") ? findFileRecords(ctx) : [],
-      findCategories(teamId),
-      findVendorChoices(teamId),
+      findCategories(estateId),
+      findVendorChoices(estateId),
     ]);
 
     return [
       {
-        id: String(teamId),
+        id: String(estateId),
         files,
         categories,
         vendorNames: vendorChoices.map(({ name }) => name),
@@ -215,7 +215,7 @@ export const filesPageType = fateType<FilesPageRecord>({
     id: async (ctx) => {
       const membership = await ctx.getMembership();
 
-      return membership ? String(membership.teamId) : null;
+      return membership ? String(membership.estateId) : null;
     },
   },
 });

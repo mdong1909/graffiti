@@ -16,7 +16,7 @@ export const loader = defineHandler(async (c) => {
   const [person] = await findPeople({
     viewerId: user.id,
     membership: {
-      teamId: team.id,
+      estateId: team.id,
       ...team.access,
     },
     ids: [c.req.param("id") ?? ""],

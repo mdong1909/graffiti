@@ -21,7 +21,7 @@ import { findLinkedVendorIds } from "./find-vendor-links.server";
 import { formatVendorPath } from "./paths";
 
 type FindVendorsOptions = {
-  teamId: number;
+  estateId: number;
   /** Who is asking. History they may not see in its own tool is left out. */
   viewer: {
     id: number;
@@ -35,10 +35,10 @@ type VendorDetails = Omit<Vendor, "history" | "bidUen" | "canDelete">;
 
 /** A team's vendors from A to Z, archived ones too, without what they were part of. */
 export const findVendorDetails = async (
-  teamId: number,
+  estateId: number,
   ids?: ReadonlyArray<string>,
 ): Promise<Array<VendorDetails>> => {
-  const isAsked = and(eq(vendors.teamId, teamId), ids && inArray(vendors.id, [...ids]));
+  const isAsked = and(eq(vendors.estateId, estateId), ids && inArray(vendors.id, [...ids]));
 
   const [rows, aliases, contacts, inCategories, timeZone] = await Promise.all([
     db.select().from(vendors).where(isAsked),
@@ -70,7 +70,7 @@ export const findVendorDetails = async (
       .innerJoin(vendors, eq(vendors.id, vendorCategories.vendorId))
       .where(isAsked)
       .orderBy(asc(categories.name)),
-    getEstateTimeZone(teamId),
+    getEstateTimeZone(estateId),
   ]);
 
   const aliasesOf = groupBy(aliases, ({ vendorId }) => vendorId);
@@ -95,22 +95,22 @@ export const findVendorDetails = async (
 
 /** A team's vendors from A to Z, archived ones too, with what each was part of. */
 export const findVendors = async ({
-  teamId,
+  estateId,
   viewer,
   ids,
 }: FindVendorsOptions): Promise<Array<Vendor>> => {
   const [details, timeZone] = await Promise.all([
-    findVendorDetails(teamId, ids),
-    getEstateTimeZone(teamId),
+    findVendorDetails(estateId, ids),
+    getEstateTimeZone(estateId),
   ]);
 
   const [history, linkedIds, bidUens] = await Promise.all([
-    findVendorHistory({ teamId, viewer, timeZone }),
+    findVendorHistory({ estateId, viewer, timeZone }),
     findLinkedVendorIds(
       db,
       details.map(({ id }) => id),
     ),
-    hasPermission(viewer.access, "tenders.view") ? findBidUens(teamId) : new Map<string, never>(),
+    hasPermission(viewer.access, "tenders.view") ? findBidUens(estateId) : new Map<string, never>(),
   ]);
 
   return details.map((vendor) => ({
@@ -122,7 +122,7 @@ export const findVendors = async ({
 };
 
 /** Every event about a vendor opens its page. One that was merged or deleted has none. */
-export const findVendorThings = async (teamId: number, ids: ReadonlyArray<string>) => {
+export const findVendorThings = async (estateId: number, ids: ReadonlyArray<string>) => {
   if (ids.length === 0) {
     return new Map<string, Thing>();
   }
@@ -133,7 +133,7 @@ export const findVendorThings = async (teamId: number, ids: ReadonlyArray<string
       archivedAt: vendors.archivedAt,
     })
     .from(vendors)
-    .where(and(eq(vendors.teamId, teamId), inArray(vendors.id, [...ids])));
+    .where(and(eq(vendors.estateId, estateId), inArray(vendors.id, [...ids])));
 
   return new Map(
     rows.map(({ id, archivedAt }): [string, Thing] => [

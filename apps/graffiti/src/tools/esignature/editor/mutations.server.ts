@@ -59,15 +59,15 @@ export type EnvelopeRecipientsSave = Entity<
 const ZTeamIdSchema = z.number().int();
 
 export const ZSetEnvelopeRecipientsInputSchema = ZSetEnvelopeRecipientsRequestSchema.extend({
-  teamId: ZTeamIdSchema,
+  estateId: ZTeamIdSchema,
 });
 
 export const ZSetEnvelopeFieldsInputSchema = ZSetEnvelopeFieldsRequestSchema.extend({
-  teamId: ZTeamIdSchema,
+  estateId: ZTeamIdSchema,
 });
 
 export const ZRenameEnvelopeItemInputSchema = ZRenameEnvelopeItemRequestSchema.extend({
-  teamId: ZTeamIdSchema,
+  estateId: ZTeamIdSchema,
 });
 
 export const envelopeEditorMutations = {
@@ -75,11 +75,11 @@ export const envelopeEditorMutations = {
     type: "EnvelopeRecipientsSave",
     input: ZSetEnvelopeRecipientsInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
-      const { teamId, envelopeId, recipients } = input;
+      const { estateId, envelopeId, recipients } = input;
 
       const { recipients: saved } = await setDocumentRecipients({
         userId: viewer.id,
-        teamId,
+        estateId,
         id: {
           type: "envelopeId",
           id: envelopeId,
@@ -116,11 +116,11 @@ export const envelopeEditorMutations = {
     type: "Envelope",
     input: ZSetEnvelopeFieldsInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
-      const { teamId, envelopeId, fields } = input;
+      const { estateId, envelopeId, fields } = input;
 
       const result = await setFieldsForDocument({
         userId: viewer.id,
-        teamId,
+        estateId,
         id: {
           type: "envelopeId",
           id: envelopeId,
@@ -140,7 +140,7 @@ export const envelopeEditorMutations = {
         ctx,
         envelopeFieldsDataView,
         {
-          id: envelopeRecordId(teamId, envelopeId),
+          id: envelopeRecordId(estateId, envelopeId),
           fields: result.fields.map(toFieldRecord),
         },
         selection,
@@ -152,7 +152,7 @@ export const envelopeEditorMutations = {
     type: "Envelope",
     input: ZRenameEnvelopeItemInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
-      const { teamId, envelopeId, envelopeItemId, title } = input;
+      const { estateId, envelopeId, envelopeItemId, title } = input;
 
       const { envelopeWhere } = await getEnvelopeWhere({
         id: {
@@ -160,7 +160,7 @@ export const envelopeEditorMutations = {
           id: envelopeId,
         },
         userId: viewer.id,
-        teamId,
+        estateId,
         permission: "esignature.send",
       });
 
@@ -187,7 +187,12 @@ export const envelopeEditorMutations = {
         apiRequestMetadata: ctx.metadata,
       });
 
-      return await answerWithEnvelope(ctx, viewer, envelopeRecordId(teamId, envelopeId), selection);
+      return await answerWithEnvelope(
+        ctx,
+        viewer,
+        envelopeRecordId(estateId, envelopeId),
+        selection,
+      );
     },
   }),
 };

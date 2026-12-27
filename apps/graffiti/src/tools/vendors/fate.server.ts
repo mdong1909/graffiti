@@ -52,7 +52,7 @@ export const findVendorRecords = async (ctx: FateContext, ids?: ReadonlyArray<st
   }
 
   return await findVendors({
-    teamId: membership.teamId,
+    estateId: membership.estateId,
     viewer: {
       id: ctx.viewer.id,
       access: membership,
@@ -72,11 +72,11 @@ export const findVendorsPageRecord = async (
 
   const [vendors, categories] = await Promise.all([
     findVendorRecords(ctx),
-    findCategories(membership.teamId),
+    findCategories(membership.estateId),
   ]);
 
   return {
-    id: String(membership.teamId),
+    id: String(membership.estateId),
     vendors,
     categories: categories.map(({ id, name }) => ({ id, name })),
   };
@@ -100,7 +100,7 @@ export const vendorsPageType = fateType<VendorsPageRecord>({
     id: async (ctx) => {
       const membership = await ctx.getMembership();
 
-      return membership ? String(membership.teamId) : null;
+      return membership ? String(membership.estateId) : null;
     },
   },
 });

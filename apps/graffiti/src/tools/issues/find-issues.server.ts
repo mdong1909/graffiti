@@ -13,9 +13,9 @@ import {
   issueReads,
   issues,
   issueVendors,
-  teamGlobalSettings,
-  teamMembers,
-  teams,
+  estateGlobalSettings,
+  estateMembers,
+  estates,
   users,
   vendors,
 } from "../../../db/schema/index";
@@ -26,7 +26,7 @@ import { findLinkedEvents } from "./linked-events.server";
 import { getQuietDays, isOverdue } from "./quiet";
 
 type FindIssuesOptions = {
-  teamId: number;
+  estateId: number;
   /** Who is asking, for what they have read. */
   viewerId: number;
   /** Every one the team has, when left out. */
@@ -35,7 +35,7 @@ type FindIssuesOptions = {
 };
 
 /** A team's issues, the last updated first, with their days in the estate's time zone. */
-export const findIssues = async ({ teamId, viewerId, ids, now }: FindIssuesOptions) => {
+export const findIssues = async ({ estateId, viewerId, ids, now }: FindIssuesOptions) => {
   const rows = await db
     .select({
       issue: issues,
@@ -44,20 +44,20 @@ export const findIssues = async ({ teamId, viewerId, ids, now }: FindIssuesOptio
       createdByName: creators.name,
       createdByEmail: creators.email,
       readAt: issueReads.readAt,
-      memberSince: teamMembers.createdAt,
-      estateTimeZone: teamGlobalSettings.documentTimezone,
+      memberSince: estateMembers.createdAt,
+      estateTimeZone: estateGlobalSettings.documentTimezone,
     })
     .from(issues)
-    .innerJoin(teams, eq(teams.id, issues.teamId))
-    .innerJoin(teamGlobalSettings, eq(teamGlobalSettings.id, teams.teamGlobalSettingsId))
+    .innerJoin(estates, eq(estates.id, issues.estateId))
+    .innerJoin(estateGlobalSettings, eq(estateGlobalSettings.id, estates.estateGlobalSettingsId))
     .innerJoin(owners, eq(owners.id, issues.ownerId))
     .leftJoin(creators, eq(creators.id, issues.createdById))
     .leftJoin(issueReads, and(eq(issueReads.issueId, issues.id), eq(issueReads.userId, viewerId)))
     .leftJoin(
-      teamMembers,
-      and(eq(teamMembers.teamId, issues.teamId), eq(teamMembers.userId, viewerId)),
+      estateMembers,
+      and(eq(estateMembers.estateId, issues.estateId), eq(estateMembers.userId, viewerId)),
     )
-    .where(and(eq(issues.teamId, teamId), ids && inArray(issues.id, [...ids])))
+    .where(and(eq(issues.estateId, estateId), ids && inArray(issues.id, [...ids])))
     .orderBy(desc(issues.lastUpdateAt), desc(issues.number));
 
   const issueIds = rows.map(({ issue }) => issue.id);
@@ -65,7 +65,7 @@ export const findIssues = async ({ teamId, viewerId, ids, now }: FindIssuesOptio
     findCategoriesOf(issueIds),
     findVendorsOf(issueIds),
     findFollowersOf(issueIds),
-    findNewsOf(teamId, issueIds),
+    findNewsOf(estateId, issueIds),
   ]);
 
   return rows.map(({ issue, readAt, memberSince, estateTimeZone, ...people }) => {
@@ -106,7 +106,7 @@ export const findIssues = async ({ teamId, viewerId, ids, now }: FindIssuesOptio
 export type IssueDetails = Awaited<ReturnType<typeof findIssues>>[number];
 
 type FindTeamIssuesOptions = {
-  teamId: number;
+  estateId: number;
   /** Who is asking, for what they have read. */
   viewerId: number;
   ids: ReadonlyArray<string>;
@@ -116,24 +116,24 @@ type FindTeamIssuesOptions = {
  * Which of `ids` are the team's, in one query, with what reading their activity needs. Their links are found by the
  * issue's id alone, so nothing of an issue may be read before it's found here or by `findIssues`.
  */
-export const findTeamIssues = async ({ teamId, viewerId, ids }: FindTeamIssuesOptions) => {
+export const findTeamIssues = async ({ estateId, viewerId, ids }: FindTeamIssuesOptions) => {
   const rows = await db
     .select({
       id: issues.id,
       lastUpdateAt: issues.lastUpdateAt,
       readAt: issueReads.readAt,
-      memberSince: teamMembers.createdAt,
-      timeZone: teamGlobalSettings.documentTimezone,
+      memberSince: estateMembers.createdAt,
+      timeZone: estateGlobalSettings.documentTimezone,
     })
     .from(issues)
-    .innerJoin(teams, eq(teams.id, issues.teamId))
-    .innerJoin(teamGlobalSettings, eq(teamGlobalSettings.id, teams.teamGlobalSettingsId))
+    .innerJoin(estates, eq(estates.id, issues.estateId))
+    .innerJoin(estateGlobalSettings, eq(estateGlobalSettings.id, estates.estateGlobalSettingsId))
     .leftJoin(issueReads, and(eq(issueReads.issueId, issues.id), eq(issueReads.userId, viewerId)))
     .leftJoin(
-      teamMembers,
-      and(eq(teamMembers.teamId, issues.teamId), eq(teamMembers.userId, viewerId)),
+      estateMembers,
+      and(eq(estateMembers.estateId, issues.estateId), eq(estateMembers.userId, viewerId)),
     )
-    .where(and(eq(issues.teamId, teamId), inArray(issues.id, [...ids])));
+    .where(and(eq(issues.estateId, estateId), inArray(issues.id, [...ids])));
 
   return rows.map(({ id, timeZone, ...seen }) => ({
     id,
@@ -199,11 +199,11 @@ const findFollowersOf = async (issueIds: ReadonlyArray<string>) => {
     .innerJoin(issues, eq(issues.id, issueFollowers.issueId))
     // Someone who left hears nothing more.
     .innerJoin(
-      teamMembers,
+      estateMembers,
       and(
-        eq(teamMembers.userId, users.id),
-        eq(teamMembers.teamId, issues.teamId),
-        isNull(teamMembers.endedAt),
+        eq(estateMembers.userId, users.id),
+        eq(estateMembers.estateId, issues.estateId),
+        isNull(estateMembers.endedAt),
       ),
     )
     .where(inArray(issueFollowers.issueId, [...issueIds]))
@@ -219,7 +219,7 @@ const findFollowersOf = async (issueIds: ReadonlyArray<string>) => {
 };
 
 /** The last thing said or done about each issue that counts as an update. */
-const findNewsOf = async (teamId: number, issueIds: ReadonlyArray<string>) => {
+const findNewsOf = async (estateId: number, issueIds: ReadonlyArray<string>) => {
   const lastComments = db
     .selectDistinctOn([issueComments.issueId], {
       id: issueComments.id,
@@ -259,13 +259,13 @@ const findNewsOf = async (teamId: number, issueIds: ReadonlyArray<string>) => {
       .from(events)
       .where(
         and(
-          eq(events.teamId, teamId),
+          eq(events.estateId, estateId),
           inArray(events.thingId, [...issueIds]),
           inArray(events.kind, [...PROGRESS_KINDS]),
         ),
       )
       .orderBy(events.thingId, desc(events.createdAt), desc(events.id)),
-    findLinkedEvents(db, teamId, issueIds),
+    findLinkedEvents(db, estateId, issueIds),
   ]);
   const news = new Map<string, { at: Date; text: string }>();
 

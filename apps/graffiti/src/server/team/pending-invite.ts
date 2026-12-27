@@ -1,10 +1,10 @@
 import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import { generateDatabaseId } from "@graffiti/shared/id.ts";
-import { TeamMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
 import { and, eq, gt, sql } from "drizzle-orm";
 
 import type { Tx } from "../../../db/client";
-import { envelopes, teamMemberInvites, teamMembers } from "../../../db/schema/index";
+import { envelopes, estateMemberInvites, estateMembers } from "../../../db/schema/index";
 import { linkRecipientsToAccounts } from "../../tools/esignature/signing/link-recipients.server";
 import { tellOfJoining } from "./tell-admins";
 
@@ -17,15 +17,15 @@ export const getInviteExpiry = (now = new Date()) => new Date(now.getTime() + IN
  */
 export const isPendingInvite = (now = new Date()) =>
   and(
-    eq(teamMemberInvites.status, TeamMemberInviteStatus.PENDING),
-    gt(teamMemberInvites.expiresAt, now),
+    eq(estateMemberInvites.status, EstateMemberInviteStatus.PENDING),
+    gt(estateMemberInvites.expiresAt, now),
   );
 
 export const isInviteForEmail = (email: string) =>
-  eq(sql`lower(${teamMemberInvites.email})`, email.toLowerCase());
+  eq(sql`lower(${estateMemberInvites.email})`, email.toLowerCase());
 
 type TakeUpInviteOptions = {
-  invite: Pick<typeof teamMemberInvites.$inferSelect, "email" | "teamId" | "role" | "isAdmin">;
+  invite: Pick<typeof estateMemberInvites.$inferSelect, "email" | "estateId" | "role" | "isAdmin">;
   userId: number;
 };
 
@@ -36,10 +36,10 @@ type TakeUpInviteOptions = {
 export const takeUpInvite = async (tx: Tx, { invite, userId }: TakeUpInviteOptions) => {
   const [existingMember] = await tx
     .select({
-      endedAt: teamMembers.endedAt,
+      endedAt: estateMembers.endedAt,
     })
-    .from(teamMembers)
-    .where(and(eq(teamMembers.userId, userId), eq(teamMembers.teamId, invite.teamId)));
+    .from(estateMembers)
+    .where(and(eq(estateMembers.userId, userId), eq(estateMembers.estateId, invite.estateId)));
 
   if (existingMember?.endedAt) {
     throw new AppError("ACCOUNT_DISABLED", {
@@ -49,33 +49,33 @@ export const takeUpInvite = async (tx: Tx, { invite, userId }: TakeUpInviteOptio
   }
 
   if (!existingMember) {
-    await tx.insert(teamMembers).values({
+    await tx.insert(estateMembers).values({
       id: generateDatabaseId("member"),
       userId,
-      teamId: invite.teamId,
+      estateId: invite.estateId,
       role: invite.role,
       isAdmin: invite.isAdmin,
     });
     await tellOfJoining(tx, {
-      teamId: invite.teamId,
+      estateId: invite.estateId,
       userId,
     });
   }
 
   await tx
-    .update(teamMemberInvites)
+    .update(estateMemberInvites)
     .set({
-      status: TeamMemberInviteStatus.ACCEPTED,
+      status: EstateMemberInviteStatus.ACCEPTED,
     })
     .where(
       and(
-        eq(teamMemberInvites.teamId, invite.teamId),
-        eq(teamMemberInvites.status, TeamMemberInviteStatus.PENDING),
+        eq(estateMemberInvites.estateId, invite.estateId),
+        eq(estateMemberInvites.status, EstateMemberInviteStatus.PENDING),
         isInviteForEmail(invite.email),
       ),
     );
 
-  await linkRecipientsToAccounts(tx, eq(envelopes.teamId, invite.teamId));
+  await linkRecipientsToAccounts(tx, eq(envelopes.estateId, invite.estateId));
 
   return {
     hasJoined: !existingMember,

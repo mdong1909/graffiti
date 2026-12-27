@@ -18,7 +18,7 @@ type TEnvelopeEditorSurface = {
   userId: number;
   userEmail: string;
   userName: string;
-  teamId: number;
+  estateId: number;
 };
 ```
 

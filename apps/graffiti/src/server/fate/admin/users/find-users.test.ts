@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { db } from "../../../../../db/client";
-import { teamMembers, users } from "../../../../../db/schema/index";
+import { estateMembers, users } from "../../../../../db/schema/index";
 import { seedNonAdmin, seedTeamMember } from "../../../../../db/seed/teams";
 import { seedUser } from "../../../../../db/seed/users";
 import { createTestDb } from "../../../../../db/testing/test-db";
@@ -40,15 +40,15 @@ describe("adminUsers", () => {
 
   it("lists members by name, then those who have left", async () => {
     const { user: admin, team } = await seedUser({ name: "Order C" });
-    const past = await seedTeamMember({ teamId: team.id, name: "Order A" });
+    const past = await seedTeamMember({ estateId: team.id, name: "Order A" });
 
-    await seedTeamMember({ teamId: team.id, name: "order b" });
+    await seedTeamMember({ estateId: team.id, name: "order b" });
     await db
-      .update(teamMembers)
+      .update(estateMembers)
       .set({
         endedAt: new Date("2026-03-02T04:00:00Z"),
       })
-      .where(eq(teamMembers.userId, past.id));
+      .where(eq(estateMembers.userId, past.id));
 
     const result = await callFateAs(admin.id, {
       kind: "query",
@@ -76,7 +76,7 @@ describe("adminUsers", () => {
   it("gives the last page that has anyone when asked for one past it", async () => {
     const { user: admin, team } = await seedUser({ name: "Paged A" });
 
-    await seedTeamMember({ teamId: team.id, name: "Paged B" });
+    await seedTeamMember({ estateId: team.id, name: "Paged B" });
 
     const findPage = async (query: string) =>
       await callFateAs(admin.id, {

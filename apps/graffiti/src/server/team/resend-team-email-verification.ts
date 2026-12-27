@@ -3,13 +3,13 @@ import { createTokenVerification } from "@graffiti/shared/utils/token-verificati
 import { eq } from "drizzle-orm";
 
 import { db } from "../../../db/client";
-import { teamEmailVerifications } from "../../../db/schema/index";
+import { estateEmailVerifications } from "../../../db/schema/index";
 import { sendTeamEmailVerificationEmail } from "./create-team-email-verification";
 import { buildTeamAccessCondition } from "./team-access";
 
 export type ResendTeamMemberInvitationOptions = {
   userId: number;
-  teamId: number;
+  estateId: number;
 };
 
 /**
@@ -17,12 +17,12 @@ export type ResendTeamMemberInvitationOptions = {
  */
 export const resendTeamEmailVerification = async ({
   userId,
-  teamId,
+  estateId,
 }: ResendTeamMemberInvitationOptions): Promise<void> => {
-  const team = await db.query.teams.findFirst({
+  const team = await db.query.estates.findFirst({
     where: (team) =>
       buildTeamAccessCondition(team, {
-        teamId,
+        estateId,
         userId,
         permission: "estate.manage",
       }),
@@ -48,12 +48,12 @@ export const resendTeamEmailVerification = async ({
   const { token, expiresAt } = createTokenVerification({ hours: 1 });
 
   await db
-    .update(teamEmailVerifications)
+    .update(estateEmailVerifications)
     .set({
       token,
       expiresAt,
     })
-    .where(eq(teamEmailVerifications.teamId, teamId));
+    .where(eq(estateEmailVerifications.estateId, estateId));
 
   // Send email outside any transaction to avoid holding a connection
   // open during network I/O.

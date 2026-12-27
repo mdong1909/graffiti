@@ -77,10 +77,10 @@ export const readNotifications = async (reader: FeedReader, ids: ReadonlyArray<n
     .where(and(isTold(reader), inArray(notifications.id, [...ids]), isNull(notifications.readAt)));
 };
 
-const isTold = ({ teamId, userId }: FeedReader) =>
+const isTold = ({ estateId, userId }: FeedReader) =>
   and(
     eq(notifications.userId, userId),
-    eq(notifications.teamId, teamId),
+    eq(notifications.estateId, estateId),
     lte(notifications.at, DATABASE_NOW),
   );
 
@@ -157,13 +157,13 @@ const findLinks = async (
   reader: FeedReader,
   readable: Readable,
 ): Promise<Record<NotificationSource, ReadonlyMap<string, { href: string }>>> => {
-  const { teamId } = reader;
+  const { estateId } = reader;
   const idsOf = (source: string) => [
     ...new Set(readable.flatMap((each) => (each.source === source ? each.thingId : []))),
   ];
   const postIds = idsOf("feed");
   const [things, posts] = await Promise.all([
-    findThings(teamId, idsOf),
+    findThings(estateId, idsOf),
     postIds.length > 0 ? findReadablePosts(reader, postIds) : [],
   ]);
 

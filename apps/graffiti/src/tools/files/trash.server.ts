@@ -22,10 +22,10 @@ import { getTrashCutoff } from "./trash";
  * and so does a bid.
  */
 export const trashFile = async (userId: number, id: string) => {
-  const { teamId, isTheirs } = await findTrashScope(userId);
+  const { estateId, isTheirs } = await findTrashScope(userId);
 
   const file = await db.query.files.findFirst({
-    where: and(eq(files.id, id), eq(files.teamId, teamId), isNull(files.deletedAt)),
+    where: and(eq(files.id, id), eq(files.estateId, estateId), isNull(files.deletedAt)),
     columns: {
       id: true,
       bidId: true,
@@ -52,7 +52,7 @@ export const trashFile = async (userId: number, id: string) => {
     // It locks the envelope, which comes before the file. What it did is undone if the file has to stay.
     const documentDataId = draftId && (await deleteDraftOfFile(tx, draftId));
 
-    const [locked] = await lockFiles(tx, teamId, [id]);
+    const [locked] = await lockFiles(tx, estateId, [id]);
 
     if (locked && (locked.signedAt !== null || (await isFileInRequest(tx, id)))) {
       throw new AppError(AppErrorCode.INVALID_REQUEST, {
@@ -68,7 +68,7 @@ export const trashFile = async (userId: number, id: string) => {
         deletedAt: new Date(),
         deletedById: userId,
       })
-      .where(and(eq(files.id, id), eq(files.teamId, teamId), isNull(files.deletedAt), isTheirs))
+      .where(and(eq(files.id, id), eq(files.estateId, estateId), isNull(files.deletedAt), isTheirs))
       .returning({
         name: files.name,
       });
@@ -81,7 +81,7 @@ export const trashFile = async (userId: number, id: string) => {
 
     await recordEvent(tx, {
       kind: "files.trashed",
-      teamId,
+      estateId,
       actor: {
         userId,
       },
@@ -105,7 +105,7 @@ export const trashFile = async (userId: number, id: string) => {
  * whose time is over: `emptyTrash` may have removed some of its PDFs already.
  */
 export const restoreFile = async (userId: number, id: string) => {
-  const { teamId, isTheirs } = await findTrashScope(userId);
+  const { estateId, isTheirs } = await findTrashScope(userId);
 
   await db.transaction(async (tx) => {
     const [restored] = await tx
@@ -117,7 +117,7 @@ export const restoreFile = async (userId: number, id: string) => {
       .where(
         and(
           eq(files.id, id),
-          eq(files.teamId, teamId),
+          eq(files.estateId, estateId),
           gt(files.deletedAt, getTrashCutoff(new Date())),
           isTheirs,
         ),
@@ -132,7 +132,7 @@ export const restoreFile = async (userId: number, id: string) => {
 
     await recordEvent(tx, {
       kind: "files.restored",
-      teamId,
+      estateId,
       actor: {
         userId,
       },
@@ -146,11 +146,11 @@ export const restoreFile = async (userId: number, id: string) => {
 
 /** Which files someone may delete and put back: every one of the estate's, or the ones they uploaded. */
 const findTrashScope = async (userId: number) => {
-  const teamId = await requireFilesTeam(userId, "files.upload");
+  const estateId = await requireFilesTeam(userId, "files.upload");
   const canManage = await hasActivePermission(userId, "files.manage");
 
   return {
-    teamId,
+    estateId,
     isTheirs: canManage ? undefined : eq(files.uploadedById, userId),
   };
 };

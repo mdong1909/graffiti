@@ -38,7 +38,7 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
 
   const recipient = envelope.recipients.find((recipient) => recipient.email === user.email);
 
-  const isEstateDocument = envelope.teamId === team.id;
+  const isEstateDocument = envelope.estateId === team.id;
   const canManage =
     hasPermission(team.access, "esignature.send") &&
     (envelope.userId === user.id || isEstateDocument);

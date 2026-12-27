@@ -179,7 +179,7 @@ export const completeDocumentWithToken = async ({
 
     const { userId, confirmedWith, confirmedAtSignIn } = await confirmSigner(tx, {
       recipient: lockedRecipient,
-      teamId: envelope.teamId,
+      estateId: envelope.estateId,
       isCodeRequired: extractDocumentAuthMethods({
         documentAuth: lockedEnvelope.authOptions,
         recipientAuth: lockedRecipient.authOptions,
@@ -340,7 +340,7 @@ export const completeDocumentWithToken = async ({
 
     await recordEvent(tx, {
       kind: "esignature.signed",
-      teamId: envelope.teamId,
+      estateId: envelope.estateId,
       actor: {
         userId,
         name: recipientName,

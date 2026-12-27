@@ -1,10 +1,10 @@
 import { setStorageProvider } from "@graffiti/server/upload/providers/index.ts";
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { db } from "../../../db/client";
-import { avatarImages, teams, users } from "../../../db/schema/index";
+import { avatarImages, estates, users } from "../../../db/schema/index";
 import { seedTeamMember } from "../../../db/seed/teams";
 import { seedUser } from "../../../db/seed/users";
 import { createTestDb } from "../../../db/testing/test-db";
@@ -54,13 +54,13 @@ const postAvatar = async (
   return { status: response.status, body: await response.text() };
 };
 
-const pictureFor = (teamId?: number) => {
+const pictureFor = (estateId?: number) => {
   const body = new FormData();
 
   body.append("file", new File(["picture"], "avatar.png", { type: "image/png" }));
 
-  if (teamId) {
-    body.append("teamId", String(teamId));
+  if (estateId) {
+    body.append("estateId", String(estateId));
   }
 
   return { body };
@@ -94,7 +94,7 @@ describe("the avatar route", () => {
 
   it("refuses a team's avatar to anyone who doesn't manage it", async () => {
     const { team } = await seedUser();
-    const member = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+    const member = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.COUNCIL });
     const { user: outsider } = await seedUser();
 
     for (const { id } of [member, outsider]) {
@@ -105,8 +105,8 @@ describe("the avatar route", () => {
     }
 
     expect(
-      await db.query.teams.findFirst({
-        where: eq(teams.id, team.id),
+      await db.query.estates.findFirst({
+        where: eq(estates.id, team.id),
       }),
     ).toMatchObject({ avatarImageId: null });
   });

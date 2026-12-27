@@ -1,1 +1,0 @@
-ALTER TABLE "TeamGlobalSettings" ADD COLUMN "mcstNumber" text;

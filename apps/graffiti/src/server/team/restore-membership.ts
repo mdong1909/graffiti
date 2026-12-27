@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 
 import { db } from "../../../db/client";
-import { teamMembers, users } from "../../../db/schema/index";
+import { estateMembers, users } from "../../../db/schema/index";
 
 /**
  * Switches a person's account back on and gives them the membership and role they had.
@@ -9,11 +9,11 @@ import { teamMembers, users } from "../../../db/schema/index";
 export const restoreMembership = async ({ userId }: { userId: number }) => {
   await db.transaction(async (tx) => {
     await tx
-      .update(teamMembers)
+      .update(estateMembers)
       .set({
         endedAt: null,
       })
-      .where(eq(teamMembers.userId, userId));
+      .where(eq(estateMembers.userId, userId));
 
     await tx
       .update(users)

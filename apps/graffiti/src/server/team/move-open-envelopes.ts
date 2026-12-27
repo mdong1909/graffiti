@@ -6,11 +6,17 @@ import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audi
 import { and, asc, eq, inArray, notInArray, sql } from "drizzle-orm";
 
 import type { Tx } from "../../../db/client";
-import { documentAuditLogs, envelopes, teamMembers, teams, users } from "../../../db/schema/index";
+import {
+  documentAuditLogs,
+  envelopes,
+  estateMembers,
+  estates,
+  users,
+} from "../../../db/schema/index";
 import { isActiveMember } from "./active-member";
 
 type MoveOpenEnvelopesOptions = {
-  teamId: number;
+  estateId: number;
   /** The people who are leaving. */
   userIds: Array<number>;
   requestMetadata: ApiRequestMetadata;
@@ -23,9 +29,9 @@ type MoveOpenEnvelopesOptions = {
  */
 export const moveOpenEnvelopes = async (
   tx: Tx,
-  { teamId, userIds, requestMetadata }: MoveOpenEnvelopesOptions,
+  { estateId, userIds, requestMetadata }: MoveOpenEnvelopesOptions,
 ) => {
-  const newSender = await findNewSender(tx, { teamId, leavingUserIds: userIds });
+  const newSender = await findNewSender(tx, { estateId, leavingUserIds: userIds });
 
   const openEnvelopes = await tx
     .select({
@@ -39,7 +45,7 @@ export const moveOpenEnvelopes = async (
     .where(
       and(
         inArray(envelopes.userId, userIds),
-        eq(envelopes.teamId, teamId),
+        eq(envelopes.estateId, estateId),
         inArray(envelopes.status, [DocumentStatus.DRAFT, DocumentStatus.PENDING]),
       ),
     )
@@ -85,7 +91,7 @@ export const moveOpenEnvelopes = async (
  */
 const findNewSender = async (
   tx: Tx,
-  { teamId, leavingUserIds }: { teamId: number; leavingUserIds: Array<number> },
+  { estateId, leavingUserIds }: { estateId: number; leavingUserIds: Array<number> },
 ) => {
   const [newSender] = await tx
     .select({
@@ -93,22 +99,22 @@ const findNewSender = async (
       name: users.name,
       email: users.email,
     })
-    .from(teamMembers)
-    .innerJoin(users, eq(users.id, teamMembers.userId))
-    .innerJoin(teams, eq(teams.id, teamMembers.teamId))
+    .from(estateMembers)
+    .innerJoin(users, eq(users.id, estateMembers.userId))
+    .innerJoin(estates, eq(estates.id, estateMembers.estateId))
     .where(
       and(
-        eq(teamMembers.teamId, teamId),
-        eq(teamMembers.isAdmin, true),
-        isActiveMember(teamMembers),
+        eq(estateMembers.estateId, estateId),
+        eq(estateMembers.isAdmin, true),
+        isActiveMember(estateMembers),
         sql`${users.banned} IS NOT TRUE`,
-        notInArray(teamMembers.userId, leavingUserIds),
+        notInArray(estateMembers.userId, leavingUserIds),
       ),
     )
     .orderBy(
-      sql`(${teams.ownerUserId} = ${users.id}) DESC`,
-      asc(teamMembers.createdAt),
-      asc(teamMembers.userId),
+      sql`(${estates.ownerUserId} = ${users.id}) DESC`,
+      asc(estateMembers.createdAt),
+      asc(estateMembers.userId),
     )
     .limit(1);
 

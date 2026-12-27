@@ -1,5 +1,5 @@
 import { formatMemberAccess } from "@graffiti/shared/constants/teams-translations.ts";
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
 import { ToolHomePage } from "@graffiti/shell/layouts/ToolHomePage.tsx";
 import { PeopleDirectory } from "@graffiti/ui/people/PeopleDirectory";
@@ -15,7 +15,7 @@ export const PeoplePage = ({ people }: { people: ReadonlyArray<PersonRow> }) => 
   const { user } = useSession();
   const team = useCurrentTeam();
 
-  const listRole = (role: TeamMemberRole) =>
+  const listRole = (role: EstateMemberRole) =>
     people
       .filter((person) => person.role === role)
       .map(({ id, name, avatarImageId, isAdmin, lastEvent }) => ({
@@ -37,8 +37,8 @@ export const PeoplePage = ({ people }: { people: ReadonlyArray<PersonRow> }) => 
           src: formatAvatarUrl(team.avatarImageId),
         }}
         groups={[
-          { title: "Managing agents", people: listRole(TeamMemberRole.AGENT) },
-          { title: "Council", people: listRole(TeamMemberRole.COUNCIL) },
+          { title: "Managing agents", people: listRole(EstateMemberRole.AGENT) },
+          { title: "Council", people: listRole(EstateMemberRole.COUNCIL) },
         ]}
       />
     </ToolHomePage>

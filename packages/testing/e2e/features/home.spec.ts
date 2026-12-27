@@ -2,7 +2,7 @@ import { db } from "@db/client";
 import { events, feedPostEvents, feedPosts } from "@db/schema/index";
 import { seedTeamMember } from "@db/seed/teams";
 import { seedUser } from "@db/seed/users";
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import type { Page } from "@playwright/test";
 import { sql } from "drizzle-orm";
 
@@ -15,9 +15,9 @@ import { expect, test } from "../fixtures/test";
 const seedEstate = async () => {
   const { user: admin, team } = await seedUser({ name: "Admin Example" });
   const council = await seedTeamMember({
-    teamId: team.id,
+    estateId: team.id,
     name: "Council Example",
-    role: TeamMemberRole.COUNCIL,
+    role: EstateMemberRole.COUNCIL,
   });
 
   return { admin, council, team };
@@ -30,13 +30,13 @@ type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 /** What `recordEvent` writes for a new version of a file. */
 const reportFile = async (
   tx: Tx,
-  { teamId, actorId, title }: { teamId: number; actorId: number; title: string },
+  { estateId, actorId, title }: { estateId: number; actorId: number; title: string },
 ) => {
   const thingId = `file_${title}`;
   const [event] = await tx
     .insert(events)
     .values({
-      teamId,
+      estateId,
       kind: "files.replaced",
       actorId,
       actorName: "Admin Example",
@@ -49,7 +49,7 @@ const reportFile = async (
   const [post] = await tx
     .insert(feedPosts)
     .values({
-      teamId,
+      estateId,
       key: `file:${thingId}`,
       thingType: "file",
       thingId,
@@ -77,7 +77,7 @@ const getLoadedAt = (result: FateResult) =>
 
 test("[HOME]: the bell opens the post it's about, before newer ones", async ({ page, browser }) => {
   const { admin, council, team } = await seedEstate();
-  const about = { teamId: team.id, actorId: admin.id };
+  const about = { estateId: team.id, actorId: admin.id };
   const [oldest] = await db.transaction(async (tx) => {
     const ids = [];
 
@@ -130,7 +130,7 @@ test("[HOME]: what was still being saved as someone read home is new to them aft
   await apiSignin({ page, email: council.email, redirectPath: null });
 
   const during = await db.transaction(async (tx) => {
-    await reportFile(tx, { teamId: team.id, actorId: admin.id, title: "Lift contract" });
+    await reportFile(tx, { estateId: team.id, actorId: admin.id, title: "Lift contract" });
 
     return await readFeed(page);
   });

@@ -57,7 +57,7 @@ const isAt = (field: Field, { page, positionX, positionY }: FieldTestData) =>
 /** Uploads `asset` with its fields, fills each with its test value and seals it. */
 const sealWithValues = async (asset: string, testFields: ReadonlyArray<FieldTestData>) => {
   const { user, team } = await seedUser();
-  const envelopeId = await uploadDocument({ userId: user.id, teamId: team.id }, asset, {
+  const envelopeId = await uploadDocument({ userId: user.id, estateId: team.id }, asset, {
     recipients: [
       {
         email: seedTestEmail(),

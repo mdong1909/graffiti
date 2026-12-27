@@ -20,7 +20,7 @@ type PostKey = {
 
 /**
  * The post an event belongs to. An issue has one for good, since its comments are its own. Anything else has one for
- * each day, and so has what one person did to many things. The migration that added posts builds the same keys in SQL.
+ * each day, and so has what one person did to many things.
  */
 export const getPostKey = (event: KeyedEvent, timeZone: string): PostKey => {
   const { kind, thingType, thingId, actorId, actorEmail, createdAt } = event;

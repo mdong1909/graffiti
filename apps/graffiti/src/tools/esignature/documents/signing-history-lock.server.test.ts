@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { db } from "../../../../db/client";
-import { documentAuditLogs, teams } from "../../../../db/schema/index";
+import { documentAuditLogs, estates } from "../../../../db/schema/index";
 import { createTestDb } from "../../../../db/testing/test-db";
 import { seedEditorDocument } from "../testing/editor-document.server";
 import { deleteDraftDocument } from "./delete-draft-document.server";
@@ -62,7 +62,7 @@ describe("the signing history", () => {
     const teamwork = await seedLog();
 
     await deleteDraftDocument(draft.envelopeId);
-    await db.delete(teams).where(eq(teams.id, teamwork.team.id));
+    await db.delete(estates).where(eq(estates.id, teamwork.team.id));
 
     expect(await findLog(draft.log.id)).toEqual({ ...draft.log, envelopeId: null });
     expect(await findLog(teamwork.log.id)).toEqual({ ...teamwork.log, envelopeId: null });

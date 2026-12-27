@@ -4,7 +4,7 @@ import { and, asc, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 
 import { db } from "../../../db/client";
-import { teamMembers, users } from "../../../db/schema/index";
+import { estateMembers, users } from "../../../db/schema/index";
 import { isActiveMember } from "../../server/team/active-member";
 
 // The size of the id's column, past which Postgres refuses the comparison.
@@ -16,7 +16,7 @@ const ZPersonIdSchema = z
 
 type FindPeopleOptions = {
   viewerId: number;
-  membership: { teamId: number } & MemberAccess;
+  membership: { estateId: number } & MemberAccess;
   /** The accounts' ids. Everyone in the team, when left out. */
   ids?: ReadonlyArray<string>;
 };
@@ -32,16 +32,16 @@ export const findPeople = async ({ viewerId, membership, ids }: FindPeopleOption
       email: users.email,
       avatarImageId: users.avatarImageId,
       whatsappNumber: users.whatsappNumber,
-      role: teamMembers.role,
-      isAdmin: teamMembers.isAdmin,
-      joinedAt: teamMembers.createdAt,
+      role: estateMembers.role,
+      isAdmin: estateMembers.isAdmin,
+      joinedAt: estateMembers.createdAt,
     })
-    .from(teamMembers)
-    .innerJoin(users, eq(users.id, teamMembers.userId))
+    .from(estateMembers)
+    .innerJoin(users, eq(users.id, estateMembers.userId))
     .where(
       and(
-        eq(teamMembers.teamId, membership.teamId),
-        isActiveMember(teamMembers),
+        eq(estateMembers.estateId, membership.estateId),
+        isActiveMember(estateMembers),
         userIds && inArray(users.id, userIds),
       ),
     )

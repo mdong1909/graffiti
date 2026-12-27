@@ -1,5 +1,5 @@
 import type { MemberAccess } from "@graffiti/shared/constants/permissions.ts";
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { describe, expect, it } from "vite-plus/test";
 
 import { getToolForPath, getTools, getVisibleTools, isToolLocked } from "./registry";
@@ -18,8 +18,8 @@ const namesFor = (access: MemberAccess | null) => getVisibleTools(access).map(({
 
 describe("getVisibleTools", () => {
   it("shows files to every role, and nothing to someone with no membership", () => {
-    expect(namesFor({ role: TeamMemberRole.AGENT, isAdmin: false })).toContain("Files");
-    expect(namesFor({ role: TeamMemberRole.COUNCIL, isAdmin: false })).toContain("Files");
+    expect(namesFor({ role: EstateMemberRole.AGENT, isAdmin: false })).toContain("Files");
+    expect(namesFor({ role: EstateMemberRole.COUNCIL, isAdmin: false })).toContain("Files");
     expect(namesFor(null)).toEqual([]);
   });
 });

@@ -4,7 +4,7 @@ import { seedPendingDocumentWithFullFields } from "@db/seed/documents";
 import { seedTeamMember } from "@db/seed/teams";
 import { seedTestEmail, seedUser } from "@db/seed/users";
 import { SIGNATURE_DISCLOSURE_VERSION } from "@graffiti/shared/constants/signature-disclosure.ts";
-import { FieldType, SigningStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { FieldType, SigningStatus, EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import { createDocumentAuthOptions } from "@graffiti/shared/utils/document-auth.ts";
 import type { APIRequestContext } from "@playwright/test";
@@ -327,11 +327,11 @@ type SeedContractOptions = {
 const seedEstate = async () => {
   const { user: owner, team } = await seedUser();
   const council = await seedTeamMember({
-    teamId: team.id,
-    role: TeamMemberRole.COUNCIL,
+    estateId: team.id,
+    role: EstateMemberRole.COUNCIL,
     name: "Sam Council",
   });
-  const other = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+  const other = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.COUNCIL });
 
   return { owner, team, council, other };
 };
@@ -347,7 +347,7 @@ const seedContract = async ({
 
   const { document, recipients: seeded } = await seedPendingDocumentWithFullFields({
     owner,
-    teamId: team.id,
+    estateId: team.id,
     recipients: [council, withOther ? other : seedTestEmail()],
     fields,
     updateDocumentOptions: {

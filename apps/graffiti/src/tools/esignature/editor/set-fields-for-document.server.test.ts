@@ -1,5 +1,5 @@
 import { generateDatabaseId } from "@graffiti/shared/id.ts";
-import { FieldType, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { FieldType, EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
@@ -80,8 +80,8 @@ describe("envelope.setFields", () => {
       const document = await seedEditorDocument();
       const { user: outsider, team: outsiderTeam } = await seedUser();
       const council = await seedTeamMember({
-        teamId: document.team.id,
-        role: TeamMemberRole.COUNCIL,
+        estateId: document.team.id,
+        role: EstateMemberRole.COUNCIL,
       });
 
       const before = await findFields(document.envelopeId);

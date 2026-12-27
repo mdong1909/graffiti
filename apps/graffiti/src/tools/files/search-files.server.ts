@@ -13,7 +13,7 @@ import { FILE_SEARCH_LIMIT } from "./search-results";
 
 type SearchFilesOptions = {
   /** The person's, or null when they belong to no estate. */
-  membership: (MemberAccess & { teamId: number }) | null;
+  membership: (MemberAccess & { estateId: number }) | null;
   /** Every word has to be somewhere in the file's details, its signers or its pages. */
   words: string;
   now: Date;
@@ -25,10 +25,10 @@ export const searchFiles = async ({
   words,
   now,
 }: SearchFilesOptions): Promise<{ total: number; files: Array<FoundFile>; ids: Array<string> }> => {
-  const { teamId } = checkFilesPermission(membership, "files.view");
+  const { estateId } = checkFilesPermission(membership, "files.view");
 
-  const files = await findSearchedFiles(teamId);
-  const inside = await findFilesWithWords(teamId, splitWords(words).slice(0, MAX_WORDS_INSIDE));
+  const files = await findSearchedFiles(estateId);
+  const inside = await findFilesWithWords(estateId, splitWords(words).slice(0, MAX_WORDS_INSIDE));
   const found = rankFiles(
     files.filter((file) =>
       matchesWords(file, words, (word) => inside.get(word)?.has(file.id) ?? false),

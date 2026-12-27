@@ -6,16 +6,16 @@ import { db } from "../../../db/client";
 import { equipment, equipmentItems } from "../../../db/schema/index";
 
 /** What a team can put on its map, with what's retired. */
-export const findEquipmentForMap = async (teamId: number) => {
+export const findEquipmentForMap = async (estateId: number) => {
   const [tiles, items] = await Promise.all([
-    db.select().from(equipment).where(eq(equipment.teamId, teamId)),
+    db.select().from(equipment).where(eq(equipment.estateId, estateId)),
     db
       .select({
         item: equipmentItems,
       })
       .from(equipmentItems)
       .innerJoin(equipment, eq(equipment.id, equipmentItems.equipmentId))
-      .where(eq(equipment.teamId, teamId)),
+      .where(eq(equipment.estateId, estateId)),
   ]);
 
   const itemsOf = groupBy(items, ({ item }) => item.equipmentId);

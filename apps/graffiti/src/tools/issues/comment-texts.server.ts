@@ -28,7 +28,7 @@ export const findCommentTexts = async (commentIds: ReadonlyArray<string>) => {
 };
 
 /** What the team's comments say now, by id. One that was deleted, or that is only files, has no words. */
-export const findCommentWords = async (teamId: number, commentIds: ReadonlyArray<string>) => {
+export const findCommentWords = async (estateId: number, commentIds: ReadonlyArray<string>) => {
   const shown = await db
     .select({
       id: issueComments.id,
@@ -37,7 +37,7 @@ export const findCommentWords = async (teamId: number, commentIds: ReadonlyArray
     .innerJoin(issues, eq(issues.id, issueComments.issueId))
     .where(
       and(
-        eq(issues.teamId, teamId),
+        eq(issues.estateId, estateId),
         inArray(issueComments.id, [...commentIds]),
         isNull(issueComments.deletedAt),
       ),

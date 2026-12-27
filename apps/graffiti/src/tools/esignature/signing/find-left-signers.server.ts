@@ -3,7 +3,7 @@ import type { SQL } from "drizzle-orm";
 import { and, asc, eq, isNotNull, isNull, ne, or, sql } from "drizzle-orm";
 
 import type { Db, Tx } from "../../../../db/client";
-import { envelopes, recipients, teamMembers, users } from "../../../../db/schema/index";
+import { envelopes, recipients, estateMembers, users } from "../../../../db/schema/index";
 
 export type PendingSignature = {
   envelopeId: string;
@@ -29,8 +29,8 @@ export const findPendingSignatures = async (
     })
     .from(recipients)
     .innerJoin(envelopes, eq(envelopes.id, recipients.envelopeId))
-    .innerJoin(teamMembers, eq(teamMembers.teamId, envelopes.teamId))
-    .innerJoin(users, eq(users.id, teamMembers.userId))
+    .innerJoin(estateMembers, eq(estateMembers.estateId, envelopes.estateId))
+    .innerJoin(users, eq(users.id, estateMembers.userId))
     .where(
       and(
         condition,
@@ -52,4 +52,4 @@ export const findPendingSignatures = async (
 /**
  * For `findPendingSignatures`: only from people whose account is switched off or whose membership has ended.
  */
-export const hasSignerLeft = () => or(eq(users.banned, true), isNotNull(teamMembers.endedAt));
+export const hasSignerLeft = () => or(eq(users.banned, true), isNotNull(estateMembers.endedAt));

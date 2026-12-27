@@ -59,7 +59,7 @@ export const personDataView = dataView<PersonRecord>("Person")({
 export type Person = Entity<typeof personDataView, "Person", { events: Array<PersonEvent> }>;
 
 type PeoplePageRecord = {
-  /** The team's id. */
+  /** The estate's id. */
   id: string;
   people: Array<PersonRecord>;
 };
@@ -93,7 +93,7 @@ export const personType = fateType<PersonRecord>({
       return [];
     }
 
-    const { teamId } = membership;
+    const { estateId } = membership;
     const window = plan.root.relations.get("events")?.window;
 
     if (window?.direction === "backward") {
@@ -111,7 +111,7 @@ export const personType = fateType<PersonRecord>({
         activity:
           canReadEvents && plan.selectedPaths.has("activity")
             ? await countDailyEvents({
-                teamId,
+                estateId,
                 access: membership,
                 actorId: Number(person.id),
               })
@@ -119,7 +119,7 @@ export const personType = fateType<PersonRecord>({
         events:
           window && canReadEvents
             ? await findEvents({
-                teamId,
+                estateId,
                 access: membership,
                 actorId: Number(person.id),
                 after: window.cursor,
@@ -139,7 +139,7 @@ export const peoplePageType = fateType<PeoplePageRecord>({
   view: peoplePageDataView,
   byIds: async ({ ctx, ids }) => {
     const membership = await ctx.getMembership();
-    const id = String(membership?.teamId);
+    const id = String(membership?.estateId);
 
     if (!membership || !ids.includes(id)) {
       return [];
@@ -148,7 +148,7 @@ export const peoplePageType = fateType<PeoplePageRecord>({
     const [people, lastEvents] = await Promise.all([
       findPeopleFor(ctx),
       hasPermission(membership, "feed.view")
-        ? findLastEvents({ teamId: membership.teamId, access: membership })
+        ? findLastEvents({ estateId: membership.estateId, access: membership })
         : null,
     ]);
 
@@ -168,7 +168,7 @@ export const peoplePageType = fateType<PeoplePageRecord>({
     id: async (ctx) => {
       const membership = await ctx.getMembership();
 
-      return membership ? String(membership.teamId) : null;
+      return membership ? String(membership.estateId) : null;
     },
   },
 });

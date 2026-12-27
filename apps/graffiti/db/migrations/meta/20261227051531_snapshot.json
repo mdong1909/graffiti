@@ -1,6 +1,6 @@
 {
-  "id": "3e1aaa79-3fc4-4f4b-9b16-263f6cb56d17",
-  "prevId": "c12786fe-0f13-477d-9dce-bb603ac4f39e",
+  "id": "9269df76-9954-4660-a711-0793a5d9b028",
+  "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -387,8 +387,8 @@
           "primaryKey": false,
           "notNull": true
         },
-        "teamId": {
-          "name": "teamId",
+        "estateId": {
+          "name": "estateId",
           "type": "integer",
           "primaryKey": false,
           "notNull": true
@@ -431,11 +431,11 @@
           "method": "btree",
           "with": {}
         },
-        "Envelope_teamId_idx": {
-          "name": "Envelope_teamId_idx",
+        "Envelope_estateId_idx": {
+          "name": "Envelope_estateId_idx",
           "columns": [
             {
-              "expression": "teamId",
+              "expression": "estateId",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -476,12 +476,12 @@
           "onDelete": "restrict",
           "onUpdate": "cascade"
         },
-        "Envelope_teamId_Team_id_fk": {
-          "name": "Envelope_teamId_Team_id_fk",
+        "Envelope_estateId_Estate_id_fk": {
+          "name": "Envelope_estateId_Estate_id_fk",
           "tableFrom": "Envelope",
-          "tableTo": "Team",
+          "tableTo": "Estate",
           "columnsFrom": [
-            "teamId"
+            "estateId"
           ],
           "columnsTo": [
             "id"
@@ -527,8 +527,8 @@
           "primaryKey": true,
           "notNull": true
         },
-        "teamId": {
-          "name": "teamId",
+        "estateId": {
+          "name": "estateId",
           "type": "integer",
           "primaryKey": false,
           "notNull": true
@@ -609,11 +609,11 @@
         }
       },
       "indexes": {
-        "Equipment_teamId_idx": {
-          "name": "Equipment_teamId_idx",
+        "Equipment_estateId_idx": {
+          "name": "Equipment_estateId_idx",
           "columns": [
             {
-              "expression": "teamId",
+              "expression": "estateId",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -641,12 +641,12 @@
         }
       },
       "foreignKeys": {
-        "Equipment_teamId_Team_id_fk": {
-          "name": "Equipment_teamId_Team_id_fk",
+        "Equipment_estateId_Estate_id_fk": {
+          "name": "Equipment_estateId_Estate_id_fk",
           "tableFrom": "Equipment",
-          "tableTo": "Team",
+          "tableTo": "Estate",
           "columnsFrom": [
-            "teamId"
+            "estateId"
           ],
           "columnsTo": [
             "id"
@@ -1089,8 +1089,8 @@
           "primaryKey": true,
           "notNull": true
         },
-        "teamId": {
-          "name": "teamId",
+        "estateId": {
+          "name": "estateId",
           "type": "integer",
           "primaryKey": false,
           "notNull": true
@@ -1146,11 +1146,11 @@
         }
       },
       "indexes": {
-        "Event_teamId_createdAt_id_idx": {
-          "name": "Event_teamId_createdAt_id_idx",
+        "Event_estateId_createdAt_id_idx": {
+          "name": "Event_estateId_createdAt_id_idx",
           "columns": [
             {
-              "expression": "teamId",
+              "expression": "estateId",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -1172,15 +1172,30 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "Event_thingId_idx": {
+          "name": "Event_thingId_idx",
+          "columns": [
+            {
+              "expression": "thingId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
-        "Event_teamId_Team_id_fk": {
-          "name": "Event_teamId_Team_id_fk",
+        "Event_estateId_Estate_id_fk": {
+          "name": "Event_estateId_Estate_id_fk",
           "tableFrom": "Event",
-          "tableTo": "Team",
+          "tableTo": "Estate",
           "columnsFrom": [
-            "teamId"
+            "estateId"
           ],
           "columnsTo": [
             "id"
@@ -1190,6 +1205,524 @@
         }
       },
       "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.FeedCommentReaction": {
+      "name": "FeedCommentReaction",
+      "schema": "",
+      "columns": {
+        "commentId": {
+          "name": "commentId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "postId": {
+          "name": "postId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "userId": {
+          "name": "userId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "emoji": {
+          "name": "emoji",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp (3)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "FeedCommentReaction_postId_idx": {
+          "name": "FeedCommentReaction_postId_idx",
+          "columns": [
+            {
+              "expression": "postId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "FeedCommentReaction_postId_FeedPost_id_fk": {
+          "name": "FeedCommentReaction_postId_FeedPost_id_fk",
+          "tableFrom": "FeedCommentReaction",
+          "tableTo": "FeedPost",
+          "columnsFrom": [
+            "postId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        },
+        "FeedCommentReaction_userId_user_id_fk": {
+          "name": "FeedCommentReaction_userId_user_id_fk",
+          "tableFrom": "FeedCommentReaction",
+          "tableTo": "user",
+          "columnsFrom": [
+            "userId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {
+        "FeedCommentReaction_commentId_userId_emoji_pk": {
+          "name": "FeedCommentReaction_commentId_userId_emoji_pk",
+          "columns": [
+            "commentId",
+            "userId",
+            "emoji"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.FeedComment": {
+      "name": "FeedComment",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "postId": {
+          "name": "postId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "authorId": {
+          "name": "authorId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "text": {
+          "name": "text",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp (3)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "FeedComment_postId_createdAt_idx": {
+          "name": "FeedComment_postId_createdAt_idx",
+          "columns": [
+            {
+              "expression": "postId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "createdAt",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "FeedComment_postId_FeedPost_id_fk": {
+          "name": "FeedComment_postId_FeedPost_id_fk",
+          "tableFrom": "FeedComment",
+          "tableTo": "FeedPost",
+          "columnsFrom": [
+            "postId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        },
+        "FeedComment_authorId_user_id_fk": {
+          "name": "FeedComment_authorId_user_id_fk",
+          "tableFrom": "FeedComment",
+          "tableTo": "user",
+          "columnsFrom": [
+            "authorId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.FeedPostEvent": {
+      "name": "FeedPostEvent",
+      "schema": "",
+      "columns": {
+        "eventId": {
+          "name": "eventId",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "postId": {
+          "name": "postId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "data": {
+          "name": "data",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "FeedPostEvent_postId_idx": {
+          "name": "FeedPostEvent_postId_idx",
+          "columns": [
+            {
+              "expression": "postId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "FeedPostEvent_eventId_Event_id_fk": {
+          "name": "FeedPostEvent_eventId_Event_id_fk",
+          "tableFrom": "FeedPostEvent",
+          "tableTo": "Event",
+          "columnsFrom": [
+            "eventId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        },
+        "FeedPostEvent_postId_FeedPost_id_fk": {
+          "name": "FeedPostEvent_postId_FeedPost_id_fk",
+          "tableFrom": "FeedPostEvent",
+          "tableTo": "FeedPost",
+          "columnsFrom": [
+            "postId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.FeedPost": {
+      "name": "FeedPost",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "estateId": {
+          "name": "estateId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "thingType": {
+          "name": "thingType",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "thingId": {
+          "name": "thingId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "activeAt": {
+          "name": "activeAt",
+          "type": "timestamp (3)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "activeById": {
+          "name": "activeById",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "FeedPost_estateId_key_key": {
+          "name": "FeedPost_estateId_key_key",
+          "columns": [
+            {
+              "expression": "estateId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "key",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "FeedPost_estateId_activeAt_id_idx": {
+          "name": "FeedPost_estateId_activeAt_id_idx",
+          "columns": [
+            {
+              "expression": "estateId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "activeAt",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "FeedPost_estateId_Estate_id_fk": {
+          "name": "FeedPost_estateId_Estate_id_fk",
+          "tableFrom": "FeedPost",
+          "tableTo": "Estate",
+          "columnsFrom": [
+            "estateId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.FeedReaction": {
+      "name": "FeedReaction",
+      "schema": "",
+      "columns": {
+        "postId": {
+          "name": "postId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "userId": {
+          "name": "userId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "emoji": {
+          "name": "emoji",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp (3)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "FeedReaction_postId_FeedPost_id_fk": {
+          "name": "FeedReaction_postId_FeedPost_id_fk",
+          "tableFrom": "FeedReaction",
+          "tableTo": "FeedPost",
+          "columnsFrom": [
+            "postId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        },
+        "FeedReaction_userId_user_id_fk": {
+          "name": "FeedReaction_userId_user_id_fk",
+          "tableFrom": "FeedReaction",
+          "tableTo": "user",
+          "columnsFrom": [
+            "userId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {
+        "FeedReaction_postId_userId_emoji_pk": {
+          "name": "FeedReaction_postId_userId_emoji_pk",
+          "columns": [
+            "postId",
+            "userId",
+            "emoji"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.FeedRead": {
+      "name": "FeedRead",
+      "schema": "",
+      "columns": {
+        "estateId": {
+          "name": "estateId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "userId": {
+          "name": "userId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "readAt": {
+          "name": "readAt",
+          "type": "timestamp (3)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "FeedRead_estateId_Estate_id_fk": {
+          "name": "FeedRead_estateId_Estate_id_fk",
+          "tableFrom": "FeedRead",
+          "tableTo": "Estate",
+          "columnsFrom": [
+            "estateId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        },
+        "FeedRead_userId_user_id_fk": {
+          "name": "FeedRead_userId_user_id_fk",
+          "tableFrom": "FeedRead",
+          "tableTo": "user",
+          "columnsFrom": [
+            "userId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {
+        "FeedRead_estateId_userId_pk": {
+          "name": "FeedRead_estateId_userId_pk",
+          "columns": [
+            "estateId",
+            "userId"
+          ]
+        }
+      },
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
@@ -1709,8 +2242,8 @@
           "primaryKey": true,
           "notNull": true
         },
-        "teamId": {
-          "name": "teamId",
+        "estateId": {
+          "name": "estateId",
           "type": "integer",
           "primaryKey": false,
           "notNull": true
@@ -1736,11 +2269,11 @@
         }
       },
       "indexes": {
-        "Category_teamId_name_key": {
-          "name": "Category_teamId_name_key",
+        "Category_estateId_name_key": {
+          "name": "Category_estateId_name_key",
           "columns": [
             {
-              "expression": "teamId",
+              "expression": "estateId",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -1759,12 +2292,12 @@
         }
       },
       "foreignKeys": {
-        "Category_teamId_Team_id_fk": {
-          "name": "Category_teamId_Team_id_fk",
+        "Category_estateId_Estate_id_fk": {
+          "name": "Category_estateId_Estate_id_fk",
           "tableFrom": "Category",
-          "tableTo": "Team",
+          "tableTo": "Estate",
           "columnsFrom": [
-            "teamId"
+            "estateId"
           ],
           "columnsTo": [
             "id"
@@ -2004,8 +2537,8 @@
           "primaryKey": true,
           "notNull": true
         },
-        "teamId": {
-          "name": "teamId",
+        "estateId": {
+          "name": "estateId",
           "type": "integer",
           "primaryKey": false,
           "notNull": true
@@ -2015,6 +2548,12 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": true
+        },
+        "bidId": {
+          "name": "bidId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
         },
         "contentType": {
           "name": "contentType",
@@ -2055,19 +2594,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "areaId": {
-          "name": "areaId",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "areaSetBy": {
-          "name": "areaSetBy",
-          "type": "FiledValueSetBy",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": false
-        },
         "categoriesCheckedAt": {
           "name": "categoriesCheckedAt",
           "type": "timestamp (3)",
@@ -2077,49 +2603,6 @@
         "signedAt": {
           "name": "signedAt",
           "type": "timestamp (3)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "startsOn": {
-          "name": "startsOn",
-          "type": "date",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "endsOn": {
-          "name": "endsOn",
-          "type": "date",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "datesSetBy": {
-          "name": "datesSetBy",
-          "type": "FiledValueSetBy",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "datesConfirmedAt": {
-          "name": "datesConfirmedAt",
-          "type": "timestamp (3)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "datesConfirmedById": {
-          "name": "datesConfirmedById",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "endedAt": {
-          "name": "endedAt",
-          "type": "timestamp (3)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "endedById": {
-          "name": "endedById",
-          "type": "integer",
           "primaryKey": false,
           "notNull": false
         },
@@ -2150,11 +2633,11 @@
         }
       },
       "indexes": {
-        "File_teamId_createdAt_idx": {
-          "name": "File_teamId_createdAt_idx",
+        "File_estateId_createdAt_idx": {
+          "name": "File_estateId_createdAt_idx",
           "columns": [
             {
-              "expression": "teamId",
+              "expression": "estateId",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -2171,26 +2654,26 @@
           "method": "btree",
           "with": {}
         },
-        "File_vendorId_idx": {
-          "name": "File_vendorId_idx",
+        "File_bidId_key": {
+          "name": "File_bidId_key",
           "columns": [
             {
-              "expression": "vendorId",
+              "expression": "bidId",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
             }
           ],
-          "isUnique": false,
+          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
         },
-        "File_areaId_idx": {
-          "name": "File_areaId_idx",
+        "File_vendorId_idx": {
+          "name": "File_vendorId_idx",
           "columns": [
             {
-              "expression": "areaId",
+              "expression": "vendorId",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -2218,12 +2701,12 @@
         }
       },
       "foreignKeys": {
-        "File_teamId_Team_id_fk": {
-          "name": "File_teamId_Team_id_fk",
+        "File_estateId_Estate_id_fk": {
+          "name": "File_estateId_Estate_id_fk",
           "tableFrom": "File",
-          "tableTo": "Team",
+          "tableTo": "Estate",
           "columnsFrom": [
-            "teamId"
+            "estateId"
           ],
           "columnsTo": [
             "id"
@@ -2244,6 +2727,19 @@
           "onDelete": "restrict",
           "onUpdate": "cascade"
         },
+        "File_bidId_TenderBid_id_fk": {
+          "name": "File_bidId_TenderBid_id_fk",
+          "tableFrom": "File",
+          "tableTo": "TenderBid",
+          "columnsFrom": [
+            "bidId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        },
         "File_vendorId_Vendor_id_fk": {
           "name": "File_vendorId_Vendor_id_fk",
           "tableFrom": "File",
@@ -2255,45 +2751,6 @@
             "id"
           ],
           "onDelete": "no action",
-          "onUpdate": "cascade"
-        },
-        "File_areaId_WorkArea_id_fk": {
-          "name": "File_areaId_WorkArea_id_fk",
-          "tableFrom": "File",
-          "tableTo": "WorkArea",
-          "columnsFrom": [
-            "areaId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "cascade"
-        },
-        "File_datesConfirmedById_user_id_fk": {
-          "name": "File_datesConfirmedById_user_id_fk",
-          "tableFrom": "File",
-          "tableTo": "user",
-          "columnsFrom": [
-            "datesConfirmedById"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "cascade"
-        },
-        "File_endedById_user_id_fk": {
-          "name": "File_endedById_user_id_fk",
-          "tableFrom": "File",
-          "tableTo": "user",
-          "columnsFrom": [
-            "endedById"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
           "onUpdate": "cascade"
         },
         "File_deletedById_user_id_fk": {
@@ -2314,18 +2771,6 @@
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {
-        "File_dates_check": {
-          "name": "File_dates_check",
-          "value": "\"File\".\"endsOn\" >= \"File\".\"startsOn\""
-        },
-        "File_datesConfirmed_check": {
-          "name": "File_datesConfirmed_check",
-          "value": "(\"File\".\"datesConfirmedAt\" IS NULL) = (\"File\".\"datesConfirmedById\" IS NULL)"
-        },
-        "File_ended_check": {
-          "name": "File_ended_check",
-          "value": "(\"File\".\"endedAt\" IS NULL) = (\"File\".\"endedById\" IS NULL)"
-        },
         "File_deleted_check": {
           "name": "File_deleted_check",
           "value": "(\"File\".\"deletedAt\" IS NULL) = (\"File\".\"deletedById\" IS NULL)"
@@ -2335,168 +2780,6 @@
           "value": "\"File\".\"deletedAt\" IS NULL OR \"File\".\"signedAt\" IS NULL"
         }
       },
-      "isRLSEnabled": false
-    },
-    "public.Vendor": {
-      "name": "Vendor",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "teamId": {
-          "name": "teamId",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "name": {
-          "name": "name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "status": {
-          "name": "status",
-          "type": "SuggestionStatus",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "createdAt": {
-          "name": "createdAt",
-          "type": "timestamp (3)",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "Vendor_teamId_name_key": {
-          "name": "Vendor_teamId_name_key",
-          "columns": [
-            {
-              "expression": "teamId",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "lower(\"name\")",
-              "asc": true,
-              "isExpression": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "Vendor_teamId_Team_id_fk": {
-          "name": "Vendor_teamId_Team_id_fk",
-          "tableFrom": "Vendor",
-          "tableTo": "Team",
-          "columnsFrom": [
-            "teamId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "cascade"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.WorkArea": {
-      "name": "WorkArea",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "teamId": {
-          "name": "teamId",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "name": {
-          "name": "name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "status": {
-          "name": "status",
-          "type": "SuggestionStatus",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "createdAt": {
-          "name": "createdAt",
-          "type": "timestamp (3)",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "WorkArea_teamId_name_key": {
-          "name": "WorkArea_teamId_name_key",
-          "columns": [
-            {
-              "expression": "teamId",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "lower(\"name\")",
-              "asc": true,
-              "isExpression": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "WorkArea_teamId_Team_id_fk": {
-          "name": "WorkArea_teamId_Team_id_fk",
-          "tableFrom": "WorkArea",
-          "tableTo": "Team",
-          "columnsFrom": [
-            "teamId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "cascade"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
       "isRLSEnabled": false
     },
     "public.IdentityConfirmation": {
@@ -3292,6 +3575,88 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.IssueVendor": {
+      "name": "IssueVendor",
+      "schema": "",
+      "columns": {
+        "issueId": {
+          "name": "issueId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "vendorId": {
+          "name": "vendorId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp (3)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "IssueVendor_vendorId_idx": {
+          "name": "IssueVendor_vendorId_idx",
+          "columns": [
+            {
+              "expression": "vendorId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "IssueVendor_issueId_Issue_id_fk": {
+          "name": "IssueVendor_issueId_Issue_id_fk",
+          "tableFrom": "IssueVendor",
+          "tableTo": "Issue",
+          "columnsFrom": [
+            "issueId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        },
+        "IssueVendor_vendorId_Vendor_id_fk": {
+          "name": "IssueVendor_vendorId_Vendor_id_fk",
+          "tableFrom": "IssueVendor",
+          "tableTo": "Vendor",
+          "columnsFrom": [
+            "vendorId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {
+        "IssueVendor_issueId_vendorId_pk": {
+          "name": "IssueVendor_issueId_vendorId_pk",
+          "columns": [
+            "issueId",
+            "vendorId"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.Issue": {
       "name": "Issue",
       "schema": "",
@@ -3302,8 +3667,8 @@
           "primaryKey": true,
           "notNull": true
         },
-        "teamId": {
-          "name": "teamId",
+        "estateId": {
+          "name": "estateId",
           "type": "integer",
           "primaryKey": false,
           "notNull": true
@@ -3385,11 +3750,11 @@
         }
       },
       "indexes": {
-        "Issue_teamId_number_key": {
-          "name": "Issue_teamId_number_key",
+        "Issue_estateId_number_key": {
+          "name": "Issue_estateId_number_key",
           "columns": [
             {
-              "expression": "teamId",
+              "expression": "estateId",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -3423,12 +3788,12 @@
         }
       },
       "foreignKeys": {
-        "Issue_teamId_Team_id_fk": {
-          "name": "Issue_teamId_Team_id_fk",
+        "Issue_estateId_Estate_id_fk": {
+          "name": "Issue_estateId_Estate_id_fk",
           "tableFrom": "Issue",
-          "tableTo": "Team",
+          "tableTo": "Estate",
           "columnsFrom": [
-            "teamId"
+            "estateId"
           ],
           "columnsTo": [
             "id"
@@ -3492,8 +3857,8 @@
           "primaryKey": true,
           "notNull": true
         },
-        "teamId": {
-          "name": "teamId",
+        "estateId": {
+          "name": "estateId",
           "type": "integer",
           "primaryKey": false,
           "notNull": true
@@ -3525,11 +3890,11 @@
         }
       },
       "indexes": {
-        "EstateMap_teamId_key": {
-          "name": "EstateMap_teamId_key",
+        "EstateMap_estateId_key": {
+          "name": "EstateMap_estateId_key",
           "columns": [
             {
-              "expression": "teamId",
+              "expression": "estateId",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -3542,12 +3907,12 @@
         }
       },
       "foreignKeys": {
-        "EstateMap_teamId_Team_id_fk": {
-          "name": "EstateMap_teamId_Team_id_fk",
+        "EstateMap_estateId_Estate_id_fk": {
+          "name": "EstateMap_estateId_Estate_id_fk",
           "tableFrom": "EstateMap",
-          "tableTo": "Team",
+          "tableTo": "Estate",
           "columnsFrom": [
-            "teamId"
+            "estateId"
           ],
           "columnsTo": [
             "id"
@@ -3605,6 +3970,18 @@
         },
         "note": {
           "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "equipmentId": {
+          "name": "equipmentId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "equipmentItemId": {
+          "name": "equipmentItemId",
           "type": "text",
           "primaryKey": false,
           "notNull": false
@@ -3687,6 +4064,36 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "MapPin_equipmentId_key": {
+          "name": "MapPin_equipmentId_key",
+          "columns": [
+            {
+              "expression": "equipmentId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "MapPin_equipmentItemId_key": {
+          "name": "MapPin_equipmentItemId_key",
+          "columns": [
+            {
+              "expression": "equipmentItemId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -3696,6 +4103,32 @@
           "tableTo": "EstateMap",
           "columnsFrom": [
             "mapId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        },
+        "MapPin_equipmentId_Equipment_id_fk": {
+          "name": "MapPin_equipmentId_Equipment_id_fk",
+          "tableFrom": "MapPin",
+          "tableTo": "Equipment",
+          "columnsFrom": [
+            "equipmentId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        },
+        "MapPin_equipmentItemId_EquipmentItem_id_fk": {
+          "name": "MapPin_equipmentItemId_EquipmentItem_id_fk",
+          "tableFrom": "MapPin",
+          "tableTo": "EquipmentItem",
+          "columnsFrom": [
+            "equipmentItemId"
           ],
           "columnsTo": [
             "id"
@@ -3733,7 +4166,12 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "MapPin_equipment_check": {
+          "name": "MapPin_equipment_check",
+          "value": "num_nonnulls(\"MapPin\".\"equipmentId\", \"MapPin\".\"equipmentItemId\") = CASE WHEN \"MapPin\".\"kind\" = 'equipment' THEN 1 ELSE 0 END"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.RateLimit": {
@@ -3856,6 +4294,149 @@
             "id"
           ],
           "onDelete": "set null",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.Notification": {
+      "name": "Notification",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "estateId": {
+          "name": "estateId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "userId": {
+          "name": "userId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "actorId": {
+          "name": "actorId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "actorName": {
+          "name": "actorName",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "thingId": {
+          "name": "thingId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sourceId": {
+          "name": "sourceId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "data": {
+          "name": "data",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "at": {
+          "name": "at",
+          "type": "timestamp (3)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "readAt": {
+          "name": "readAt",
+          "type": "timestamp (3)",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "Notification_userId_at_idx": {
+          "name": "Notification_userId_at_idx",
+          "columns": [
+            {
+              "expression": "userId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "Notification_sourceId_idx": {
+          "name": "Notification_sourceId_idx",
+          "columns": [
+            {
+              "expression": "sourceId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "Notification_estateId_Estate_id_fk": {
+          "name": "Notification_estateId_Estate_id_fk",
+          "tableFrom": "Notification",
+          "tableTo": "Estate",
+          "columnsFrom": [
+            "estateId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        },
+        "Notification_userId_user_id_fk": {
+          "name": "Notification_userId_user_id_fk",
+          "tableFrom": "Notification",
+          "tableTo": "user",
+          "columnsFrom": [
+            "userId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
           "onUpdate": "cascade"
         }
       },
@@ -4476,12 +5057,98 @@
       },
       "isRLSEnabled": false
     },
-    "public.TeamEmailVerification": {
-      "name": "TeamEmailVerification",
+    "public.SearchLog": {
+      "name": "SearchLog",
       "schema": "",
       "columns": {
-        "teamId": {
-          "name": "teamId",
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "estateId": {
+          "name": "estateId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "query": {
+          "name": "query",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "resultCount": {
+          "name": "resultCount",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "pickedKind": {
+          "name": "pickedKind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "pickedId": {
+          "name": "pickedId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp (3)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "SearchLog_createdAt_idx": {
+          "name": "SearchLog_createdAt_idx",
+          "columns": [
+            {
+              "expression": "createdAt",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "SearchLog_estateId_Estate_id_fk": {
+          "name": "SearchLog_estateId_Estate_id_fk",
+          "tableFrom": "SearchLog",
+          "tableTo": "Estate",
+          "columnsFrom": [
+            "estateId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.EstateEmailVerification": {
+      "name": "EstateEmailVerification",
+      "schema": "",
+      "columns": {
+        "estateId": {
+          "name": "estateId",
           "type": "integer",
           "primaryKey": true,
           "notNull": true
@@ -4527,12 +5194,12 @@
       },
       "indexes": {},
       "foreignKeys": {
-        "TeamEmailVerification_teamId_Team_id_fk": {
-          "name": "TeamEmailVerification_teamId_Team_id_fk",
-          "tableFrom": "TeamEmailVerification",
-          "tableTo": "Team",
+        "EstateEmailVerification_estateId_Estate_id_fk": {
+          "name": "EstateEmailVerification_estateId_Estate_id_fk",
+          "tableFrom": "EstateEmailVerification",
+          "tableTo": "Estate",
           "columnsFrom": [
-            "teamId"
+            "estateId"
           ],
           "columnsTo": [
             "id"
@@ -4543,8 +5210,8 @@
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "TeamEmailVerification_token_unique": {
-          "name": "TeamEmailVerification_token_unique",
+        "EstateEmailVerification_token_unique": {
+          "name": "EstateEmailVerification_token_unique",
           "nullsNotDistinct": false,
           "columns": [
             "token"
@@ -4555,12 +5222,12 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.TeamEmail": {
-      "name": "TeamEmail",
+    "public.EstateEmail": {
+      "name": "EstateEmail",
       "schema": "",
       "columns": {
-        "teamId": {
-          "name": "teamId",
+        "estateId": {
+          "name": "estateId",
           "type": "integer",
           "primaryKey": true,
           "notNull": true
@@ -4587,12 +5254,12 @@
       },
       "indexes": {},
       "foreignKeys": {
-        "TeamEmail_teamId_Team_id_fk": {
-          "name": "TeamEmail_teamId_Team_id_fk",
-          "tableFrom": "TeamEmail",
-          "tableTo": "Team",
+        "EstateEmail_estateId_Estate_id_fk": {
+          "name": "EstateEmail_estateId_Estate_id_fk",
+          "tableFrom": "EstateEmail",
+          "tableTo": "Estate",
           "columnsFrom": [
-            "teamId"
+            "estateId"
           ],
           "columnsTo": [
             "id"
@@ -4603,8 +5270,8 @@
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "TeamEmail_email_unique": {
-          "name": "TeamEmail_email_unique",
+        "EstateEmail_email_unique": {
+          "name": "EstateEmail_email_unique",
           "nullsNotDistinct": false,
           "columns": [
             "email"
@@ -4615,8 +5282,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.TeamGlobalSettings": {
-      "name": "TeamGlobalSettings",
+    "public.EstateGlobalSettings": {
+      "name": "EstateGlobalSettings",
       "schema": "",
       "columns": {
         "id": {
@@ -4624,6 +5291,12 @@
           "type": "text",
           "primaryKey": true,
           "notNull": true
+        },
+        "mcstNumber": {
+          "name": "mcstNumber",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
         },
         "includeSenderDetails": {
           "name": "includeSenderDetails",
@@ -4675,9 +5348,9 @@
       },
       "indexes": {},
       "foreignKeys": {
-        "TeamGlobalSettings_issueOwnerId_user_id_fk": {
-          "name": "TeamGlobalSettings_issueOwnerId_user_id_fk",
-          "tableFrom": "TeamGlobalSettings",
+        "EstateGlobalSettings_issueOwnerId_user_id_fk": {
+          "name": "EstateGlobalSettings_issueOwnerId_user_id_fk",
+          "tableFrom": "EstateGlobalSettings",
           "tableTo": "user",
           "columnsFrom": [
             "issueOwnerId"
@@ -4695,8 +5368,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.TeamMemberInvite": {
-      "name": "TeamMemberInvite",
+    "public.EstateMemberInvite": {
+      "name": "EstateMemberInvite",
       "schema": "",
       "columns": {
         "id": {
@@ -4726,7 +5399,7 @@
         },
         "status": {
           "name": "status",
-          "type": "TeamMemberInviteStatus",
+          "type": "EstateMemberInviteStatus",
           "typeSchema": "public",
           "primaryKey": false,
           "notNull": true,
@@ -4734,7 +5407,7 @@
         },
         "role": {
           "name": "role",
-          "type": "TeamMemberRole",
+          "type": "EstateMemberRole",
           "typeSchema": "public",
           "primaryKey": false,
           "notNull": true
@@ -4746,8 +5419,8 @@
           "notNull": true,
           "default": false
         },
-        "teamId": {
-          "name": "teamId",
+        "estateId": {
+          "name": "estateId",
           "type": "integer",
           "primaryKey": false,
           "notNull": true
@@ -4766,11 +5439,11 @@
         }
       },
       "indexes": {
-        "TeamMemberInvite_teamId_idx": {
-          "name": "TeamMemberInvite_teamId_idx",
+        "EstateMemberInvite_estateId_idx": {
+          "name": "EstateMemberInvite_estateId_idx",
           "columns": [
             {
-              "expression": "teamId",
+              "expression": "estateId",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -4783,12 +5456,12 @@
         }
       },
       "foreignKeys": {
-        "TeamMemberInvite_teamId_Team_id_fk": {
-          "name": "TeamMemberInvite_teamId_Team_id_fk",
-          "tableFrom": "TeamMemberInvite",
-          "tableTo": "Team",
+        "EstateMemberInvite_estateId_Estate_id_fk": {
+          "name": "EstateMemberInvite_estateId_Estate_id_fk",
+          "tableFrom": "EstateMemberInvite",
+          "tableTo": "Estate",
           "columnsFrom": [
-            "teamId"
+            "estateId"
           ],
           "columnsTo": [
             "id"
@@ -4799,8 +5472,8 @@
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "TeamMemberInvite_token_unique": {
-          "name": "TeamMemberInvite_token_unique",
+        "EstateMemberInvite_token_unique": {
+          "name": "EstateMemberInvite_token_unique",
           "nullsNotDistinct": false,
           "columns": [
             "token"
@@ -4811,8 +5484,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.TeamMember": {
-      "name": "TeamMember",
+    "public.EstateMember": {
+      "name": "EstateMember",
       "schema": "",
       "columns": {
         "id": {
@@ -4836,7 +5509,7 @@
         },
         "role": {
           "name": "role",
-          "type": "TeamMemberRole",
+          "type": "EstateMemberRole",
           "typeSchema": "public",
           "primaryKey": false,
           "notNull": true
@@ -4854,8 +5527,8 @@
           "primaryKey": false,
           "notNull": true
         },
-        "teamId": {
-          "name": "teamId",
+        "estateId": {
+          "name": "estateId",
           "type": "integer",
           "primaryKey": false,
           "notNull": true
@@ -4868,11 +5541,11 @@
         }
       },
       "indexes": {
-        "TeamMember_teamId_idx": {
-          "name": "TeamMember_teamId_idx",
+        "EstateMember_estateId_idx": {
+          "name": "EstateMember_estateId_idx",
           "columns": [
             {
-              "expression": "teamId",
+              "expression": "estateId",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -4885,9 +5558,9 @@
         }
       },
       "foreignKeys": {
-        "TeamMember_userId_user_id_fk": {
-          "name": "TeamMember_userId_user_id_fk",
-          "tableFrom": "TeamMember",
+        "EstateMember_userId_user_id_fk": {
+          "name": "EstateMember_userId_user_id_fk",
+          "tableFrom": "EstateMember",
           "tableTo": "user",
           "columnsFrom": [
             "userId"
@@ -4898,12 +5571,12 @@
           "onDelete": "restrict",
           "onUpdate": "cascade"
         },
-        "TeamMember_teamId_Team_id_fk": {
-          "name": "TeamMember_teamId_Team_id_fk",
-          "tableFrom": "TeamMember",
-          "tableTo": "Team",
+        "EstateMember_estateId_Estate_id_fk": {
+          "name": "EstateMember_estateId_Estate_id_fk",
+          "tableFrom": "EstateMember",
+          "tableTo": "Estate",
           "columnsFrom": [
-            "teamId"
+            "estateId"
           ],
           "columnsTo": [
             "id"
@@ -4914,12 +5587,12 @@
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "TeamMember_userId_teamId_key": {
-          "name": "TeamMember_userId_teamId_key",
+        "EstateMember_userId_estateId_key": {
+          "name": "EstateMember_userId_estateId_key",
           "nullsNotDistinct": false,
           "columns": [
             "userId",
-            "teamId"
+            "estateId"
           ]
         }
       },
@@ -4927,8 +5600,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.TeamMonthlyStat": {
-      "name": "TeamMonthlyStat",
+    "public.EstateMonthlyStat": {
+      "name": "EstateMonthlyStat",
       "schema": "",
       "columns": {
         "id": {
@@ -4950,8 +5623,8 @@
           "primaryKey": false,
           "notNull": true
         },
-        "teamId": {
-          "name": "teamId",
+        "estateId": {
+          "name": "estateId",
           "type": "integer",
           "primaryKey": false,
           "notNull": true
@@ -4985,11 +5658,11 @@
         }
       },
       "indexes": {
-        "TeamMonthlyStat_teamId_idx": {
-          "name": "TeamMonthlyStat_teamId_idx",
+        "EstateMonthlyStat_estateId_idx": {
+          "name": "EstateMonthlyStat_estateId_idx",
           "columns": [
             {
-              "expression": "teamId",
+              "expression": "estateId",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -5002,12 +5675,12 @@
         }
       },
       "foreignKeys": {
-        "TeamMonthlyStat_teamId_Team_id_fk": {
-          "name": "TeamMonthlyStat_teamId_Team_id_fk",
-          "tableFrom": "TeamMonthlyStat",
-          "tableTo": "Team",
+        "EstateMonthlyStat_estateId_Estate_id_fk": {
+          "name": "EstateMonthlyStat_estateId_Estate_id_fk",
+          "tableFrom": "EstateMonthlyStat",
+          "tableTo": "Estate",
           "columnsFrom": [
-            "teamId"
+            "estateId"
           ],
           "columnsTo": [
             "id"
@@ -5018,11 +5691,11 @@
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "TeamMonthlyStat_teamId_period_key": {
-          "name": "TeamMonthlyStat_teamId_period_key",
+        "EstateMonthlyStat_estateId_period_key": {
+          "name": "EstateMonthlyStat_estateId_period_key",
           "nullsNotDistinct": false,
           "columns": [
-            "teamId",
+            "estateId",
             "period"
           ]
         }
@@ -5031,8 +5704,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.Team": {
-      "name": "Team",
+    "public.Estate": {
+      "name": "Estate",
       "schema": "",
       "columns": {
         "id": {
@@ -5078,16 +5751,16 @@
           "primaryKey": false,
           "notNull": true
         },
-        "teamGlobalSettingsId": {
-          "name": "teamGlobalSettingsId",
+        "estateGlobalSettingsId": {
+          "name": "estateGlobalSettingsId",
           "type": "text",
           "primaryKey": false,
           "notNull": true
         }
       },
       "indexes": {
-        "Team_name_idx": {
-          "name": "Team_name_idx",
+        "Estate_name_idx": {
+          "name": "Estate_name_idx",
           "columns": [
             {
               "expression": "name",
@@ -5101,8 +5774,8 @@
           "method": "btree",
           "with": {}
         },
-        "Team_ownerUserId_idx": {
-          "name": "Team_ownerUserId_idx",
+        "Estate_ownerUserId_idx": {
+          "name": "Estate_ownerUserId_idx",
           "columns": [
             {
               "expression": "ownerUserId",
@@ -5118,9 +5791,9 @@
         }
       },
       "foreignKeys": {
-        "Team_avatarImageId_AvatarImage_id_fk": {
-          "name": "Team_avatarImageId_AvatarImage_id_fk",
-          "tableFrom": "Team",
+        "Estate_avatarImageId_AvatarImage_id_fk": {
+          "name": "Estate_avatarImageId_AvatarImage_id_fk",
+          "tableFrom": "Estate",
           "tableTo": "AvatarImage",
           "columnsFrom": [
             "avatarImageId"
@@ -5131,9 +5804,9 @@
           "onDelete": "set null",
           "onUpdate": "cascade"
         },
-        "Team_ownerUserId_user_id_fk": {
-          "name": "Team_ownerUserId_user_id_fk",
-          "tableFrom": "Team",
+        "Estate_ownerUserId_user_id_fk": {
+          "name": "Estate_ownerUserId_user_id_fk",
+          "tableFrom": "Estate",
           "tableTo": "user",
           "columnsFrom": [
             "ownerUserId"
@@ -5144,12 +5817,12 @@
           "onDelete": "restrict",
           "onUpdate": "cascade"
         },
-        "Team_teamGlobalSettingsId_TeamGlobalSettings_id_fk": {
-          "name": "Team_teamGlobalSettingsId_TeamGlobalSettings_id_fk",
-          "tableFrom": "Team",
-          "tableTo": "TeamGlobalSettings",
+        "Estate_estateGlobalSettingsId_EstateGlobalSettings_id_fk": {
+          "name": "Estate_estateGlobalSettingsId_EstateGlobalSettings_id_fk",
+          "tableFrom": "Estate",
+          "tableTo": "EstateGlobalSettings",
           "columnsFrom": [
-            "teamGlobalSettingsId"
+            "estateGlobalSettingsId"
           ],
           "columnsTo": [
             "id"
@@ -5160,18 +5833,18 @@
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "Team_url_unique": {
-          "name": "Team_url_unique",
+        "Estate_url_unique": {
+          "name": "Estate_url_unique",
           "nullsNotDistinct": false,
           "columns": [
             "url"
           ]
         },
-        "Team_teamGlobalSettingsId_unique": {
-          "name": "Team_teamGlobalSettingsId_unique",
+        "Estate_estateGlobalSettingsId_unique": {
+          "name": "Estate_estateGlobalSettingsId_unique",
           "nullsNotDistinct": false,
           "columns": [
-            "teamGlobalSettingsId"
+            "estateGlobalSettingsId"
           ]
         }
       },
@@ -5298,6 +5971,12 @@
           "primaryKey": false,
           "notNull": true
         },
+        "vendorId": {
+          "name": "vendorId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "vendorName": {
           "name": "vendorName",
           "type": "text",
@@ -5337,6 +6016,21 @@
         }
       },
       "indexes": {
+        "TenderInvite_vendorId_idx": {
+          "name": "TenderInvite_vendorId_idx",
+          "columns": [
+            {
+              "expression": "vendorId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "TenderInvite_tokenHash_key": {
           "name": "TenderInvite_tokenHash_key",
           "columns": [
@@ -5387,6 +6081,19 @@
           ],
           "onDelete": "cascade",
           "onUpdate": "cascade"
+        },
+        "TenderInvite_vendorId_Vendor_id_fk": {
+          "name": "TenderInvite_vendorId_Vendor_id_fk",
+          "tableFrom": "TenderInvite",
+          "tableTo": "Vendor",
+          "columnsFrom": [
+            "vendorId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "cascade"
         }
       },
       "compositePrimaryKeys": {},
@@ -5405,8 +6112,8 @@
           "primaryKey": true,
           "notNull": true
         },
-        "teamId": {
-          "name": "teamId",
+        "estateId": {
+          "name": "estateId",
           "type": "integer",
           "primaryKey": false,
           "notNull": true
@@ -5444,11 +6151,11 @@
         }
       },
       "indexes": {
-        "Tender_teamId_closesAt_idx": {
-          "name": "Tender_teamId_closesAt_idx",
+        "Tender_estateId_closesAt_idx": {
+          "name": "Tender_estateId_closesAt_idx",
           "columns": [
             {
-              "expression": "teamId",
+              "expression": "estateId",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -5467,12 +6174,12 @@
         }
       },
       "foreignKeys": {
-        "Tender_teamId_Team_id_fk": {
-          "name": "Tender_teamId_Team_id_fk",
+        "Tender_estateId_Estate_id_fk": {
+          "name": "Tender_estateId_Estate_id_fk",
           "tableFrom": "Tender",
-          "tableTo": "Team",
+          "tableTo": "Estate",
           "columnsFrom": [
-            "teamId"
+            "estateId"
           ],
           "columnsTo": [
             "id"
@@ -5588,6 +6295,481 @@
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.VendorCategory": {
+      "name": "VendorCategory",
+      "schema": "",
+      "columns": {
+        "vendorId": {
+          "name": "vendorId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "categoryId": {
+          "name": "categoryId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "VendorCategory_categoryId_idx": {
+          "name": "VendorCategory_categoryId_idx",
+          "columns": [
+            {
+              "expression": "categoryId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "VendorCategory_vendorId_Vendor_id_fk": {
+          "name": "VendorCategory_vendorId_Vendor_id_fk",
+          "tableFrom": "VendorCategory",
+          "tableTo": "Vendor",
+          "columnsFrom": [
+            "vendorId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        },
+        "VendorCategory_categoryId_Category_id_fk": {
+          "name": "VendorCategory_categoryId_Category_id_fk",
+          "tableFrom": "VendorCategory",
+          "tableTo": "Category",
+          "columnsFrom": [
+            "categoryId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {
+        "VendorCategory_vendorId_categoryId_pk": {
+          "name": "VendorCategory_vendorId_categoryId_pk",
+          "columns": [
+            "vendorId",
+            "categoryId"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.VendorAlias": {
+      "name": "VendorAlias",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "VendorAlias_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "estateId": {
+          "name": "estateId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "vendorId": {
+          "name": "vendorId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "VendorAlias_estateId_name_key": {
+          "name": "VendorAlias_estateId_name_key",
+          "columns": [
+            {
+              "expression": "estateId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "lower(\"name\")",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "VendorAlias_vendorId_idx": {
+          "name": "VendorAlias_vendorId_idx",
+          "columns": [
+            {
+              "expression": "vendorId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "VendorAlias_estateId_Estate_id_fk": {
+          "name": "VendorAlias_estateId_Estate_id_fk",
+          "tableFrom": "VendorAlias",
+          "tableTo": "Estate",
+          "columnsFrom": [
+            "estateId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        },
+        "VendorAlias_vendorId_Vendor_id_fk": {
+          "name": "VendorAlias_vendorId_Vendor_id_fk",
+          "tableFrom": "VendorAlias",
+          "tableTo": "Vendor",
+          "columnsFrom": [
+            "vendorId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.VendorContact": {
+      "name": "VendorContact",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "vendorId": {
+          "name": "vendorId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "role": {
+          "name": "role",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "phone": {
+          "name": "phone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp (3)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "VendorContact_vendorId_email_key": {
+          "name": "VendorContact_vendorId_email_key",
+          "columns": [
+            {
+              "expression": "vendorId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "lower(\"email\")",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"VendorContact\".\"email\" <> ''",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "VendorContact_vendorId_idx": {
+          "name": "VendorContact_vendorId_idx",
+          "columns": [
+            {
+              "expression": "vendorId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "VendorContact_vendorId_Vendor_id_fk": {
+          "name": "VendorContact_vendorId_Vendor_id_fk",
+          "tableFrom": "VendorContact",
+          "tableTo": "Vendor",
+          "columnsFrom": [
+            "vendorId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "VendorContact_known_check": {
+          "name": "VendorContact_known_check",
+          "value": "\"VendorContact\".\"name\" <> '' OR \"VendorContact\".\"email\" <> '' OR \"VendorContact\".\"phone\" <> ''"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.Vendor": {
+      "name": "Vendor",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "estateId": {
+          "name": "estateId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "uen": {
+          "name": "uen",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "SuggestionStatus",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "logoImageId": {
+          "name": "logoImageId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "logoWebsite": {
+          "name": "logoWebsite",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "isLogoChosen": {
+          "name": "isLogoChosen",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "archivedAt": {
+          "name": "archivedAt",
+          "type": "timestamp (3)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "archivedById": {
+          "name": "archivedById",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp (3)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "Vendor_estateId_name_key": {
+          "name": "Vendor_estateId_name_key",
+          "columns": [
+            {
+              "expression": "estateId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "lower(\"name\")",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "Vendor_estateId_uen_key": {
+          "name": "Vendor_estateId_uen_key",
+          "columns": [
+            {
+              "expression": "estateId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "uen",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "Vendor_estateId_Estate_id_fk": {
+          "name": "Vendor_estateId_Estate_id_fk",
+          "tableFrom": "Vendor",
+          "tableTo": "Estate",
+          "columnsFrom": [
+            "estateId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        },
+        "Vendor_logoImageId_AvatarImage_id_fk": {
+          "name": "Vendor_logoImageId_AvatarImage_id_fk",
+          "tableFrom": "Vendor",
+          "tableTo": "AvatarImage",
+          "columnsFrom": [
+            "logoImageId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "cascade"
+        },
+        "Vendor_archivedById_user_id_fk": {
+          "name": "Vendor_archivedById_user_id_fk",
+          "tableFrom": "Vendor",
+          "tableTo": "user",
+          "columnsFrom": [
+            "archivedById"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "Vendor_archived_check": {
+          "name": "Vendor_archived_check",
+          "value": "(\"Vendor\".\"archivedAt\" IS NULL) = (\"Vendor\".\"archivedById\" IS NULL)"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.account": {
@@ -6379,6 +7561,23 @@
         "CANCELLED"
       ]
     },
+    "public.EstateMemberInviteStatus": {
+      "name": "EstateMemberInviteStatus",
+      "schema": "public",
+      "values": [
+        "ACCEPTED",
+        "PENDING",
+        "DECLINED"
+      ]
+    },
+    "public.EstateMemberRole": {
+      "name": "EstateMemberRole",
+      "schema": "public",
+      "values": [
+        "AGENT",
+        "COUNCIL"
+      ]
+    },
     "public.FieldType": {
       "name": "FieldType",
       "schema": "public",
@@ -6431,7 +7630,8 @@
       "schema": "public",
       "values": [
         "SIGN",
-        "ADD_PASSKEY"
+        "ADD_PASSKEY",
+        "SIGN_IN"
       ]
     },
     "public.IssueStatus": {
@@ -6482,23 +7682,6 @@
       "values": [
         "SUGGESTED",
         "APPROVED"
-      ]
-    },
-    "public.TeamMemberInviteStatus": {
-      "name": "TeamMemberInviteStatus",
-      "schema": "public",
-      "values": [
-        "ACCEPTED",
-        "PENDING",
-        "DECLINED"
-      ]
-    },
-    "public.TeamMemberRole": {
-      "name": "TeamMemberRole",
-      "schema": "public",
-      "values": [
-        "AGENT",
-        "COUNCIL"
       ]
     },
     "public.UserSecurityAuditLogType": {

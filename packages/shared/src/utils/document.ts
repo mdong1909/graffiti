@@ -1,6 +1,6 @@
 import { DEFAULT_DOCUMENT_TIME_ZONE } from "../constants/time-zones.ts";
 import { DocumentDistributionMethod, DocumentStatus } from "../records/enums.ts";
-import type { DocumentMeta, Envelope, TeamGlobalSettings } from "../records/rows.ts";
+import type { DocumentMeta, Envelope, EstateGlobalSettings } from "../records/rows.ts";
 import { resolveSigningOrder } from "../signature-level/resolve-signing-order.ts";
 
 export const isDocumentCompleted = (document: Pick<Envelope, "status"> | DocumentStatus) => {
@@ -31,7 +31,7 @@ export const isSentByEmail = (documentMeta?: Pick<DocumentMeta, "distributionMet
  * @returns The derived document meta.
  */
 export const extractDerivedDocumentMeta = (
-  settings: Omit<TeamGlobalSettings, "id">,
+  settings: Omit<EstateGlobalSettings, "id">,
   overrideMeta: Partial<DocumentMeta> | undefined | null,
   signatureLevel: string,
 ) => {

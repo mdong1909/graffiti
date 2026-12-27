@@ -1,12 +1,12 @@
 import { setImagesBinding } from "@graffiti/server/images/images.ts";
 import { setStorageProvider } from "@graffiti/server/upload/providers/index.ts";
 import { AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { desc, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { db } from "../../../db/client";
-import { files, fileVersions, teamMembers } from "../../../db/schema/index";
+import { files, fileVersions, estateMembers } from "../../../db/schema/index";
 import { seedTeamMember } from "../../../db/seed/teams";
 import { seedUser } from "../../../db/seed/users";
 import { createTestDb } from "../../../db/testing/test-db";
@@ -163,7 +163,7 @@ describe("addUploadedPhoto", () => {
     ).rejects.toMatchObject({ statusCode: 422 });
 
     expect(stored.size).toBe(storedBefore);
-    expect(await db.query.files.findMany({ where: eq(files.teamId, team.id) })).toEqual([]);
+    expect(await db.query.files.findMany({ where: eq(files.estateId, team.id) })).toEqual([]);
   });
 });
 
@@ -195,7 +195,7 @@ describe("readFilePreview", () => {
   it("opens for a council member, but not for another estate or once the file is in the trash", async () => {
     const { user: owner, team } = await seedUser();
     const { user: stranger } = await seedUser();
-    const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+    const council = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.COUNCIL });
     const { id, version } = await upload(owner.id);
 
     expect(await readFilePreview(council.id, version.id)).toEqual(REDRAWN);
@@ -208,15 +208,15 @@ describe("readFilePreview", () => {
 
   it("refuses someone whose membership ended", async () => {
     const { user: owner, team } = await seedUser();
-    const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+    const council = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.COUNCIL });
     const { version } = await upload(owner.id);
 
     await db
-      .update(teamMembers)
+      .update(estateMembers)
       .set({
         endedAt: new Date(),
       })
-      .where(eq(teamMembers.userId, council.id));
+      .where(eq(estateMembers.userId, council.id));
 
     await expect(readFilePreview(council.id, version.id)).rejects.toMatchObject({
       code: AppErrorCode.UNAUTHORIZED,
@@ -297,7 +297,7 @@ describe("readFilePreview for a tile", () => {
   it("opens for nobody the whole picture doesn't, even once it's kept", async () => {
     const { user: owner, team } = await seedUser();
     const { user: stranger } = await seedUser();
-    const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+    const council = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.COUNCIL });
     const { id, version } = await uploadDrawn(owner.id);
 
     expect(await readTile(council.id, version.id)).toEqual(REDRAWN);
@@ -318,7 +318,7 @@ describe("emptyTrash", () => {
 
     await db.transaction(async (tx) => {
       await insertUploadedFile(tx, {
-        teamId: team.id,
+        estateId: team.id,
         uploadedById: user.id,
         name: "Minutes (copy)",
         storageKey: copied.version.storageKey,

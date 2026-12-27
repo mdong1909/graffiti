@@ -2,7 +2,7 @@ import { setEmailSender } from "@graffiti/email/mailer";
 import { hashBytes } from "@graffiti/server/crypto/hash-bytes.ts";
 import { setStorageProvider } from "@graffiti/server/upload/providers/index.ts";
 import { AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { setConfigSource } from "@graffiti/shared/utils/config.ts";
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vite-plus/test";
@@ -13,7 +13,7 @@ import {
   events,
   files,
   fileVersions,
-  teams,
+  estates,
   tenderBids,
   tenderInvites,
   tenders,
@@ -137,7 +137,7 @@ const openTender = async () => {
 
   expect(await create(agent.id, [{ name: "Up Example", email }])).toMatchObject({ ok: true });
 
-  const [tender] = await db.select().from(tenders).where(eq(tenders.teamId, team.id));
+  const [tender] = await db.select().from(tenders).where(eq(tenders.estateId, team.id));
   const [invite] = await db
     .select()
     .from(tenderInvites)
@@ -168,7 +168,7 @@ const findBid = async (inviteId: string) => {
 describe("a sealed bid", () => {
   it("opens for its vendor alone until the deadline, then for the estate", async () => {
     const { agent, team, tender, invite, token } = await openTender();
-    const admin = await seedTeamMember({ teamId: team.id, isAdmin: true });
+    const admin = await seedTeamMember({ estateId: team.id, isAdmin: true });
 
     await submitBid(token, { name: "price.pdf", bytes: FIRST, uen: UEN });
 
@@ -213,7 +213,7 @@ describe("a sealed bid", () => {
     await submitBid(token, { name: "price.pdf", bytes: SECOND, uen: UEN });
 
     const { storageKey } = await findBid(invite.id);
-    const reported = await db.select().from(events).where(eq(events.teamId, team.id));
+    const reported = await db.select().from(events).where(eq(events.estateId, team.id));
 
     expect(new TextDecoder().decode(stored.get(storageKey))).not.toContain("price");
     expect(reported.filter(({ kind }) => kind === "tenders.bid")).toMatchObject([
@@ -265,7 +265,7 @@ describe("a bid in Files", () => {
 
   it("is listed but locked until the deadline, for an admin too, then opens", async () => {
     const { agent, team, tender, invite, token } = await openTender();
-    const admin = await seedTeamMember({ teamId: team.id, isAdmin: true });
+    const admin = await seedTeamMember({ estateId: team.id, isAdmin: true });
 
     await submitBid(token, { name: "price.pdf", bytes: FIRST, uen: UEN });
 
@@ -473,7 +473,7 @@ describe("a tender's activity", () => {
     });
     await ask("tender.resendInvite", { inviteId: invite.id });
 
-    const [record] = await findTenders(tender.teamId, [tender.id]);
+    const [record] = await findTenders(tender.estateId, [tender.id]);
 
     expect(record.activity.map(({ text }) => text)).toEqual([
       `${agent.name} opened a tender`,
@@ -511,7 +511,7 @@ describe("declineToBid", () => {
       data: { bidCount: 0, vendors: [{ name: "Up Example", hasDeclined: true, hasBid: false }] },
     });
 
-    const reported = await db.select().from(events).where(eq(events.teamId, team.id));
+    const reported = await db.select().from(events).where(eq(events.estateId, team.id));
 
     expect(reported.filter(({ kind }) => kind === "tenders.declined")).toMatchObject([
       { actorId: null, data: { title: "Lift maintenance", vendor: "Up Example" } },
@@ -589,7 +589,7 @@ describe("the database", () => {
 
     await submitBid(token, { name: "first.pdf", bytes: FIRST, uen: UEN });
     await closeTender(tender.id);
-    await db.delete(teams).where(eq(teams.id, team.id));
+    await db.delete(estates).where(eq(estates.id, team.id));
 
     expect(await db.$count(tenders, eq(tenders.id, tender.id))).toBe(0);
   });
@@ -613,7 +613,7 @@ describe("a vendor's link", () => {
       .select()
       .from(tenderInvites)
       .innerJoin(tenders, eq(tenders.id, tenderInvites.tenderId))
-      .where(eq(tenders.teamId, team.id));
+      .where(eq(tenders.estateId, team.id));
 
     expect(rows).toHaveLength(2);
     expect(JSON.stringify(rows)).not.toContain(up);
@@ -653,7 +653,7 @@ describe("a vendor's link", () => {
 
 describe("tender.create", () => {
   it("allows council members and admins", async () => {
-    const { user: council } = await seedNonAdmin(TeamMemberRole.COUNCIL);
+    const { user: council } = await seedNonAdmin(EstateMemberRole.COUNCIL);
     const { user: admin } = await seedUser();
     const vendors = [{ name: "Up Example", email: "someone@example.com" }];
 

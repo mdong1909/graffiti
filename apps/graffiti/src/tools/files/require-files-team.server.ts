@@ -8,7 +8,7 @@ type FilesPermission = Extract<Permission, `files.${string}`>;
 
 /** The id of the team whose files the person may use this way. */
 export const requireFilesTeam = async (userId: number, permission: FilesPermission) =>
-  checkFilesPermission(await getActiveMembership(userId), permission).teamId;
+  checkFilesPermission(await getActiveMembership(userId), permission).estateId;
 
 /** The membership, once it's known to allow this. */
 export const checkFilesPermission = <Member extends MemberAccess>(

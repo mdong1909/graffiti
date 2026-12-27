@@ -41,9 +41,9 @@ export const followContractsAndTenders = async () => {
     await db.transaction(async (tx) => await closeIssues(tx, tender));
   }
 
-  for (const { teamId, thingId } of await findUnfollowed(db)) {
+  for (const { estateId, thingId } of await findUnfollowed(db)) {
     await db.transaction(async (tx) => {
-      await lockTeam(tx, teamId);
+      await lockTeam(tx, estateId);
 
       // It could have ended, or got an issue, while this waited.
       const [thing] = await findUnfollowed(tx, thingId);
@@ -55,14 +55,14 @@ export const followContractsAndTenders = async () => {
   }
 };
 
-type ClosedTender = Pick<typeof tenders.$inferSelect, "id" | "teamId" | "title" | "createdById">;
+type ClosedTender = Pick<typeof tenders.$inferSelect, "id" | "estateId" | "title" | "createdById">;
 
 /** Only the last day's, so a tender from long ago that someone links closes nothing. */
 const findJustClosed = async (): Promise<Array<ClosedTender>> =>
   await db
     .select({
       id: tenders.id,
-      teamId: tenders.teamId,
+      estateId: tenders.estateId,
       title: tenders.title,
       createdById: tenders.createdById,
     })
@@ -90,8 +90,11 @@ const findJustClosed = async (): Promise<Array<ClosedTender>> =>
     );
 
 /** Each issue on its own, since one can have something else under way while another has nothing. */
-const closeIssues = async (tx: Tx, { id: tenderId, teamId, title, createdById }: ClosedTender) => {
-  await lockTeam(tx, teamId);
+const closeIssues = async (
+  tx: Tx,
+  { id: tenderId, estateId, title, createdById }: ClosedTender,
+) => {
+  await lockTeam(tx, estateId);
 
   const linked = await tx
     .select({
@@ -144,7 +147,7 @@ const closeIssues = async (tx: Tx, { id: tenderId, teamId, title, createdById }:
       .where(eq(issues.id, issue.id));
     await recordEvent(tx, {
       kind: "issues.biddingEnded",
-      teamId,
+      estateId,
       actor: null,
       thingId: issue.id,
       data: {
@@ -177,7 +180,7 @@ const findUnfollowed = async (from: Tx | typeof db, id?: string) => [
 const findUnfollowedTenders = async (from: Tx | typeof db, id: string | undefined) => {
   const found = await from
     .select({
-      teamId: tenders.teamId,
+      estateId: tenders.estateId,
       thingId: tenders.id,
     })
     .from(tenders)
@@ -202,7 +205,7 @@ const findUnfollowedTenders = async (from: Tx | typeof db, id: string | undefine
 const findUnfollowedContracts = async (from: Tx | typeof db, id: string | undefined) => {
   const found = await from
     .select({
-      teamId: envelopes.teamId,
+      estateId: envelopes.estateId,
       thingId: envelopes.id,
     })
     .from(envelopes)

@@ -25,7 +25,7 @@ test("[DOCUMENT_FLOW]: should skip CC recipients in sequential signing order", a
   const { user, team } = await seedUser();
 
   const { document, recipients } = await seedPendingDocumentWithFullFields({
-    teamId: team.id,
+    estateId: team.id,
     owner: user,
     recipients: ["signer1@example.com", "cc@example.com", "signer2@example.com"],
     fields: [FieldType.SIGNATURE],

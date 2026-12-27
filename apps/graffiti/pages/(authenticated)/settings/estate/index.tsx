@@ -23,7 +23,7 @@ import { MapSettings } from "~/tools/map/map-settings";
 import type { Props } from "./index.server";
 
 export default function EstateSettings({
-  teamId,
+  estateId,
   canManageEstate,
   canManageCategories,
   teamEmail,
@@ -31,7 +31,7 @@ export default function EstateSettings({
   ...page
 }: Props) {
   return (
-    <AppFatePage {...page} record={teamId}>
+    <AppFatePage {...page} record={estateId}>
       {(mode) => {
         const categories = canManageCategories && <EstateCategories mode={mode} />;
 

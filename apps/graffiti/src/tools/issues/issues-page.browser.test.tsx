@@ -1,4 +1,4 @@
-import { IssueStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { IssueStatus, EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { renderPageInBrowser } from "@graffiti/ui/browser-testing";
 import { revealShortcuts } from "@graffiti/ui/shortcuts";
 import { TimeProvider } from "@graffiti/ui/TimeProvider";
@@ -97,7 +97,7 @@ const drawIssuesPage = async ({
   const team = {
     ...TEAM,
     access: {
-      role: TeamMemberRole.COUNCIL,
+      role: EstateMemberRole.COUNCIL,
       isAdmin,
     },
   };

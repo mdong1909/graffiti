@@ -1,5 +1,5 @@
 import type { Equipment, EquipmentItem } from "@graffiti/shared/equipment/equipment.ts";
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { renderPageInBrowser } from "@graffiti/ui/browser-testing";
 import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
@@ -66,7 +66,7 @@ const drawEquipment = async (answers: Answers = {}, address = "/equipment") =>
         team={{
           ...TEAM,
           access: {
-            role: TeamMemberRole.COUNCIL,
+            role: EstateMemberRole.COUNCIL,
             isAdmin: false,
           },
         }}

@@ -9,7 +9,7 @@ test("[PEOPLE]: someone is found in the list and in the search, and their page o
   page,
 }) => {
   const { user, team } = await seedUser();
-  const agent = await seedTeamMember({ teamId: team.id, name: "Bo Findable" });
+  const agent = await seedTeamMember({ estateId: team.id, name: "Bo Findable" });
 
   await apiSignin({ page, email: user.email, redirectPath: "/people" });
   await waitForHydration(page, "main h1");

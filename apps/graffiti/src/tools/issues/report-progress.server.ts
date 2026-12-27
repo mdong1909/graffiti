@@ -9,7 +9,7 @@ import {
   issues,
   issueTenders,
   recipients,
-  teams,
+  estates,
   tenders,
 } from "../../../db/schema/index";
 import { isClosed } from "../tenders/is-closed.server";
@@ -17,7 +17,7 @@ import { LINKED_PROGRESS_KINDS, SIGNING_CLOSURES } from "./events";
 
 type Progress = {
   kind: string;
-  teamId: number;
+  estateId: number;
   /** The tender's id, or the envelope's. */
   thingId: string;
   /** An issue this very event opened, which has nothing to catch up on and would only turn unread for its owner. */
@@ -29,7 +29,7 @@ type Progress = {
  * signing request ends is done, unless another one on it is still out for signing, or a tender still takes bids. Answers with the issues
  * that closes, for `recordEvent` to report.
  */
-export const reportProgress = async (tx: Tx, { kind, teamId, thingId, openedId }: Progress) => {
+export const reportProgress = async (tx: Tx, { kind, estateId, thingId, openedId }: Progress) => {
   if (!LINKED_PROGRESS_KINDS.includes(kind)) {
     return [];
   }
@@ -37,10 +37,10 @@ export const reportProgress = async (tx: Tx, { kind, teamId, thingId, openedId }
   // The lock the event's own row takes, before the issues' as everywhere else, so removing a member can't deadlock with it.
   await tx
     .select({
-      id: teams.id,
+      id: estates.id,
     })
-    .from(teams)
-    .where(eq(teams.id, teamId))
+    .from(estates)
+    .where(eq(estates.id, estateId))
     .for("key share");
 
   const now = new Date();
@@ -56,7 +56,7 @@ export const reportProgress = async (tx: Tx, { kind, teamId, thingId, openedId }
     .from(issues)
     .where(
       and(
-        eq(issues.teamId, teamId),
+        eq(issues.estateId, estateId),
         inArray(issues.id, linkedIds),
         openedId === undefined ? undefined : ne(issues.id, openedId),
       ),

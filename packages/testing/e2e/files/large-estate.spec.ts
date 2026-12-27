@@ -18,7 +18,7 @@ test("[FILES]: an estate with thousands of files opens the page, and searches it
     .insert(files)
     .values(
       Array.from({ length: FILE_COUNT }, (_, index) => ({
-        teamId: team.id,
+        estateId: team.id,
         uploadedById: user.id,
         contentType: "application/pdf",
         name: `Minutes ${index + 1}`,

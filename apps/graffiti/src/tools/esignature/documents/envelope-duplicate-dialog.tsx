@@ -64,7 +64,7 @@ export const EnvelopeDuplicateDialog = ({
       const duplicate = await unwrapMutation(
         fate.mutations.envelope.duplicate({
           input: {
-            teamId: team.id,
+            estateId: team.id,
             envelopeId,
             includeRecipients,
             includeFields: includeRecipients && includeFields,

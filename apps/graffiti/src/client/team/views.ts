@@ -1,6 +1,6 @@
 import { definePageRequests } from "@graffiti/shared/fate/pageRequests.ts";
-import { TeamMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
-import type { TeamGlobalSettings } from "@graffiti/shared/records/rows.ts";
+import { EstateMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
+import type { EstateGlobalSettings } from "@graffiti/shared/records/rows.ts";
 import { view } from "react-fate";
 
 import type {
@@ -29,7 +29,7 @@ export const TeamSettingsView = view<Team>()({
   teamSettings: true,
 });
 
-export type TTeamSettings = Omit<TeamGlobalSettings, "id">;
+export type TTeamSettings = Omit<EstateGlobalSettings, "id">;
 
 /**
  * The team's own settings, from the JSON text `Team.teamSettings` carries.
@@ -53,7 +53,7 @@ export const teamSettingsRequest = () =>
 
 export const TeamMemberView = view<TeamMember>()({
   id: true,
-  teamId: true,
+  estateId: true,
   userId: true,
   role: true,
   isAdmin: true,
@@ -94,7 +94,7 @@ export const TeamMembersPageView = view<TeamMembersPage>()({
 });
 
 export type TTeamMembersRequestFilters = {
-  teamId: number;
+  estateId: number;
   query?: string;
   page?: number;
   perPage?: number;
@@ -103,11 +103,16 @@ export type TTeamMembersRequestFilters = {
 /**
  * A page of the team's members, or null when the viewer is not in the team.
  */
-export const teamMembersRequest = ({ teamId, query, page, perPage }: TTeamMembersRequestFilters) =>
+export const teamMembersRequest = ({
+  estateId,
+  query,
+  page,
+  perPage,
+}: TTeamMembersRequestFilters) =>
   ({
-    teamMembers: {
+    estateMembers: {
       args: {
-        teamId,
+        estateId,
         query,
         page,
         perPage,
@@ -138,11 +143,11 @@ export const TeamMemberInvitesPageView = view<TeamMemberInvitesPage>()({
 });
 
 export type TTeamMemberInvitesRequestFilters = {
-  teamId: number;
+  estateId: number;
   query?: string;
   page?: number;
   perPage?: number;
-  status?: TeamMemberInviteStatus;
+  status?: EstateMemberInviteStatus;
 };
 
 /**
@@ -150,7 +155,7 @@ export type TTeamMemberInvitesRequestFilters = {
  */
 export const teamMemberInvitesRequest = (filters: TTeamMemberInvitesRequestFilters) =>
   ({
-    teamMemberInvites: {
+    estateMemberInvites: {
       args: filters,
       view: TeamMemberInvitesPageView,
     },
@@ -176,7 +181,7 @@ export const TeamInvitationsView = view<TeamInvitations>()({
 /**
  * The team invites sent to the viewer's email.
  */
-export const teamInvitationsRequest = (status: TeamMemberInviteStatus) =>
+export const teamInvitationsRequest = (status: EstateMemberInviteStatus) =>
   ({
     teamInvitations: {
       args: {
@@ -205,7 +210,7 @@ export const viewerTeamEmailRequest = () =>
 
 /** The person's own settings: the invitations waiting for them, and the team email if it is their address. */
 export const ownSettingsPageRequests = definePageRequests(() => ({
-  invitations: teamInvitationsRequest(TeamMemberInviteStatus.PENDING),
+  invitations: teamInvitationsRequest(EstateMemberInviteStatus.PENDING),
   teamEmail: viewerTeamEmailRequest(),
 }));
 
@@ -232,11 +237,11 @@ export const readRecipientSuggestions = (results: string): Array<TRecipientSugge
 /**
  * Recent recipients and members of the team that match `query`.
  */
-export const recipientSuggestionsRequest = (teamId: number, query: string) =>
+export const recipientSuggestionsRequest = (estateId: number, query: string) =>
   ({
     recipientSuggestions: {
       args: {
-        teamId,
+        estateId,
         query,
       },
       view: RecipientSuggestionsView,

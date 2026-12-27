@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { TeamMemberRole } from "../records/enums.ts";
+import { EstateMemberRole } from "../records/enums.ts";
 import { getRolesWithPermission, hasPermission } from "./permissions.ts";
 
 describe("getRolesWithPermission", () => {
@@ -52,7 +52,7 @@ describe("hasPermission", () => {
       "vendors.merge",
       "feed.moderate",
     ] as const) {
-      for (const role of [TeamMemberRole.AGENT, TeamMemberRole.COUNCIL]) {
+      for (const role of [EstateMemberRole.AGENT, EstateMemberRole.COUNCIL]) {
         expect(hasPermission({ role, isAdmin: true }, permission)).toBe(true);
         expect(hasPermission({ role, isAdmin: false }, permission)).toBe(false);
       }
@@ -61,7 +61,7 @@ describe("hasPermission", () => {
 
   it("gives a role this version doesn't know nothing", () => {
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the database can have one from a newer version
-    const role = "TENANT" as TeamMemberRole;
+    const role = "TENANT" as EstateMemberRole;
 
     expect(hasPermission({ role, isAdmin: false }, "files.view")).toBe(false);
   });

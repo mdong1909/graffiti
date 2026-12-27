@@ -14,7 +14,7 @@ import {
   RecipientRole,
   SendStatus,
   SigningStatus,
-  TeamMemberRole,
+  EstateMemberRole,
 } from "./enums.ts";
 
 /**
@@ -44,7 +44,7 @@ export const UserSchema = z.object({
   whatsappNumber: z.string().nullable(),
 });
 
-export const TeamSchema = z.object({
+export const EstateSchema = z.object({
   id: zPostgresInteger(),
   name: z.string(),
   url: z.string(),
@@ -52,28 +52,28 @@ export const TeamSchema = z.object({
   updatedAt: z.date(),
   avatarImageId: z.string().nullable(),
   ownerUserId: zPostgresInteger(),
-  teamGlobalSettingsId: z.string(),
+  estateGlobalSettingsId: z.string(),
 });
 
-export const TeamMemberSchema = z.object({
+export const EstateMemberSchema = z.object({
   id: z.string(),
   createdAt: z.date(),
   updatedAt: z.date(),
-  role: z.nativeEnum(TeamMemberRole),
+  role: z.nativeEnum(EstateMemberRole),
   isAdmin: z.boolean(),
   userId: zPostgresInteger(),
-  teamId: zPostgresInteger(),
+  estateId: zPostgresInteger(),
   endedAt: z.date().nullable(),
 });
 
-export const TeamEmailSchema = z.object({
-  teamId: zPostgresInteger(),
+export const EstateEmailSchema = z.object({
+  estateId: zPostgresInteger(),
   createdAt: z.date(),
   name: z.string(),
   email: z.string(),
 });
 
-const TeamGlobalSettingsSchema = z.object({
+const EstateGlobalSettingsSchema = z.object({
   id: z.string(),
   mcstNumber: z.string().nullable(),
   includeSenderDetails: z.boolean(),
@@ -98,7 +98,7 @@ export const EnvelopeSchema = z.object({
   authOptions: ZDocumentAuthOptionsSchema.nullable(),
   formValues: ZDocumentFormValuesSchema.nullable(),
   userId: zPostgresInteger(),
-  teamId: zPostgresInteger(),
+  estateId: zPostgresInteger(),
   documentMetaId: z.string(),
 });
 
@@ -169,10 +169,10 @@ export const SignatureSchema = z.object({
 });
 
 export type User = z.infer<typeof UserSchema>;
-export type Team = z.infer<typeof TeamSchema>;
-export type TeamMember = z.infer<typeof TeamMemberSchema>;
-export type TeamEmail = z.infer<typeof TeamEmailSchema>;
-export type TeamGlobalSettings = z.infer<typeof TeamGlobalSettingsSchema>;
+export type Estate = z.infer<typeof EstateSchema>;
+export type EstateMember = z.infer<typeof EstateMemberSchema>;
+export type EstateEmail = z.infer<typeof EstateEmailSchema>;
+export type EstateGlobalSettings = z.infer<typeof EstateGlobalSettingsSchema>;
 type ParsedEnvelope = z.infer<typeof EnvelopeSchema>;
 
 // The column is plain text, so a row's level is a string until the schema has parsed it.

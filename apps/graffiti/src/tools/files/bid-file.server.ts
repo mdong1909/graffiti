@@ -14,7 +14,7 @@ type Bid = {
   /** Null for an invite sent before invites had one. */
   vendorId: string | null;
   tender: {
-    teamId: number;
+    estateId: number;
     createdById: number;
     title: string;
     closesAt: Date;
@@ -30,18 +30,18 @@ export const putBidInFiles = async (
   tx: Tx,
   { id, storageKey, vendorName, vendorId, tender }: Bid,
 ) => {
-  const { teamId, createdById, title, closesAt } = tender;
+  const { estateId, createdById, title, closesAt } = tender;
 
   const [added] = await tx
     .insert(files)
     .values({
-      teamId,
+      estateId,
       // A vendor has no account. What shows a file says it's from them.
       uploadedById: createdById,
       bidId: id,
       contentType: PDF_TYPE,
       name: `${vendorName} - ${title}`.slice(0, 255),
-      vendorId: vendorId ?? (await findOrCreateVendor(tx, teamId, vendorName)),
+      vendorId: vendorId ?? (await findOrCreateVendor(tx, estateId, vendorName)),
       // When the estate gets to open it.
       createdAt: closesAt,
     })

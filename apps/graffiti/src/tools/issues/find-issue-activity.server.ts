@@ -21,7 +21,7 @@ import { findIssueContracts, findIssueTenders } from "./find-issue-links.server"
 import { findLinkedEvents } from "./linked-events.server";
 
 type FindIssueActivityOptions = {
-  teamId: number;
+  estateId: number;
   issueId: string;
   /** The estate's. */
   timeZone: string;
@@ -35,7 +35,7 @@ type FindIssueActivityOptions = {
 
 /** What people said about an issue and what happened to it, the latest first, with its files. */
 export const findIssueActivity = async ({
-  teamId,
+  estateId,
   issueId,
   timeZone,
   canErase,
@@ -54,27 +54,27 @@ export const findIssueActivity = async ({
       .innerJoin(issues, eq(issues.id, issueComments.issueId))
       .innerJoin(users, eq(users.id, issueComments.authorId))
       .leftJoin(deleters, eq(deleters.id, issueComments.deletedById))
-      .where(and(eq(issueComments.issueId, issueId), eq(issues.teamId, teamId))),
+      .where(and(eq(issueComments.issueId, issueId), eq(issues.estateId, estateId))),
     db
       .select()
       .from(events)
       .where(
         and(
-          eq(events.teamId, teamId),
+          eq(events.estateId, estateId),
           eq(events.thingType, issuesEvents.thingType),
           eq(events.thingId, issueId),
           // The comment itself is there, and the issue says how long it has been quiet.
           notInArray(events.kind, ["issues.commented", "issues.quiet"]),
         ),
       ),
-    findLinkedEvents(db, teamId, [issueId]),
-    findAttachedFiles(teamId, issueId),
-    findIssueTenders({ teamId, issueId, timeZone }),
+    findLinkedEvents(db, estateId, [issueId]),
+    findAttachedFiles(estateId, issueId),
+    findIssueTenders({ estateId, issueId, timeZone }),
   ]);
   const [texts, contracts] = await Promise.all([
     findCommentTexts(comments.map(({ comment }) => comment.id)),
     findIssueContracts({
-      teamId,
+      estateId,
       timeZone,
       viewer,
       files: attached,
@@ -199,7 +199,7 @@ const readEventText = ({ kind, data, actorName, actorEmail }: ActivityEvent, tar
 
 /** The files on an issue that aren't in the trash, the last added first. */
 const findAttachedFiles = async (
-  teamId: number,
+  estateId: number,
   issueId: string,
 ): Promise<Array<IssueAttachment & { signedAt: Date | null }>> => {
   const rows = await db
@@ -212,7 +212,9 @@ const findAttachedFiles = async (
     })
     .from(issueFiles)
     .innerJoin(files, eq(files.id, issueFiles.fileId))
-    .where(and(eq(issueFiles.issueId, issueId), eq(files.teamId, teamId), isNull(files.deletedAt)))
+    .where(
+      and(eq(issueFiles.issueId, issueId), eq(files.estateId, estateId), isNull(files.deletedAt)),
+    )
     .orderBy(desc(issueFiles.createdAt), asc(files.name));
 
   if (rows.length === 0) {

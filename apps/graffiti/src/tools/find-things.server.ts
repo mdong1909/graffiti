@@ -13,17 +13,17 @@ import { findVendorThings } from "./vendors/find-vendors.server";
  * tool that isn't asked about anything makes no query.
  */
 export const findThings = async (
-  teamId: number,
+  estateId: number,
   getIds: (tool: ReportingTool) => ReadonlyArray<string>,
 ): Promise<Record<ReportingTool, ReadonlyMap<string, Thing>>> => {
   const [equipment, esignature, files, issues, map, tenders, vendors] = await Promise.all([
-    findEquipmentThings(teamId, getIds("equipment")),
-    findContractThings(teamId, getIds("esignature")),
-    findFileThings(teamId, getIds("files")),
-    findIssueThings(teamId, getIds("issues")),
-    findMapThings(teamId, getIds("map")),
-    findTenderThings(teamId, getIds("tenders")),
-    findVendorThings(teamId, getIds("vendors")),
+    findEquipmentThings(estateId, getIds("equipment")),
+    findContractThings(estateId, getIds("esignature")),
+    findFileThings(estateId, getIds("files")),
+    findIssueThings(estateId, getIds("issues")),
+    findMapThings(estateId, getIds("map")),
+    findTenderThings(estateId, getIds("tenders")),
+    findVendorThings(estateId, getIds("vendors")),
   ]);
 
   return { equipment, esignature, files, issues, map, tenders, vendors };

@@ -10,7 +10,7 @@ import type { SigningViewer } from "./signer-account.server";
 
 type ConfirmSignerOptions = {
   recipient: Parameters<typeof lockSigner>[1]["recipient"] & { id: number };
-  teamId: number;
+  estateId: number;
   isCodeRequired: boolean;
   viewer: SigningViewer | undefined;
   confirmationId: string | undefined;
@@ -27,7 +27,7 @@ export const confirmSigner = async (
   tx: Tx,
   {
     recipient,
-    teamId,
+    estateId,
     viewer,
     confirmationId,
     isCodeRequired,
@@ -36,7 +36,7 @@ export const confirmSigner = async (
 ) => {
   const signer = await lockSigner(tx, {
     recipient,
-    teamId,
+    estateId,
     viewerId: viewer?.userId,
   });
 

@@ -49,7 +49,7 @@ const under = (list: string, fields: Array<string>) => fields.map((field) => `${
 const EDITOR_ENVELOPE_SELECT = [
   "id",
   "envelopeId",
-  "teamId",
+  "estateId",
   "title",
   "status",
   "authOptions",

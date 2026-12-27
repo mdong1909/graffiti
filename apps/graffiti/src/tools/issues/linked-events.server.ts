@@ -10,7 +10,7 @@ import { LINKED_PROGRESS_KINDS } from "./events";
 /** What happened to the tenders and contracts on some issues since each was linked, the earliest first. */
 export const findLinkedEvents = async (
   tx: Pick<Tx, "select">,
-  teamId: number,
+  estateId: number,
   issueIds: ReadonlyArray<string>,
 ) => {
   const links = unionAll(
@@ -49,6 +49,6 @@ export const findLinkedEvents = async (
         gte(events.createdAt, links.linkedAt),
       ),
     )
-    .where(and(eq(events.teamId, teamId), inArray(events.kind, [...LINKED_PROGRESS_KINDS])))
+    .where(and(eq(events.estateId, estateId), inArray(events.kind, [...LINKED_PROGRESS_KINDS])))
     .orderBy(events.id);
 };

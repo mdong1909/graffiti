@@ -32,7 +32,7 @@ export type ReplaceSignerOptions = {
   envelopeId: string;
   recipientId: number;
   userId: number;
-  teamId: number;
+  estateId: number;
   person: {
     name: string;
     email: string;
@@ -48,7 +48,7 @@ export const replaceSigner = async ({
   envelopeId,
   recipientId,
   userId,
-  teamId,
+  estateId,
   person,
   requestMetadata,
 }: ReplaceSignerOptions) => {
@@ -58,7 +58,7 @@ export const replaceSigner = async ({
       id: envelopeId,
     },
     userId,
-    teamId,
+    estateId,
     permission: "esignature.send",
   });
 
@@ -107,7 +107,7 @@ export const replaceSigner = async ({
 
     await assertSignerHasLeft(tx, {
       recipient,
-      teamId: envelope.teamId,
+      estateId: envelope.estateId,
     });
 
     const otherRecipients = envelope.recipients.filter(({ id }) => id !== recipient.id);
@@ -124,7 +124,7 @@ export const replaceSigner = async ({
 
     const newSigner = await findSigner(tx, {
       recipient: newRecipient,
-      teamId: envelope.teamId,
+      estateId: envelope.estateId,
     });
 
     if (newSigner.type === "ACCOUNT") {
@@ -158,7 +158,7 @@ export const replaceSigner = async ({
 
     await recordEvent(tx, {
       kind: "esignature.signerReplaced",
-      teamId: envelope.teamId,
+      estateId: envelope.estateId,
       actor: {
         userId,
       },
@@ -202,7 +202,7 @@ export const replaceSigner = async ({
 
 const assertSignerHasLeft = async (
   tx: Tx,
-  { recipient, teamId }: { recipient: Recipient; teamId: number },
+  { recipient, estateId }: { recipient: Recipient; estateId: number },
 ) => {
   if (recipient.role === RecipientRole.CC || recipient.signingStatus !== SigningStatus.NOT_SIGNED) {
     throw new AppError("RECIPIENT_ALREADY_ACTED", {
@@ -210,7 +210,7 @@ const assertSignerHasLeft = async (
     });
   }
 
-  const signer = await findSigner(tx, { recipient, teamId });
+  const signer = await findSigner(tx, { recipient, estateId });
 
   if (signer.type === "ACCOUNT") {
     // Held so the account is not switched back on before this is stored, and read again because it may just have been.
@@ -222,7 +222,7 @@ const assertSignerHasLeft = async (
       .where(eq(users.id, signer.userId))
       .for("share");
 
-    const currentSigner = await findSigner(tx, { recipient, teamId });
+    const currentSigner = await findSigner(tx, { recipient, estateId });
 
     if (currentSigner.type === "ACCOUNT" && !currentSigner.isActive) {
       return;

@@ -33,18 +33,18 @@ export type GetTeamAnalyticsOverviewOptions = TGetTeamAnalyticsOverviewRequest &
 export const getTeamAnalyticsOverview = async ({
   userId,
   userEmail,
-  teamId,
+  estateId,
   range,
   from,
   to,
   timezone,
 }: GetTeamAnalyticsOverviewOptions): Promise<TGetTeamAnalyticsOverviewResponse> => {
-  const scope = await getTeamAnalyticsScope({ teamId, userId, userEmail });
+  const scope = await getTeamAnalyticsScope({ estateId, userId, userEmail });
   const resolvedRange = resolveTeamAnalyticsRange({ range, from, to, timezone });
 
   const { start, end, previousStart, previousEnd } = resolvedRange;
 
-  const members = await getTeamAnalyticsMembers(scope.teamId);
+  const members = await getTeamAnalyticsMembers(scope.estateId);
   const memberUserIds = members.map((member) => member.id);
 
   const { scopedEnvelopes, firstSent } = buildFirstSentCtes({

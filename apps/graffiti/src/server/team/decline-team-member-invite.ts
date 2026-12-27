@@ -1,9 +1,9 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { TeamMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
 import { and, eq } from "drizzle-orm";
 
 import { db } from "../../../db/client";
-import { teamMemberInvites } from "../../../db/schema/index";
+import { estateMemberInvites } from "../../../db/schema/index";
 
 type DeclineTeamMemberInviteOptions = {
   token: string;
@@ -14,8 +14,8 @@ type DeclineTeamMemberInviteOptions = {
  * or not.
  */
 export const declineTeamMemberInvite = async ({ token }: DeclineTeamMemberInviteOptions) => {
-  const teamMemberInvite = await db.query.teamMemberInvites.findFirst({
-    where: eq(teamMemberInvites.token, token),
+  const teamMemberInvite = await db.query.estateMemberInvites.findFirst({
+    where: eq(estateMemberInvites.token, token),
   });
 
   if (!teamMemberInvite) {
@@ -23,14 +23,14 @@ export const declineTeamMemberInvite = async ({ token }: DeclineTeamMemberInvite
   }
 
   await db
-    .update(teamMemberInvites)
+    .update(estateMemberInvites)
     .set({
-      status: TeamMemberInviteStatus.DECLINED,
+      status: EstateMemberInviteStatus.DECLINED,
     })
     .where(
       and(
-        eq(teamMemberInvites.id, teamMemberInvite.id),
-        eq(teamMemberInvites.status, TeamMemberInviteStatus.PENDING),
+        eq(estateMemberInvites.id, teamMemberInvite.id),
+        eq(estateMemberInvites.status, EstateMemberInviteStatus.PENDING),
       ),
     );
 };

@@ -16,7 +16,7 @@ export const reportQuietIssues = async (now: Date) => {
   const waiting = await db
     .select({
       id: issues.id,
-      teamId: issues.teamId,
+      estateId: issues.estateId,
     })
     .from(issues)
     .where(
@@ -29,12 +29,12 @@ export const reportQuietIssues = async (now: Date) => {
 
   let reported = 0;
 
-  for (const { id, teamId } of waiting) {
-    const timeZone = await getEstateTimeZone(teamId);
+  for (const { id, estateId } of waiting) {
+    const timeZone = await getEstateTimeZone(estateId);
     const today = getDay(now, timeZone);
 
     const wasReported = await db.transaction(async (tx) => {
-      await lockTeam(tx, teamId);
+      await lockTeam(tx, estateId);
 
       const [issue] = await tx.select().from(issues).where(eq(issues.id, id)).for("no key update");
       const days = {
@@ -56,7 +56,7 @@ export const reportQuietIssues = async (now: Date) => {
         .where(eq(issues.id, id));
       await recordEvent(tx, {
         kind: "issues.quiet",
-        teamId,
+        estateId,
         actor: null,
         thingId: id,
         data: {

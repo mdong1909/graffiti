@@ -6,7 +6,7 @@ import { events } from "../../../db/schema/index";
 import { findEventKind } from "../../tools/events";
 
 type FindActivityOptions = {
-  teamId: number;
+  estateId: number;
   thingType: string;
   thingIds: ReadonlyArray<string>;
   /** Words to leave out of each sentence, because the log is already about the thing. */
@@ -15,7 +15,7 @@ type FindActivityOptions = {
 
 /** What has happened to each of a team's things, the latest last, by the thing's id. */
 export const findActivity = async ({
-  teamId,
+  estateId,
   thingType,
   thingIds,
   without = "",
@@ -25,7 +25,7 @@ export const findActivity = async ({
     .from(events)
     .where(
       and(
-        eq(events.teamId, teamId),
+        eq(events.estateId, estateId),
         eq(events.thingType, thingType),
         inArray(events.thingId, [...thingIds]),
       ),

@@ -1,4 +1,4 @@
-import { TeamMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
 import { desc, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
@@ -92,10 +92,10 @@ describe("a sign-in that counts as confirming a signature", () => {
   });
 });
 
-const invite = async (values: { status?: TeamMemberInviteStatus; expiresAt?: Date } = {}) => {
+const invite = async (values: { status?: EstateMemberInviteStatus; expiresAt?: Date } = {}) => {
   const { team } = await seedUser();
 
-  return await seedInvite({ email: seedTestEmail(), teamId: team.id, ...values });
+  return await seedInvite({ email: seedTestEmail(), estateId: team.id, ...values });
 };
 
 describe("assertInvited", () => {
@@ -120,8 +120,8 @@ describe("assertInvited", () => {
   });
 
   it.each([
-    { name: "declined", values: { status: TeamMemberInviteStatus.DECLINED } },
-    { name: "used", values: { status: TeamMemberInviteStatus.ACCEPTED } },
+    { name: "declined", values: { status: EstateMemberInviteStatus.DECLINED } },
+    { name: "used", values: { status: EstateMemberInviteStatus.ACCEPTED } },
     { name: "expired", values: { expiresAt: new Date("2020-01-01") } },
   ])("refuses a $name invite", async ({ values }) => {
     const { email } = await invite(values);

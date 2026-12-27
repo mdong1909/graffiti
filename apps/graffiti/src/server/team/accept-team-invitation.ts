@@ -1,9 +1,9 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { TeamMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
 import { and, eq } from "drizzle-orm";
 
 import { db } from "../../../db/client";
-import { teamMemberInvites } from "../../../db/schema/index";
+import { estateMemberInvites } from "../../../db/schema/index";
 import { jobs } from "../jobs/client";
 import { assertUserNotDisabled } from "../user/assert-user-not-disabled";
 import { findUserByProvidedEmail } from "../user/find-user-by-provided-email";
@@ -18,15 +18,15 @@ export type AcceptTeamInvitationOptions = {
  * Accepts an invite for the account that already has its email. `registerFromInvite` is for someone without one.
  */
 export const acceptTeamInvitation = async ({ token }: AcceptTeamInvitationOptions) => {
-  const teamMemberInvite = await db.query.teamMemberInvites.findFirst({
-    where: eq(teamMemberInvites.token, token),
+  const teamMemberInvite = await db.query.estateMemberInvites.findFirst({
+    where: eq(estateMemberInvites.token, token),
   });
 
   if (!teamMemberInvite) {
     throw new AppError(AppErrorCode.NOT_FOUND);
   }
 
-  if (teamMemberInvite.status === TeamMemberInviteStatus.ACCEPTED) {
+  if (teamMemberInvite.status === EstateMemberInviteStatus.ACCEPTED) {
     return;
   }
 
@@ -43,8 +43,8 @@ export const acceptTeamInvitation = async ({ token }: AcceptTeamInvitationOption
   const { hasJoined } = await db.transaction(async (tx) => {
     const [invite] = await tx
       .select()
-      .from(teamMemberInvites)
-      .where(and(eq(teamMemberInvites.id, teamMemberInvite.id), isPendingInvite()))
+      .from(estateMemberInvites)
+      .where(and(eq(estateMemberInvites.id, teamMemberInvite.id), isPendingInvite()))
       .for("update");
 
     if (!invite) {
@@ -61,7 +61,7 @@ export const acceptTeamInvitation = async ({ token }: AcceptTeamInvitationOption
 
   if (hasJoined) {
     await notifyMemberJoined({
-      teamId: teamMemberInvite.teamId,
+      estateId: teamMemberInvite.estateId,
       memberUserId: user.id,
       jobs,
     });

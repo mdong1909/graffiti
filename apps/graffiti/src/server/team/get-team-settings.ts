@@ -5,20 +5,20 @@ import { buildTeamAccessCondition } from "./team-access";
 
 export type GetTeamSettingsOptions = {
   userId?: number;
-  teamId: number;
+  estateId: number;
 };
 
 /**
  * You must provide userId if you want to validate whether the user can access the team settings.
  */
-export const getTeamSettings = async ({ userId, teamId }: GetTeamSettingsOptions) => {
-  const team = await db.query.teams.findFirst({
+export const getTeamSettings = async ({ userId, estateId }: GetTeamSettingsOptions) => {
+  const team = await db.query.estates.findFirst({
     where: (team, { eq }) =>
       userId !== undefined
-        ? buildTeamAccessCondition(team, { teamId, userId })
-        : eq(team.id, teamId),
+        ? buildTeamAccessCondition(team, { estateId, userId })
+        : eq(team.id, estateId),
     with: {
-      teamGlobalSettings: true,
+      estateGlobalSettings: true,
     },
   });
 
@@ -28,5 +28,5 @@ export const getTeamSettings = async ({ userId, teamId }: GetTeamSettingsOptions
     });
   }
 
-  return team.teamGlobalSettings;
+  return team.estateGlobalSettings;
 };

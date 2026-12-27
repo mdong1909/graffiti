@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { db } from "../../../db/client";
-import { teamMonthlyStats } from "../../../db/schema/index";
+import { estateMonthlyStats } from "../../../db/schema/index";
 import { seedUser } from "../../../db/seed/users";
 import { createTestDb } from "../../../db/testing/test-db";
 import { recordTeamUsage } from "./record-team-usage";
@@ -18,9 +18,9 @@ afterAll(async () => {
   await testDb.dispose();
 });
 
-const findStats = async (teamId: number) =>
-  await db.query.teamMonthlyStats.findMany({
-    where: eq(teamMonthlyStats.teamId, teamId),
+const findStats = async (estateId: number) =>
+  await db.query.estateMonthlyStats.findMany({
+    where: eq(estateMonthlyStats.estateId, estateId),
     columns: {
       period: true,
       documentCount: true,
@@ -32,7 +32,7 @@ describe("recordTeamUsage", () => {
   it("starts the month's counts on the first use", async () => {
     const { team } = await seedUser();
 
-    await recordTeamUsage({ teamId: team.id, type: "email", count: 3 });
+    await recordTeamUsage({ estateId: team.id, type: "email", count: 3 });
 
     expect(await findStats(team.id)).toEqual([
       {
@@ -46,9 +46,9 @@ describe("recordTeamUsage", () => {
   it("adds later uses to the same month and leaves the other counts alone", async () => {
     const { team } = await seedUser();
 
-    await recordTeamUsage({ teamId: team.id, type: "email", count: 2 });
-    await recordTeamUsage({ teamId: team.id, type: "document", count: 1 });
-    await recordTeamUsage({ teamId: team.id, type: "document", count: 3 });
+    await recordTeamUsage({ estateId: team.id, type: "email", count: 2 });
+    await recordTeamUsage({ estateId: team.id, type: "document", count: 1 });
+    await recordTeamUsage({ estateId: team.id, type: "document", count: 3 });
 
     expect(await findStats(team.id)).toEqual([
       {
@@ -63,7 +63,7 @@ describe("recordTeamUsage", () => {
     const missingTeamId = 2_000_000_000;
 
     await expect(
-      recordTeamUsage({ teamId: missingTeamId, type: "document", count: 1 }),
+      recordTeamUsage({ estateId: missingTeamId, type: "document", count: 1 }),
     ).resolves.toBeUndefined();
 
     expect(await findStats(missingTeamId)).toEqual([]);

@@ -132,21 +132,21 @@ const addUpload = async (
   { bytes, originalSize = 0 }: NewUpload,
   store: () => Promise<StoredUpload>,
 ) => {
-  const teamId = await requireFilesTeam(userId, "files.upload");
+  const estateId = await requireFilesTeam(userId, "files.upload");
   const stored = await store();
 
   const id = await db
     .transaction(async (tx) => {
       const fileId = await insertUploadedFile(tx, {
         ...stored,
-        teamId,
+        estateId,
         uploadedById: userId,
       });
 
       if (originalSize > bytes.length) {
         await recordEvent(tx, {
           kind: "files.compressed",
-          teamId,
+          estateId,
           actor: null,
           thingId: fileId,
           data: {
@@ -174,7 +174,7 @@ const addUpload = async (
 export const insertUploadedFile = async (
   tx: Tx,
   {
-    teamId,
+    estateId,
     uploadedById,
     name,
     storageKey,
@@ -182,14 +182,14 @@ export const insertUploadedFile = async (
     sampleKey,
     text,
     contentType = PDF_TYPE,
-  }: StoredUpload & { teamId: number; uploadedById: number },
+  }: StoredUpload & { estateId: number; uploadedById: number },
 ) => {
   const title = toFileName(name);
 
   const [{ id }] = await tx
     .insert(files)
     .values({
-      teamId,
+      estateId,
       uploadedById,
       contentType,
       name: title,
@@ -202,7 +202,7 @@ export const insertUploadedFile = async (
 
   await recordEvent(tx, {
     kind: "files.uploaded",
-    teamId,
+    estateId,
     actor: {
       userId: uploadedById,
     },
@@ -226,7 +226,7 @@ export const replaceUploadedFile = async (
   // Locked before the new version is added, so an AI run still reading the last one can't save its answer after this.
   const [file] = await tx
     .select({
-      teamId: files.teamId,
+      estateId: files.estateId,
       name: files.name,
     })
     .from(files)
@@ -248,7 +248,7 @@ export const replaceUploadedFile = async (
 
   await recordEvent(tx, {
     kind: "files.replaced",
-    teamId: file.teamId,
+    estateId: file.estateId,
     actor: {
       userId,
     },
@@ -289,16 +289,16 @@ export const addSignedVersion = async (
   tx: Tx,
   { fileId, storageKey, contentPageCount, signedAt, vendorName }: SignedVersion,
 ) => {
-  const [{ teamId }] = await tx
+  const [{ estateId }] = await tx
     .select({
-      teamId: files.teamId,
+      estateId: files.estateId,
     })
     .from(files)
     .where(eq(files.id, fileId));
 
   // Before the file, as when someone gives a file its vendor. The other way round, the two could stop each other.
   if (vendorName !== null) {
-    await lockVendorNames(tx, teamId);
+    await lockVendorNames(tx, estateId);
   }
 
   const [file] = await tx
@@ -337,13 +337,13 @@ export const addSignedVersion = async (
       signedAt: file.signedAt ?? signedAt,
       vendorId:
         file.vendorId ??
-        (vendorName === null ? null : await findOrCreateVendor(tx, teamId, vendorName)),
+        (vendorName === null ? null : await findOrCreateVendor(tx, estateId, vendorName)),
     })
     .where(eq(files.id, fileId));
 };
 
 /** Locks the team's files, out of `ids` and not in the trash, until the transaction ends. Lock an envelope before its files, never after. */
-export const lockFiles = async (tx: Tx, teamId: number, ids: ReadonlyArray<string>) =>
+export const lockFiles = async (tx: Tx, estateId: number, ids: ReadonlyArray<string>) =>
   await tx
     .select({
       id: files.id,
@@ -352,7 +352,7 @@ export const lockFiles = async (tx: Tx, teamId: number, ids: ReadonlyArray<strin
       bidId: files.bidId,
     })
     .from(files)
-    .where(and(eq(files.teamId, teamId), inArray(files.id, [...ids]), isNull(files.deletedAt)))
+    .where(and(eq(files.estateId, estateId), inArray(files.id, [...ids]), isNull(files.deletedAt)))
     .orderBy(asc(files.id))
     .for("no key update");
 

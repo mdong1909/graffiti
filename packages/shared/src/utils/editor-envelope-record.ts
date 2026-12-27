@@ -74,7 +74,7 @@ const recordList = <Node extends z.ZodType>(node: Node) =>
  */
 export type EditorEnvelopeRecordData = {
   envelopeId: string;
-  teamId: number;
+  estateId: number;
   title: string;
   status: string;
   authOptions: string;
@@ -106,7 +106,7 @@ export const toEditorEnvelope = (record: EditorEnvelopeRecordData): TEditorEnvel
     title: record.title,
     authOptions: parseJsonText(record.authOptions),
     userId: record.userId,
-    teamId: record.teamId,
+    estateId: record.estateId,
     documentMeta: parseJsonText(record.documentMeta),
     recipients: nodes(record.recipients).map(toRecipientInput),
     fields: nodes(record.fields).map(toFieldInput),
@@ -117,7 +117,7 @@ export const toEditorEnvelope = (record: EditorEnvelopeRecordData): TEditorEnvel
       documentDataId: item.documentDataId,
     })),
     team: {
-      id: record.teamId,
+      id: record.estateId,
     },
     user: {
       id: record.userId,

@@ -74,7 +74,7 @@ export const run = async ({
     throw new Error("Document has no recipients");
   }
 
-  const { teamId, emailsDisabled } = await getEmailContext({ teamId: envelope.teamId });
+  const { estateId, emailsDisabled } = await getEmailContext({ estateId: envelope.estateId });
 
   // Don't send completion emails if the team has email sending disabled or the owner is disabled (e.g. banned).
   if (envelope.user.banned || emailsDisabled) {
@@ -181,7 +181,7 @@ export const run = async ({
         // email counts towards the team's email stats.
         if (recipient.role === RecipientRole.CC) {
           await recordTeamUsage({
-            teamId,
+            estateId,
             type: "email",
             count: 1,
           });

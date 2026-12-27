@@ -1,29 +1,29 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 
 import { db } from "../../../db/client";
-import { teams } from "../../../db/schema/index";
+import { estates } from "../../../db/schema/index";
 import { buildTeamAccessCondition } from "./team-access";
 
 export type UpdateTeamOptions = {
   userId: number;
-  teamId: number;
+  estateId: number;
   name: string;
 };
 
-export const updateTeam = async ({ userId, teamId, name }: UpdateTeamOptions): Promise<void> => {
+export const updateTeam = async ({ userId, estateId, name }: UpdateTeamOptions): Promise<void> => {
   const updatedTeams = await db
-    .update(teams)
+    .update(estates)
     .set({
       name,
     })
     .where(
-      buildTeamAccessCondition(teams, {
-        teamId,
+      buildTeamAccessCondition(estates, {
+        estateId,
         userId,
         permission: "estate.manage",
       }),
     )
-    .returning({ id: teams.id });
+    .returning({ id: estates.id });
 
   if (updatedTeams.length === 0) {
     throw new AppError(AppErrorCode.NOT_FOUND, {

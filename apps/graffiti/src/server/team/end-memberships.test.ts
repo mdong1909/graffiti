@@ -1,9 +1,9 @@
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { db } from "../../../db/client";
-import { recipients, teamMembers, teams, users } from "../../../db/schema/index";
+import { recipients, estateMembers, estates, users } from "../../../db/schema/index";
 import { seedCompletedDocument } from "../../../db/seed/documents";
 import { seedTeamMember } from "../../../db/seed/teams";
 import { seedTestEmail, seedUser } from "../../../db/seed/users";
@@ -35,16 +35,16 @@ const mutate = async (userId: number, name: string, input: unknown) =>
 
 const findMember = async (userId: number) =>
   assertFound(
-    await db.query.teamMembers.findFirst({
-      where: eq(teamMembers.userId, userId),
+    await db.query.estateMembers.findFirst({
+      where: eq(estateMembers.userId, userId),
     }),
     "team member",
   );
 
 const remove = async (actorId: number, userId: number) => {
-  const { id, teamId } = await findMember(userId);
+  const { id, estateId } = await findMember(userId);
 
-  return await mutate(actorId, "team.deleteMembers", { teamId, memberIds: [id] });
+  return await mutate(actorId, "team.deleteMembers", { estateId, memberIds: [id] });
 };
 
 const findUser = async (userId: number) =>
@@ -58,7 +58,7 @@ const signIn = async (email: string) =>
 describe("ending a membership", () => {
   it("closes the person's sessions, and keeps their name and what they had finished", async () => {
     const { user: owner, team } = await seedUser();
-    const member = await seedTeamMember({ teamId: team.id });
+    const member = await seedTeamMember({ estateId: team.id });
     const completed = await seedCompletedDocument(member, team.id, [seedTestEmail()]);
     const cookie = await signIn(member.email);
 
@@ -88,7 +88,7 @@ describe("ending a membership", () => {
 
   it("is undone by switching the account on again, with the role it had", async () => {
     const { user: owner, team } = await seedUser();
-    const member = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.AGENT });
+    const member = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.AGENT });
 
     await mutate(owner.id, "adminUser.disable", { id: member.id });
     expect((await findMember(member.id)).endedAt).toBeInstanceOf(Date);
@@ -98,7 +98,7 @@ describe("ending a membership", () => {
       ok: true,
     });
     expect(await findMember(member.id)).toMatchObject({
-      role: TeamMemberRole.AGENT,
+      role: EstateMemberRole.AGENT,
       endedAt: null,
     });
     expect(await sessionEmailOf(await signIn(member.email))).toBe(member.email);
@@ -106,8 +106,8 @@ describe("ending a membership", () => {
 
   it("is refused to an agent, and to an admin for their own", async () => {
     const { team } = await seedUser();
-    const admin = await seedTeamMember({ teamId: team.id, isAdmin: true });
-    const agent = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.AGENT });
+    const admin = await seedTeamMember({ estateId: team.id, isAdmin: true });
+    const agent = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.AGENT });
 
     for (const [actor, target] of [
       [agent, admin],
@@ -123,7 +123,7 @@ describe("ending a membership", () => {
 describe("the estate's owner", () => {
   it("can't be removed or switched off by another admin", async () => {
     const { user: owner, team } = await seedUser();
-    const admin = await seedTeamMember({ teamId: team.id, isAdmin: true });
+    const admin = await seedTeamMember({ estateId: team.id, isAdmin: true });
 
     expect(refusalCodeOf(await mutate(admin.id, "adminUser.disable", { id: owner.id }))).toBe(
       "INVALID_REQUEST",
@@ -138,8 +138,8 @@ describe("the estate's owner", () => {
 
     await expect(db.delete(users).where(eq(users.id, owner.id))).rejects.toThrow();
     expect(
-      await db.query.teams.findFirst({
-        where: eq(teams.id, team.id),
+      await db.query.estates.findFirst({
+        where: eq(estates.id, team.id),
       }),
     ).toBeDefined();
   });

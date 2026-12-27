@@ -6,11 +6,11 @@ import type { Tx } from "../../../db/client";
 import { vendorAliases, vendorContacts, vendors } from "../../../db/schema/index";
 
 /** The team's vendor called `name`, or called that before, whatever the case. Made when there is none. */
-export const findOrCreateVendor = async (tx: Tx, teamId: number, name: string) => {
-  await lockVendorNames(tx, teamId);
+export const findOrCreateVendor = async (tx: Tx, estateId: number, name: string) => {
+  await lockVendorNames(tx, estateId);
 
   const typed = name.trim();
-  const found = await findVendorByName(tx, teamId, typed);
+  const found = await findVendorByName(tx, estateId, typed);
 
   if (found) {
     return found.id;
@@ -19,7 +19,7 @@ export const findOrCreateVendor = async (tx: Tx, teamId: number, name: string) =
   const [{ id }] = await tx
     .insert(vendors)
     .values({
-      teamId,
+      estateId,
       name: typed,
       status: SuggestionStatus.APPROVED,
     })
@@ -34,18 +34,20 @@ export const findOrCreateVendor = async (tx: Tx, teamId: number, name: string) =
  * Lets one transaction at a time add, rename or merge a team's vendors: no index can keep a name from being both one
  * vendor's name and another's earlier one. Take it before locking what the vendor goes on, as a merge does.
  */
-export const lockVendorNames = async (tx: Tx, teamId: number) => {
-  await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('vendor-names'), ${teamId})`);
+export const lockVendorNames = async (tx: Tx, estateId: number) => {
+  await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('vendor-names'), ${estateId})`);
 };
 
-export const findVendorByName = async (tx: Tx, teamId: number, name: string) => {
+export const findVendorByName = async (tx: Tx, estateId: number, name: string) => {
   const [named] = await tx
     .select({
       id: vendors.id,
       name: vendors.name,
     })
     .from(vendors)
-    .where(and(eq(vendors.teamId, teamId), eq(sql`lower(${vendors.name})`, sql`lower(${name})`)));
+    .where(
+      and(eq(vendors.estateId, estateId), eq(sql`lower(${vendors.name})`, sql`lower(${name})`)),
+    );
 
   if (named) {
     return named;
@@ -60,7 +62,7 @@ export const findVendorByName = async (tx: Tx, teamId: number, name: string) => 
     .innerJoin(vendors, eq(vendors.id, vendorAliases.vendorId))
     .where(
       and(
-        eq(vendorAliases.teamId, teamId),
+        eq(vendorAliases.estateId, estateId),
         eq(sql`lower(${vendorAliases.name})`, sql`lower(${name})`),
       ),
     );
@@ -80,7 +82,7 @@ export const addVendorEmail = async (tx: Tx, vendorId: string, email: string) =>
 };
 
 /** The vendors there are to pick, from A to Z, each with the first email known for it. Archived ones are left out. */
-export const findVendorChoices = async (teamId: number) => {
+export const findVendorChoices = async (estateId: number) => {
   const rows = await db
     .select({
       id: vendors.id,
@@ -92,7 +94,7 @@ export const findVendorChoices = async (teamId: number) => {
       )`,
     })
     .from(vendors)
-    .where(and(eq(vendors.teamId, teamId), isNull(vendors.archivedAt)))
+    .where(and(eq(vendors.estateId, estateId), isNull(vendors.archivedAt)))
     .orderBy(asc(sql`lower(${vendors.name})`));
 
   return rows;

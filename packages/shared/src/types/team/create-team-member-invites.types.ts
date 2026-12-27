@@ -4,7 +4,7 @@ import { zEmail } from "../../utils/zod.ts";
 import { ZMemberAccessSchema } from "./member-access.ts";
 
 export const ZCreateTeamMemberInvitesRequestSchema = z.object({
-  teamId: z.number().describe("The team to invite the users to"),
+  estateId: z.number().describe("The team to invite the users to"),
   invitations: z
     .array(
       ZMemberAccessSchema.extend({

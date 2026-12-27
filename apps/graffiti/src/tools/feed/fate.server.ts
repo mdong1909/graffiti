@@ -77,7 +77,7 @@ export const getFeedReader = async (ctx: FateContext): Promise<FeedReader | null
 
   return membership && ctx.viewer
     ? {
-        teamId: membership.teamId,
+        estateId: membership.estateId,
         role: membership.role,
         isAdmin: membership.isAdmin,
         userId: ctx.viewer.id,
@@ -108,7 +108,7 @@ export const feedType = fateType<FeedRecord>({
   maxPageSize: MAX_PAGE_SIZE,
   byIds: async ({ ctx, ids, plan }) => {
     const reader = await getFeedReader(ctx);
-    const id = String(reader?.teamId);
+    const id = String(reader?.estateId);
 
     if (!reader || !ids.includes(id)) {
       return [];
@@ -142,7 +142,7 @@ export const feedType = fateType<FeedRecord>({
     id: async (ctx) => {
       const membership = await ctx.getMembership();
 
-      return membership ? String(membership.teamId) : null;
+      return membership ? String(membership.estateId) : null;
     },
   },
 });

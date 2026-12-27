@@ -13,8 +13,8 @@ import {
 } from "drizzle-orm/pg-core";
 
 import { users } from "./auth-tables";
+import { estates } from "./estates";
 import { files } from "./files";
-import { teams } from "./teams";
 import { vendors } from "./vendors";
 
 /** One tile: a single thing the estate looks after, or several of the same. It's retired, never deleted. */
@@ -24,9 +24,9 @@ export const equipment = pgTable(
     id: text()
       .primaryKey()
       .$defaultFn(() => generateDatabaseId("equipment")),
-    teamId: integer()
+    estateId: integer()
       .notNull()
-      .references(() => teams.id, { onDelete: "cascade", onUpdate: "cascade" }),
+      .references(() => estates.id, { onDelete: "cascade", onUpdate: "cascade" }),
     name: text().notNull(),
     // A name in `EQUIPMENT_ICONS`.
     icon: text().notNull(),
@@ -51,7 +51,7 @@ export const equipment = pgTable(
       .$onUpdate(() => new Date()),
   },
   (t) => [
-    index("Equipment_teamId_idx").on(t.teamId),
+    index("Equipment_estateId_idx").on(t.estateId),
     index("Equipment_vendorId_idx").on(t.vendorId),
     check("Equipment_count_check", sql`${t.count} > 0`),
     check("Equipment_retired_check", sql`(${t.retiredAt} IS NULL) = (${t.retiredById} IS NULL)`),

@@ -4,7 +4,7 @@ import {
   DocumentStatus,
   FieldType,
   SigningStatus,
-  TeamMemberRole,
+  EstateMemberRole,
 } from "@graffiti/shared/records/enums.ts";
 import { createRecipientAuthOptions } from "@graffiti/shared/utils/document-auth.ts";
 import { eq } from "drizzle-orm";
@@ -97,7 +97,7 @@ const seedSentDocument = async () => {
   const { user: owner, team } = await seedUser();
   const { document, recipients: signers } = await seedPendingDocumentWithFullFields({
     owner,
-    teamId: team.id,
+    estateId: team.id,
     recipients: [seedTestEmail(), seedTestEmail()],
     fields: [FieldType.SIGNATURE],
   });
@@ -251,7 +251,7 @@ describe("the routes behind a signing link", () => {
   it("all refuse a member's link to anyone not signed in as them", async () => {
     const { user: outsider } = await seedUser();
     const { team, envelopeId, first } = await seedSentDocument();
-    const member = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+    const member = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.COUNCIL });
 
     await db
       .update(recipients)

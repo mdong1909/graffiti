@@ -3,12 +3,12 @@ import type { TGetTeamMembersResponse } from "@graffiti/shared/types/team/get-te
 import { and, eq } from "drizzle-orm";
 
 import { db } from "../../../db/client";
-import { teamMembers } from "../../../db/schema/index";
+import { estateMembers } from "../../../db/schema/index";
 import { isActiveMember } from "./active-member";
 
 export type GetTeamMembersOptions = {
   userId: number;
-  teamId: number;
+  estateId: number;
 };
 
 /**
@@ -16,10 +16,10 @@ export type GetTeamMembersOptions = {
  */
 export const getTeamMembers = async ({
   userId,
-  teamId,
+  estateId,
 }: GetTeamMembersOptions): Promise<TGetTeamMembersResponse> => {
-  const members = await db.query.teamMembers.findMany({
-    where: and(eq(teamMembers.teamId, teamId), isActiveMember(teamMembers)),
+  const members = await db.query.estateMembers.findMany({
+    where: and(eq(estateMembers.estateId, estateId), isActiveMember(estateMembers)),
     with: {
       user: {
         columns: {

@@ -1,4 +1,4 @@
-import type { TeamEmail } from "@graffiti/shared/records/rows.ts";
+import type { EstateEmail } from "@graffiti/shared/records/rows.ts";
 import { ZUpdateTeamEmailMutationSchema } from "@graffiti/shared/types/team/schema.ts";
 import { Dialog } from "@graffiti/ui/Dialog";
 import { FormSection } from "@graffiti/ui/FormSection";
@@ -18,8 +18,8 @@ import { TeamIdView } from "~/client/team/views";
 import { DialogTrigger } from "~/client/ui/dialog-trigger";
 
 export type TeamEmailUpdateDialogProps = {
-  teamId: number;
-  teamEmail: Pick<TeamEmail, "email" | "name">;
+  estateId: number;
+  teamEmail: Pick<EstateEmail, "email" | "name">;
   trigger?: React.ReactNode;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -32,7 +32,7 @@ const ZUpdateTeamEmailFormSchema = ZUpdateTeamEmailMutationSchema.pick({
 type TUpdateTeamEmailFormSchema = z.infer<typeof ZUpdateTeamEmailFormSchema>;
 
 export const TeamEmailUpdateDialog = ({
-  teamId,
+  estateId,
   teamEmail,
   trigger,
   open,
@@ -61,7 +61,7 @@ export const TeamEmailUpdateDialog = ({
       await unwrapMutation(
         fate.mutations.teamEmail.update({
           input: {
-            teamId,
+            estateId,
             data: {
               name,
             },

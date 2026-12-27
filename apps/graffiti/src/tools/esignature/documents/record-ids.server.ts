@@ -5,26 +5,27 @@ import { z } from "zod";
  * An envelope is read in the team the viewer has open, as tRPC read it with the `x-team-id` header: the library's
  * access check (the viewer's role) depends on that team. So an `Envelope` record is keyed by both.
  */
-export const envelopeRecordId = (teamId: number, envelopeId: string) => `${teamId}:${envelopeId}`;
+export const envelopeRecordId = (estateId: number, envelopeId: string) =>
+  `${estateId}:${envelopeId}`;
 
 export const parseEnvelopeRecordId = (
   id: string,
-): { teamId: number; envelopeId: string } | null => {
+): { estateId: number; envelopeId: string } | null => {
   const separator = id.indexOf(":");
 
   if (separator < 1) {
     return null;
   }
 
-  const teamId = Number(id.slice(0, separator));
+  const estateId = Number(id.slice(0, separator));
   const envelopeId = id.slice(separator + 1);
 
-  if (!Number.isInteger(teamId) || teamId < 1 || envelopeId.length === 0) {
+  if (!Number.isInteger(estateId) || estateId < 1 || envelopeId.length === 0) {
     return null;
   }
 
   return {
-    teamId,
+    estateId,
     envelopeId,
   };
 };
@@ -33,7 +34,7 @@ const ZPageSchema = z.number().int().min(1).optional();
 const ZPerPageSchema = z.number().int().min(1).max(100).optional();
 
 export const ZDocumentAuditLogsPageFiltersSchema = z.object({
-  teamId: z.number().int(),
+  estateId: z.number().int(),
   envelopeId: z.string(),
   page: ZPageSchema,
   perPage: ZPerPageSchema,

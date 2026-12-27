@@ -1,5 +1,5 @@
 import type { MemberAccess } from "@graffiti/shared/constants/permissions.ts";
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { describe, expect, it } from "vite-plus/test";
 
 import { AREA_MUTATIONS, AREA_TYPES } from "./areas";
@@ -10,9 +10,9 @@ import type { PolicyRule } from "./policy";
 
 type Viewer = MemberAccess | "no membership" | "signed out";
 
-const AGENT: MemberAccess = { role: TeamMemberRole.AGENT, isAdmin: false };
-const COUNCIL: MemberAccess = { role: TeamMemberRole.COUNCIL, isAdmin: false };
-const COUNCIL_ADMIN: MemberAccess = { role: TeamMemberRole.COUNCIL, isAdmin: true };
+const AGENT: MemberAccess = { role: EstateMemberRole.AGENT, isAdmin: false };
+const COUNCIL: MemberAccess = { role: EstateMemberRole.COUNCIL, isAdmin: false };
+const COUNCIL_ADMIN: MemberAccess = { role: EstateMemberRole.COUNCIL, isAdmin: true };
 
 const contextFor = (viewer: Viewer) =>
   createFateContext({
@@ -39,7 +39,7 @@ const contextFor = (viewer: Viewer) =>
     sessionCreatedAt: null,
     requestMetadata: {},
     loadMembership: async () =>
-      viewer === "signed out" || viewer === "no membership" ? null : { teamId: 3, ...viewer },
+      viewer === "signed out" || viewer === "no membership" ? null : { estateId: 3, ...viewer },
   });
 
 const isAllowed = async (viewer: Viewer, rule: PolicyRule | undefined) =>

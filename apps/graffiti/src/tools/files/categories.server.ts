@@ -11,7 +11,7 @@ import type { CreateCategoryInput, SetFileCategoriesInput, UpdateCategoryInput }
 import { startCheckingUncategorized } from "./start-categorizing.server";
 
 /** The team's categories by name. Every one, when `ids` is left out. */
-export const findCategories = async (teamId: number, ids?: ReadonlyArray<string>) =>
+export const findCategories = async (estateId: number, ids?: ReadonlyArray<string>) =>
   await db
     .select({
       id: categories.id,
@@ -19,7 +19,7 @@ export const findCategories = async (teamId: number, ids?: ReadonlyArray<string>
       description: categories.description,
     })
     .from(categories)
-    .where(and(eq(categories.teamId, teamId), ids && inArray(categories.id, [...ids])))
+    .where(and(eq(categories.estateId, estateId), ids && inArray(categories.id, [...ids])))
     .orderBy(asc(categories.name));
 
 export type CategoryDetails = Awaited<ReturnType<typeof findCategories>>[number];
@@ -62,14 +62,14 @@ export const findFileCategoryNames = async (fileIds: ReadonlyArray<string> | SQL
 };
 
 export const createCategory = async (userId: number, input: CreateCategoryInput) => {
-  const teamId = await requireFilesTeam(userId, "files.manage");
+  const estateId = await requireFilesTeam(userId, "files.manage");
 
   const [category] = await refuseTakenName(
     async () =>
       await db
         .insert(categories)
         .values({
-          teamId,
+          estateId,
           ...input,
         })
         .returning({
@@ -77,7 +77,7 @@ export const createCategory = async (userId: number, input: CreateCategoryInput)
         }),
   );
 
-  await startCheckingUncategorized(teamId, category.id);
+  await startCheckingUncategorized(estateId, category.id);
 
   return category.id;
 };
@@ -86,7 +86,7 @@ export const updateCategory = async (
   userId: number,
   { id, name, description }: UpdateCategoryInput,
 ) => {
-  const teamId = await requireFilesTeam(userId, "files.manage");
+  const estateId = await requireFilesTeam(userId, "files.manage");
 
   const [updated] = await refuseTakenName(
     async () =>
@@ -96,7 +96,7 @@ export const updateCategory = async (
           name,
           description,
         })
-        .where(and(eq(categories.id, id), eq(categories.teamId, teamId)))
+        .where(and(eq(categories.id, id), eq(categories.estateId, estateId)))
         .returning({
           id: categories.id,
         }),
@@ -106,7 +106,7 @@ export const updateCategory = async (
     throw notFound("Category not found");
   }
 
-  await startCheckingUncategorized(teamId, id);
+  await startCheckingUncategorized(estateId, id);
 };
 
 /** Puts a file in some categories and takes it out of others. The rest stay as they are, and as whoever set them left them. */
@@ -114,7 +114,7 @@ export const setFileCategories = async (
   userId: number,
   { id, add, remove }: SetFileCategoriesInput,
 ) => {
-  const teamId = await requireFilesTeam(userId, "files.manage");
+  const estateId = await requireFilesTeam(userId, "files.manage");
   const changes = [
     ...add.map((categoryId) => ({ categoryId, status: FileCategoryStatus.APPLIED })),
     ...remove.map((categoryId) => ({ categoryId, status: FileCategoryStatus.REMOVED })),
@@ -126,7 +126,7 @@ export const setFileCategories = async (
         id: files.id,
       })
       .from(files)
-      .where(and(eq(files.id, id), eq(files.teamId, teamId), isNull(files.deletedAt)))
+      .where(and(eq(files.id, id), eq(files.estateId, estateId), isNull(files.deletedAt)))
       .for("no key update");
 
     if (!file) {
@@ -140,7 +140,7 @@ export const setFileCategories = async (
       .from(categories)
       .where(
         and(
-          eq(categories.teamId, teamId),
+          eq(categories.estateId, estateId),
           inArray(
             categories.id,
             changes.map(({ categoryId }) => categoryId),

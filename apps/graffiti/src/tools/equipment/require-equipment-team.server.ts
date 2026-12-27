@@ -13,5 +13,5 @@ export const requireEquipmentTeam = async (userId: number) => {
     });
   }
 
-  return membership.teamId;
+  return membership.estateId;
 };

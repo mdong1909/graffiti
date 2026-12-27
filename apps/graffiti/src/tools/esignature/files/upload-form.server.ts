@@ -17,13 +17,13 @@ export const readUploadForm = async (request: {
 };
 
 export const parseUploadTeamId = (form: FormData): number => {
-  const teamId = z.coerce.number().int().positive().safeParse(form.get("teamId"));
+  const estateId = z.coerce.number().int().positive().safeParse(form.get("estateId"));
 
-  if (!teamId.success) {
-    throw invalidBody("teamId must be a team id");
+  if (!estateId.success) {
+    throw invalidBody("estateId must be a team id");
   }
 
-  return teamId.data;
+  return estateId.data;
 };
 
 /**

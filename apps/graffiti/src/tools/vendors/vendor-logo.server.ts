@@ -15,15 +15,15 @@ export const setVendorLogo = async (
   userId: number,
   { id, bytes }: { id: string; bytes: Uint8Array | null },
 ) => {
-  const teamId = await requireVendorsTeam(userId, "vendors.update");
+  const estateId = await requireVendorsTeam(userId, "vendors.update");
 
   // Before anything is stored for a vendor that isn't theirs.
-  await db.transaction(async (tx) => await lockVendor(tx, teamId, id));
+  await db.transaction(async (tx) => await lockVendor(tx, estateId, id));
 
   const logoImageId = bytes && (await keepPicture(await redraw(bytes)));
 
   const oldImageId = await db.transaction(async (tx) => {
-    const vendor = await lockVendor(tx, teamId, id);
+    const vendor = await lockVendor(tx, estateId, id);
 
     await tx
       .update(vendors)

@@ -1,8 +1,8 @@
 import { db } from "@db/client";
-import { teamMembers } from "@db/schema/index";
+import { estateMembers } from "@db/schema/index";
 import { seedTeamMember } from "@db/seed/teams";
 import { seedUser } from "@db/seed/users";
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { and, eq } from "drizzle-orm";
 
 import { apiSignin } from "../fixtures/authentication";
@@ -12,9 +12,9 @@ import { expect, test } from "../fixtures/test";
 test("[TEAMS]: one bar saves a setting and a member's role together", async ({ page }) => {
   const { user, team } = await seedUser();
   const member = await seedTeamMember({
-    teamId: team.id,
+    estateId: team.id,
     name: "Direct Member",
-    role: TeamMemberRole.COUNCIL,
+    role: EstateMemberRole.COUNCIL,
   });
 
   await apiSignin({ page, email: user.email, redirectPath: "/settings/estate" });
@@ -52,14 +52,14 @@ test("[TEAMS]: one bar saves a setting and a member's role together", async ({ p
   await page.reload();
   await expect(nameField).toHaveValue(updatedName);
   expect(await findAccess(team.id, member.id)).toEqual({
-    role: TeamMemberRole.AGENT,
+    role: EstateMemberRole.AGENT,
     isAdmin: true,
   });
 });
 
-const findAccess = async (teamId: number, userId: number) =>
-  await db.query.teamMembers.findFirst({
-    where: and(eq(teamMembers.teamId, teamId), eq(teamMembers.userId, userId)),
+const findAccess = async (estateId: number, userId: number) =>
+  await db.query.estateMembers.findFirst({
+    where: and(eq(estateMembers.estateId, estateId), eq(estateMembers.userId, userId)),
     columns: {
       role: true,
       isAdmin: true,

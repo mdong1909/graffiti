@@ -1,6 +1,6 @@
 import type { EquipmentForMap } from "@graffiti/shared/equipment/equipment-for-map.ts";
 import exampleEstate from "@graffiti/shared/estate-map/example-estate.json";
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { renderPageInBrowser } from "@graffiti/ui/browser-testing";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
@@ -48,7 +48,7 @@ const drawMap = async ({
         team={{
           ...TEAM,
           access: {
-            role: TeamMemberRole.COUNCIL,
+            role: EstateMemberRole.COUNCIL,
             isAdmin,
           },
         }}

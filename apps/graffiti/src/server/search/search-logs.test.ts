@@ -33,21 +33,21 @@ const log = async (userId: number | null, input: object) =>
     select: ["id"],
   });
 
-const findLogs = async (teamId: number) =>
+const findLogs = async (estateId: number) =>
   await db.query.searchLogs.findMany({
-    where: eq(searchLogs.teamId, teamId),
+    where: eq(searchLogs.estateId, estateId),
     orderBy: searchLogs.id,
   });
 
 describe("search.log", () => {
   it("keeps the words, the count and what was opened, and nothing about who searched", async () => {
     const { user, team } = await seedUser();
-    const file = await seedFile({ teamId: team.id, name: "Lease" });
+    const file = await seedFile({ estateId: team.id, name: "Lease" });
 
     await log(user.id, { query: " lease ", picked: { kind: "file", id: file.id } });
     await log(user.id, { query: "orchids", resultCount: 0 });
 
-    const kept = { id: expect.any(Number), teamId: team.id, createdAt: expect.any(Date) };
+    const kept = { id: expect.any(Number), estateId: team.id, createdAt: expect.any(Date) };
 
     expect(await findLogs(team.id)).toEqual([
       { ...kept, query: "lease", resultCount: 2, pickedKind: "file", pickedId: file.id },
@@ -76,7 +76,7 @@ describe("search.log", () => {
   it("refuses another estate's file, and someone signed out", async () => {
     const { user, team } = await seedUser();
     const { team: otherTeam } = await seedUser();
-    const file = await seedFile({ teamId: otherTeam.id, name: "Lease" });
+    const file = await seedFile({ estateId: otherTeam.id, name: "Lease" });
 
     const picked = { kind: "file", id: file.id };
 
@@ -93,7 +93,7 @@ describe("deleteOldSearchLogs", () => {
 
     await db.insert(searchLogs).values(
       ["2026-09-25", "2026-09-26", "2026-09-28"].map((day) => ({
-        teamId: team.id,
+        estateId: team.id,
         query: day,
         resultCount: 0,
         createdAt: new Date(`${day}T00:00:00Z`),

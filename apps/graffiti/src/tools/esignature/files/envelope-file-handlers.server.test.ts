@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 
 import { setStorageProvider } from "@graffiti/server/upload/providers/index.ts";
 import { prefixedId } from "@graffiti/shared/id.ts";
-import { DocumentStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus, EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import type { User } from "@graffiti/shared/records/rows.ts";
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
@@ -50,7 +50,7 @@ type SeededFile = Awaited<ReturnType<typeof seedFile>>;
 const seedFile = async (
   seed: (
     owner: User,
-    teamId: number,
+    estateId: number,
     signers: Array<string>,
   ) => Promise<{ id: string }> = seedCompletedDocument,
 ) => {
@@ -191,7 +191,7 @@ describe("envelope file responses", () => {
       });
     const email = "/?from=email";
     expectNoCopyKept(await open(null, serve, {}, email), "guest");
-    const member = await seedTeamMember({ teamId: file.team.id, role: TeamMemberRole.COUNCIL });
+    const member = await seedTeamMember({ estateId: file.team.id, role: EstateMemberRole.COUNCIL });
     await db
       .update(recipients)
       .set({
@@ -244,8 +244,8 @@ describe("envelope file responses", () => {
 
     const file = await seedFile();
     const council = await seedTeamMember({
-      teamId: file.team.id,
-      role: TeamMemberRole.COUNCIL,
+      estateId: file.team.id,
+      role: EstateMemberRole.COUNCIL,
     });
     const { "the file": serve } = memberRoutes(file);
 
@@ -264,7 +264,7 @@ describe("envelope file responses", () => {
     runJobsInProcess();
 
     const { user: owner, team } = await seedUser();
-    const leaver = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+    const leaver = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.COUNCIL });
     const file = await seedFile(
       async () => await seedPendingDocument(owner, team.id, [leaver.email]),
     );
@@ -291,7 +291,7 @@ describe("envelope file responses", () => {
       kind: "mutation",
       name: "envelope.replaceSigner",
       input: {
-        teamId: team.id,
+        estateId: team.id,
         envelopeId: file.envelopeId,
         recipientId: before.id,
         name: "New Signer",

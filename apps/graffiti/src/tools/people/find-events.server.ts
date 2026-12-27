@@ -18,7 +18,7 @@ import { ZCommentEventSchema } from "../issues/events";
 const ZCursorSchema = z.coerce.number().int().min(1).max(2_147_483_647);
 
 type FindEventsOptions = {
-  teamId: number;
+  estateId: number;
   access: MemberAccess;
   actorId: number;
   /** The id of the event these come after, further back in time. From the latest when left out. */
@@ -27,7 +27,7 @@ type FindEventsOptions = {
 };
 
 /** What one person did in the team, the latest first, from the tools the viewer may see. */
-export const findEvents = async ({ teamId, access, actorId, after, take }: FindEventsOptions) => {
+export const findEvents = async ({ estateId, access, actorId, after, take }: FindEventsOptions) => {
   const cursor = after === undefined ? null : ZCursorSchema.safeParse(after);
 
   if (cursor && !cursor.success) {
@@ -40,7 +40,7 @@ export const findEvents = async ({ teamId, access, actorId, after, take }: FindE
   // Fewer events than asked for means the feed has ended, so ones that can't be read are made up for.
   while (found.length < take) {
     const missing = take - found.length;
-    const rows = await findRows({ teamId, access, actorId, afterId, take: missing });
+    const rows = await findRows({ estateId, access, actorId, afterId, take: missing });
 
     found.push(...rows.flatMap(readRow));
     afterId = rows.at(-1)?.id;
@@ -51,11 +51,11 @@ export const findEvents = async ({ teamId, access, actorId, after, take }: FindE
   }
 
   const [things, words] = await Promise.all([
-    findThings(teamId, (tool) => [
+    findThings(estateId, (tool) => [
       ...new Set(found.flatMap((event) => (event.tool === tool ? event.thingId : []))),
     ]),
     findCommentWords(
-      teamId,
+      estateId,
       found.flatMap(({ commentId }) => commentId ?? []),
     ),
   ]);
@@ -70,7 +70,7 @@ export const findEvents = async ({ teamId, access, actorId, after, take }: FindE
 export type PersonEventRecord = Awaited<ReturnType<typeof findEvents>>[number];
 
 type FindRowsOptions = {
-  teamId: number;
+  estateId: number;
   access: MemberAccess;
   actorId: number;
   afterId: number | undefined;
@@ -84,15 +84,15 @@ const listReadableKinds = (access: MemberAccess) =>
 
 /** The latest thing each person did in the team, by their account's id, from the tools the viewer may see. */
 export const findLastEvents = async ({
-  teamId,
+  estateId,
   access,
-}: Pick<FindEventsOptions, "teamId" | "access">) => {
+}: Pick<FindEventsOptions, "estateId" | "access">) => {
   const rows = await db
     .selectDistinctOn([events.actorId])
     .from(events)
     .where(
       and(
-        eq(events.teamId, teamId),
+        eq(events.estateId, estateId),
         inArray(events.kind, listReadableKinds(access)),
         isNotNull(events.actorId),
       ),
@@ -115,11 +115,11 @@ const DAY = 86_400_000;
  * this one through today. Days with nothing are left out.
  */
 export const countDailyEvents = async ({
-  teamId,
+  estateId,
   access,
   actorId,
-}: Pick<FindEventsOptions, "teamId" | "access" | "actorId">) => {
-  const timeZone = await getEstateTimeZone(teamId);
+}: Pick<FindEventsOptions, "estateId" | "access" | "actorId">) => {
+  const timeZone = await getEstateTimeZone(estateId);
   const end = wallClock(Date.now(), timeZone).date;
   const endAt = Date.parse(`${end}T00:00:00Z`);
   const start = new Date(endAt - (52 * 7 + new Date(endAt).getUTCDay()) * DAY)
@@ -138,7 +138,7 @@ export const countDailyEvents = async ({
     .from(events)
     .where(
       and(
-        eq(events.teamId, teamId),
+        eq(events.estateId, estateId),
         eq(events.actorId, actorId),
         inArray(events.kind, listReadableKinds(access)),
         sql`${events.createdAt} >= (${start}::timestamp at time zone ${timeZone}) at time zone 'UTC'`,
@@ -168,13 +168,13 @@ export const countDailyEvents = async ({
 
 export type DailyEventCounts = Awaited<ReturnType<typeof countDailyEvents>>;
 
-const findRows = async ({ teamId, access, actorId, afterId, take }: FindRowsOptions) =>
+const findRows = async ({ estateId, access, actorId, afterId, take }: FindRowsOptions) =>
   await db
     .select()
     .from(events)
     .where(
       and(
-        eq(events.teamId, teamId),
+        eq(events.estateId, estateId),
         inArray(events.kind, listReadableKinds(access)),
         eq(events.actorId, actorId),
         // Another team's event, or none, gives no row to compare with, and so no events.
@@ -182,7 +182,7 @@ const findRows = async ({ teamId, access, actorId, afterId, take }: FindRowsOpti
           ? undefined
           : sql`(${events.createdAt}, ${events.id}) < (
               select cursor."createdAt", cursor."id" from ${events} as cursor
-              where cursor."id" = ${afterId} and cursor."teamId" = ${teamId}
+              where cursor."id" = ${afterId} and cursor."estateId" = ${estateId}
             )`,
       ),
     )

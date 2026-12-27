@@ -8,7 +8,7 @@ type IssuesPermission = Extract<Permission, `issues.${string}`>;
 
 /** The id of the team whose issues the person may use this way. */
 export const requireIssuesTeam = async (userId: number, permission: IssuesPermission) =>
-  (await requireIssuesMembership(userId, permission)).teamId;
+  (await requireIssuesMembership(userId, permission)).estateId;
 
 /** The same, for a change that also depends on what else the person may do. */
 export const requireIssuesMembership = async (userId: number, permission: IssuesPermission) => {

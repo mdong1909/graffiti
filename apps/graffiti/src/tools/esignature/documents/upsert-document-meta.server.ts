@@ -20,7 +20,7 @@ import { assertEnvelopeIsDraft, lockDraftEnvelope } from "./lock-draft-envelope.
 
 export type CreateDocumentMetaOptions = {
   userId: number;
-  teamId: number;
+  estateId: number;
   id: EnvelopeIdOptions;
   message?: string;
   timezone?: string;
@@ -33,7 +33,7 @@ export type CreateDocumentMetaOptions = {
 export const updateDocumentMeta = async ({
   id,
   userId,
-  teamId,
+  estateId,
   message,
   timezone,
   dateFormat,
@@ -44,7 +44,7 @@ export const updateDocumentMeta = async ({
   const { envelopeWhere } = await getEnvelopeWhere({
     id,
     userId,
-    teamId,
+    estateId,
     permission: "esignature.send",
   });
 

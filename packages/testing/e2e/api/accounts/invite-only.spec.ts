@@ -1,9 +1,9 @@
 import { db } from "@db/client";
-import { teamMemberInvites, teamMembers, users } from "@db/schema/index";
+import { estateMemberInvites, estateMembers, users } from "@db/schema/index";
 import { seedInvite } from "@db/seed/teams";
 import { seedTestEmail, seedUser } from "@db/seed/users";
 import { assertFound } from "@db/seed/utils";
-import { TeamMemberInviteStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberInviteStatus, EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import type { APIRequestContext } from "@playwright/test";
 import { eq, sql } from "drizzle-orm";
 
@@ -22,8 +22,8 @@ test.describe("[INVITE_ONLY]: registering with a password", () => {
     const email = seedTestEmail();
     const invite = await seedInvite({
       email: email.toUpperCase(),
-      teamId: team.id,
-      role: TeamMemberRole.AGENT,
+      estateId: team.id,
+      role: EstateMemberRole.AGENT,
     });
 
     const api = await newAnonymousApi();
@@ -38,16 +38,16 @@ test.describe("[INVITE_ONLY]: registering with a password", () => {
       email,
       emailVerified: true,
       role: "user",
-      teamMembers: [
+      estateMembers: [
         {
-          teamId: team.id,
-          role: TeamMemberRole.AGENT,
+          estateId: team.id,
+          role: EstateMemberRole.AGENT,
           endedAt: null,
         },
       ],
     });
     expect(await getSessionEmail(api)).toBe(email);
-    expect(await getInviteStatus(invite.id)).toBe(TeamMemberInviteStatus.ACCEPTED);
+    expect(await getInviteStatus(invite.id)).toBe(EstateMemberInviteStatus.ACCEPTED);
   });
 
   test("two people using one invite at once make one account", async () => {
@@ -55,7 +55,7 @@ test.describe("[INVITE_ONLY]: registering with a password", () => {
     const email = seedTestEmail();
     const invite = await seedInvite({
       email,
-      teamId: team.id,
+      estateId: team.id,
     });
 
     const apis = await Promise.all([newAnonymousApi(), newAnonymousApi()]);
@@ -75,7 +75,7 @@ test.describe("[INVITE_ONLY]: registering with a password", () => {
       .where(eq(sql`lower(${users.email})`, email));
 
     expect(accounts).toHaveLength(1);
-    expect(await db.$count(teamMembers, eq(teamMembers.userId, accounts[0].id))).toBe(1);
+    expect(await db.$count(estateMembers, eq(estateMembers.userId, accounts[0].id))).toBe(1);
   });
 });
 
@@ -86,7 +86,7 @@ test.describe("[INVITE_ONLY]: other ways to make an account", () => {
 
     await seedInvite({
       email,
-      teamId: team.id,
+      estateId: team.id,
     });
 
     const api = await newAnonymousApi();
@@ -110,7 +110,7 @@ test.describe("[INVITE_ONLY]: signing in through an identity provider", () => {
     const email = seedTestEmail();
     const invite = await seedInvite({
       email,
-      teamId: team.id,
+      estateId: team.id,
     });
 
     const landing = await signInWithOidc(await newAnonymousApi(), {
@@ -123,7 +123,7 @@ test.describe("[INVITE_ONLY]: signing in through an identity provider", () => {
       error: "SIGNUP_UNVERIFIED_EMAIL",
     });
     expect(await findUser(email)).toBeUndefined();
-    expect(await getInviteStatus(invite.id)).toBe(TeamMemberInviteStatus.PENDING);
+    expect(await getInviteStatus(invite.id)).toBe(EstateMemberInviteStatus.PENDING);
   });
 
   test("the invited email joins with the invite's role, whatever its letter case", async () => {
@@ -131,8 +131,8 @@ test.describe("[INVITE_ONLY]: signing in through an identity provider", () => {
     const email = seedTestEmail();
     const invite = await seedInvite({
       email: `${email[0].toUpperCase()}${email.slice(1)}`,
-      teamId: team.id,
-      role: TeamMemberRole.AGENT,
+      estateId: team.id,
+      role: EstateMemberRole.AGENT,
     });
 
     const api = await newAnonymousApi();
@@ -143,15 +143,15 @@ test.describe("[INVITE_ONLY]: signing in through an identity provider", () => {
     });
     expect(await findUser(email)).toMatchObject({
       email,
-      teamMembers: [
+      estateMembers: [
         {
-          teamId: team.id,
-          role: TeamMemberRole.AGENT,
+          estateId: team.id,
+          role: EstateMemberRole.AGENT,
         },
       ],
     });
     expect(await getSessionEmail(api)).toBe(email);
-    expect(await getInviteStatus(invite.id)).toBe(TeamMemberInviteStatus.ACCEPTED);
+    expect(await getInviteStatus(invite.id)).toBe(EstateMemberInviteStatus.ACCEPTED);
   });
 
   test("the invite's password form and a provider used at once make one member", async () => {
@@ -159,7 +159,7 @@ test.describe("[INVITE_ONLY]: signing in through an identity provider", () => {
     const email = seedTestEmail();
     const invite = await seedInvite({
       email,
-      teamId: team.id,
+      estateId: team.id,
     });
 
     await Promise.all([
@@ -170,12 +170,12 @@ test.describe("[INVITE_ONLY]: signing in through an identity provider", () => {
     const accounts = await db.query.users.findMany({
       where: eq(sql`lower(${users.email})`, email),
       with: {
-        teamMembers: true,
+        estateMembers: true,
       },
     });
 
     expect(accounts).toHaveLength(1);
-    expect(accounts[0].teamMembers).toHaveLength(1);
+    expect(accounts[0].estateMembers).toHaveLength(1);
   });
 });
 
@@ -205,13 +205,13 @@ const findUser = async (email: string) =>
   await db.query.users.findFirst({
     where: eq(sql`lower(${users.email})`, email.toLowerCase()),
     with: {
-      teamMembers: true,
+      estateMembers: true,
     },
   });
 
 const getInviteStatus = async (inviteId: string) => {
-  const invite = await db.query.teamMemberInvites.findFirst({
-    where: eq(teamMemberInvites.id, inviteId),
+  const invite = await db.query.estateMemberInvites.findFirst({
+    where: eq(estateMemberInvites.id, inviteId),
   });
 
   return invite?.status;

@@ -3,7 +3,7 @@ import type { TUpdateTeamSettingsRequest } from "@graffiti/shared/types/team/upd
 import { and, eq } from "drizzle-orm";
 
 import { db } from "../../../db/client";
-import { teamGlobalSettings, teamMembers } from "../../../db/schema/index";
+import { estateGlobalSettings, estateMembers } from "../../../db/schema/index";
 import { isActiveMember } from "./active-member";
 import { buildTeamAccessCondition } from "./team-access";
 
@@ -14,7 +14,7 @@ export type UpdateTeamSettingsOptions = TUpdateTeamSettingsRequest & {
 /**
  * Saves the team's settings, for its admins.
  */
-export const updateTeamSettings = async ({ userId, teamId, data }: UpdateTeamSettingsOptions) => {
+export const updateTeamSettings = async ({ userId, estateId, data }: UpdateTeamSettingsOptions) => {
   const {
     mcstNumber,
     documentTimezone,
@@ -32,10 +32,10 @@ export const updateTeamSettings = async ({ userId, teamId, data }: UpdateTeamSet
     });
   }
 
-  const team = await db.query.teams.findFirst({
+  const team = await db.query.estates.findFirst({
     where: (team) =>
       buildTeamAccessCondition(team, {
-        teamId,
+        estateId,
         userId,
         permission: "estate.manage",
       }),
@@ -48,11 +48,11 @@ export const updateTeamSettings = async ({ userId, teamId, data }: UpdateTeamSet
   }
 
   if (issueOwnerId !== undefined) {
-    const member = await db.query.teamMembers.findFirst({
+    const member = await db.query.estateMembers.findFirst({
       where: and(
-        eq(teamMembers.teamId, teamId),
-        eq(teamMembers.userId, issueOwnerId),
-        isActiveMember(teamMembers),
+        eq(estateMembers.estateId, estateId),
+        eq(estateMembers.userId, issueOwnerId),
+        isActiveMember(estateMembers),
       ),
       columns: {
         id: true,
@@ -67,7 +67,7 @@ export const updateTeamSettings = async ({ userId, teamId, data }: UpdateTeamSet
   }
 
   await db
-    .update(teamGlobalSettings)
+    .update(estateGlobalSettings)
     .set({
       mcstNumber: mcstNumber === "" ? null : mcstNumber,
       documentTimezone,
@@ -78,5 +78,5 @@ export const updateTeamSettings = async ({ userId, teamId, data }: UpdateTeamSet
       delegateDocumentOwnership,
       issueOwnerId,
     })
-    .where(eq(teamGlobalSettings.id, team.teamGlobalSettingsId));
+    .where(eq(estateGlobalSettings.id, team.estateGlobalSettingsId));
 };

@@ -4,7 +4,7 @@ import type { SQL } from "drizzle-orm";
 import { and, eq, isNull, sql } from "drizzle-orm";
 
 import type { Tx } from "../../../../db/client";
-import { envelopes, recipients, teamMembers, users } from "../../../../db/schema/index";
+import { envelopes, recipients, estateMembers, users } from "../../../../db/schema/index";
 
 /**
  * Stores the account of every recipient the condition matches who has not acted yet and whose email is a member's.
@@ -18,8 +18,8 @@ export const linkRecipientsToAccounts = async (tx: Tx, condition: SQL) => {
       userId: sql`${users.id}`,
     })
     .from(envelopes)
-    .innerJoin(teamMembers, eq(teamMembers.teamId, envelopes.teamId))
-    .innerJoin(users, eq(users.id, teamMembers.userId))
+    .innerJoin(estateMembers, eq(estateMembers.estateId, envelopes.estateId))
+    .innerJoin(users, eq(users.id, estateMembers.userId))
     .where(
       and(
         condition,

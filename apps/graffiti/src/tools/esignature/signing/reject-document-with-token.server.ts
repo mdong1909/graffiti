@@ -114,7 +114,7 @@ export async function rejectDocumentWithToken({
 
     const signer = await lockSigner(tx, {
       recipient: lockedRecipient,
-      teamId: envelope.teamId,
+      estateId: envelope.estateId,
       viewerId,
     });
 
@@ -153,7 +153,7 @@ export async function rejectDocumentWithToken({
 
     await recordEvent(tx, {
       kind: "esignature.refused",
-      teamId: envelope.teamId,
+      estateId: envelope.estateId,
       actor: {
         userId,
         name: lockedRecipient.name,

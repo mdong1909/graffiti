@@ -58,7 +58,7 @@ export const ReplaceSignerDialog = ({ envelopeId, recipient }: ReplaceSignerDial
       await unwrapMutation(
         fate.mutations.envelope.replaceSigner({
           input: {
-            teamId: team.id,
+            estateId: team.id,
             envelopeId,
             recipientId: recipient.id,
             name,

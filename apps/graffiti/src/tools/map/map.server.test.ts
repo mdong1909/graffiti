@@ -2,7 +2,7 @@ import { AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import exampleEstate from "@graffiti/shared/estate-map/example-estate.json";
 import { parseMapFile } from "@graffiti/shared/estate-map/map-file.ts";
 import { generateDatabaseId } from "@graffiti/shared/id.ts";
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
@@ -40,15 +40,15 @@ const change = async (userId: number, name: string, input: unknown) =>
 
 const seedEstate = async (file = EXAMPLE) => {
   const { user: admin, team } = await seedUser();
-  const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+  const council = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.COUNCIL });
 
   await change(admin.id, "import", { file });
 
   return { admin, team, council };
 };
 
-const readEstate = async (teamId: number) => {
-  const map = await findMap(teamId);
+const readEstate = async (estateId: number) => {
+  const map = await findMap(estateId);
   const { estate, problems } = parseMapFile(map?.file ?? "");
 
   if (!estate) {
@@ -78,17 +78,17 @@ describe("importing the map", () => {
     expect(drawing).toEqual(parseDrawing(EXAMPLE));
     expect(markers).toHaveLength(exampleEstate.markers.length);
 
-    const reported = await db.select().from(events).where(eq(events.teamId, team.id));
+    const reported = await db.select().from(events).where(eq(events.estateId, team.id));
 
     expect(reported.map(({ kind, data }) => ({ kind, data }))).toEqual([
       { kind: "map.imported", data: { title: "Kestrel Gardens map" } },
     ]);
-    expect(await db.$count(feedPosts, eq(feedPosts.teamId, team.id))).toBe(0);
+    expect(await db.$count(feedPosts, eq(feedPosts.estateId, team.id))).toBe(0);
   });
 
   it("is only for admins", async () => {
     const { team } = await seedUser();
-    const agent = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.AGENT });
+    const agent = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.AGENT });
 
     expect(refusalCodeOf(await change(agent.id, "import", { file: EXAMPLE }))).toBe(
       AppErrorCode.UNAUTHORIZED,
@@ -261,8 +261,8 @@ const addEquipment = async (userId: number, changes: object = {}) => {
   return id;
 };
 
-const findId = async (teamId: number, name: string) => {
-  const found = (await findEquipmentForMap(teamId)).find((each) => each.name === name);
+const findId = async (estateId: number, name: string) => {
+  const found = (await findEquipmentForMap(estateId)).find((each) => each.name === name);
 
   if (!found) {
     throw new Error(`There's no ${name}`);

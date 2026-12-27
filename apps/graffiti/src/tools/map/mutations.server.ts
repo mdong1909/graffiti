@@ -53,7 +53,7 @@ export const mapMutations = {
 /** The whole map as it is now, so the browser also gets what others changed. */
 const readMap = async (ctx: FateContext, selection: FateSelection) => {
   const membership = await ctx.getMembership();
-  const map = membership && (await findMapRecord(membership.teamId));
+  const map = membership && (await findMapRecord(membership.estateId));
 
   if (!map) {
     throw new AppError(AppErrorCode.NOT_FOUND, {

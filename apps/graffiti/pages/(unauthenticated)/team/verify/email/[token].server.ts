@@ -1,5 +1,5 @@
 import { db } from "@db/client";
-import { teamEmailVerifications } from "@db/schema/index";
+import { estateEmailVerifications } from "@db/schema/index";
 import { isTokenExpired } from "@graffiti/shared/utils/token-verification.ts";
 import { eq } from "drizzle-orm";
 import type { InferProps } from "void";
@@ -16,8 +16,8 @@ export const loader = defineHandler(async (c) => {
     return { state: "InvalidLink" } as const;
   }
 
-  const teamEmailVerification = await db.query.teamEmailVerifications.findFirst({
-    where: eq(teamEmailVerifications.token, token),
+  const teamEmailVerification = await db.query.estateEmailVerifications.findFirst({
+    where: eq(estateEmailVerifications.token, token),
     columns: {
       email: true,
       completed: true,

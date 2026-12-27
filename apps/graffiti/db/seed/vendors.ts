@@ -5,9 +5,9 @@ import { findOrCreateVendor } from "../../src/tools/vendors/find-or-create-vendo
 import { db } from "../client";
 
 /** Who looks after the lifts, with an issue and someone to call, and a second one that may be the same company. */
-export const seedVendors = async (adminId: number, teamId: number) => {
+export const seedVendors = async (adminId: number, estateId: number) => {
   const lifts = await db.transaction(
-    async (tx) => await findOrCreateVendor(tx, teamId, LIFTS_VENDOR),
+    async (tx) => await findOrCreateVendor(tx, estateId, LIFTS_VENDOR),
   );
 
   await updateVendor(adminId, {

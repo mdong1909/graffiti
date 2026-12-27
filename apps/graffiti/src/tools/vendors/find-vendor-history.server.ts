@@ -18,7 +18,7 @@ import { formatTenderPath } from "../tenders/paths";
 import { getVendorBadge } from "../tenders/tender-status";
 
 type FindHistoryOptions = {
-  teamId: number;
+  estateId: number;
   viewer: {
     id: number;
     access: MemberAccess;
@@ -28,15 +28,15 @@ type FindHistoryOptions = {
 };
 
 /** What each of the team's vendors was part of, the latest first, by the vendor's id. */
-export const findVendorHistory = async ({ teamId, viewer, timeZone }: FindHistoryOptions) => {
+export const findVendorHistory = async ({ estateId, viewer, timeZone }: FindHistoryOptions) => {
   const { id, access } = viewer;
   const [files, tenders, issues, equipment] = await Promise.all([
     hasPermission(access, "files.view")
-      ? findBriefFiles({ teamId, viewer: { id, canManage: false }, now: new Date() })
+      ? findBriefFiles({ estateId, viewer: { id, canManage: false }, now: new Date() })
       : [],
-    hasPermission(access, "tenders.view") ? findVendorTenders(teamId) : [],
-    hasPermission(access, "issues.view") ? findVendorIssues(teamId) : [],
-    hasPermission(access, "equipment.view") ? findVendorEquipment(teamId) : [],
+    hasPermission(access, "tenders.view") ? findVendorTenders(estateId) : [],
+    hasPermission(access, "issues.view") ? findVendorIssues(estateId) : [],
+    hasPermission(access, "equipment.view") ? findVendorEquipment(estateId) : [],
   ]);
 
   const entries = [

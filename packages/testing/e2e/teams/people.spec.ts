@@ -2,7 +2,7 @@ import { db } from "@db/client";
 import { users } from "@db/schema/index";
 import { seedTeamMember } from "@db/seed/teams";
 import { seedUser } from "@db/seed/users";
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 import { nanoid } from "nanoid";
 
@@ -16,8 +16,8 @@ const openPeople = async () => {
   const token = nanoid();
   const { user: admin, team } = await seedUser({ name: `${token} Admin` });
   const agent = await seedTeamMember({
-    teamId: team.id,
-    role: TeamMemberRole.AGENT,
+    estateId: team.id,
+    role: EstateMemberRole.AGENT,
     name: `${token} Agent`,
   });
 

@@ -1,9 +1,9 @@
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { and, eq, inArray } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { db } from "../../../../db/client";
-import { teamMemberInvites, teamMembers } from "../../../../db/schema/index";
+import { estateMemberInvites, estateMembers } from "../../../../db/schema/index";
 import { seedInvite, seedTeamMember } from "../../../../db/seed/teams";
 import { seedUser } from "../../../../db/seed/users";
 import { assertFound } from "../../../../db/seed/utils";
@@ -30,10 +30,10 @@ const mutate = async (userId: number, name: string, input: unknown) =>
     select: ["id"],
   });
 
-const memberIdOf = async (userId: number, teamId: number) =>
+const memberIdOf = async (userId: number, estateId: number) =>
   assertFound(
-    await db.query.teamMembers.findFirst({
-      where: and(eq(teamMembers.userId, userId), eq(teamMembers.teamId, teamId)),
+    await db.query.estateMembers.findFirst({
+      where: and(eq(estateMembers.userId, userId), eq(estateMembers.estateId, estateId)),
     }),
     "team member",
   ).id;
@@ -41,8 +41,8 @@ const memberIdOf = async (userId: number, teamId: number) =>
 /** The row stays when a membership ends, so look at `endedAt` to see whether it did. */
 const findMember = async (id: string) =>
   assertFound(
-    await db.query.teamMembers.findFirst({
-      where: eq(teamMembers.id, id),
+    await db.query.estateMembers.findFirst({
+      where: eq(estateMembers.id, id),
     }),
     "team member",
   );
@@ -53,9 +53,9 @@ const seedTeamOfEachRole = async () => {
   return {
     team,
     owner,
-    admin: await seedTeamMember({ teamId: team.id, isAdmin: true }),
-    agent: await seedTeamMember({ teamId: team.id, role: TeamMemberRole.AGENT }),
-    council: await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL }),
+    admin: await seedTeamMember({ estateId: team.id, isAdmin: true }),
+    agent: await seedTeamMember({ estateId: team.id, role: EstateMemberRole.AGENT }),
+    council: await seedTeamMember({ estateId: team.id, role: EstateMemberRole.COUNCIL }),
   };
 };
 
@@ -66,17 +66,17 @@ describe("managing the estate's people", () => {
     const memberId = await memberIdOf(council.id, team.id);
     const { id: invitationId } = await seedInvite({
       email: "new-admin@test.graffiti.test",
-      teamId: team.id,
+      estateId: team.id,
       isAdmin: true,
     });
 
     for (const access of [
-      { role: TeamMemberRole.COUNCIL, isAdmin: true },
-      { role: TeamMemberRole.AGENT, isAdmin: false },
+      { role: EstateMemberRole.COUNCIL, isAdmin: true },
+      { role: EstateMemberRole.AGENT, isAdmin: false },
     ]) {
       expect(
         await mutate(admin.id, "team.updateMember", {
-          teamId: team.id,
+          estateId: team.id,
           memberId,
           data: access,
         }),
@@ -85,19 +85,19 @@ describe("managing the estate's people", () => {
     }
 
     expect(
-      await mutate(admin.id, "team.resendInvite", { teamId: team.id, invitationId }),
+      await mutate(admin.id, "team.resendInvite", { estateId: team.id, invitationId }),
     ).toMatchObject({ ok: true });
     expect(emailsTo("new-admin@test.graffiti.test")).toHaveLength(1);
     expect(
-      await db.query.teamMemberInvites.findFirst({
-        where: eq(teamMemberInvites.id, invitationId),
+      await db.query.estateMemberInvites.findFirst({
+        where: eq(estateMemberInvites.id, invitationId),
       }),
     ).toMatchObject({
       resentAt: expect.any(Date),
     });
 
     expect(
-      await mutate(admin.id, "team.deleteMembers", { teamId: team.id, memberIds: [memberId] }),
+      await mutate(admin.id, "team.deleteMembers", { estateId: team.id, memberIds: [memberId] }),
     ).toMatchObject({ ok: true });
     expect((await findMember(memberId)).endedAt).toBeInstanceOf(Date);
   });
@@ -108,7 +108,7 @@ describe("managing the estate's people", () => {
     const ownerMemberId = await memberIdOf(owner.id, team.id);
     const { id: invitationId } = await seedInvite({
       email: "new-member@test.graffiti.test",
-      teamId: team.id,
+      estateId: team.id,
     });
 
     for (const { id } of [agent, council]) {
@@ -117,22 +117,25 @@ describe("managing the estate's people", () => {
 
       const results = [
         await mutate(id, "team.updateMember", {
-          teamId: team.id,
+          estateId: team.id,
           memberId,
           data: {
-            role: TeamMemberRole.AGENT,
+            role: EstateMemberRole.AGENT,
             isAdmin: true,
           },
         }),
-        await mutate(id, "team.deleteMembers", { teamId: team.id, memberIds: [ownerMemberId] }),
-        await mutate(id, "team.resendInvite", { teamId: team.id, invitationId }),
-        await mutate(id, "team.deleteInvites", { teamId: team.id, invitationIds: [invitationId] }),
+        await mutate(id, "team.deleteMembers", { estateId: team.id, memberIds: [ownerMemberId] }),
+        await mutate(id, "team.resendInvite", { estateId: team.id, invitationId }),
+        await mutate(id, "team.deleteInvites", {
+          estateId: team.id,
+          invitationIds: [invitationId],
+        }),
         await mutate(id, "team.inviteMembers", {
-          teamId: team.id,
+          estateId: team.id,
           invitations: [
             {
               email: "friend@test.graffiti.test",
-              role: TeamMemberRole.COUNCIL,
+              role: EstateMemberRole.COUNCIL,
               isAdmin: false,
             },
           ],
@@ -153,7 +156,7 @@ describe("managing the estate's people", () => {
     const other = await seedTeamOfEachRole();
     const memberId = await memberIdOf(other.council.id, other.team.id);
 
-    await mutate(owner.id, "team.deleteMembers", { teamId: team.id, memberIds: [memberId] });
+    await mutate(owner.id, "team.deleteMembers", { estateId: team.id, memberIds: [memberId] });
 
     expect((await findMember(memberId)).endedAt).toBeNull();
   });
@@ -161,8 +164,8 @@ describe("managing the estate's people", () => {
 
 const findInvite = async (email: string) =>
   assertFound(
-    await db.query.teamMemberInvites.findFirst({
-      where: eq(teamMemberInvites.email, email),
+    await db.query.estateMemberInvites.findFirst({
+      where: eq(estateMemberInvites.email, email),
     }),
     "invite",
   );
@@ -177,10 +180,10 @@ describe("team.inviteMembers", () => {
 
     expect(
       await mutate(owner.id, "team.inviteMembers", {
-        teamId: team.id,
+        estateId: team.id,
         invitations: emails.map((email) => ({
           email,
-          role: TeamMemberRole.AGENT,
+          role: EstateMemberRole.AGENT,
           isAdmin: false,
         })),
       }),
@@ -192,7 +195,7 @@ describe("team.inviteMembers", () => {
 
     expect(
       await mutate(owner.id, "team.deleteInvites", {
-        teamId: team.id,
+        estateId: team.id,
         invitationIds: [takenBack.id],
       }),
     ).toMatchObject({ ok: true });
@@ -200,15 +203,15 @@ describe("team.inviteMembers", () => {
     await acceptTeamInvitation({ token });
     await expect(acceptTeamInvitation({ token: takenBack.token })).rejects.toThrow();
 
-    const joined = await db.query.teamMembers.findMany({
+    const joined = await db.query.estateMembers.findMany({
       where: and(
-        eq(teamMembers.teamId, team.id),
-        inArray(teamMembers.userId, [invited.id, uninvited.id]),
+        eq(estateMembers.estateId, team.id),
+        inArray(estateMembers.userId, [invited.id, uninvited.id]),
       ),
     });
 
     expect(joined).toMatchObject([
-      { userId: invited.id, role: TeamMemberRole.AGENT, isAdmin: false },
+      { userId: invited.id, role: EstateMemberRole.AGENT, isAdmin: false },
     ]);
   });
 });
@@ -223,21 +226,21 @@ describe("the last admin", () => {
     for (const { id } of [owner, otherAdmin]) {
       const results = [
         await mutate(id, "team.updateMember", {
-          teamId: team.id,
+          estateId: team.id,
           memberId,
           data: {
-            role: TeamMemberRole.COUNCIL,
+            role: EstateMemberRole.COUNCIL,
             isAdmin: false,
           },
         }),
-        await mutate(id, "team.deleteMembers", { teamId: team.id, memberIds: [memberId] }),
+        await mutate(id, "team.deleteMembers", { estateId: team.id, memberIds: [memberId] }),
       ];
 
       expect(results.map(({ ok }) => ok)).toEqual([false, false]);
     }
 
     expect(await findMember(memberId)).toMatchObject({
-      role: TeamMemberRole.AGENT,
+      role: EstateMemberRole.AGENT,
       isAdmin: true,
       endedAt: null,
     });
@@ -247,10 +250,10 @@ describe("the last admin", () => {
   it("can change between agent and council, and stays an admin", async () => {
     const { user: owner, team } = await seedUser();
     const memberId = await memberIdOf(owner.id, team.id);
-    const access = { role: TeamMemberRole.COUNCIL, isAdmin: true };
+    const access = { role: EstateMemberRole.COUNCIL, isAdmin: true };
 
     expect(
-      await mutate(owner.id, "team.updateMember", { teamId: team.id, memberId, data: access }),
+      await mutate(owner.id, "team.updateMember", { estateId: team.id, memberId, data: access }),
     ).toMatchObject({ ok: true });
     expect(await findMember(memberId)).toMatchObject(access);
   });

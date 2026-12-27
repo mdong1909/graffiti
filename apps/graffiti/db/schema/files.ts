@@ -13,7 +13,7 @@ import {
 
 import { users } from "./auth-tables";
 import { fileCategoryStatusEnum, filedValueSetByEnum, fileVersionKindEnum } from "./enums";
-import { teams } from "./teams";
+import { estates } from "./estates";
 import { tenderBids } from "./tenders";
 import { vendors } from "./vendors";
 
@@ -24,15 +24,15 @@ export const categories = pgTable(
     id: text()
       .primaryKey()
       .$defaultFn(() => generateDatabaseId("category")),
-    teamId: integer()
+    estateId: integer()
       .notNull()
-      .references(() => teams.id, { onDelete: "cascade", onUpdate: "cascade" }),
+      .references(() => estates.id, { onDelete: "cascade", onUpdate: "cascade" }),
     name: text().notNull(),
     // Which files belong in it, in a sentence or two.
     description: text().notNull(),
     createdAt: timestamp({ precision: 3, mode: "date" }).notNull().defaultNow(),
   },
-  (t) => [uniqueIndex("Category_teamId_name_key").on(t.teamId, sql`lower(${t.name})`)],
+  (t) => [uniqueIndex("Category_estateId_name_key").on(t.estateId, sql`lower(${t.name})`)],
 );
 
 /** One file of the estate, from its upload. What it holds is in its versions. */
@@ -42,9 +42,9 @@ export const files = pgTable(
     id: text()
       .primaryKey()
       .$defaultFn(() => generateDatabaseId("file")),
-    teamId: integer()
+    estateId: integer()
       .notNull()
-      .references(() => teams.id, { onDelete: "cascade", onUpdate: "cascade" }),
+      .references(() => estates.id, { onDelete: "cascade", onUpdate: "cascade" }),
     uploadedById: integer()
       .notNull()
       .references(() => users.id, { onDelete: "restrict", onUpdate: "cascade" }),
@@ -74,7 +74,7 @@ export const files = pgTable(
       .$onUpdate(() => new Date()),
   },
   (t) => [
-    index("File_teamId_createdAt_idx").on(t.teamId, t.createdAt),
+    index("File_estateId_createdAt_idx").on(t.estateId, t.createdAt),
     uniqueIndex("File_bidId_key").on(t.bidId),
     index("File_vendorId_idx").on(t.vendorId),
     index("File_deletedAt_idx").on(t.deletedAt),

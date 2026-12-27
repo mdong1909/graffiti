@@ -1,5 +1,5 @@
 import { db } from "@db/client";
-import { teamMonthlyStats } from "@db/schema/index";
+import { estateMonthlyStats } from "@db/schema/index";
 import { seedUser } from "@db/seed/users";
 import { currentMonthlyPeriod } from "@graffiti/shared/monthly-period.ts";
 import { eq } from "drizzle-orm";
@@ -8,9 +8,9 @@ import { recordTeamUsage } from "~/server/team/record-team-usage";
 
 import { expect, test } from "../../fixtures/test";
 
-const findStats = async (teamId: number) =>
-  await db.query.teamMonthlyStats.findMany({
-    where: eq(teamMonthlyStats.teamId, teamId),
+const findStats = async (estateId: number) =>
+  await db.query.estateMonthlyStats.findMany({
+    where: eq(estateMonthlyStats.estateId, estateId),
     columns: {
       period: true,
       documentCount: true,
@@ -24,11 +24,11 @@ const findStats = async (teamId: number) =>
 test("[TEAM_USAGE]: concurrent uses add up and leave the other counts alone", async () => {
   const { team } = await seedUser();
 
-  await recordTeamUsage({ teamId: team.id, type: "email", count: 2 });
+  await recordTeamUsage({ estateId: team.id, type: "email", count: 2 });
   await Promise.all([
-    recordTeamUsage({ teamId: team.id, type: "document", count: 1 }),
-    recordTeamUsage({ teamId: team.id, type: "document", count: 1 }),
-    recordTeamUsage({ teamId: team.id, type: "document", count: 3 }),
+    recordTeamUsage({ estateId: team.id, type: "document", count: 1 }),
+    recordTeamUsage({ estateId: team.id, type: "document", count: 1 }),
+    recordTeamUsage({ estateId: team.id, type: "document", count: 3 }),
   ]);
 
   expect(await findStats(team.id)).toEqual([

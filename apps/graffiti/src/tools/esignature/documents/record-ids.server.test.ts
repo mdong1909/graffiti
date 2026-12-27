@@ -12,7 +12,7 @@ import {
 describe("parseEnvelopeRecordId", () => {
   it("reads back the team and the envelope an id was made from", () => {
     expect(parseEnvelopeRecordId(envelopeRecordId(12, "envelope_abc:def"))).toEqual({
-      teamId: 12,
+      estateId: 12,
       envelopeId: "envelope_abc:def",
     });
   });
@@ -28,19 +28,19 @@ describe("parseEnvelopeRecordId", () => {
 describe("pageRecordId", () => {
   it("gives the same id for the same filters in any key order", () => {
     const first = pageRecordId(ZDocumentAuditLogsPageFiltersSchema, {
-      teamId: 1,
+      estateId: 1,
       page: 2,
       envelopeId: "envelope_1",
     });
     const second = pageRecordId(ZDocumentAuditLogsPageFiltersSchema, {
       envelopeId: "envelope_1",
       page: 2,
-      teamId: 1,
+      estateId: 1,
     });
 
     expect(first).toBe(second);
     expect(parsePageRecordId(ZDocumentAuditLogsPageFiltersSchema, first)).toEqual({
-      teamId: 1,
+      estateId: 1,
       page: 2,
       envelopeId: "envelope_1",
     });
@@ -48,7 +48,7 @@ describe("pageRecordId", () => {
 
   it("refuses filters out of range", () => {
     for (const outOfRange of [{ perPage: 101 }, { perPage: 0 }, { page: 0 }]) {
-      const filters = { teamId: 1, envelopeId: "envelope_1", ...outOfRange };
+      const filters = { estateId: 1, envelopeId: "envelope_1", ...outOfRange };
 
       expect(() => pageRecordId(ZDocumentAuditLogsPageFiltersSchema, filters)).toThrow(
         expect.objectContaining({
@@ -62,6 +62,6 @@ describe("pageRecordId", () => {
 describe("parsePageRecordId", () => {
   it("answers null for an id that is not one of its pages", () => {
     expect(parsePageRecordId(ZDocumentAuditLogsPageFiltersSchema, "not json")).toBeNull();
-    expect(parsePageRecordId(ZDocumentAuditLogsPageFiltersSchema, '{"teamId":1}')).toBeNull();
+    expect(parsePageRecordId(ZDocumentAuditLogsPageFiltersSchema, '{"estateId":1}')).toBeNull();
   });
 });

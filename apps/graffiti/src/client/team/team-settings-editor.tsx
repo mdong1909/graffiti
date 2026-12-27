@@ -253,7 +253,7 @@ export const TeamSettingsEditor = ({
             }
             card
           >
-            <DocumentRows control={form.control} teamId={team.id} />
+            <DocumentRows control={form.control} estateId={team.id} />
           </Section>
 
           <Section id="issues" title="Issues" icon={ListChecksIcon} card>
@@ -362,7 +362,7 @@ const useWriteTeamSettings = (
       await unwrapMutation(
         fate.mutations.team.updateMember({
           input: {
-            teamId: team.id,
+            estateId: team.id,
             memberId,
             data: access,
           },
@@ -379,7 +379,7 @@ const useWriteTeamSettings = (
       await unwrapMutation(
         fate.mutations.team.deleteMembers({
           input: {
-            teamId: team.id,
+            estateId: team.id,
             memberIds: [...removedMemberIds],
           },
           view: TeamIdView,
@@ -404,7 +404,7 @@ const useWriteTeamSettings = (
 
       if (changes.settings) {
         await updateTeamSettings({
-          teamId: team.id,
+          estateId: team.id,
           data: changes.settings,
         });
 
@@ -415,7 +415,7 @@ const useWriteTeamSettings = (
         await unwrapMutation(
           fate.mutations.team.update({
             input: {
-              teamId: team.id,
+              estateId: team.id,
               data: {
                 name: changes.name,
               },

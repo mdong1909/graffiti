@@ -36,12 +36,12 @@ afterAll(async () => {
   await testDb.dispose();
 });
 
-const upload = async (userId: number, teamId: number, recipients: Array<unknown> = []) => {
+const upload = async (userId: number, estateId: number, recipients: Array<unknown> = []) => {
   const pdf = PDF.create();
   const form = new FormData();
 
   pdf.addPage();
-  form.append("teamId", String(teamId));
+  form.append("estateId", String(estateId));
   form.append("payload", JSON.stringify({ title: "Lift contract", recipients }));
   form.append(
     "file",
@@ -69,13 +69,13 @@ const upload = async (userId: number, teamId: number, recipients: Array<unknown>
   );
 };
 
-const updateSettings = async (userId: number, teamId: number, data: unknown) => {
+const updateSettings = async (userId: number, estateId: number, data: unknown) => {
   expect(
     await callFateAs(userId, {
       kind: "mutation",
       name: "team.updateSettings",
       input: {
-        teamId,
+        estateId,
         data,
       },
       select: ["id"],
@@ -93,7 +93,7 @@ describe("a new document", () => {
       includeSenderDetails: false,
     });
 
-    expect(await getTeamSettings({ userId: owner.id, teamId: team.id })).toMatchObject({
+    expect(await getTeamSettings({ userId: owner.id, estateId: team.id })).toMatchObject({
       includeSenderDetails: false,
       includeSigningCertificate: true,
     });
@@ -105,7 +105,7 @@ describe("a new document", () => {
 
   it("gets the estate's default recipients beside its own", async () => {
     const { user: owner, team } = await seedUser();
-    const member = await seedTeamMember({ teamId: team.id, name: "Copied Agent" });
+    const member = await seedTeamMember({ estateId: team.id, name: "Copied Agent" });
 
     await updateSettings(owner.id, team.id, {
       defaultRecipients: [{ email: member.email, name: "Copied Agent", role: RecipientRole.CC }],

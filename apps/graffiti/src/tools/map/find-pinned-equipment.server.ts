@@ -17,7 +17,7 @@ export type PinnedEquipment = ReadonlyMap<string, PinColumns>;
 /** What equipment markers mark. One that isn't the team's own is refused, so its id can't reach another estate's. */
 export const findPinnedEquipment = async (
   tx: Tx,
-  teamId: number,
+  estateId: number,
   markers: ReadonlyArray<Marker>,
 ): Promise<PinnedEquipment> => {
   const ids = markers.flatMap(({ kind, equipmentId }) =>
@@ -31,13 +31,13 @@ export const findPinnedEquipment = async (
   const tiles = await tx
     .select({ id: equipment.id })
     .from(equipment)
-    .where(and(eq(equipment.teamId, teamId), inArray(equipment.id, ids)));
+    .where(and(eq(equipment.estateId, estateId), inArray(equipment.id, ids)));
 
   const items = await tx
     .select({ id: equipmentItems.id })
     .from(equipmentItems)
     .innerJoin(equipment, eq(equipment.id, equipmentItems.equipmentId))
-    .where(and(eq(equipment.teamId, teamId), inArray(equipmentItems.id, ids)));
+    .where(and(eq(equipment.estateId, estateId), inArray(equipmentItems.id, ids)));
 
   const found = new Map<string, PinColumns>([
     ...tiles.map(({ id }) => [id, { equipmentId: id, equipmentItemId: null }] as const),
@@ -58,7 +58,7 @@ export const findPinnedEquipment = async (
  * Refuses one of the team's that can't be put on the map any more: someone may have retired it, or told a tile's things apart, while
  * the form was open. Locks its tile, so neither can happen before the pin is saved.
  */
-export const checkCanPlace = async (tx: Tx, teamId: number, id: string | undefined) => {
+export const checkCanPlace = async (tx: Tx, estateId: number, id: string | undefined) => {
   if (id === undefined) {
     return;
   }
@@ -70,7 +70,7 @@ export const checkCanPlace = async (tx: Tx, teamId: number, id: string | undefin
     .from(equipmentItems)
     .where(eq(equipmentItems.id, id));
 
-  const { tile, items } = await lockEquipment(tx, teamId, item?.tileId ?? id);
+  const { tile, items } = await lockEquipment(tx, estateId, item?.tileId ?? id);
 
   const canPlace = item
     ? items.some((each) => each.id === id && each.retiredAt === null)

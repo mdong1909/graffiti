@@ -58,18 +58,18 @@ export const envelopeBulkResultDataView = dataView<EnvelopeBulkResultRecord>("En
 export type EnvelopeBulkResult = Entity<typeof envelopeBulkResultDataView, "EnvelopeBulkResult">;
 
 const ZTeamEnvelopeSchema = z.object({
-  teamId: z.number().int(),
+  estateId: z.number().int(),
   envelopeId: z.string(),
 });
 
 const ZEnvelopeIdsSchema = z.array(z.string()).min(1).max(100);
 
 export const ZUpdateEnvelopeInputSchema = ZUpdateEnvelopeRequestSchema.extend({
-  teamId: z.number().int(),
+  estateId: z.number().int(),
 });
 
 export const ZReplaceSignerInputSchema = z.object({
-  teamId: z.number(),
+  estateId: z.number(),
   envelopeId: z.string(),
   recipientId: z.number(),
   name: z.string().trim().min(1).max(255),
@@ -86,7 +86,7 @@ export const ZDuplicateEnvelopeInputSchema = ZTeamEnvelopeSchema.extend({
 });
 
 export const ZRequestSignaturesInputSchema = z.object({
-  teamId: z.number().int(),
+  estateId: z.number().int(),
   fileId: z.string().min(1),
 });
 
@@ -99,7 +99,7 @@ export const ZRedistributeEnvelopeInputSchema = ZTeamEnvelopeSchema.extend({
 });
 
 export const ZBulkDeleteEnvelopesInputSchema = z.object({
-  teamId: z.number().int(),
+  estateId: z.number().int(),
   envelopeIds: ZEnvelopeIdsSchema,
 });
 
@@ -108,11 +108,11 @@ export const ZBulkCancelEnvelopesInputSchema = ZBulkDeleteEnvelopesInputSchema.e
 });
 
 /**
- * `id` is the `Envelope` record id (`<teamId>:<envelopeId>`): fate's client drops the record with that id from its
+ * `id` is the `Envelope` record id (`<estateId>:<envelopeId>`): fate's client drops the record with that id from its
  * cache once the delete succeeds.
  */
 export const ZDeleteEnvelopeInputSchema = z.object({
-  teamId: z.number().int(),
+  estateId: z.number().int(),
   id: z.string(),
 });
 
@@ -121,11 +121,11 @@ export const envelopeMutations = {
     type: "Envelope",
     input: ZUpdateEnvelopeInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
-      const { teamId, envelopeId, data, meta = {} } = input;
+      const { estateId, envelopeId, data, meta = {} } = input;
 
       await updateEnvelope({
         userId: viewer.id,
-        teamId,
+        estateId,
         id: {
           type: "envelopeId",
           id: envelopeId,
@@ -135,7 +135,12 @@ export const envelopeMutations = {
         requestMetadata: ctx.metadata,
       });
 
-      return await answerWithEnvelope(ctx, viewer, envelopeRecordId(teamId, envelopeId), selection);
+      return await answerWithEnvelope(
+        ctx,
+        viewer,
+        envelopeRecordId(estateId, envelopeId),
+        selection,
+      );
     },
   }),
 
@@ -143,10 +148,10 @@ export const envelopeMutations = {
     type: "Envelope",
     input: ZDeleteEnvelopeInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
-      const { teamId, id } = input;
+      const { estateId, id } = input;
       const recordId = parseEnvelopeRecordId(id);
 
-      if (!recordId || recordId.teamId !== teamId) {
+      if (!recordId || recordId.estateId !== estateId) {
         throw new AppError(AppErrorCode.INVALID_BODY, {
           message: "id must be an envelope record id in the given team",
         });
@@ -156,7 +161,7 @@ export const envelopeMutations = {
 
       await deleteDocument({
         userId: viewer.id,
-        teamId,
+        estateId,
         id: {
           type: "envelopeId",
           id: envelopeId,
@@ -178,7 +183,7 @@ export const envelopeMutations = {
     type: "Envelope",
     input: ZCancelEnvelopeInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
-      const { teamId, envelopeId, reason } = input;
+      const { estateId, envelopeId, reason } = input;
 
       await cancelDocument({
         id: {
@@ -186,12 +191,17 @@ export const envelopeMutations = {
           id: envelopeId,
         },
         userId: viewer.id,
-        teamId,
+        estateId,
         reason,
         requestMetadata: ctx.metadata,
       });
 
-      return await answerWithEnvelope(ctx, viewer, envelopeRecordId(teamId, envelopeId), selection);
+      return await answerWithEnvelope(
+        ctx,
+        viewer,
+        envelopeRecordId(estateId, envelopeId),
+        selection,
+      );
     },
   }),
 
@@ -199,13 +209,13 @@ export const envelopeMutations = {
     type: "Envelope",
     input: ZReplaceSignerInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
-      const { teamId, envelopeId, recipientId, name, email } = input;
+      const { estateId, envelopeId, recipientId, name, email } = input;
 
       await replaceSigner({
         envelopeId,
         recipientId,
         userId: viewer.id,
-        teamId,
+        estateId,
         person: {
           name,
           email,
@@ -213,7 +223,12 @@ export const envelopeMutations = {
         requestMetadata: ctx.metadata,
       });
 
-      return await answerWithEnvelope(ctx, viewer, envelopeRecordId(teamId, envelopeId), selection);
+      return await answerWithEnvelope(
+        ctx,
+        viewer,
+        envelopeRecordId(estateId, envelopeId),
+        selection,
+      );
     },
   }),
 
@@ -221,11 +236,11 @@ export const envelopeMutations = {
     type: "Envelope",
     input: ZRequestSignaturesInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
-      const { teamId, fileId } = input;
+      const { estateId, fileId } = input;
 
       const envelope = await requestSignatures({
         userId: viewer.id,
-        teamId,
+        estateId,
         fileId,
         requestMetadata: ctx.metadata,
       });
@@ -233,7 +248,7 @@ export const envelopeMutations = {
       return await answerWithEnvelope(
         ctx,
         viewer,
-        envelopeRecordId(teamId, envelope.id),
+        envelopeRecordId(estateId, envelope.id),
         selection,
       );
     },
@@ -252,7 +267,7 @@ export const envelopeMutations = {
       return await answerWithEnvelope(
         ctx,
         viewer,
-        envelopeRecordId(input.teamId, duplicatedId),
+        envelopeRecordId(input.estateId, duplicatedId),
         selection,
       );
     },
@@ -262,12 +277,12 @@ export const envelopeMutations = {
     type: "Envelope",
     input: ZDistributeEnvelopeInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
-      const { teamId, envelopeId, meta = {} } = input;
+      const { estateId, envelopeId, meta = {} } = input;
 
       if (Object.values(meta).length > 0) {
         await updateDocumentMeta({
           userId: viewer.id,
-          teamId,
+          estateId,
           id: {
             type: "envelopeId",
             id: envelopeId,
@@ -286,11 +301,16 @@ export const envelopeMutations = {
           type: "envelopeId",
           id: envelopeId,
         },
-        teamId,
+        estateId,
         requestMetadata: ctx.metadata,
       });
 
-      return await answerWithEnvelope(ctx, viewer, envelopeRecordId(teamId, envelopeId), selection);
+      return await answerWithEnvelope(
+        ctx,
+        viewer,
+        envelopeRecordId(estateId, envelopeId),
+        selection,
+      );
     },
   }),
 
@@ -298,7 +318,7 @@ export const envelopeMutations = {
     type: "Envelope",
     input: ZRedistributeEnvelopeInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
-      const { teamId, envelopeId, recipients } = input;
+      const { estateId, envelopeId, recipients } = input;
 
       // fate's client generator evaluates this module in Node, which cannot load the email templates
       // `resend-document` renders at import time, so it is loaded when the mutation runs.
@@ -306,7 +326,7 @@ export const envelopeMutations = {
 
       await resendDocument({
         userId: viewer.id,
-        teamId,
+        estateId,
         id: {
           type: "envelopeId",
           id: envelopeId,
@@ -315,7 +335,12 @@ export const envelopeMutations = {
         requestMetadata: ctx.metadata,
       });
 
-      return await answerWithEnvelope(ctx, viewer, envelopeRecordId(teamId, envelopeId), selection);
+      return await answerWithEnvelope(
+        ctx,
+        viewer,
+        envelopeRecordId(estateId, envelopeId),
+        selection,
+      );
     },
   }),
 
@@ -323,11 +348,11 @@ export const envelopeMutations = {
     type: "EnvelopeBulkResult",
     input: ZBulkCancelEnvelopesInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
-      const { teamId, envelopeIds, reason } = input;
+      const { estateId, envelopeIds, reason } = input;
 
       const result = await runOnDocuments({
         viewer,
-        teamId,
+        estateId,
         envelopeIds,
         action: "cancel",
         run: async (envelopeId) => {
@@ -337,7 +362,7 @@ export const envelopeMutations = {
               id: envelopeId,
             },
             userId: viewer.id,
-            teamId,
+            estateId,
             reason,
             requestMetadata: ctx.metadata,
           });
@@ -379,13 +404,13 @@ const isSelected = (selection: FateSelection, field: string) =>
  */
 const runOnDocuments = async ({
   viewer,
-  teamId,
+  estateId,
   envelopeIds,
   action,
   run,
 }: {
   viewer: SessionUser;
-  teamId: number;
+  estateId: number;
   envelopeIds: Array<string>;
   action: "delete" | "cancel";
   run: (envelopeId: string) => Promise<void>;
@@ -396,7 +421,7 @@ const runOnDocuments = async ({
       ids: envelopeIds,
     },
     userId: viewer.id,
-    teamId,
+    estateId,
     permission: "esignature.send",
   });
 

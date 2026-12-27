@@ -1,6 +1,6 @@
 import { downloadFile } from "@graffiti/client/download-file.ts";
 import { TEAM_MEMBER_ROLE_MAP } from "@graffiti/shared/constants/teams-translations.ts";
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { ZCreateTeamMemberInvitesRequestSchema } from "@graffiti/shared/types/team/create-team-member-invites.types.ts";
 import type { TCreateTeamMemberInvitesRequest } from "@graffiti/shared/types/team/create-team-member-invites.types.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
@@ -125,7 +125,7 @@ export const TeamMemberInviteDialog = ({ trigger }: TeamMemberInviteDialogProps)
       invitations: [
         {
           email: "",
-          role: TeamMemberRole.COUNCIL,
+          role: EstateMemberRole.COUNCIL,
           isAdmin: false,
         },
       ],
@@ -134,7 +134,7 @@ export const TeamMemberInviteDialog = ({ trigger }: TeamMemberInviteDialogProps)
 
   const {
     append: appendTeamMemberInvite,
-    fields: teamMemberInvites,
+    fields: estateMemberInvites,
     remove: removeTeamMemberInvite,
   } = useFieldArray({
     control: form.control,
@@ -157,7 +157,7 @@ export const TeamMemberInviteDialog = ({ trigger }: TeamMemberInviteDialogProps)
   const onAddTeamMemberInvite = () => {
     appendTeamMemberInvite({
       email: "",
-      role: TeamMemberRole.COUNCIL,
+      role: EstateMemberRole.COUNCIL,
       isAdmin: false,
     });
   };
@@ -165,7 +165,7 @@ export const TeamMemberInviteDialog = ({ trigger }: TeamMemberInviteDialogProps)
   const onFormSubmit = async ({ invitations }: TInviteTeamMembersFormSchema) => {
     try {
       await createTeamMemberInvites({
-        teamId: team.id,
+        estateId: team.id,
         invitations,
       });
 
@@ -283,7 +283,7 @@ export const TeamMemberInviteDialog = ({ trigger }: TeamMemberInviteDialogProps)
               <Fieldset variant="unstyled" disabled={form.formState.isSubmitting}>
                 <Stack gap="md">
                   <div className={classes.scrollList}>
-                    {teamMemberInvites.map((teamMemberInvite, index) => (
+                    {estateMemberInvites.map((teamMemberInvite, index) => (
                       <div className={clsx(classes.row, styles.row)} key={teamMemberInvite.id}>
                         <Controller
                           control={form.control}
@@ -309,7 +309,7 @@ export const TeamMemberInviteDialog = ({ trigger }: TeamMemberInviteDialogProps)
                               withAsterisk
                               error={fieldState.error?.message}
                               allowDeselect={false}
-                              data={Object.values(TeamMemberRole).map((role) => ({
+                              data={Object.values(EstateMemberRole).map((role) => ({
                                 value: role,
                                 label: TEAM_MEMBER_ROLE_MAP[role],
                               }))}
@@ -334,7 +334,7 @@ export const TeamMemberInviteDialog = ({ trigger }: TeamMemberInviteDialogProps)
                         <button
                           type="button"
                           className={clsx(styles.remove, index === 0 && styles.belowLabel)}
-                          disabled={teamMemberInvites.length === 1}
+                          disabled={estateMemberInvites.length === 1}
                           onClick={() => removeTeamMemberInvite(index)}
                         >
                           <TrashIcon size={20} />

@@ -8,7 +8,7 @@ import { and, desc, eq, inArray, isNotNull, not, sql } from "drizzle-orm";
 import { db } from "../../../db/client";
 import type { Tx } from "../../../db/client";
 import { isTenderClosedError } from "../../../db/errors";
-import { teams, tenderBids, tenderInvites, tenders } from "../../../db/schema/index";
+import { estates, tenderBids, tenderInvites, tenders } from "../../../db/schema/index";
 import { recordEvent } from "../../server/events/record-event";
 import { putBidInFiles } from "../files/bid-file.server";
 import type { AcraEntry } from "./company";
@@ -30,13 +30,13 @@ export const findBidPage = async (token: string) => {
       declinedAt: tenderInvites.declinedAt,
       tender: {
         id: tenders.id,
-        teamId: tenders.teamId,
+        estateId: tenders.estateId,
         createdById: tenders.createdById,
         title: tenders.title,
         description: tenders.description,
         closesAt: tenders.closesAt,
       },
-      teamName: teams.name,
+      teamName: estates.name,
       isClosed,
       bid: {
         id: tenderBids.id,
@@ -52,7 +52,7 @@ export const findBidPage = async (token: string) => {
     })
     .from(tenderInvites)
     .innerJoin(tenders, eq(tenders.id, tenderInvites.tenderId))
-    .innerJoin(teams, eq(teams.id, tenders.teamId))
+    .innerJoin(estates, eq(estates.id, tenders.estateId))
     .leftJoin(tenderBids, eq(tenderBids.inviteId, tenderInvites.id))
     .where(
       and(
@@ -149,7 +149,7 @@ export const submitBid = async (
       if (!earlier) {
         await recordEvent(tx, {
           kind: "tenders.bid",
-          teamId: tender.teamId,
+          estateId: tender.estateId,
           actor: null,
           thingId: tender.id,
           data: {
@@ -227,7 +227,7 @@ const saveAcraEntry = async (storageKey: string, entry: AcraEntry | null) => {
 };
 
 /** The UEN this vendor gave with their last bid to the same estate, so they needn't type it again. */
-export const findLastUen = async (teamId: number, email: string) => {
+export const findLastUen = async (estateId: number, email: string) => {
   const [last] = await db
     .select({
       uen: tenderBids.uen,
@@ -236,7 +236,11 @@ export const findLastUen = async (teamId: number, email: string) => {
     .innerJoin(tenderInvites, eq(tenderInvites.id, tenderBids.inviteId))
     .innerJoin(tenders, eq(tenders.id, tenderInvites.tenderId))
     .where(
-      and(eq(tenders.teamId, teamId), eq(tenderInvites.email, email), isNotNull(tenderBids.uen)),
+      and(
+        eq(tenders.estateId, estateId),
+        eq(tenderInvites.email, email),
+        isNotNull(tenderBids.uen),
+      ),
     )
     .orderBy(desc(tenderBids.submittedAt))
     .limit(1);
@@ -289,7 +293,7 @@ export const declineToBid = async (token: string) => {
 
     await recordEvent(tx, {
       kind: "tenders.declined",
-      teamId: tender.teamId,
+      estateId: tender.estateId,
       actor: null,
       thingId: tender.id,
       data: {
@@ -327,7 +331,7 @@ export const readOwnBid = async (token: string) => {
 
 /** A bid for someone who may see the estate's tenders. Null until its tender has closed, as for one that isn't theirs. */
 export const readBid = async (userId: number, bidId: string) => {
-  const teamId = await requireTendersTeam(userId, "tenders.view");
+  const estateId = await requireTendersTeam(userId, "tenders.view");
 
   const [bid] = await db
     .select({
@@ -338,7 +342,7 @@ export const readBid = async (userId: number, bidId: string) => {
     .from(tenderBids)
     .innerJoin(tenderInvites, eq(tenderInvites.id, tenderBids.inviteId))
     .innerJoin(tenders, eq(tenders.id, tenderInvites.tenderId))
-    .where(and(eq(tenderBids.id, bidId), eq(tenders.teamId, teamId), isClosed));
+    .where(and(eq(tenderBids.id, bidId), eq(tenders.estateId, estateId), isClosed));
 
   return bid ? await readStored(bid.inviteId, bid) : null;
 };

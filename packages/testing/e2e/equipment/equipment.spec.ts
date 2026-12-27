@@ -10,7 +10,7 @@ test("[EQUIPMENT]: treadmills are added, one is replaced with its warranty kept,
 }) => {
   const { user: agent, team } = await seedNonAdmin();
 
-  await seedFile({ teamId: team.id, name: "Treadmill warranty" });
+  await seedFile({ estateId: team.id, name: "Treadmill warranty" });
   await apiSignin({ page, email: agent.email, redirectPath: "/equipment" });
   await waitForHydration(page, "main h1");
 

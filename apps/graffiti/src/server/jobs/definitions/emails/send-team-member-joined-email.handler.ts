@@ -7,7 +7,7 @@ import { and, eq } from "drizzle-orm";
 import { createElement } from "react";
 
 import { db } from "../../../../../db/client";
-import { teamMembers, teams } from "../../../../../db/schema/index";
+import { estateMembers, estates } from "../../../../../db/schema/index";
 import { isTeamManager } from "../_team-managers";
 import type { TSendTeamMemberJoinedEmailJobDefinition } from "./send-team-member-joined-email";
 
@@ -18,8 +18,8 @@ export const run = async ({
   payload: TSendTeamMemberJoinedEmailJobDefinition;
   io: JobRunIO;
 }) => {
-  const team = await db.query.teams.findFirst({
-    where: eq(teams.id, payload.teamId),
+  const team = await db.query.estates.findFirst({
+    where: eq(estates.id, payload.estateId),
     with: {
       members: {
         where: (members) => isTeamManager(members),
@@ -42,10 +42,10 @@ export const run = async ({
     });
   }
 
-  const invitedMember = await db.query.teamMembers.findFirst({
+  const invitedMember = await db.query.estateMembers.findFirst({
     where: and(
-      eq(teamMembers.userId, payload.memberUserId),
-      eq(teamMembers.teamId, payload.teamId),
+      eq(estateMembers.userId, payload.memberUserId),
+      eq(estateMembers.estateId, payload.estateId),
     ),
     with: {
       user: {

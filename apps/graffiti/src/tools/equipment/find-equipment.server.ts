@@ -18,10 +18,10 @@ import { formatEquipmentPath } from "./paths";
 
 /** A team's equipment from A to Z, retired ones too, with its files that aren't in the trash. */
 export const findEquipment = async (
-  teamId: number,
+  estateId: number,
   ids?: ReadonlyArray<string>,
 ): Promise<Array<Equipment>> => {
-  const isAsked = and(eq(equipment.teamId, teamId), ids && inArray(equipment.id, [...ids]));
+  const isAsked = and(eq(equipment.estateId, estateId), ids && inArray(equipment.id, [...ids]));
 
   const [rows, items, units, links, timeZone] = await Promise.all([
     db
@@ -59,7 +59,7 @@ export const findEquipment = async (
       .innerJoin(equipment, eq(equipment.id, equipmentFiles.equipmentId))
       .where(and(isAsked, isNull(files.deletedAt)))
       .orderBy(asc(files.name), asc(equipmentFiles.id)),
-    getEstateTimeZone(teamId),
+    getEstateTimeZone(estateId),
   ]);
 
   const unitsOf = groupBy(units, ({ unit }) => unit.itemId);
@@ -107,7 +107,7 @@ export const findEquipment = async (
 };
 
 /** Every event about equipment opens its tile. */
-export const findEquipmentThings = async (teamId: number, ids: ReadonlyArray<string>) => {
+export const findEquipmentThings = async (estateId: number, ids: ReadonlyArray<string>) => {
   if (ids.length === 0) {
     return new Map<string, Thing>();
   }
@@ -118,7 +118,7 @@ export const findEquipmentThings = async (teamId: number, ids: ReadonlyArray<str
       retiredAt: equipment.retiredAt,
     })
     .from(equipment)
-    .where(and(eq(equipment.teamId, teamId), inArray(equipment.id, [...ids])));
+    .where(and(eq(equipment.estateId, estateId), inArray(equipment.id, [...ids])));
 
   return new Map(
     rows.map(({ id, retiredAt }): [string, Thing] => [
@@ -132,14 +132,14 @@ export const findEquipmentThings = async (teamId: number, ids: ReadonlyArray<str
 };
 
 /** The team's files there are to link, by name. */
-export const findLinkableFiles = async (teamId: number) =>
+export const findLinkableFiles = async (estateId: number) =>
   await db
     .select({
       id: files.id,
       name: files.name,
     })
     .from(files)
-    .where(and(eq(files.teamId, teamId), isNull(files.deletedAt)))
+    .where(and(eq(files.estateId, estateId), isNull(files.deletedAt)))
     .orderBy(asc(files.name), asc(files.id));
 
 type Named = Pick<Equipment, "id" | "name">;

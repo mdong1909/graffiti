@@ -15,7 +15,7 @@ import {
 
 import { users } from "./auth-tables";
 import { equipment, equipmentItems } from "./equipment";
-import { teams } from "./teams";
+import { estates } from "./estates";
 
 /** The plan of an estate, as it was imported. It's one document, since it's only read and replaced whole. */
 export const estateMaps = pgTable(
@@ -24,9 +24,9 @@ export const estateMaps = pgTable(
     id: text()
       .primaryKey()
       .$defaultFn(() => generateDatabaseId("estate_map")),
-    teamId: integer()
+    estateId: integer()
       .notNull()
-      .references(() => teams.id, { onDelete: "cascade", onUpdate: "cascade" }),
+      .references(() => estates.id, { onDelete: "cascade", onUpdate: "cascade" }),
     drawing: jsonb().$type<Drawing>().notNull(),
     // Who last imported it.
     importedById: integer()
@@ -35,7 +35,7 @@ export const estateMaps = pgTable(
     importedAt: timestamp({ precision: 3, mode: "date" }).notNull(),
     createdAt: timestamp({ precision: 3, mode: "date" }).notNull().defaultNow(),
   },
-  (t) => [uniqueIndex("EstateMap_teamId_key").on(t.teamId)],
+  (t) => [uniqueIndex("EstateMap_estateId_key").on(t.estateId)],
 );
 
 /** A note, camera or piece of equipment someone put on the map. Floors and places are known by their ids in the drawing. */

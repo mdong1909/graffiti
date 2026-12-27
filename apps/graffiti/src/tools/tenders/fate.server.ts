@@ -46,7 +46,7 @@ export type TendersPage = Entity<
 export const findTenderRecords = async (ctx: FateContext, ids: ReadonlyArray<string>) => {
   const membership = await ctx.getMembership();
 
-  return membership ? await findTenders(membership.teamId, ids) : [];
+  return membership ? await findTenders(membership.estateId, ids) : [];
 };
 
 export const tenderType = fateType<TenderRecord>({
@@ -63,19 +63,19 @@ export const tendersPageType = fateType<TendersPageRecord>({
   byIds: async ({ ctx, ids }) => {
     const membership = await ctx.getMembership();
 
-    if (!membership || !ids.includes(String(membership.teamId))) {
+    if (!membership || !ids.includes(String(membership.estateId))) {
       return [];
     }
 
-    const { teamId } = membership;
+    const { estateId } = membership;
     const [tenders, vendorChoices] = await Promise.all([
-      findTenders(teamId),
-      findVendorChoices(teamId),
+      findTenders(estateId),
+      findVendorChoices(estateId),
     ]);
 
     return [
       {
-        id: String(teamId),
+        id: String(estateId),
         tenders,
         vendorChoices,
       },
@@ -86,7 +86,7 @@ export const tendersPageType = fateType<TendersPageRecord>({
     id: async (ctx) => {
       const membership = await ctx.getMembership();
 
-      return membership ? String(membership.teamId) : null;
+      return membership ? String(membership.estateId) : null;
     },
   },
 });

@@ -1,10 +1,10 @@
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
 
 import { db } from "../../../db/client";
-import { events, issueComments, issues, teamMembers, users } from "../../../db/schema/index";
+import { events, issueComments, issues, estateMembers, users } from "../../../db/schema/index";
 import { seedTeamMember } from "../../../db/seed/teams";
 import { seedUser } from "../../../db/seed/users";
 import { createTestDb } from "../../../db/testing/test-db";
@@ -36,7 +36,7 @@ const ZPerson = z.object({
         node: z.object({ title: z.string(), sentence: z.string(), detail: z.string().nullable() }),
       }),
     ),
-    pagination: z.object({ hasNext: z.boolean() }),
+    pagination: z.object({ hasNext: z.boolean(), nextCursor: z.string().optional() }),
   }),
 });
 
@@ -51,17 +51,21 @@ const ZPeople = z.object({
 
 const seedEstate = async () => {
   const { user: admin, team } = await seedUser({ name: "Ada Admin" });
-  const agent = await seedTeamMember({ teamId: team.id, name: "Bo Agent" });
+  const agent = await seedTeamMember({ estateId: team.id, name: "Bo Agent" });
   const council = await seedTeamMember({
-    teamId: team.id,
+    estateId: team.id,
     name: "Cy Council",
-    role: TeamMemberRole.COUNCIL,
+    role: EstateMemberRole.COUNCIL,
   });
 
   return { admin, agent, council };
 };
 
-const readPerson = async (viewerId: number, id: number | string, first = 20) => {
+const readPerson = async (
+  viewerId: number,
+  id: number | string,
+  page: { first: number; after?: string } = { first: 20 },
+) => {
   const result = await callFateAs(viewerId, {
     kind: "query",
     name: "person",
@@ -74,7 +78,7 @@ const readPerson = async (viewerId: number, id: number | string, first = 20) => 
       "events.sentence",
       "events.detail",
     ],
-    selectionArgs: { events: { first } },
+    selectionArgs: { events: page },
   });
 
   if (!result.ok) {
@@ -148,11 +152,11 @@ const copyEventTo = async (actorId: number, createdAt: Date) => {
 
 const endMembership = async (userId: number) =>
   await db
-    .update(teamMembers)
+    .update(estateMembers)
     .set({
       endedAt: new Date(),
     })
-    .where(eq(teamMembers.userId, userId));
+    .where(eq(estateMembers.userId, userId));
 
 describe("people", () => {
   it("are only the viewer's own estate's, without those who left", async () => {
@@ -216,10 +220,17 @@ describe("a person", () => {
       "First by Bo",
     ]);
 
-    const firstPage = await readPerson(council.id, agent.id, 1);
+    const firstPage = await readPerson(council.id, agent.id, { first: 1 });
 
     expect(firstPage?.events.items).toHaveLength(1);
     expect(firstPage?.events.pagination.hasNext).toBe(true);
+
+    const secondPage = await readPerson(council.id, agent.id, {
+      first: 1,
+      after: firstPage?.events.pagination.nextCursor,
+    });
+
+    expect(secondPage?.events.items.map(({ node }) => node.title)).toEqual(["First by Bo"]);
   });
 
   it("quotes a comment as it reads now, and not once it's deleted", async () => {

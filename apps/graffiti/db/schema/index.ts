@@ -15,7 +15,7 @@ export * from "./misc";
 export * from "./notifications";
 export * from "./recipients";
 export * from "./searches";
-export * from "./teams";
+export * from "./estates";
 export * from "./tenders";
 export * from "./users";
 export * from "./vendor-categories";

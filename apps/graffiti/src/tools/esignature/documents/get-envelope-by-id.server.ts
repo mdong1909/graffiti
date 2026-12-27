@@ -23,7 +23,7 @@ export type GetEnvelopeByIdOptions = {
   /**
    * The unvalidated team ID.
    */
-  teamId: number;
+  estateId: number;
 
   /**
    * What the caller is about to do with it.
@@ -34,13 +34,13 @@ export type GetEnvelopeByIdOptions = {
 export const getEnvelopeById = async ({
   id,
   userId,
-  teamId,
+  estateId,
   permission,
 }: GetEnvelopeByIdOptions) => {
   const { envelopeWhere } = await getEnvelopeWhere({
     id,
     userId,
-    teamId,
+    estateId,
     permission,
   });
 
@@ -98,9 +98,9 @@ export type GetEnvelopeWhereInputOptions = {
   userId: number;
 
   /**
-   * The unknown teamId from the request.
+   * The unknown estateId from the request.
    */
-  teamId: number;
+  estateId: number;
 
   /**
    * What the caller is about to do with it.
@@ -132,11 +132,11 @@ export const unsafeBuildEnvelopeIdCondition = (options: EnvelopeIdOptions) => {
 export const getEnvelopeWhere = async ({
   id,
   userId,
-  teamId,
+  estateId,
   permission,
 }: GetEnvelopeWhereInputOptions) => {
   // Backup validation incase something goes wrong.
-  if (!id.id || !userId || !teamId) {
+  if (!id.id || !userId || !estateId) {
     logger.error(`[CRTICAL ERROR]: MUST NEVER HAPPEN`);
 
     throw new AppError(AppErrorCode.NOT_FOUND, {
@@ -145,7 +145,7 @@ export const getEnvelopeWhere = async ({
   }
 
   // Validate that the user belongs to the team provided.
-  const team = await getTeamById({ teamId, userId });
+  const team = await getTeamById({ estateId, userId });
 
   if (!hasPermission(team.access, permission)) {
     throw new AppError(AppErrorCode.UNAUTHORIZED, {
@@ -157,10 +157,10 @@ export const getEnvelopeWhere = async ({
   // NOTE: DO NOT PUT ANY CODE AFTER THIS POINT.
   // @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
-  const envelopeWhere = sql`(${unsafeBuildEnvelopeIdCondition(id)} and ${eq(envelopes.teamId, team.id)})`;
+  const envelopeWhere = sql`(${unsafeBuildEnvelopeIdCondition(id)} and ${eq(envelopes.estateId, team.id)})`;
 
   // Final backup validation incase something goes wrong.
-  if (!userId || !teamId || !team.id || teamId !== team.id) {
+  if (!userId || !estateId || !team.id || estateId !== team.id) {
     throw new AppError(AppErrorCode.UNAUTHORIZED, {
       message: "Query not valid",
     });

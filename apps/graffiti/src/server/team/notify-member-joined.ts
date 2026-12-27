@@ -3,7 +3,7 @@ import { logger } from "@graffiti/shared/utils/logger.ts";
 import type { jobs as jobsClient } from "../jobs/client";
 
 type NotifyMemberJoinedOptions = {
-  teamId: number;
+  estateId: number;
   memberUserId: number;
   jobs: Pick<typeof jobsClient, "triggerJob">;
 };
@@ -13,7 +13,7 @@ type NotifyMemberJoinedOptions = {
  * must not look like a failed join, which would undo the account.
  */
 export const notifyMemberJoined = async ({
-  teamId,
+  estateId,
   memberUserId,
   jobs,
 }: NotifyMemberJoinedOptions) => {
@@ -21,14 +21,14 @@ export const notifyMemberJoined = async ({
     await jobs.triggerJob({
       name: "send.team-member-joined.email",
       payload: {
-        teamId,
+        estateId,
         memberUserId,
       },
     });
   } catch (error) {
     logger.error({
       msg: "Failed to announce a new member",
-      teamId,
+      estateId,
       memberUserId,
       error,
     });

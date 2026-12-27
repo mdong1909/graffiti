@@ -3,11 +3,11 @@ import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { and, eq } from "drizzle-orm";
 
 import { db } from "../../../db/client";
-import { teamMembers, teams } from "../../../db/schema/index";
+import { estateMembers, estates } from "../../../db/schema/index";
 import { isActiveMember } from "./active-member";
 
 type SetMemberAccessOptions = {
-  teamId: number;
+  estateId: number;
   member: { memberId: string } | { userId: number };
   access: MemberAccess;
 };
@@ -17,7 +17,7 @@ type SetMemberAccessOptions = {
  * may ask.
  */
 export const setMemberAccess = async ({
-  teamId,
+  estateId,
   member,
   access: { role, isAdmin },
 }: SetMemberAccessOptions) => {
@@ -25,27 +25,27 @@ export const setMemberAccess = async ({
     // Transferring ownership takes this lock too, so nobody becomes the owner between the check and the update.
     const [team] = await tx
       .select({
-        ownerUserId: teams.ownerUserId,
+        ownerUserId: estates.ownerUserId,
       })
-      .from(teams)
-      .where(eq(teams.id, teamId))
+      .from(estates)
+      .where(eq(estates.id, estateId))
       .for("update");
 
     const [current] = await tx
       .select({
-        id: teamMembers.id,
-        userId: teamMembers.userId,
-        role: teamMembers.role,
-        isAdmin: teamMembers.isAdmin,
+        id: estateMembers.id,
+        userId: estateMembers.userId,
+        role: estateMembers.role,
+        isAdmin: estateMembers.isAdmin,
       })
-      .from(teamMembers)
+      .from(estateMembers)
       .where(
         and(
-          eq(teamMembers.teamId, teamId),
+          eq(estateMembers.estateId, estateId),
           "memberId" in member
-            ? eq(teamMembers.id, member.memberId)
-            : eq(teamMembers.userId, member.userId),
-          isActiveMember(teamMembers),
+            ? eq(estateMembers.id, member.memberId)
+            : eq(estateMembers.userId, member.userId),
+          isActiveMember(estateMembers),
         ),
       )
       .for("update");
@@ -69,11 +69,11 @@ export const setMemberAccess = async ({
     }
 
     await tx
-      .update(teamMembers)
+      .update(estateMembers)
       .set({
         role,
         isAdmin,
       })
-      .where(eq(teamMembers.id, current.id));
+      .where(eq(estateMembers.id, current.id));
   });
 };

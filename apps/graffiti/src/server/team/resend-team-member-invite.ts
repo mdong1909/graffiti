@@ -1,10 +1,10 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { TeamMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
 import { and, eq } from "drizzle-orm";
 import { nanoid } from "nanoid";
 
 import { db } from "../../../db/client";
-import { teamMemberInvites } from "../../../db/schema/index";
+import { estateMemberInvites } from "../../../db/schema/index";
 import { sendTeamMemberInviteEmail } from "./create-team-member-invites";
 import { getInviteExpiry } from "./pending-invite";
 import { buildTeamAccessCondition } from "./team-access";
@@ -20,7 +20,7 @@ type ResendTeamMemberInviteOptions = {
    */
   userName: string;
 
-  teamId: number;
+  estateId: number;
 
   invitationId: string;
 };
@@ -32,21 +32,21 @@ type ResendTeamMemberInviteOptions = {
 export const resendTeamMemberInvite = async ({
   userId,
   userName,
-  teamId,
+  estateId,
   invitationId,
 }: ResendTeamMemberInviteOptions): Promise<void> => {
-  const team = await db.query.teams.findFirst({
+  const team = await db.query.estates.findFirst({
     where: (team) =>
       buildTeamAccessCondition(team, {
-        teamId,
+        estateId,
         userId,
         permission: "people.manage",
       }),
     with: {
       invites: {
         where: and(
-          eq(teamMemberInvites.id, invitationId),
-          eq(teamMemberInvites.status, TeamMemberInviteStatus.PENDING),
+          eq(estateMemberInvites.id, invitationId),
+          eq(estateMemberInvites.status, EstateMemberInviteStatus.PENDING),
         ),
       },
     },
@@ -67,7 +67,7 @@ export const resendTeamMemberInvite = async ({
   }
 
   const [renewedInvitation] = await db
-    .update(teamMemberInvites)
+    .update(estateMemberInvites)
     .set({
       token: nanoid(32),
       expiresAt: getInviteExpiry(),
@@ -75,8 +75,8 @@ export const resendTeamMemberInvite = async ({
     })
     .where(
       and(
-        eq(teamMemberInvites.id, invitation.id),
-        eq(teamMemberInvites.status, TeamMemberInviteStatus.PENDING),
+        eq(estateMemberInvites.id, invitation.id),
+        eq(estateMemberInvites.status, EstateMemberInviteStatus.PENDING),
       ),
     )
     .returning();
