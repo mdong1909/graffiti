@@ -83,9 +83,9 @@ export const mergeTags = async (reader: Reader | null, input: MergeTagsInput) =>
  select "estateId","kind","recordId",${to},"applied","tenderId","pinId","mapId" from ${tagDecisions}
  where "categoryId"=${from} and "estateId"=${estateId} on conflict do nothing`);
       // A person's decision always wins. Two human decisions keep the destination's choice.
-      await tx.execute(sql`insert into ${fileCategories} ("fileId","categoryId","status","setBy","example","decidedAt")
- select "fileId",${to},"status","setBy","example","decidedAt" from ${fileCategories} where "categoryId"=${from}
- on conflict ("fileId","categoryId") do update set "status"=excluded."status","setBy"=excluded."setBy","example"=excluded."example","decidedAt"=excluded."decidedAt"
+      await tx.execute(sql`insert into ${fileCategories} ("fileId","categoryId","status","setBy","example","decidedAt","reviewerId","baseline","adjustment")
+ select "fileId",${to},"status","setBy","example","decidedAt","reviewerId","baseline","adjustment" from ${fileCategories} where "categoryId"=${from}
+ on conflict ("fileId","categoryId") do update set "status"=excluded."status","setBy"=excluded."setBy","example"=excluded."example","decidedAt"=excluded."decidedAt","reviewerId"=excluded."reviewerId","baseline"=excluded."baseline","adjustment"=excluded."adjustment"
  where ${fileCategories.setBy}='AI' and (excluded."setBy"='PERSON' or excluded."status"='APPLIED')`);
       await tx
         .update(categories)

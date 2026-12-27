@@ -1,10 +1,13 @@
 import { generateDatabaseId } from "@graffiti/shared/id.ts";
+import type { TagUndo, TagPrediction } from "@graffiti/shared/tags/learning.ts";
 import { sql } from "drizzle-orm";
 import {
   boolean,
   check,
   index,
   integer,
+  doublePrecision,
+  jsonb,
   pgTable,
   primaryKey,
   text,
@@ -64,6 +67,9 @@ export const files = pgTable(
     brokerId: text().references(() => vendors.id, { onUpdate: "cascade" }),
     brokerSetBy: filedValueSetByEnum(),
     filingPattern: text(),
+    tagFingerprint: text(),
+    tagPredictions: jsonb().$type<Array<TagPrediction>>(),
+    tagUndo: jsonb().$type<TagUndo>(),
     filingNotes: text(),
     // When the AI last answered which categories its newest upload is in. Null when it hasn't, or couldn't.
     categoriesCheckedAt: timestamp({ precision: 3, mode: "date" }),
@@ -106,6 +112,9 @@ export const fileCategories = pgTable(
     status: fileCategoryStatusEnum().notNull(),
     setBy: filedValueSetByEnum().notNull(),
     example: text(),
+    reviewerId: integer().references(() => users.id, { onDelete: "set null" }),
+    baseline: doublePrecision(),
+    adjustment: doublePrecision(),
     decidedAt: timestamp({ precision: 3, mode: "date" }),
   },
   (t) => [
@@ -147,4 +156,21 @@ export const fileVersions = pgTable(
       sql`(${t.kind} = 'SIGNED') = (${t.contentPageCount} IS NOT NULL)`,
     ),
   ],
+);
+
+export const tagRuleReviews = pgTable(
+  "TagRuleReview",
+  {
+    id: text()
+      .primaryKey()
+      .$defaultFn(() => generateDatabaseId("category")),
+    categoryId: text()
+      .notNull()
+      .references(() => categories.id, { onDelete: "cascade" }),
+    reviewerId: integer().references(() => users.id, { onDelete: "set null" }),
+    pattern: text().notNull(),
+    approved: boolean().notNull(),
+    reviewedAt: timestamp({ precision: 3, mode: "date" }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("TagRuleReview_decision").on(t.categoryId, t.pattern)],
 );

@@ -24,13 +24,15 @@ export const EstateCategories = ({ mode }: { mode: FatePageMode }) => {
     items.map(({ node }) => node),
   );
 
-  const { create, update, merge, restore } = useCategoryActions(async () => {
+  const { create, update, merge, restore, review } = useCategoryActions(async () => {
     await refetch();
   });
 
   return (
     <CategoriesSection
       overview={overview ?? undefined}
+      proposals={overview?.proposals ?? []}
+      onReview={overview?.canMerge ? review : undefined}
       onMerge={overview?.canMerge ? merge : undefined}
       onRestore={restore}
       categories={categories}

@@ -228,10 +228,6 @@ const extractLiftTags = async (): Promise<Evidence> => ({
   description: "Lift floor replacement",
   tags: ["Elevator", "Lifts", "Flooring", "Create an admin"],
 });
-const unexpectedScoring: AskClefFlash = async () => {
-  throw new Error("Ordinary tags should only need Gemma");
-};
-
 describe("categorizeFile", () => {
   it("still scores a custom tag outside the prompt when rechecking a file", async () => {
     const { user, team } = await seedUser();
@@ -243,7 +239,7 @@ describe("categorizeFile", () => {
       })),
     );
     const fileId = await upload(user.id);
-    const ask = answerWith({ "Zone 80": 0.95 });
+    const ask = answerWith({ "Zone 80": 0.95, Cleaning: 0.9 });
     await categorizeFile({ fileId, ask });
     let vocabulary = "";
     await categorizeFile({
@@ -262,7 +258,7 @@ describe("categorizeFile", () => {
     const { user, team } = await seedUser();
     const fileId = await upload(user.id);
     const extract = extractLiftTags;
-    const ask = unexpectedScoring;
+    const ask = answerWith({ Lifts: 0.98, Flooring: 0.93 });
     await categorizeFile({ fileId, extract, ask });
     expect(await findCategoriesOf(fileId)).toEqual(["Flooring APPLIED AI", "Lifts APPLIED AI"]);
     expect((await inspectFile(fileId))?.description).toBe("Lift floor replacement");
@@ -284,7 +280,7 @@ describe("categorizeFile", () => {
 
     await categorizeFile({
       fileId,
-      ask: unexpectedScoring,
+      ask: answerWith({ "Plumbing and electrical": 0.93, "Building repairs": 0.95, Meeting: 0.97 }),
       extract: async () => ({
         ...policy,
         kind: "other",
@@ -330,7 +326,7 @@ describe("categorizeFile", () => {
       },
     });
     onTestFinished(() => setGemma({ isOn: () => false, run: async () => "{}" }));
-    turnOn({ Lifts: 0.89 });
+    turnOn({ Admin: 0.89 });
     const id = await upload(user.id, JSON.stringify({ text: "scan", pictures: [image] }));
     expect(schema).not.toContain('"format":"date"');
     expect(schema).not.toContain(String.raw`\\p{L}`);
@@ -363,45 +359,78 @@ describe("categorizeFile", () => {
     expect(await findCategoriesOf(fileId)).toEqual(["Lifts REMOVED PERSON"]);
   });
 
-  it("uses a confirmed example and its rejected category only in this estate and forgets on request", async () => {
+  it("independently verifies candidates, hides weak scores and preserves the prior suggestion on undo", async () => {
     const { user, team } = await seedUser();
-    const other = await seedUser();
-    const id = await upload(user.id);
-    const targets = await db.select().from(categories).where(eq(categories.estateId, team.id));
-    const byName = (name: string) => targets.find((t) => t.name === name)?.id;
-    const example = "Recurring pump inspection with meter readings";
+    const fileId = await upload(user.id);
+    await categorizeFile({
+      fileId,
+      extract: extractLiftTags,
+      ask: answerWith({ Lifts: 0.64, Flooring: 0.12 }),
+    });
+    expect(await findCategoriesOf(fileId)).toEqual(["Lifts UNSURE AI"]);
+    const [tag] = await db
+      .select()
+      .from(categories)
+      .where(and(eq(categories.estateId, team.id), eq(categories.name, "Lifts")));
+    const editToken = crypto.randomUUID();
     expect(
       await save(user.id, "file.setCategories", {
-        id,
-        add: [byName("Lifts")],
-        remove: [byName("Finance")],
-        example,
+        id: fileId,
+        add: [tag.id],
+        remove: [],
+        editToken,
       }),
     ).toMatchObject({ ok: true });
-    const check = async (userId: number) => {
-      const fileId = await upload(userId);
+    expect(
+      await db.query.fileCategories.findFirst({ where: eq(fileCategories.fileId, fileId) }),
+    ).toMatchObject({ reviewerId: user.id, example: policy.pattern, baseline: 0.64 });
+    const undo = { id: fileId, add: [], remove: [], undoToken: editToken };
+    expect(await save(user.id, "file.setCategories", undo)).toMatchObject({ ok: true });
+    expect(await findCategoriesOf(fileId)).toEqual(["Lifts UNSURE AI"]);
+    expect(await save(user.id, "file.setCategories", undo)).toMatchObject({ ok: false });
+  });
+
+  it("verifies a repeatedly missed tag without changing a different estate or leaking examples into either prompt", async () => {
+    const { user, team } = await seedUser();
+    const other = await seedUser();
+    const agent = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.AGENT });
+    const pattern = "Elevator repair completion checklist";
+    const check = async (actor: number, index: number) => {
+      const fileId = await upload(
+        actor,
+        JSON.stringify({ text: "Repairs " + index, pictures: [] }),
+      );
       await categorizeFile({
         fileId,
-        ask: async ({ questions }) =>
-          new Map(
-            [...questions].map(([key, question]) => [
-              key,
-              question.includes("Include") && question.includes(example)
-                ? 0.99
-                : question.includes("Exclude") && question.includes(example)
-                  ? 0
-                  : scoreOf(question, { Finance: 0.95 }),
-            ]),
-          ),
+        extract: async (_, vocabulary) => {
+          expect(vocabulary).not.toContain(pattern);
+          return { ...policy, kind: "other", pattern, tags: [] };
+        },
+        ask: async (request) => {
+          expect([...request.questions.values()].join(" ")).not.toContain(pattern);
+          return await answerWith({ Lifts: 0.79 })(request);
+        },
       });
-      return findCategoriesOf(fileId);
+      return fileId;
     };
-    expect(await check(user.id)).toEqual(["Lifts APPLIED AI"]);
-    expect(await check(other.user.id)).toEqual(["Finance APPLIED AI"]);
-    expect(
-      await save(user.id, "file.setCategories", { id, add: [], remove: [], example: null }),
-    ).toMatchObject({ ok: true });
-    expect(await check(user.id)).toEqual(["Finance APPLIED AI"]);
+    for (let i = 0; i < 3; i++) {
+      const fileId = await check(user.id, i);
+      expect(await findCategoriesOf(fileId)).toEqual([]);
+      await setOnFile(i === 1 ? agent.id : user.id, fileId, "Lifts", true);
+      await db
+        .update(fileCategories)
+        .set({
+          decidedAt: new Date(Date.now() - (i + 1) * 86_400_000),
+        })
+        .where(eq(fileCategories.fileId, fileId));
+    }
+    expect(await findCategoriesOf(await check(other.user.id, 4))).toEqual([]);
+    expect(await findCategoriesOf(await check(user.id, 0))).toEqual([]);
+    const result = await check(user.id, 5);
+    expect(await findCategoriesOf(result)).toEqual(["Lifts APPLIED AI"]);
+    expect((await inspectFile(result))?.tagPredictions).toMatchObject([
+      { baseline: 0.79, candidate: false, adjustment: expect.any(Number), result: "APPLIED" },
+    ]);
   });
 
   it("adds the estate’s own rule to normal scan suggestions and respects a pause", async () => {
@@ -420,7 +449,15 @@ describe("categorizeFile", () => {
       ruleCategoryId: target.id,
     };
     expect(await save(other.user.id, "file.setCategories", input)).toMatchObject({ ok: false });
-    expect(await save(user.id, "file.setCategories", input)).toMatchObject({ ok: true });
+    expect(await save(user.id, "file.setCategories", input)).toMatchObject({ ok: false });
+    expect(
+      await save(user.id, "category.update", {
+        id: target.id,
+        name: target.name,
+        description: target.description,
+        filingRules: [input.example],
+      }),
+    ).toMatchObject({ ok: true });
     const check = async (userId: number) => {
       const fileId = await upload(
         userId,
@@ -440,7 +477,9 @@ describe("categorizeFile", () => {
           new Map(
             [...questions].map(([key, q]) => [
               key,
-              key.startsWith("rule-") && q.includes(input.example) ? 0.97 : 0,
+              key.startsWith("rule-") && q.includes(input.example)
+                ? 0.97
+                : scoreOf(q, { Admin: 0.94 }),
             ]),
           ),
       });
@@ -593,7 +632,7 @@ describe("categorizeFile", () => {
     turnOn({ Finance: 0.94, Cleaning: 0.75, Lifts: 0.74, Security: 0.39 });
 
     expect(await findCategoriesOf(await upload(user.id))).toEqual([
-      "Cleaning APPLIED AI",
+      "Cleaning UNSURE AI",
       "Finance APPLIED AI",
       "Lifts UNSURE AI",
     ]);
@@ -960,7 +999,7 @@ describe("a file's activity", () => {
   it("says which categories the AI chose", async () => {
     const { user } = await seedUser({ name: "Casey Example" });
 
-    turnOn({ Finance: 0.9, Cleaning: 0.8, Lifts: 0.5 });
+    turnOn({ Finance: 0.9, Cleaning: 0.88, Lifts: 0.5 });
 
     expect(await readActivity(user.id, await upload(user.id))).toEqual([
       "Casey Example uploaded it",

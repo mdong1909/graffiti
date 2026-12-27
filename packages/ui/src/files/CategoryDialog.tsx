@@ -30,14 +30,22 @@ const MAX_DESCRIPTION = 500;
 type CategoryDialogProps = {
   /** The one being changed. Leave it out for a new one. */
   category?: Category;
+  initialName?: string;
+  canManageRules?: boolean;
   /** Resolves to why it wasn't saved, or nothing when it was, and then the dialog closes. */
   onSave: (draft: CategoryDraft) => Promise<PendingActionOutcome>;
   onClose: () => void;
 };
 
 /** Names a category and says which files belong in it. */
-export const CategoryDialog = ({ category, onSave, onClose }: CategoryDialogProps) => {
-  const [name, setName] = useState(category?.name ?? "");
+export const CategoryDialog = ({
+  category,
+  initialName = "",
+  canManageRules = false,
+  onSave,
+  onClose,
+}: CategoryDialogProps) => {
+  const [name, setName] = useState(category?.name ?? initialName);
   const [description, setDescription] = useState(category?.description ?? "");
   const [synonyms, setSynonyms] = useState(category?.aliases?.join(", ") ?? "");
   const aliases = [
@@ -64,8 +72,7 @@ export const CategoryDialog = ({ category, onSave, onClose }: CategoryDialogProp
     aliases,
     name: name.trim(),
     description: description.trim(),
-    filingRules,
-    rulesEnabled,
+    ...(canManageRules && { filingRules, rulesEnabled }),
   };
 
   const save = usePendingAction(async () => {
@@ -135,23 +142,28 @@ export const CategoryDialog = ({ category, onSave, onClose }: CategoryDialogProp
             value={description}
             onChange={setDescription}
           />
-          <Textarea
-            label="Filing rules"
-            description="Describe one kind of document per line. A match adds this tag. Use content and layout only."
-            placeholder="Inspection reports with a checklist of completed work"
-            autosize
-            minRows={2}
-            maxRows={6}
-            value={rules}
-            onChange={(event) => setRules(event.currentTarget.value)}
-            error={invalid ? "Use up to 8 rules of 240 characters each." : undefined}
-          />
-          <Switch
-            label="Apply filing rules"
-            description="Turn off to pause these rules without losing them."
-            checked={rulesEnabled}
-            onChange={(event) => setEnabled(event.currentTarget.checked)}
-          />
+          {canManageRules && (
+            <>
+              {" "}
+              <Textarea
+                label="Filing rules"
+                description="Describe one kind of document per line. A match adds this tag. Use content and layout only."
+                placeholder="Inspection reports with a checklist of completed work"
+                autosize
+                minRows={2}
+                maxRows={6}
+                value={rules}
+                onChange={(event) => setRules(event.currentTarget.value)}
+                error={invalid ? "Use up to 8 rules of 240 characters each." : undefined}
+              />
+              <Switch
+                label="Apply filing rules"
+                description="Turn off to pause these rules without losing them."
+                checked={rulesEnabled}
+                onChange={(event) => setEnabled(event.currentTarget.checked)}
+              />
+            </>
+          )}
         </Stack>
       </FormSection>
     </Dialog>
