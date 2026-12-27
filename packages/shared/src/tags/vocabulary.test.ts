@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import {
+  describeSearch,
   formatTagQuery,
   selectTags,
   requestedTags,
@@ -42,6 +43,15 @@ describe("requestedTags", () => {
     );
     expect(matches(["Roof"])).toBe(false);
     expect(matches(["Works"])).toBe(true);
+  });
+});
+
+describe("describeSearch", () => {
+  it("names the tags as written and leaves other searches alone", () => {
+    expect(describeSearch(formatTagQuery("Block #1"))).toBe("Block #1");
+    expect(describeSearch("#Lifts #Fire safety")).toBe("Lifts, Fire safety");
+    expect(describeSearch("lift #2")).toBe("lift #2");
+    expect(describeSearch("#")).toBe("#");
   });
 });
 
