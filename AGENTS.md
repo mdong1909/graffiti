@@ -17,8 +17,8 @@ Graffiti is a document signing app on Void, and its UI follows gravity's design 
 
 1. **Share it.** Before writing a component, hook, helper or type, search `packages/` and both apps for one that does the job, then use it or extend it. UI changes go in `packages/*` wherever they can ([Shared UI first](#shared-ui-first)).
 2. **Put code in the lowest place it can run** ([Where files go](#where-files-go)).
-3. **Never deploy, create cloud resources or set secrets without the owner's go-ahead** for that specific action. That covers `void deploy`, `void secret put`, `void secret sync`, `void db set-url`, `void db execute --remote`, `void email domain add` and `void domain add`. The one exception is CI, which deploys every merge to `main` with its migrations.
-4. **Always work on a separate branch and open a [pull request](#pull-requests).** Never commit or push directly to `main`. Only the owner merges PRs.
+3. **Never deploy, create cloud resources or set secrets without the owner's go-ahead** for that specific action. That covers `void deploy`, `void secret put`, `void secret sync`, `void db set-url`, `void db execute --remote`, `void email domain add` and `void domain add`. The one exception is CI, which deploys every merge to `main` with its migrations, so merge only what is ready for production.
+4. **Always work on a separate branch and open a [pull request](#pull-requests).** Never commit or push directly to `main`. See the PR through to the merge, except one that ports changes from gravity, which the owner merges ([Porting from gravity](#porting-from-gravity)).
 
 ## Where files go
 
@@ -116,7 +116,8 @@ The layout follows gravity's: a package for each place code runs, and a folder f
 3. Turn on Auto-fix for the PR as soon as it's open, without asking, where the client has it (the Claude desktop app does). It's on by default for every PR.
 4. Fix what CI and Codex find, and push. Reply to a finding you don't fix with the reason, and resolve it.
 5. Codex reviews a PR when it opens, not on later pushes. After pushing, comment `@codex review` on the PR, without asking, and repeat steps 4 and 5 until its review of the latest commit finds nothing.
-6. Keep the branch up to date with `main`. Once CI passes and Codex has reviewed the latest commit with no unresolved findings, share the PR link with the owner and leave it open. Never merge a PR yourself, enable auto-merge or add it to a merge queue.
+6. Squash-merge without asking once Codex has no finding left open and every CI check has passed, both on the latest commit, with the branch up to date with `main`. If `main` has moved on, merge it in and wait for CI again: merging deploys without running the checks a second time. Leave a [port from gravity](#porting-from-gravity) for the owner to merge.
+7. Merge with a plain `gh pr merge --squash --match-head-commit <sha>`. If GitHub refuses, tell the owner why; never use `--admin` or change the repository's rules to get past it. Don't use GitHub's auto-merge or a merge queue, which don't wait for Codex.
 
 ## Porting from gravity
 
