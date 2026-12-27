@@ -1,0 +1,5 @@
+/* A long email breaks rather than running under the page beside it. */
+.contact {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

@@ -62,6 +62,11 @@ export const VendorsPage = ({ vendors, categories, onChanged }: VendorsPageProps
           vendor={task.kind === "edit" ? open : undefined}
           categories={categories}
           actions={actions}
+          onMerge={
+            canMerge && vendors.length > 1
+              ? () => setTask({ kind: "merge", withId: null })
+              : undefined
+          }
           onClose={close}
         />
       )}

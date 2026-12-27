@@ -540,7 +540,7 @@ export const SECTION_GROUPS = [
       {
         id: "vendors",
         label: "Vendors",
-        entries: ["VendorContactRow", "VendorHistory"],
+        entries: ["VendorTiles", "VendorContacts", "VendorHistory"],
       },
       {
         id: "files",

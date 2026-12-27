@@ -18,6 +18,8 @@ import { recordEvent } from "../../server/events/record-event";
 import { lockVendor, refuse } from "./change-vendor.server";
 import { lockVendorNames } from "./find-or-create-vendor.server";
 import { requireVendorsTeam } from "./require-vendors-team.server";
+import { startFindingLogo } from "./start-finding-logo.server";
+import { deletePicture } from "./vendor-logo.server";
 
 /** Gives everything one vendor has to another, for good. Its name still finds the one that stays. */
 export const mergeVendors = async (userId: number, { id, mergedId }: MergeVendorsInput) => {
@@ -27,7 +29,7 @@ export const mergeVendors = async (userId: number, { id, mergedId }: MergeVendor
     throw refuse("Pick another vendor to merge.");
   }
 
-  await db.transaction(async (tx) => {
+  const unusedLogoId = await db.transaction(async (tx) => {
     await lockVendorNames(tx, teamId);
     await lockInvitesOf(tx, [id, mergedId]);
 
@@ -56,6 +58,19 @@ export const mergeVendors = async (userId: number, { id, mergedId }: MergeVendor
         .where(eq(vendors.id, id));
     }
 
+    const takesLogo = !kept.isLogoChosen && (merged.isLogoChosen || kept.logoImageId === null);
+
+    if (takesLogo) {
+      await tx
+        .update(vendors)
+        .set({
+          logoImageId: merged.logoImageId,
+          logoWebsite: merged.logoWebsite,
+          isLogoChosen: merged.isLogoChosen,
+        })
+        .where(eq(vendors.id, id));
+    }
+
     await recordEvent(tx, {
       kind: "vendors.merged",
       teamId,
@@ -68,7 +83,12 @@ export const mergeVendors = async (userId: number, { id, mergedId }: MergeVendor
         merged: merged.name,
       },
     });
+
+    return takesLogo ? kept.logoImageId : merged.logoImageId;
   });
+
+  await deletePicture(unusedLogoId);
+  await startFindingLogo(id);
 };
 
 /** A bid locks its invite and then its vendor. In the other order here, a merge could cost a vendor their bid. */

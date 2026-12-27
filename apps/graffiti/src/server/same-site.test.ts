@@ -24,6 +24,7 @@ describe("isAllowedSameSite", () => {
       "/api/issues/transcribe",
       "/api/setup",
       "/api/sign/token/field",
+      "/api/vendors/logo",
     ]) {
       expect(check(path, "https://evil.example.net")).toBe(false);
       expect(check(path, "https://sibling.example.com")).toBe(false);

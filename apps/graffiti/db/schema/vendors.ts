@@ -1,10 +1,20 @@
 import { generateDatabaseId } from "@graffiti/shared/id.ts";
 import { sql } from "drizzle-orm";
-import { check, index, integer, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  check,
+  index,
+  integer,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+} from "drizzle-orm/pg-core";
 
 import { users } from "./auth-tables";
 import { suggestionStatusEnum } from "./enums";
 import { teams } from "./teams";
+import { avatarImages } from "./users";
 
 /** A company the estate has dealt with, or asked to bid. It has no account. */
 export const vendors = pgTable(
@@ -20,6 +30,14 @@ export const vendors = pgTable(
     // Its registration number with ACRA. Null until someone says.
     uen: text(),
     status: suggestionStatusEnum().notNull(),
+    logoImageId: text().references(() => avatarImages.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    // The site a logo was last looked for on, whether or not it had one. Null until then.
+    logoWebsite: text(),
+    // Someone uploaded or removed it, so nothing looks for another.
+    isLogoChosen: boolean().notNull().default(false),
     archivedAt: timestamp({ precision: 3, mode: "date" }),
     archivedById: integer().references(() => users.id, {
       onDelete: "restrict",

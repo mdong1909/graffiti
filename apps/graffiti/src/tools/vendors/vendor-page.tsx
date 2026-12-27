@@ -1,29 +1,19 @@
 import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
+import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
 import { formatDay } from "@graffiti/shared/utils/format-day.ts";
 import { findSameVendors } from "@graffiti/shared/vendors/vendor.ts";
 import type { Vendor } from "@graffiti/shared/vendors/vendor.ts";
 import { EntityPage } from "@graffiti/shell/layouts/EntityPage.tsx";
-import type { EntityPageAction } from "@graffiti/shell/layouts/EntityPageActions.tsx";
 import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
 import { AppLink } from "@graffiti/ui/AppLink";
 import { Badge } from "@graffiti/ui/Badge";
-import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Notice } from "@graffiti/ui/Notice";
-import { RowList } from "@graffiti/ui/RowList";
-import { Section } from "@graffiti/ui/Section";
 import { NoValue } from "@graffiti/ui/tables/NoValue";
-import { VendorContactRow } from "@graffiti/ui/vendors/VendorContactRow";
-import { VendorHistory, VendorHistoryRow } from "@graffiti/ui/vendors/VendorHistory";
+import { VendorContacts } from "@graffiti/ui/vendors/VendorContacts";
+import { VendorHistory } from "@graffiti/ui/vendors/VendorHistory";
 import { Anchor, Button, Group, Stack } from "@mantine/core";
-import {
-  AddressBookIcon,
-  ArchiveIcon,
-  ArrowsMergeIcon,
-  ClockCounterClockwiseIcon,
-  PencilSimpleIcon,
-  TrashIcon,
-} from "@phosphor-icons/react";
+import { ArchiveIcon, PencilSimpleIcon } from "@phosphor-icons/react";
 
 import { formatVendorPath } from "./paths";
 import type { VendorActions } from "./use-vendor-actions";
@@ -41,10 +31,8 @@ type VendorPageProps = {
 
 /** One vendor: how to reach it, what it's doing now, and everything it was part of. */
 export const VendorPage = ({ vendor, vendors, actions, onEdit, onMerge }: VendorPageProps) => {
-  const { id, name, uen, aliases, archivedOn, categories, contacts, history } = vendor;
+  const { id, name, uen, logoImageId, aliases, archivedOn, categories, contacts, history } = vendor;
   const same = findSameVendors(vendor, vendors);
-  const contracts = history.filter(({ kind }) => kind === "contract");
-  const openIssues = history.filter(({ kind, isOpen }) => kind === "issue" && isOpen);
 
   const change = usePendingAction(
     async (run: (actions: VendorActions) => Promise<string | undefined>) =>
@@ -53,7 +41,7 @@ export const VendorPage = ({ vendor, vendors, actions, onEdit, onMerge }: Vendor
 
   return (
     <EntityPage
-      mark={<AccountAvatar name={name} size={56} />}
+      mark={<AccountAvatar name={name} src={formatAvatarUrl(logoImageId)} size={56} />}
       title={name}
       badge={archivedOn !== null && <Badge>Archived</Badge>}
       facts={[
@@ -71,18 +59,20 @@ export const VendorPage = ({ vendor, vendors, actions, onEdit, onMerge }: Vendor
           },
           { label: "Also called", value: aliases.length > 0 && aliases.join(", ") },
         ],
+        [
+          {
+            label: "Contacts",
+            value:
+              contacts.length > 0 ? (
+                <VendorContacts contacts={contacts} />
+              ) : (
+                <NoValue>None yet</NoValue>
+              ),
+          },
+        ],
       ]}
       actions={
-        actions &&
-        getActions({
-          vendor,
-          isChanging: change.pending,
-          onEdit,
-          onMerge: onMerge && vendors.length > 1 ? () => onMerge(null) : undefined,
-          onArchive: (isArchived) =>
-            change.run(async ({ setArchived }) => await setArchived({ id, isArchived })),
-          onDelete: async () => await actions.remove(id),
-        })
+        actions && [{ label: "Edit", icon: PencilSimpleIcon, group: "primary", onSelect: onEdit }]
       }
     >
       <VendorNotices
@@ -96,40 +86,6 @@ export const VendorPage = ({ vendor, vendors, actions, onEdit, onMerge }: Vendor
         isSaving={change.pending}
         error={change.error}
       />
-
-      <Section title="Contacts">
-        {contacts.length > 0 ? (
-          <RowList bordered>
-            {contacts.map((contact) => (
-              <VendorContactRow key={contact.id} contact={contact} />
-            ))}
-          </RowList>
-        ) : (
-          <EmptyNote icon={AddressBookIcon} bordered>
-            No contacts yet
-          </EmptyNote>
-        )}
-      </Section>
-
-      {contracts.length > 0 && (
-        <Section title="Contracts">
-          <RowList bordered>
-            {contracts.map((entry) => (
-              <VendorHistoryRow key={entry.id} entry={entry} />
-            ))}
-          </RowList>
-        </Section>
-      )}
-
-      {openIssues.length > 0 && (
-        <Section title="Open issues">
-          <RowList bordered>
-            {openIssues.map((entry) => (
-              <VendorHistoryRow key={entry.id} entry={entry} />
-            ))}
-          </RowList>
-        </Section>
-      )}
 
       <VendorHistory history={history} />
     </EntityPage>
@@ -212,63 +168,3 @@ const VendorNotices = ({
     </Stack>
   );
 };
-
-type ActionsOptions = {
-  vendor: Vendor;
-  isChanging: boolean;
-  onEdit: () => void;
-  onMerge: (() => void) | undefined;
-  onArchive: (isArchived: boolean) => void;
-  onDelete: () => Promise<string | undefined>;
-};
-
-const getActions = ({
-  vendor: { name, archivedOn, canDelete },
-  isChanging,
-  onEdit,
-  onMerge,
-  onArchive,
-  onDelete,
-}: ActionsOptions): Array<EntityPageAction | false> => [
-  {
-    label: "Edit",
-    icon: PencilSimpleIcon,
-    group: "primary",
-    onSelect: onEdit,
-  },
-  archivedOn === null
-    ? {
-        label: "Archive",
-        icon: ArchiveIcon,
-        group: "other",
-        pending: isChanging,
-        loadingLabel: "Saving…",
-        onSelect: () => onArchive(true),
-      }
-    : {
-        label: "Put back in the list",
-        icon: ClockCounterClockwiseIcon,
-        group: "other",
-        pending: isChanging,
-        loadingLabel: "Saving…",
-        onSelect: () => onArchive(false),
-      },
-  onMerge !== undefined && {
-    label: "Merge with another…",
-    icon: ArrowsMergeIcon,
-    group: "other",
-    onSelect: onMerge,
-  },
-  canDelete && {
-    label: "Delete…",
-    icon: TrashIcon,
-    group: "destructive",
-    confirm: {
-      title: `Delete ${name}?`,
-      body: "Nothing links to it. Its contacts go with it, and it can’t be undone.",
-      action: "Delete",
-      loadingLabel: "Deleting…",
-      onConfirm: onDelete,
-    },
-  },
-];

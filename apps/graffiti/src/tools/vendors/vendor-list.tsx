@@ -1,14 +1,12 @@
-import { countHistory, findSameVendors } from "@graffiti/shared/vendors/vendor.ts";
+import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
+import { findSameVendors } from "@graffiti/shared/vendors/vendor.ts";
 import type { Vendor } from "@graffiti/shared/vendors/vendor.ts";
 import { TilesPage } from "@graffiti/shell/layouts/TilesPage.tsx";
-import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
-import { Badge } from "@graffiti/ui/Badge";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { FilterButtons } from "@graffiti/ui/FilterButtons";
 import { Notice } from "@graffiti/ui/Notice";
 import { PageActionButton } from "@graffiti/ui/PageActionButton";
-import { Tile } from "@graffiti/ui/Tile";
-import { Tiles } from "@graffiti/ui/Tiles";
+import { VendorTiles } from "@graffiti/ui/vendors/VendorTiles";
 import { Button, Group, Stack, VisuallyHidden } from "@mantine/core";
 import {
   ArchiveIcon,
@@ -97,25 +95,15 @@ export const VendorList = ({ vendors, categories, isMissing, onAdd }: VendorList
         </Group>
 
         {shown.length > 0 ? (
-          <Tiles columns={3} phoneColumns={1}>
-            {shown.map((vendor) => (
-              <Tile
-                key={vendor.id}
-                href={toHref(formatVendorPath(vendor.id))}
-                mark={<AccountAvatar name={vendor.name} size={28} />}
-                name={vendor.name}
-                meta={describeVendor(vendor)}
-                metaLines={2}
-                badge={
-                  findSameVendors(vendor, vendors).length > 0 && (
-                    <Badge tone="warning" size="xs">
-                      Listed twice?
-                    </Badge>
-                  )
-                }
-              />
-            ))}
-          </Tiles>
+          <VendorTiles
+            vendors={shown.map((vendor) => ({
+              id: vendor.id,
+              name: vendor.name,
+              href: toHref(formatVendorPath(vendor.id)),
+              logoUrl: formatAvatarUrl(vendor.logoImageId),
+              isDuplicate: findSameVendors(vendor, vendors).length > 0,
+            }))}
+          />
         ) : (
           <EmptyNote icon={listed.length > 0 ? TagIcon : StorefrontIcon} bordered>
             {listed.length > 0 ? "No vendors in this category" : "No vendors yet"}
@@ -125,8 +113,3 @@ export const VendorList = ({ vendors, categories, isMissing, onAdd }: VendorList
     </TilesPage>
   );
 };
-
-const describeVendor = (vendor: Vendor) =>
-  countHistory(vendor)
-    .map(({ label }) => label)
-    .join(", ") || "Nothing yet";

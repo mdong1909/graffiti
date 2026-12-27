@@ -211,6 +211,13 @@
       "when": 1798308786842,
       "tag": "20261226181306_vendors",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1798344538345,
+      "tag": "20261227040858_vendor_logos",
+      "breakpoints": true
     }
   ]
 }

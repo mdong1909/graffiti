@@ -4,28 +4,27 @@ import { EntityPage } from "@graffiti/shell/layouts/EntityPage.tsx";
 import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
 import { AppLink } from "@graffiti/ui/AppLink";
 import { Badge } from "@graffiti/ui/Badge";
-import type { FactGroup } from "@graffiti/ui/FactGrid";
 import { Notice } from "@graffiti/ui/Notice";
+import { VendorContacts } from "@graffiti/ui/vendors/VendorContacts";
 import { Anchor, Button, Group } from "@mantine/core";
-import { ArchiveIcon, ArrowsMergeIcon, PencilSimpleIcon } from "@phosphor-icons/react";
+import { PencilSimpleIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 
 import { ESTATE_VENDORS, VENDOR_HREF } from "./estate-vendors";
+import { VENDOR_LOGOS } from "./vendor-logos";
 
 type SketchedVendorProps = {
   vendor: Vendor;
-  /** Under what the app's side column says. */
-  moreFacts?: ReadonlyArray<FactGroup>;
   children: ReactNode;
 };
 
 /** A vendor's page around its sections, as the app's admin sees it. Its actions do nothing here. */
-export const SketchedVendor = ({ vendor, moreFacts = [], children }: SketchedVendorProps) => {
-  const { name, uen, aliases, categories } = vendor;
+export const SketchedVendor = ({ vendor, children }: SketchedVendorProps) => {
+  const { name, uen, aliases, categories, contacts } = vendor;
 
   return (
     <EntityPage
-      mark={<AccountAvatar name={name} size={56} />}
+      mark={<AccountAvatar name={name} src={VENDOR_LOGOS[vendor.id]} size={56} />}
       title={name}
       facts={[
         [
@@ -42,18 +41,9 @@ export const SketchedVendor = ({ vendor, moreFacts = [], children }: SketchedVen
           },
           { label: "Also called", value: aliases.length > 0 && aliases.join(", ") },
         ],
-        ...moreFacts,
+        [{ label: "Contacts", value: <VendorContacts contacts={contacts} /> }],
       ]}
-      actions={[
-        { label: "Edit", icon: PencilSimpleIcon, group: "primary", onSelect: () => {} },
-        { label: "Archive", icon: ArchiveIcon, group: "other", onSelect: () => {} },
-        {
-          label: "Merge with another…",
-          icon: ArrowsMergeIcon,
-          group: "other",
-          onSelect: () => {},
-        },
-      ]}
+      actions={[{ label: "Edit", icon: PencilSimpleIcon, group: "primary", onSelect: () => {} }]}
     >
       {findSameVendors(vendor, ESTATE_VENDORS).map((other) => (
         <Notice

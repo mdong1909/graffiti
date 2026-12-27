@@ -14,17 +14,21 @@ import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 
 import type { VendorActions } from "./use-vendor-actions";
+import { VendorFormActions } from "./vendor-form-actions";
+import { VendorLogoField } from "./vendor-logo-field";
 
 type VendorFormProps = {
   /** The one to change. A new one when left out. */
   vendor: Vendor | undefined;
   categories: ReadonlyArray<{ id: string; name: string }>;
-  actions: Pick<VendorActions, "create" | "update">;
+  actions: VendorActions;
+  /** Left out for someone who can't merge vendors, or when there is no other. */
+  onMerge?: (() => void) | undefined;
   onClose: () => void;
 };
 
 /** What a vendor is called, what it does and who to reach there. */
-export const VendorForm = ({ vendor, categories, actions, onClose }: VendorFormProps) => {
+export const VendorForm = ({ vendor, categories, actions, onMerge, onClose }: VendorFormProps) => {
   const isNew = vendor === undefined;
   const [draft] = useState(() => (isNew ? NEW_VENDOR.read() : undefined));
   const [before] = useState(() => draft ?? readVendorForm(vendor));
@@ -99,6 +103,7 @@ export const VendorForm = ({ vendor, categories, actions, onClose }: VendorFormP
           </OverlayFooter>
         }
       >
+        {vendor && <VendorLogoField vendor={vendor} onSave={actions.setLogo} />}
         <FormSection>
           <Stack gap="md">
             <Controller
@@ -184,6 +189,15 @@ export const VendorForm = ({ vendor, categories, actions, onClose }: VendorFormP
             )}
           />
         </FormSection>
+        {vendor && (
+          <VendorFormActions
+            vendor={vendor}
+            actions={actions}
+            hasChanges={isDirty}
+            onMerge={onMerge}
+            onClose={onClose}
+          />
+        )}
       </SidePanelForm>
     </SidePanel>
   );

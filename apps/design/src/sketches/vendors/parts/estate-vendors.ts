@@ -55,6 +55,7 @@ type Made = Pick<Vendor, "id" | "name"> &
 
 const make = ({ categoryIds, ...vendor }: Made): Vendor => ({
   uen: null,
+  logoImageId: null,
   aliases: [],
   archivedOn: null,
   contacts: [],

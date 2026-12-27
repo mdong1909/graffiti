@@ -22,6 +22,8 @@ import { recordEvent } from "../../server/events/record-event";
 import { findVendorByName, lockVendorNames } from "./find-or-create-vendor.server";
 import { findLinkedVendorIds } from "./find-vendor-links.server";
 import { requireVendorsTeam } from "./require-vendors-team.server";
+import { startFindingLogo } from "./start-finding-logo.server";
+import { deletePicture } from "./vendor-logo.server";
 
 export const createVendor = async (
   userId: number,
@@ -56,6 +58,7 @@ export const createVendor = async (
       },
     });
   });
+  await startFindingLogo(id);
 
   return id;
 };
@@ -94,6 +97,10 @@ export const updateVendor = async (
       await setContacts(tx, id, contacts);
     }
   });
+
+  if (contacts) {
+    await startFindingLogo(id);
+  }
 };
 
 /** Takes a vendor out of the lists to pick from, or puts it back. Doing it twice changes nothing. */
@@ -135,10 +142,11 @@ export const setVendorArchived = async (
 export const deleteVendor = async (userId: number, id: string) => {
   const teamId = await requireVendorsTeam(userId, "vendors.update");
 
-  await db.transaction(async (tx) => {
+  const logoImageId = await db.transaction(async (tx) => {
     // Nothing new can link to it from here on, by its name or its id.
     await lockVendorNames(tx, teamId);
-    await lockVendor(tx, teamId, id);
+
+    const vendor = await lockVendor(tx, teamId, id);
 
     if ((await findLinkedVendorIds(tx, [id])).has(id)) {
       throw refuse(
@@ -147,7 +155,11 @@ export const deleteVendor = async (userId: number, id: string) => {
     }
 
     await tx.delete(vendors).where(eq(vendors.id, id));
+
+    return vendor.logoImageId;
   });
+
+  await deletePicture(logoImageId);
 };
 
 /** One of the team's vendors, which nobody else can change or link to until the transaction ends. */
