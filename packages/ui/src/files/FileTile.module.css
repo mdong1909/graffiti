@@ -105,6 +105,17 @@
   place-self: center;
 }
 
+.loading,
+.failed {
+  position: absolute;
+  inset: 0;
+}
+
+.failed {
+  margin: auto;
+}
+
+.failed,
 .noPicture {
   place-self: center;
   color: var(--mantine-color-dimmed);

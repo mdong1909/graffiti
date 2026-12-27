@@ -3,14 +3,16 @@ import { usePointerRest } from "@graffiti/client/hooks/use-pointer-rest.ts";
 import { Text, UnstyledButton } from "@mantine/core";
 import { FileIcon, TagIcon } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
-import { Children, createContext, use } from "react";
+import { Children, createContext, use, useState } from "react";
 import type { ReactNode } from "react";
+
+import { SkeletonBlock } from "../loading/Skeletons.tsx";
 
 import classes from "./FileTile.module.css";
 
 interface FileTileProps {
   name: string;
-  /** Its first page, as wide as what it's in. A photo, an `img` with `data-photo`, fills it instead. An icon stands in for a file without one. */
+  /** Its first page, as wide as what it's in. Use `FileTileImage` for an image that loads from a URL. An icon stands in for a file without one. */
   picture?: ReactNode;
   /** In place of its first page, in the middle: what stands for something that isn't a file, like a tender's vendors. */
   preview?: ReactNode;
@@ -103,3 +105,57 @@ function FirstPage({ picture }: { picture?: ReactNode }) {
     <FileIcon size={24} className={classes.noPicture} />
   );
 }
+
+type FileTileImageProps = {
+  src: string;
+  isPhoto: boolean;
+  isCached?: boolean;
+  onReady?: (src: string) => void;
+};
+
+export const FileTileImage = (props: FileTileImageProps) => (
+  <TileImage key={props.src} {...props} />
+);
+
+const TileImage = ({ src, isPhoto, isCached, onReady }: FileTileImageProps) => {
+  const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
+
+  const checkImage = (image: HTMLImageElement | null) => {
+    // A server-rendered image can finish before React attaches its listeners.
+    if (!image?.complete || state !== "loading") {
+      return;
+    }
+
+    if (!image.naturalWidth) {
+      setState("failed");
+      return;
+    }
+
+    setState("ready");
+    onReady?.(src);
+  };
+
+  if (state === "failed") {
+    return <FileIcon size={24} className={classes.failed} />;
+  }
+
+  return (
+    <>
+      <img
+        ref={checkImage}
+        src={src}
+        alt=""
+        loading="lazy"
+        decoding={isCached ? "sync" : "async"}
+        data-photo={isPhoto || undefined}
+        onLoad={(event) => checkImage(event.currentTarget)}
+        onError={() => setState("failed")}
+      />
+      {state === "loading" && (
+        <div className={classes.loading} data-loading-picture>
+          <SkeletonBlock height="100%" />
+        </div>
+      )}
+    </>
+  );
+};
