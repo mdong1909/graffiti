@@ -138,7 +138,7 @@ export const CategoryDialog = ({ category, onSave, onClose }: CategoryDialogProp
           <Textarea
             label="Filing rules"
             description="Describe one kind of document per line. A match adds this tag. Use content and layout only."
-            placeholder="Monthly invoice summaries with a table of suppliers and amounts"
+            placeholder="Inspection reports with a checklist of completed work"
             autosize
             minRows={2}
             maxRows={6}
@@ -148,11 +148,7 @@ export const CategoryDialog = ({ category, onSave, onClose }: CategoryDialogProp
           />
           <Switch
             label="Apply filing rules"
-            description={
-              name.trim().toLowerCase() === "finance"
-                ? "Includes the default for monthly invoice submissions unless another tag’s rule matches."
-                : "Turn off to pause these rules without losing them."
-            }
+            description="Turn off to pause these rules without losing them."
             checked={rulesEnabled}
             onChange={(event) => setEnabled(event.currentTarget.checked)}
           />

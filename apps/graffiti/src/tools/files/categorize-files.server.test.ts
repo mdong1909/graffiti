@@ -317,8 +317,8 @@ describe("categorizeFile", () => {
                 content: JSON.stringify({
                   ...policy,
                   description: "Monthly invoice submission",
-                  tags: ["Finance"],
-                  kind: "monthly_invoice_submission",
+                  tags: ["Admin"],
+                  kind: "other",
                   pattern: "Monthly summary of invoices by supplier",
                   issuer: null,
                   broker: null,
@@ -336,12 +336,12 @@ describe("categorizeFile", () => {
     expect(schema).not.toContain(String.raw`\\p{L}`);
     expect(prompt).toContain(image);
     expect(prompt).not.toContain("Listing.pdf");
-    expect(await findCategoriesOf(id)).toEqual(["Finance APPLIED AI", "Invoice APPLIED AI"]);
+    expect(await findCategoriesOf(id)).toEqual(["Admin APPLIED AI"]);
     expect((await inspectFile(id))?.description).toBe("Monthly invoice submission");
     expect((await inspectFile(id))?.filingPattern).toBe("Monthly summary of invoices by supplier");
   });
 
-  it("files a monthly submission by the cover despite misleading trade scores and unavailable extraction", async () => {
+  it("uses ordinary scoring for an invoice cover when extraction fails and respects human decisions", async () => {
     const { user } = await seedUser();
     const fileId = await upload(
       user.id,
@@ -357,11 +357,10 @@ describe("categorizeFile", () => {
         throw new Error("offline");
       },
     });
-    expect(await findCategoriesOf(fileId)).toEqual(["Finance APPLIED AI"]);
-    expect(await readActivity(user.id, fileId)).toContain("Added tags: Finance");
-    await setOnFile(user.id, fileId, "Finance", false);
-    await categorizeFile({ fileId, ask: answerWith({ Finance: 0.99 }) });
-    expect(await findCategoriesOf(fileId)).toEqual(["Finance REMOVED PERSON"]);
+    expect(await findCategoriesOf(fileId)).toEqual(["Lifts APPLIED AI"]);
+    await setOnFile(user.id, fileId, "Lifts", false);
+    await categorizeFile({ fileId, ask: answerWith({ Lifts: 0.99 }) });
+    expect(await findCategoriesOf(fileId)).toEqual(["Lifts REMOVED PERSON"]);
   });
 
   it("uses a confirmed example and its rejected category only in this estate and forgets on request", async () => {
@@ -405,7 +404,7 @@ describe("categorizeFile", () => {
     expect(await check(user.id)).toEqual(["Finance APPLIED AI"]);
   });
 
-  it("applies a remembered content rule to scans ahead of the default and respects a pause", async () => {
+  it("adds the estate’s own rule to normal scan suggestions and respects a pause", async () => {
     const { team, user } = await seedUser();
     const other = await seedUser();
     const [target] = await db
@@ -422,16 +421,20 @@ describe("categorizeFile", () => {
     };
     expect(await save(other.user.id, "file.setCategories", input)).toMatchObject({ ok: false });
     expect(await save(user.id, "file.setCategories", input)).toMatchObject({ ok: true });
-    const check = async () => {
+    const check = async (userId: number) => {
       const fileId = await upload(
-        user.id,
-        JSON.stringify({ text: "Scan", pictures: ["data:image/jpeg;base64,AA=="] }),
+        userId,
+        JSON.stringify({
+          text: "Invoice submission for the month of October 2026",
+          pictures: ["data:image/jpeg;base64,AA=="],
+        }),
       );
       await categorizeFile({
         fileId,
-        extract: async (sample) => ({
+        extract: async () => ({
           ...policy,
-          kind: sample.pictures.length ? "monthly_invoice_submission" : "other",
+          kind: "other",
+          tags: ["Admin"],
         }),
         ask: async ({ questions }) =>
           new Map(
@@ -443,7 +446,8 @@ describe("categorizeFile", () => {
       });
       return findCategoriesOf(fileId);
     };
-    expect(await check()).toEqual(["Meeting APPLIED AI"]);
+    expect(await check(user.id)).toEqual(["Admin APPLIED AI", "Meeting APPLIED AI"]);
+    expect(await check(other.user.id)).toEqual(["Admin APPLIED AI"]);
     expect(
       await save(user.id, "category.update", {
         id: target.id,
@@ -452,7 +456,7 @@ describe("categorizeFile", () => {
         rulesEnabled: false,
       }),
     ).toMatchObject({ ok: true });
-    expect(await check()).toEqual(["Finance APPLIED AI"]);
+    expect(await check(user.id)).toEqual(["Admin APPLIED AI"]);
   });
 
   it("waits for a changed rule before choosing a monthly submission’s category", async () => {
@@ -466,7 +470,7 @@ describe("categorizeFile", () => {
     let changed = false;
     await categorizeFile({
       fileId,
-      extract: async () => ({ ...policy, kind: "monthly_invoice_submission" }),
+      extract: async () => ({ ...policy, kind: "other" }),
       ask: async ({ questions }) => {
         if (!changed) {
           changed = true;
