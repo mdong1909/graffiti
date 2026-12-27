@@ -1,3 +1,4 @@
+import { KeptPicture } from "./kept-picture";
 import { formatPreviewPath } from "./paths";
 import type { BriefFileRow } from "./views";
 
@@ -20,14 +21,5 @@ export const getFilePicture = (
 ) => {
   const path = getFilePicturePath(file);
 
-  return path ? (
-    <img
-      src={path}
-      alt=""
-      loading={isUrgent ? "eager" : "lazy"}
-      fetchPriority={isUrgent ? "high" : undefined}
-      decoding="async"
-      data-photo={file.isPhoto || undefined}
-    />
-  ) : null;
+  return path ? <KeptPicture path={path} isPhoto={file.isPhoto} isUrgent={isUrgent} /> : null;
 };

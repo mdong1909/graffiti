@@ -2,6 +2,8 @@ import { useEffect } from "react";
 
 import type { Tool } from "~/tools/define";
 
+import { isSavingData } from "./is-saving-data";
+
 const PAGES_DIR = "../../../pages/(tools)";
 
 // A glob can't name the folder `(tools)`: its parentheses mean something else there.
@@ -63,11 +65,3 @@ const whenIdle = async () =>
       setTimeout(resolve, 200);
     }
   });
-
-/** Chromium's data saver, which Void's prefetching respects too. */
-const isSavingData = () =>
-  "connection" in navigator &&
-  typeof navigator.connection === "object" &&
-  navigator.connection !== null &&
-  "saveData" in navigator.connection &&
-  navigator.connection.saveData === true;
