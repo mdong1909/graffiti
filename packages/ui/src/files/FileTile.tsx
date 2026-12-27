@@ -14,7 +14,7 @@ interface FileTileProps {
   picture?: ReactNode;
   /** In place of its first page, in the middle: what stands for something that isn't a file, like a tender's vendors. */
   preview?: ReactNode;
-  /** Under its name: a badge, or a line of small text. */
+  /** Under its name, on one line: a badge, small text that truncates, or both. */
   about: ReactNode;
   /** What it's filed under, on a line of its own that is cut short. */
   category?: string | undefined;
@@ -49,7 +49,7 @@ export function FileTile({
     <article ref={ref} aria-label={name} data-opens-file className={classes.tile}>
       <div className={classes.head}>
         <UnstyledButton className={classes.open} title={name} onClick={onOpen} {...rest}>
-          {name}
+          <span className={classes.name}>{name}</span>
         </UnstyledButton>
         {isNear && menu && <span className={classes.menu}>{menu}</span>}
       </div>

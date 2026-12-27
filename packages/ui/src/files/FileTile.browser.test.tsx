@@ -3,6 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 import type { Locator } from "vite-plus/test/browser";
 
+import { Badge } from "../Badge.tsx";
 import { renderInBrowser } from "../browser-testing.tsx";
 import { FileTile, FileTiles } from "./FileTile.tsx";
 
@@ -40,6 +41,35 @@ describe("FileTiles", () => {
     expect(opened).toEqual([LAST]);
   });
 });
+
+describe("FileTile", () => {
+  it("is as tall with a long name, and a badge beside its date, as with short ones", () => {
+    renderInBrowser(
+      <div style={{ width: 340 }}>
+        <FileTiles>
+          <FileTile name="Short" about={<Text size="xs">Added</Text>} onOpen={() => {}} />
+          <FileTile name="Row's end" about={<Text size="xs">Added</Text>} onOpen={() => {}} />
+          <FileTile
+            name={LONG_NAME}
+            about={
+              <>
+                <Badge size="xs">1 of 2 signed</Badge>
+                <Text size="xs" truncate>
+                  Opens Wednesday, Jan 27, 2027
+                </Text>
+              </>
+            }
+            onOpen={() => {}}
+          />
+        </FileTiles>
+      </div>,
+    );
+
+    expect(tileHeight(LONG_NAME)).toBe(tileHeight("Short"));
+  });
+});
+
+const LONG_NAME = "Minutes of the 14th annual general meeting, with the approved budget";
 
 const drawTiles = (onOpen: (name: string) => void = () => {}) =>
   renderInBrowser(

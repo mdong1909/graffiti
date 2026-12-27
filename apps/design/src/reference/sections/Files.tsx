@@ -7,7 +7,7 @@ import { FileTile, FileTiles } from "@graffiti/ui/files/FileTile";
 import { UploadFilesButton } from "@graffiti/ui/files/UploadFilesButton";
 import { SidePanel, SidePanelContent } from "@graffiti/ui/SidePanel";
 import { ActionIcon, Avatar, Button, Group, Stack, Text } from "@mantine/core";
-import { CheckIcon, DotsThreeVerticalIcon, UsersIcon } from "@phosphor-icons/react";
+import { CheckIcon, DotsThreeVerticalIcon, LockSimpleIcon, UsersIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
 import { ESTATE_CATEGORIES } from "../../sketches/files/parts/estate-categories";
@@ -246,6 +246,23 @@ const FILES = [
       <Text size="xs" c="dimmed">
         Added Dec 4, 2026
       </Text>
+    ),
+  },
+  {
+    name: "Minutes of the 14th annual general meeting, with the approved budget",
+    sample: null,
+    category: "Meetings, Finance, Managing agent",
+    about: (
+      <>
+        <Group flex="none">
+          <Badge size="xs" icon={<LockSimpleIcon size={12} weight="bold" />}>
+            Locked
+          </Badge>
+        </Group>
+        <Text size="xs" c="dimmed" truncate>
+          Opens Wednesday, Jan 27, 2027
+        </Text>
+      </>
     ),
   },
 ];
