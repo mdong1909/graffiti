@@ -1,3 +1,5 @@
+import { db } from "@db/client";
+import { categories } from "@db/schema/index";
 import { repoPath } from "@db/seed/repo-path";
 import { seedTeamMember } from "@db/seed/teams";
 import { seedUser } from "@db/seed/users";
@@ -5,12 +7,19 @@ import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 
 import { apiSignin, apiSignout } from "../fixtures/authentication";
 import { waitForHydration } from "../fixtures/hydration";
+import { openSearch } from "../fixtures/search";
 import { expect, test } from "../fixtures/test";
 
 test("[MAP]: an admin adds the map in the settings, and a council member's note on it is still there after a reload", async ({
   page,
 }) => {
   const { user: admin, team } = await seedUser();
+  await db.insert(categories).values({
+    estateId: team.id,
+    name: "Pump rooms",
+    description: "",
+    aliases: ["Hydraulics"],
+  });
   const council = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.COUNCIL });
 
   await apiSignin({ page, email: admin.email, redirectPath: "/map" });
@@ -44,7 +53,13 @@ test("[MAP]: an admin adds the map in the settings, and a council member's note 
   const pin = page.getByRole("button", { name: "Pump cover is loose" });
 
   // The pin shows while it's being typed, and Edit only once it's saved.
-  await expect(page.getByRole("button", { name: "Edit" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Edit", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Edit tags" }).click();
+  await page.getByRole("checkbox", { name: "Pump rooms" }).click();
+  await expect(page.getByRole("button", { name: "Reset Pump rooms" })).toBeVisible();
   await page.reload();
   await expect(pin).toBeVisible();
+  await (await openSearch(page)).fill("Hydraulics");
+  await page.getByRole("option", { name: /Pump cover is loose/ }).click();
+  await expect(page.getByText("Pump rooms", { exact: true })).toBeVisible();
 });

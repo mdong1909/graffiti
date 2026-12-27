@@ -91,7 +91,21 @@ const drawTenders = async (tenders = [LIFTS, GARDEN]) => {
   vi.stubGlobal("fetch", async () => new Response(pdf));
 
   await renderPageInBrowser(
-    <PageWithoutServer fate={createAnsweredFate({})} address="/tenders">
+    <PageWithoutServer
+      fate={createAnsweredFate({
+        recordTags: () => ({
+          id: "tags",
+          canEdit: true,
+          choices: [{ id: "lift", name: "Lifts", source: "Tender scope", decision: null }],
+        }),
+        "recordTags.change": ({ applied }) => ({
+          id: "tags",
+          canEdit: true,
+          choices: [{ id: "lift", name: "Lifts", source: "Tender scope", decision: applied }],
+        }),
+      })}
+      address="/tenders"
+    >
       <TeamProvider
         team={{
           ...TEAM,
@@ -187,6 +201,13 @@ describe("the tenders page", () => {
 
     await panel.getByText("Details", { exact: true }).click();
     await expect.element(panel.getByText("Down Example declined to bid")).toBeVisible();
+    await panel.getByRole("button", { name: "Edit tags" }).click();
+    const tag = panel.getByRole("checkbox", { name: "Lifts" });
+    await expect.element(tag).toBeChecked();
+    await tag.click();
+    await expect.element(tag).not.toBeChecked();
+    await panel.getByRole("button", { name: "Reset Lifts" }).click();
+    await expect.element(tag).toBeChecked();
   });
 
   it("saves every bid in one zip, each under its vendor's name", async () => {

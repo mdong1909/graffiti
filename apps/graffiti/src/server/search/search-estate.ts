@@ -15,7 +15,7 @@ import { searchFiles } from "../../tools/files/search-files.server";
 import { formatIssuePath } from "../../tools/issues/paths";
 import { formatVendorPath } from "../../tools/vendors/paths";
 import { searchVendors } from "../../tools/vendors/search-vendors.server";
-
+import { searchSubjects } from "./record-tags";
 type Membership = MemberAccess & { estateId: number };
 type Tag = { id: string; name: string; aliases: Array<string> };
 type Match = Hit & { tagIds: Array<string>; identifier?: string };
@@ -49,68 +49,73 @@ export const searchEstate = async (membership: Membership, { query, tool, page }
           ),
         );
   };
-  const [fileResults, vendorResults, issueRows, equipmentRows] = await Promise.all([
-    hasPermission(membership, "files.view")
-      ? searchFiles({ membership, words: query, now: new Date(), vocabulary })
-      : null,
-    hasPermission(membership, "vendors.view")
-      ? searchVendors({ estateId, words: query, vocabulary })
-      : null,
-    hasPermission(membership, "issues.view")
-      ? db
-          .select({
-            id: issues.id,
-            title: issues.title,
-            number: issues.number,
-            description: sql<string>`left(${issues.description},96)`,
-            tagIds: sql<
-              Array<string>
-            >`array(select ${issueCategories.categoryId} from ${issueCategories} where ${issueCategories.issueId}=${issues.id})`,
-          })
-          .from(issues)
-          .where(
-            and(
-              eq(issues.estateId, estateId),
-              matches(
-                sql`concat_ws(' ',${issues.title},${issues.description},'Issue',${issues.number})`,
-                issueCategories,
-                issueCategories.issueId,
-                issueCategories.categoryId,
-                issues.id,
+  const [fileResults, vendorResults, issueRows, equipmentRows, tenderRows, mapRows] =
+    await Promise.all([
+      hasPermission(membership, "files.view")
+        ? searchFiles({ membership, words: query, now: new Date(), vocabulary })
+        : null,
+      hasPermission(membership, "vendors.view")
+        ? searchVendors({ estateId, words: query, vocabulary })
+        : null,
+      hasPermission(membership, "issues.view")
+        ? db
+            .select({
+              id: issues.id,
+              title: issues.title,
+              number: issues.number,
+              description: sql<string>`left(${issues.description},96)`,
+              tagIds: sql<
+                Array<string>
+              >`array(select ${issueCategories.categoryId} from ${issueCategories} where ${issueCategories.issueId}=${issues.id})`,
+            })
+            .from(issues)
+            .where(
+              and(
+                eq(issues.estateId, estateId),
+                matches(
+                  sql`concat_ws(' ',${issues.title},${issues.description},'Issue',${issues.number})`,
+                  issueCategories,
+                  issueCategories.issueId,
+                  issueCategories.categoryId,
+                  issues.id,
+                ),
               ),
-            ),
-          )
-          .orderBy(issues.number)
-      : [],
-    hasPermission(membership, "equipment.view")
-      ? db
-          .select({
-            id: equipment.id,
-            title: equipment.name,
-            location: equipment.location,
-            model: equipment.model,
-            tagIds: sql<
-              Array<string>
-            >`array(select ${equipmentCategories.categoryId} from ${equipmentCategories} where ${equipmentCategories.equipmentId}=${equipment.id})`,
-          })
-          .from(equipment)
-          .where(
-            and(
-              eq(equipment.estateId, estateId),
-              matches(
-                sql`concat_ws(' ',${equipment.name},${equipment.location},${equipment.model},${equipment.notes})`,
-                equipmentCategories,
-                equipmentCategories.equipmentId,
-                equipmentCategories.categoryId,
-                equipment.id,
+            )
+            .orderBy(issues.number)
+        : [],
+      hasPermission(membership, "equipment.view")
+        ? db
+            .select({
+              id: equipment.id,
+              title: equipment.name,
+              location: equipment.location,
+              model: equipment.model,
+              tagIds: sql<
+                Array<string>
+              >`array(select ${equipmentCategories.categoryId} from ${equipmentCategories} where ${equipmentCategories.equipmentId}=${equipment.id})`,
+            })
+            .from(equipment)
+            .where(
+              and(
+                eq(equipment.estateId, estateId),
+                matches(
+                  sql`concat_ws(' ',${equipment.name},${equipment.location},${equipment.model},${equipment.notes})`,
+                  equipmentCategories,
+                  equipmentCategories.equipmentId,
+                  equipmentCategories.categoryId,
+                  equipment.id,
+                ),
               ),
-            ),
-          )
-          .orderBy(equipment.name, equipment.id)
-      : [],
-  ]);
+            )
+            .orderBy(equipment.name, equipment.id)
+        : [],
+      searchSubjects(membership, "Tenders", vocabulary, selected, parts),
+      searchSubjects(membership, "Map", vocabulary, selected, parts),
+    ]);
   const byName = new Map(vocabulary.map((tag) => [tag.name, tag.id]));
   const rows: Array<Match> = [
+    ...tenderRows,
+    ...mapRows,
     ...(fileResults?.files ?? []).map(({ id, name, about, href, status, isPhoto }) => ({
       id,
       title: name,

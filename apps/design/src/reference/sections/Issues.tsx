@@ -17,6 +17,7 @@ import { IssueStatusMark, IssueStatusPicker } from "@graffiti/ui/issues/IssueSta
 import { IssueTicket } from "@graffiti/ui/issues/IssueTicket";
 import { NewIssueLine } from "@graffiti/ui/issues/NewIssueLine";
 import { RecordingStrip } from "@graffiti/ui/RecordingStrip";
+import { RecordTagPicker } from "@graffiti/ui/RecordTagPicker";
 import { Box, Button, Group, Stack, Text } from "@mantine/core";
 import { CheckIcon } from "@phosphor-icons/react";
 import { useState } from "react";
@@ -75,6 +76,13 @@ export function Issues() {
             <IssueDueMenu dueOn="2026-12-20" label="Dec 20, 2026" isOverdue onChange={() => {}} />
           </Variant>
         </Group>
+      </Entry>
+      <Entry
+        name="RecordTagPicker"
+        from="@graffiti/ui/RecordTagPicker"
+        purpose="Review automatic tags and reset individual overrides."
+      >
+        <TagDemo />
       </Entry>
       <Entry
         name="IssueCategoryPicker"
@@ -417,3 +425,13 @@ const toCategory = (name: string) => ({
   id: name,
   name,
 });
+
+const TagDemo = () => {
+  const [decision, setDecision] = useState<boolean | null>(null);
+  return (
+    <RecordTagPicker
+      choices={[{ id: "lifts", name: "Lifts", source: "Equipment", decision }]}
+      onChange={(_, value) => setDecision(value)}
+    />
+  );
+};

@@ -2,11 +2,11 @@ import { checkMap, parseMapFile } from "@graffiti/shared/estate-map/map-file.ts"
 import type { Estate } from "@graffiti/shared/estate-map/map-file.ts";
 import { replaceMap } from "@graffiti/shared/estate-map/replace-map.ts";
 import { generateDatabaseId } from "@graffiti/shared/id.ts";
-import { eq } from "drizzle-orm";
+import { eq, and, notInArray } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import type { Tx } from "../../../db/client";
-import { estateMaps, mapPins, estates } from "../../../db/schema/index";
+import { estateMaps, mapPins, estates, tagDecisions } from "../../../db/schema/index";
 import { recordEvent } from "../../server/events/record-event";
 import { findMarkers } from "./find-map.server";
 import { findPinnedEquipment } from "./find-pinned-equipment.server";
@@ -43,6 +43,13 @@ export const importMap = async (userId: number, text: string) => {
     const mapId = current?.id ?? generateDatabaseId("estate_map");
 
     if (current) {
+      const keptIds = [
+        ...drawing.places.map((p) => p.id),
+        ...drawing.towers.flatMap((t) => [t.id, ...t.stacks.map((s) => s.id)]),
+      ];
+      await tx
+        .delete(tagDecisions)
+        .where(and(eq(tagDecisions.mapId, mapId), notInArray(tagDecisions.recordId, keptIds)));
       await tx.update(estateMaps).set(imported).where(eq(estateMaps.id, current.id));
     } else {
       await tx.insert(estateMaps).values({

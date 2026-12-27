@@ -10,6 +10,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vite-plus/test";
 import { db } from "../../../db/client";
 import { isTenderClosedError } from "../../../db/errors";
 import {
+  categories,
   events,
   files,
   fileVersions,
@@ -166,6 +167,54 @@ const findBid = async (inviteId: string) => {
 };
 
 describe("a sealed bid", () => {
+  it("uses only public scope for search, keeping bid details and other estates out of tag decisions", async () => {
+    const { agent, team, tender, token } = await openTender();
+    const other = await seedUser();
+    const lift = (await db.select().from(categories).where(eq(categories.estateId, team.id))).find(
+      (t) => t.name === "Lifts",
+    );
+    if (!lift) {
+      throw new Error("Missing seeded tag");
+    }
+    const [secret, foreign] = await db
+      .insert(categories)
+      .values([
+        { estateId: team.id, name: "Privatequote", description: "" },
+        { estateId: other.team.id, name: "Other", description: "" },
+      ])
+      .returning();
+    await submitBid(token, { name: "Privatequote.pdf", bytes: FIRST, uen: UEN });
+    const search = async (query: string) =>
+      await callFateAs(agent.id, {
+        kind: "query",
+        name: "estateSearch",
+        args: { query },
+        select: ["hits", "tags"],
+      });
+    expect(await search("Privatequote")).toMatchObject({ data: { hits: [], tags: [] } });
+    expect(await search("#Elevator")).toMatchObject({
+      data: { hits: [{ href: "/tenders?tender=" + tender.id }], tags: [{ id: lift.id, count: 1 }] },
+    });
+    const decide = async (userId: number, categoryId: string) =>
+      await callFateAs(userId, {
+        kind: "mutation",
+        name: "recordTags.change",
+        input: { kind: "Tenders", recordId: tender.id, categoryId, applied: false },
+        select: ["choices"],
+      });
+    expect(refusalCodeOf(await decide(agent.id, foreign.id))).toBe(AppErrorCode.NOT_FOUND);
+    expect(refusalCodeOf(await decide(other.user.id, foreign.id))).toBe(AppErrorCode.NOT_FOUND);
+    expect(await decide(agent.id, lift.id)).toMatchObject({
+      data: {
+        choices: expect.arrayContaining([
+          expect.objectContaining({ id: lift.id, decision: false }),
+          expect.objectContaining({ id: secret.id, source: null }),
+        ]),
+      },
+    });
+    expect(await search("#Elevator")).toMatchObject({ data: { hits: [], tags: [] } });
+  });
+
   it("opens for its vendor alone until the deadline, then for the estate", async () => {
     const { agent, team, tender, invite, token } = await openTender();
     const admin = await seedTeamMember({ estateId: team.id, isAdmin: true });

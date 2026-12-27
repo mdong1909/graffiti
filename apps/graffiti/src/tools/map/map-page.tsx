@@ -11,6 +11,7 @@ import type { ReactNode } from "react";
 import { useFateClient } from "react-fate";
 
 import { unwrapMutation } from "../../client/fate/unwrap-mutation";
+import { RecordTags } from "../../client/tags/record-tags";
 import { useCurrentTeam } from "../../client/team/team-provider";
 import { useSearchParams } from "../../client/url/use-search-params";
 import { formatEquipmentPath } from "../equipment/paths";
@@ -105,6 +106,8 @@ const SavedMap = ({ estate, equipment, canAnnotate }: SavedMapProps) => {
             }))
           : undefined
       }
+      key={searchParams.get(OPEN_ON_MAP_PARAM)}
+      renderDetails={({ id }) => <RecordTags key={id} kind="Map" recordId={id} />}
       openOn={searchParams.get(OPEN_ON_MAP_PARAM)}
       isReadOnly={!canAnnotate}
       onSave={onSave}

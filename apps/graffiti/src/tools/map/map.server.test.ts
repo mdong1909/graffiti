@@ -7,7 +7,7 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { db } from "../../../db/client";
-import { events, feedPosts } from "../../../db/schema/index";
+import { categories, events, feedPosts, tagDecisions } from "../../../db/schema/index";
 import { seedTeamMember } from "../../../db/seed/teams";
 import { seedUser } from "../../../db/seed/users";
 import { createTestDb } from "../../../db/testing/test-db";
@@ -136,6 +136,46 @@ describe("importing the map", () => {
     expect(file.length).toBeGreaterThan(480 * 1024);
     expect(refusalCodeOf(await change(admin.id, "import", { file }))).toBeNull();
     expect((await readEstate(team.id)).markers).toHaveLength(440);
+  });
+
+  it("discards decisions for removed places while keeping tags on surviving map IDs", async () => {
+    const { admin, team } = await seedEstate(NO_PINS);
+    const [tag] = await db
+      .insert(categories)
+      .values({
+        estateId: team.id,
+        name: "Walkthrough",
+        description: "",
+      })
+      .returning();
+    const tower = exampleEstate.towers[0].id;
+    for (const recordId of ["main-pool", tower]) {
+      expect(
+        await callFateAs(admin.id, {
+          kind: "mutation",
+          name: "recordTags.change",
+          input: { kind: "Map", recordId, categoryId: tag.id, applied: true },
+          select: ["id"],
+        }),
+      ).toMatchObject({ ok: true });
+    }
+    await change(admin.id, "import", {
+      file: JSON.stringify({ ...exampleEstate, markers: [], places: [] }),
+    });
+    await change(admin.id, "import", { file: NO_PINS });
+    expect(
+      await callFateAs(admin.id, {
+        kind: "query",
+        name: "estateSearch",
+        args: { query: "#Walkthrough" },
+        select: ["hits", "counts"],
+      }),
+    ).toMatchObject({
+      data: {
+        hits: [{ href: "/map?open=" + encodeURIComponent(tower) }],
+        counts: [0, 0, 0, 0, 0, 1],
+      },
+    });
   });
 
   it("keeps the notes people added when the map is replaced, without a place that's gone", async () => {
@@ -276,6 +316,58 @@ const makePin = (equipmentId: string, changes: object = {}) =>
   makeNote({ kind: "equipment", note: undefined, equipmentId, ...changes });
 
 describe("equipment", () => {
+  it("follows the current equipment only, retaining manual additions and exclusions until reset", async () => {
+    const { admin, team } = await seedEstate(NO_PINS);
+    const [lift, manual] = await db
+      .insert(categories)
+      .values(
+        ["Vertical transport", "Inspection"].map((name) => ({
+          estateId: team.id,
+          name,
+          aliases: name === "Vertical transport" ? ["Hoist"] : [],
+          description: "",
+        })),
+      )
+      .returning();
+    await addEquipment(admin.id, { categoryIds: [lift.id] });
+    const chairs = await addEquipment(admin.id, { name: "Chairs", count: 3, items: [] });
+    const pin = makePin(await findId(team.id, "Lift 1"));
+    await change(admin.id, "addPin", pin);
+    const search = async (query: string) =>
+      await callFateAs(admin.id, {
+        kind: "query",
+        name: "estateSearch",
+        args: { query, tool: "Map" },
+        select: ["hits", "total"],
+      });
+    const decide = async (categoryId: string, applied: boolean | null) =>
+      await callFateAs(admin.id, {
+        kind: "mutation",
+        name: "recordTags.change",
+        input: { kind: "Map", recordId: pin.id, categoryId, applied },
+        select: ["choices"],
+      });
+    expect(await search("#Hoist")).toMatchObject({
+      data: { hits: [{ href: "/map?open=" + pin.id }] },
+    });
+    expect(await decide(manual.id, true)).toMatchObject({ ok: true });
+    expect(await search("#Hoist #Inspection")).toMatchObject({ data: { total: 1 } });
+    await change(admin.id, "updatePin", { ...pin, equipmentId: chairs });
+    expect(await search("#Hoist")).toMatchObject({ data: { total: 0 } });
+    expect(await search("#Inspection")).toMatchObject({ data: { total: 1 } });
+    await change(admin.id, "updatePin", pin);
+    await decide(lift.id, false);
+    await change(admin.id, "updatePin", { ...pin, equipmentId: chairs });
+    await change(admin.id, "updatePin", pin);
+    expect(await search("#Hoist")).toMatchObject({ data: { total: 0 } });
+    await decide(lift.id, null);
+    expect(await search("#Hoist")).toMatchObject({ data: { total: 1 } });
+    await change(admin.id, "removePin", { id: pin.id });
+    expect(await db.select().from(tagDecisions).where(eq(tagDecisions.recordId, pin.id))).toEqual(
+      [],
+    );
+  });
+
   it("goes on the map as an item or a whole tile, and Equipment knows which are there", async () => {
     const { admin, council, team } = await seedEstate(NO_PINS);
 
