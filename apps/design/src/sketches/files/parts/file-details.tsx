@@ -17,6 +17,7 @@ export const FileDetails = ({ file, onEditCategories }: FileDetailsProps) => (
   <Stack gap="lg">
     {file.description !== "" && <Text size="sm">{file.description}</Text>}
     <FactGrid groups={getFacts(file)} />
+    {file.example && <Text size="sm">Remembered for this estate · {file.example}</Text>}
     <Group grow gap="sm">
       {file.opensOn === undefined && (
         <Button variant="default" leftSection={<DownloadSimpleIcon size={16} />}>
@@ -27,6 +28,16 @@ export const FileDetails = ({ file, onEditCategories }: FileDetailsProps) => (
         Edit categories
       </Button>
     </Group>
+    {!file.photo && !file.opensOn && (
+      <Stack gap={4}>
+        <Button variant="subtle" size="compact-sm">
+          Check filing again
+        </Button>
+        <Text size="xs" c="dimmed">
+          Checks categories and insurance vendors. Keeps your edits.
+        </Text>
+      </Stack>
+    )}
   </Stack>
 );
 

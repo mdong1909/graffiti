@@ -26,6 +26,8 @@ import { findFileCategoryNames } from "./categories.server";
 import { getDay } from "./file-status";
 import { getTrashCutoff, getTrashEnd } from "./trash";
 
+const brokers = alias(vendors, "fileBrokers");
+
 type FindRowsOptions = {
   estateId: number;
   /** Who is asking. A file in the trash is there for a manager and for whoever uploaded it, until its time is over. */
@@ -55,6 +57,7 @@ const findRows = async ({ estateId, viewer, ids, now }: FindRowsOptions) => {
       pdfId: shownVersions.id,
       previewKey: shownVersions.previewKey,
       vendor: vendors.name,
+      broker: brokers.name,
       addedBy: ADDED_BY,
       deletedBy: deleters.name,
       tenderId: tenders.id,
@@ -68,6 +71,7 @@ const findRows = async ({ estateId, viewer, ids, now }: FindRowsOptions) => {
     .innerJoin(estateGlobalSettings, eq(estateGlobalSettings.id, estates.estateGlobalSettingsId))
     .innerJoin(shownVersions, eq(shownVersions.fileId, files.id))
     .innerJoin(uploaders, eq(uploaders.id, files.uploadedById))
+    .leftJoin(brokers, eq(brokers.id, files.brokerId))
     .leftJoin(vendors, eq(vendors.id, files.vendorId))
     .leftJoin(tenderBids, eq(tenderBids.id, files.bidId))
     .leftJoin(tenderInvites, eq(tenderInvites.id, tenderBids.inviteId))
@@ -108,6 +112,7 @@ const describeBriefly = (row: FileRow, request: FileEnvelopes | undefined) => {
     name: file.name,
     vendor: row.vendor,
     vendorId: file.vendorId,
+    brokerId: file.brokerId,
     addedBy: row.addedBy,
     addedOn: getDay(file.createdAt, timeZone),
     signedOn: file.signedAt && getDay(file.signedAt, timeZone),
@@ -155,6 +160,10 @@ export const findFiles = async ({ estateId, viewer, ids, now }: FindFilesOptions
     return {
       ...describeBriefly(row, request),
       description: file.description,
+      broker: row.broker,
+      filingPattern: viewer.canManage ? file.filingPattern : null,
+      filingNotes: file.filingNotes,
+      example: viewer.canManage ? (categoryNames.get(file.id)?.example ?? null) : null,
       /** The names of the ones it is in. */
       categories: categoryNames.get(file.id)?.applied ?? [],
       /** The ones the AI isn't sure of, for whoever can say. */

@@ -4,6 +4,8 @@ import { z } from "zod";
 /** A PDF whose pages give less text than this is a scan, or close to one, so its first pages go as pictures too. */
 const MIN_TEXT_LENGTH = 500;
 
+// Policy schedules often put the issuer and premium below the address on the first page.
+const MAX_COVER_TEXT_LENGTH = 2400;
 const MAX_PAGE_TEXT_LENGTH = 300;
 /** Page numbers and stamps. */
 const MIN_PAGE_TEXT_LENGTH = 20;
@@ -37,7 +39,12 @@ export const buildSampleText = (pages: ReadonlyArray<string>, pageCount: number)
   }
 
   const build = (length: number) =>
-    withText.map(({ number, text }) => `[page ${number}] ${text.slice(0, length)}`).join("\n");
+    withText
+      .map(
+        ({ number, text }) =>
+          `[page ${number}] ${text.slice(0, number === 1 ? MAX_COVER_TEXT_LENGTH : length)}`,
+      )
+      .join("\n");
 
   let length = MAX_PAGE_TEXT_LENGTH;
   let size = countBytes(build(length));
@@ -51,6 +58,7 @@ export const buildSampleText = (pages: ReadonlyArray<string>, pageCount: number)
 };
 
 export const needsPictures = (pages: ReadonlyArray<string>) =>
+  (pages[0]?.trim().length ?? 0) < MIN_PAGE_TEXT_LENGTH ||
   findPagesWithText(pages).reduce((total, { text }) => total + text.length, 0) < MIN_TEXT_LENGTH;
 
 const findPagesWithText = (pages: ReadonlyArray<string>) =>

@@ -12,7 +12,7 @@ export const formatCategories = ({
 
 /** What a category filter offers: each one with how many of these files are in it. */
 export const getCategoryOptions = (
-  categories: ReadonlyArray<CategoryRow>,
+  categories: ReadonlyArray<Pick<CategoryRow, "id" | "name">>,
   files: ReadonlyArray<Pick<FileRow, "categories">>,
 ) =>
   categories.map(({ id, name }) => ({
@@ -24,7 +24,7 @@ export const getCategoryOptions = (
 /** The files in any of the picked categories, or every one when none is picked. */
 export const filterByCategories = <File extends Pick<FileRow, "categories">>(
   files: ReadonlyArray<File>,
-  picked: ReadonlyArray<CategoryRow>,
+  picked: ReadonlyArray<Pick<CategoryRow, "id" | "name">>,
 ) =>
   picked.length > 0
     ? files.filter((file) => picked.some(({ name }) => file.categories.includes(name)))

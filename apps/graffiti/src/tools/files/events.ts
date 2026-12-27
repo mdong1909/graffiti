@@ -18,6 +18,7 @@ const ZFileCategorizedSchema = ZFileEventSchema.extend({
   categories: z.array(z.string()),
   /** It may be in more, which only those who can say are shown. */
   isUnsure: z.boolean(),
+  reason: z.string().optional(),
 });
 
 export const filesEvents = defineToolEvents({
@@ -47,15 +48,16 @@ export const filesEvents = defineToolEvents({
     ),
     "files.categorized": defineEvent(
       ZFileCategorizedSchema,
-      ({ categories, isUnsure }) => {
+      ({ categories, isUnsure, reason }) => {
         if (categories.length > 0) {
           return {
             sentence: "The AI chose its categories",
-            detail: categories.join(", "),
+            detail: [categories.join(", "), reason].filter(Boolean).join(" · "),
           };
         }
 
         return {
+          ...(reason && { detail: reason }),
           sentence: isUnsure
             ? "The AI wasn’t sure of its category"
             : "The AI found no category that fits",

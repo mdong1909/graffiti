@@ -228,12 +228,20 @@ export const replaceUploadedFile = async (
     .select({
       estateId: files.estateId,
       name: files.name,
+      vendorSetBy: files.vendorSetBy,
+      brokerSetBy: files.brokerSetBy,
     })
     .from(files)
     .where(eq(files.id, fileId))
     .for("no key update");
 
   await addUploadedVersion(tx, fileId, upload);
+  await tx
+    .update(fileCategories)
+    .set({
+      example: null,
+    })
+    .where(eq(fileCategories.fileId, fileId));
 
   await tx
     .delete(fileCategories)
@@ -243,6 +251,10 @@ export const replaceUploadedFile = async (
     .update(files)
     .set({
       categoriesCheckedAt: null,
+      filingPattern: null,
+      filingNotes: null,
+      ...(file.vendorSetBy === FiledValueSetBy.AI && { vendorId: null, vendorSetBy: null }),
+      ...(file.brokerSetBy === FiledValueSetBy.AI && { brokerId: null, brokerSetBy: null }),
     })
     .where(eq(files.id, fileId));
 

@@ -6,6 +6,7 @@ export const ZUpdateFileSchema = z.object({
   name: z.string().trim().min(1).max(255).optional(),
   description: z.string().trim().max(2000).optional(),
   /** By name, made if there is none yet. Null when it isn't known. */
+  broker: z.string().trim().min(1).max(255).nullable().optional(),
   vendor: z.string().trim().min(1).max(255).nullable().optional(),
 });
 
@@ -14,6 +15,8 @@ export const ZFileIdSchema = z.object({
 });
 
 export const ZCreateCategoryInputSchema = z.object({
+  filingRules: z.array(z.string().trim().min(1).max(240)).max(8).optional(),
+  rulesEnabled: z.boolean().optional(),
   name: z.string().trim().min(1).max(60),
   description: z.string().trim().min(1).max(500),
 });
@@ -26,9 +29,16 @@ export const ZUpdateCategoryInputSchema = ZCreateCategoryInputSchema.extend({
 export const ZSetFileCategoriesInputSchema = z
   .object({
     id: z.string(),
+    ruleCategoryId: z.string().min(1).optional(),
+    example: z.string().trim().min(5).max(240).nullable().optional(),
     add: z.array(z.string()).max(200),
     remove: z.array(z.string()).max(200),
   })
+  .refine(
+    ({ ruleCategoryId, example, add }) =>
+      !ruleCategoryId || Boolean(example && add.includes(ruleCategoryId)),
+    { message: "A rule needs a confirmed category and an example" },
+  )
   .refine(({ add, remove }) => new Set([...add, ...remove]).size === add.length + remove.length, {
     message: "A category is named twice",
   });

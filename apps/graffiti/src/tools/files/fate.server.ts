@@ -17,6 +17,11 @@ export const fileDataView = dataView<FileDetailsRecord>("File")({
   id: true,
   name: true,
   description: true,
+  broker: true,
+  brokerId: true,
+  filingPattern: true,
+  filingNotes: true,
+  example: true,
   vendor: true,
   vendorId: true,
   categories: true,
@@ -52,6 +57,8 @@ export const categoryDataView = dataView<CategoryDetails>("Category")({
   id: true,
   name: true,
   description: true,
+  filingRules: true,
+  rulesEnabled: true,
 });
 
 export type CategoryRecord = Entity<typeof categoryDataView, "Category">;
@@ -117,6 +124,7 @@ export const findFileRecords = async (ctx: FateContext, ids?: ReadonlyArray<stri
 type FileDetailsRecord = Awaited<ReturnType<typeof findFileRecords>>[number];
 
 const BRIEF_FIELDS: Record<keyof BriefFile, true> = {
+  brokerId: true,
   id: true,
   name: true,
   vendor: true,

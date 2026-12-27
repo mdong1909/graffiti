@@ -206,6 +206,11 @@ const LONG_AGO = "2026-01-01T00:00:00.000Z";
 export const makeFile = (file: NamedFile): FileRow => ({
   description: "",
   vendor: null,
+  broker: null,
+  brokerId: null,
+  filingPattern: null,
+  filingNotes: null,
+  example: null,
   vendorId: null,
   categories: [],
   unsureCategories: [],

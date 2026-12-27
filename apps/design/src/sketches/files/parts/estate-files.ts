@@ -32,6 +32,7 @@ export type EarlierRequest = {
 
 /** One PDF, from the day it's uploaded. A plain upload has no signing, and empty days. */
 export type EstateFile = FiledContract & {
+  example?: string | null;
   /** The ones the AI isn't sure of. */
   unsureCategories: ReadonlyArray<string>;
   /** The AI has read it, so having no category means that none fit. */
