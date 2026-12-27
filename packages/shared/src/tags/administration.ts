@@ -1,4 +1,4 @@
-import { tagKey, tagTerms } from "./vocabulary.ts";
+import { resolveTag, tagKey, tagTerms } from "./vocabulary.ts";
 import type { TagTerm } from "./vocabulary.ts";
 
 type Tag = TagTerm & {
@@ -51,7 +51,7 @@ export const planTagMerge = (source: Tag, target: Tag, all: ReadonlyArray<Tag>) 
   } else if (filingRules.length > 8) {
     error = "Reduce the combined filing rules to eight or fewer first.";
   } else if (
-    source.filingRules?.length &&
+    (source.filingRules?.length || resolveTag(all, "Finance")?.id === source.id) &&
     (source.rulesEnabled ?? true) !== (target.rulesEnabled ?? true)
   ) {
     error = "Match the filing rule settings on both tags first to avoid changing which rules run.";
