@@ -24,6 +24,10 @@ export const useCategoryActions = (onChanged: () => Promise<void>) => {
   };
 
   return {
+    review: async (input: { id: string; token: string; approve: boolean }) =>
+      await settle(
+        unwrapMutation(fate.mutations.category.reviewRule({ input, view: CategoryView })),
+      ),
     merge: async (input: MergeTagsInput) =>
       await settle(unwrapMutation(fate.mutations.category.merge({ input, view: CategoryView }))),
     restore: async (input: RestoreAliasesInput) =>
@@ -46,7 +50,7 @@ export const useCategoryActions = (onChanged: () => Promise<void>) => {
       ),
     setOnFile: async (
       id: string,
-      { add, remove, description, example, ruleCategoryId }: FileCategoryChanges,
+      { add, remove, description, editToken, undoToken }: FileCategoryChanges,
     ) =>
       await settle(
         unwrapMutation(
@@ -54,8 +58,8 @@ export const useCategoryActions = (onChanged: () => Promise<void>) => {
             input: {
               id,
               description,
-              example,
-              ruleCategoryId,
+              editToken,
+              undoToken,
               add: [...add],
               remove: [...remove],
             },

@@ -4,6 +4,7 @@ import { CategoryDialog } from "@graffiti/ui/files/CategoryDialog";
 import { FileCategoriesDialog } from "@graffiti/ui/files/FileCategoriesDialog";
 import { FileDetailsWaiting } from "@graffiti/ui/files/FileDetailsWaiting";
 import { FileTile, FileTileImage, FileTiles } from "@graffiti/ui/files/FileTile";
+import { InlineFileTags } from "@graffiti/ui/files/InlineFileTags";
 import { UploadFilesButton } from "@graffiti/ui/files/UploadFilesButton";
 import { FormSection } from "@graffiti/ui/FormSection";
 import { OverlayFooter } from "@graffiti/ui/OverlayFooter";
@@ -103,7 +104,7 @@ export function Files() {
       <Entry
         name="FileCategoriesDialog"
         from="@graffiti/ui/files/FileCategoriesDialog"
-        purpose="Picks what one file is about, and adds a tag when none fits. A remembered document can become a filing rule for one of its tags, unless that tag’s rules are paused. Both it and CategoriesSection open CategoryDialog for one."
+        purpose="Picks what one file is about, and adds a tag when none fits. Only explicit corrections become feedback. Both it and CategoriesSection open CategoryDialog for one."
       >
         <CategoriesDemo />
       </Entry>
@@ -119,6 +120,19 @@ export function Files() {
             compared: 6,
             agreed: 5,
           }}
+          proposals={[
+            {
+              categoryId: "finance",
+              name: "Finance",
+              token: "demo",
+              pattern: "A statement of supplier payments",
+              count: 5,
+              total: 5,
+              reviewers: 2,
+              files: ["Statement.pdf"],
+            },
+          ]}
+          onReview={saveNothing}
           onMerge={async () => null}
           onRestore={async () => null}
           categories={ESTATE_CATEGORIES.slice(0, 3)}
@@ -208,11 +222,47 @@ function PanelDemo() {
 }
 
 function CategoriesDemo() {
+  const [tags, setTags] = useState(ESTATE_CATEGORIES);
+  const [state, setState] = useState({ current: ["Finance"], suggested: ["Insurance"] });
+  const [previous, setPrevious] = useState(state);
+
   const [opened, setOpened] = useState<"file" | "several" | "one" | null>(null);
   const onClose = () => setOpened(null);
 
   return (
     <Group>
+      <InlineFileTags
+        categories={tags}
+        current={state.current}
+        suggested={state.suggested}
+        onCreate={async (draft) => {
+          setTags([...tags, { ...draft, id: crypto.randomUUID() }]);
+        }}
+        onSave={async ({ add, remove, undoToken }) => {
+          setPrevious(state);
+          setState(
+            undoToken
+              ? previous
+              : {
+                  current: tags
+                    .filter(
+                      (t) =>
+                        add.includes(t.id) ||
+                        (state.current.includes(t.name) && !remove.includes(t.id)),
+                    )
+                    .map((t) => t.name),
+                  suggested: tags
+                    .filter(
+                      (t) =>
+                        state.suggested.includes(t.name) &&
+                        !add.includes(t.id) &&
+                        !remove.includes(t.id),
+                    )
+                    .map((t) => t.name),
+                },
+          );
+        }}
+      />
       <Button variant="default" onClick={() => setOpened("file")}>
         A file’s tags
       </Button>
@@ -224,10 +274,6 @@ function CategoriesDemo() {
       </Button>
       {(opened === "file" || opened === "several") && (
         <FileCategoriesDialog
-          learning={{
-            pattern: "Monthly supplier invoice summary with supporting bills",
-            example: null,
-          }}
           fileName="Lift maintenance"
           description="Annual lift servicing agreement"
           categories={

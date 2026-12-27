@@ -16,6 +16,7 @@ import {
 } from "../../../db/schema/index";
 import { searchSubjects } from "../../server/search/record-tags";
 import { findCategories } from "./categories.server";
+import { proposedRules } from "./tag-learning.server";
 
 export const tagOverview = async (reader: MemberAccess & { estateId: number }) => {
   const { estateId } = reader;
@@ -106,6 +107,9 @@ export const tagOverview = async (reader: MemberAccess & { estateId: number }) =
   return {
     id: String(estateId),
     usage: tags.map(({ id }) => ({ id, total: totals.get(id) ?? 0 })),
+    proposals: hasPermission(reader, "estate.manage")
+      ? await proposedRules(db, estateId, tags)
+      : [],
     canMerge: hasPermission(reader, "estate.manage"),
     ...evaluateCorrections(examples),
   };

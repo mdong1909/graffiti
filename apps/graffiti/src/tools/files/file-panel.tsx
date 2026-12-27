@@ -26,6 +26,7 @@ type FilePanelProps = {
   actions?: ReactNode;
   /** Under its details: who signs it. */
   signing?: ReactNode;
+  tagEditor?: ReactNode;
   onEditCategories: () => void;
   onEditVendor: () => void;
   /** Leave one out at the end of the list. */
@@ -43,6 +44,7 @@ export const FilePanel = ({
   pdf,
   actions,
   signing,
+  tagEditor,
   onEditCategories,
   onEditVendor,
   onPrevious,
@@ -96,6 +98,7 @@ export const FilePanel = ({
             <Stack gap="xl">
               <FileDetails
                 file={details}
+                tagEditor={tagEditor}
                 onEditCategories={onEditCategories}
                 onEditVendor={onEditVendor}
               />

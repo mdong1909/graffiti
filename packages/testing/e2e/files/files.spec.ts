@@ -2,14 +2,14 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { db } from "@db/client";
-import { categories, envelopeItems, files } from "@db/schema/index";
+import { categories, envelopeItems, files, fileCategories } from "@db/schema/index";
 import { seedDraftDocument } from "@db/seed/documents";
 import { seedFile } from "@db/seed/files";
 import { seedTeamMember } from "@db/seed/teams";
 import { seedUser } from "@db/seed/users";
 import { assertFound } from "@db/seed/utils";
 import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 import { newAnonymousApi } from "../fixtures/api-contexts";
 import { apiSignin } from "../fixtures/authentication";
@@ -55,36 +55,30 @@ test("[FILES]: search finds a contract", async ({ page }) => {
   await expect(tileOf(page, "Lift contract")).toHaveCount(0);
 });
 
-test("[FILES]: an agent saves a filing rule from a document and removes it in estate settings", async ({
+test("[FILES]: add by alias, replace inline, and undo the replacement across reload", async ({
   page,
 }) => {
   const { user, team } = await seedUser();
-  const pattern = "Monthly summary table with bills from several suppliers";
   await seedFile({ estateId: team.id, name: "Bundle" });
   await openFiles(page, user.email);
   await tileOf(page, "Bundle").click();
   const panel = page.getByRole("dialog", { name: "Bundle" });
   await panel.locator("label").filter({ hasText: "Details" }).click();
-  await panel.getByRole("button", { name: "Edit tags" }).click();
-  const editor = page.getByRole("dialog", { name: "Edit tags" });
-  await editor.getByRole("checkbox", { name: "Finance" }).check();
-  await editor.getByRole("checkbox", { name: "Remember this type of document" }).check();
-  await editor.getByLabel("How to recognize similar documents").fill(pattern);
-  await editor.getByRole("checkbox", { name: "Always file matches under Finance" }).check();
-  await editor.getByRole("button", { name: "Save" }).click();
-  await expect(panel.getByText(pattern, { exact: false })).toBeVisible();
-  await page.goto("/settings/estate");
-  await waitForHydration(page, "main h1");
-  await page.getByRole("button", { name: "Edit Finance", exact: true }).click();
-  const settings = page.getByRole("dialog", { name: "Edit tag" });
-  await expect(settings.getByRole("textbox", { name: "Filing rules" })).toHaveValue(pattern);
-  await settings.getByRole("textbox", { name: "Filing rules" }).fill("");
-  await settings.getByRole("button", { name: "Save" }).click();
-  await expect(settings).toHaveCount(0);
-  await page.reload();
-  await waitForHydration(page, "main h1");
-  await page.getByRole("button", { name: "Edit Finance", exact: true }).click();
-  await expect(settings.getByRole("textbox", { name: "Filing rules" })).toHaveValue("");
+  await panel.getByRole("button", { name: "Add tag" }).click();
+  const picker = panel.getByPlaceholder("Type a tag or alias");
+  await picker.fill("Elevator");
+  await picker.press("Enter");
+  await panel.getByRole("button", { name: "Replace Lifts" }).click();
+  await picker.fill("Finance");
+  await picker.press("Enter");
+  await expect(panel.getByRole("button", { name: "Replace Finance" })).toBeVisible();
+  await panel.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(panel.getByRole("button", { name: "Replace Lifts" })).toBeVisible();
+  await openFiles(page, user.email);
+  await tileOf(page, "Bundle").click();
+  await panel.locator("label").filter({ hasText: "Details" }).click();
+  await expect(panel.getByRole("button", { name: "Replace Lifts" })).toBeVisible();
+  await expect(panel.getByRole("button", { name: "Replace Finance" })).toHaveCount(0);
 });
 
 test("[FILES]: an agent adds a tag from a file, and renames it in the settings", async ({
@@ -419,4 +413,45 @@ test("[FILES]: an admin previews a tag merge and can undo an alias edit", async 
   await expect(page.getByRole("button", { name: "Edit Cabins" })).toHaveCount(0);
   await page.getByRole("button", { name: "Edit Lifts" }).click();
   await expect(editor.getByLabel("Search aliases")).toHaveValue("Cabins");
+});
+
+test("[FILES]: an admin explicitly approves a recurring pattern for future uploads", async ({
+  page,
+}) => {
+  const { team, user } = await seedUser();
+  const agent = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.AGENT });
+  const [tag] = await db
+    .select()
+    .from(categories)
+    .where(and(eq(categories.estateId, team.id), eq(categories.name, "Finance")));
+  const pattern = "Consolidated supplier payment register";
+  for (let i = 0; i < 5; i++) {
+    const file = await seedFile({ estateId: team.id, name: "Register " + i });
+    await db
+      .update(files)
+      .set({
+        tagFingerprint: "sample" + i,
+        filingPattern: pattern,
+      })
+      .where(eq(files.id, file.id));
+    await db.insert(fileCategories).values({
+      fileId: file.id,
+      categoryId: tag.id,
+      example: pattern,
+      reviewerId: i % 2 ? agent.id : user.id,
+      status: "APPLIED",
+      setBy: "PERSON",
+      decidedAt: new Date(Date.now() - (i + 1) * 86_400_000),
+    });
+  }
+  await apiSignin({ page, email: user.email, redirectPath: "/settings/estate" });
+  await waitForHydration(page, "main h1");
+  await expect(page.getByText(pattern, { exact: true })).toBeVisible();
+  const approve = page.getByRole("button", { name: "Approve rule" });
+  await approve.click();
+  await expect(approve).toHaveCount(0);
+  await page.reload();
+  await waitForHydration(page, "main h1");
+  await page.getByRole("button", { name: "Edit Finance", exact: true }).click();
+  await expect(page.getByRole("textbox", { name: "Filing rules" })).toHaveValue(pattern);
 });

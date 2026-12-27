@@ -1,13 +1,16 @@
+import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { FileCategoryStatus, FiledValueSetBy } from "@graffiti/shared/records/enums.ts";
-import { and, asc, eq, inArray, isNull } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import type { SQLWrapper } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import { isUniqueViolation } from "../../../db/errors";
 import { categories, fileCategories, files } from "../../../db/schema/index";
+import { getActiveMembership } from "../../server/team/get-active-team";
 import { lockedTags, checkTerms } from "./administer-tags.server";
 import { requireFilesTeam } from "./require-files-team.server";
+import { findNewestUpload, readSample, sampleFingerprint } from "./sample.server";
 import type { CreateCategoryInput, SetFileCategoriesInput, UpdateCategoryInput } from "./schema";
 import { startCheckingFiles } from "./start-categorizing.server";
 
@@ -75,6 +78,9 @@ export const findFileCategoryNames = async (fileIds: ReadonlyArray<string> | SQL
 export const createCategory = async (userId: number, input: CreateCategoryInput) => {
   const estateId = await requireFilesTeam(userId, "files.manage");
 
+  if (input.filingRules?.length || input.rulesEnabled === false) {
+    await requireRuleAdmin(userId, estateId);
+  }
   const [category] = await refuseTakenName(
     async () =>
       await db.transaction(async (tx) => {
@@ -102,6 +108,9 @@ export const updateCategory = async (
 ) => {
   const estateId = await requireFilesTeam(userId, "files.manage");
 
+  if (filingRules !== undefined || rulesEnabled !== undefined) {
+    await requireRuleAdmin(userId, estateId);
+  }
   const hasNewQuestion = await refuseTakenName(
     async () =>
       await db.transaction(async (tx) => {
@@ -138,7 +147,7 @@ export const updateCategory = async (
 /** Puts a file in some categories and takes it out of others. The rest stay as they are, and as whoever set them left them. */
 export const setFileCategories = async (
   userId: number,
-  { id, add, remove, description, example, ruleCategoryId }: SetFileCategoriesInput,
+  { id, add, remove, description, editToken, undoToken }: SetFileCategoriesInput,
 ) => {
   const estateId = await requireFilesTeam(userId, "files.manage");
   if (description !== undefined && (await requireFilesTeam(userId, "files.tag")) !== estateId) {
@@ -149,20 +158,57 @@ export const setFileCategories = async (
     ...remove.map((categoryId) => ({ categoryId, status: FileCategoryStatus.REMOVED })),
   ];
 
+  const legacy = changes.length ? await legacyFingerprint(estateId, id) : null;
   await db.transaction(async (tx) => {
     const [file] = await tx
       .select({
         id: files.id,
         bidId: files.bidId,
+        filingPattern: files.filingPattern,
+        fingerprint: files.tagFingerprint,
+        undo: files.tagUndo,
+        predictions: files.tagPredictions,
       })
       .from(files)
       .where(and(eq(files.id, id), eq(files.estateId, estateId), isNull(files.deletedAt)))
       .for("no key update");
 
-    if (!file || ((example || description !== undefined) && file.bidId !== null)) {
+    if (!file || (description !== undefined && file.bidId !== null)) {
       throw notFound("File not found");
     }
 
+    if (undoToken) {
+      const undo = file.undo;
+      if (!undo || undo.actor !== userId || undo.token !== undoToken) {
+        throw notFound("This edit is no longer current");
+      }
+      const current = await tx
+        .select()
+        .from(fileCategories)
+        .where(and(eq(fileCategories.fileId, id), inArray(fileCategories.categoryId, undo.ids)));
+      if (current.length !== undo.ids.length || current.some((v) => v.reviewerId !== userId)) {
+        throw notFound("Tags have changed");
+      }
+      await tx
+        .delete(fileCategories)
+        .where(and(eq(fileCategories.fileId, id), inArray(fileCategories.categoryId, undo.ids)));
+      if (undo.rows.length) {
+        await tx.insert(fileCategories).values(
+          undo.rows.map((row) => ({
+            ...row,
+            fileId: id,
+            decidedAt: row.decidedAt ? new Date(row.decidedAt) : null,
+          })),
+        );
+      }
+      await tx
+        .update(files)
+        .set({
+          tagUndo: null,
+        })
+        .where(eq(files.id, id));
+      return;
+    }
     if (description !== undefined) {
       await tx
         .update(files)
@@ -191,45 +237,61 @@ export const setFileCategories = async (
       throw notFound("Category not found");
     }
 
-    if (ruleCategoryId && example) {
-      const [target] = await tx
-        .select()
-        .from(categories)
-        .where(and(eq(categories.id, ruleCategoryId), eq(categories.estateId, estateId)))
-        .for("update");
-      if (!target?.rulesEnabled || !add.includes(ruleCategoryId)) {
-        throw notFound("No enabled category for this rule");
-      }
-      const rules = [...new Set([...target.filingRules, example])];
-      if (rules.length > 8) {
-        throw new AppError(AppErrorCode.ALREADY_EXISTS, {
-          message: "Filing rule limit",
-          userMessage: "This tag already has eight rules. Remove one in Estate settings first.",
-        });
-      }
-      await tx
-        .update(categories)
-        .set({
-          filingRules: rules,
-        })
-        .where(eq(categories.id, ruleCategoryId));
+    if (!changes.length) {
+      return;
     }
-    if (example !== undefined) {
-      await tx
-        .update(fileCategories)
-        .set({
-          example,
-          decidedAt: new Date(),
-        })
-        .where(
-          and(eq(fileCategories.fileId, id), eq(fileCategories.setBy, FiledValueSetBy.PERSON)),
-        );
-    }
+    const ids = known.map((row) => row.id);
+    const prior = await tx
+      .select()
+      .from(fileCategories)
+      .where(and(eq(fileCategories.fileId, id), inArray(fileCategories.categoryId, ids)));
+    await tx
+      .update(files)
+      .set({
+        ...(legacy &&
+          !file.fingerprint &&
+          (await findNewestUpload(tx, id))?.id === legacy.uploadId && {
+            tagFingerprint: legacy.fingerprint,
+          }),
+        tagUndo: editToken
+          ? {
+              actor: userId,
+              token: editToken,
+              ids,
+              rows: prior.map(
+                ({
+                  categoryId,
+                  status,
+                  setBy,
+                  example,
+                  reviewerId,
+                  baseline,
+                  adjustment,
+                  decidedAt,
+                }) => ({
+                  categoryId,
+                  status,
+                  setBy,
+                  example,
+                  reviewerId,
+                  baseline,
+                  adjustment,
+                  decidedAt: decidedAt?.toISOString() ?? null,
+                }),
+              ),
+            }
+          : null,
+      })
+      .where(eq(files.id, id));
     for (const { categoryId, status } of changes) {
+      const prediction = file.predictions?.find((item) => item.id === categoryId);
       const decision = {
         status,
         setBy: FiledValueSetBy.PERSON,
-        example: example ?? null,
+        example: file.bidId ? null : file.filingPattern,
+        reviewerId: userId,
+        baseline: prediction?.rule ? null : (prediction?.baseline ?? null),
+        adjustment: prediction?.rule ? null : (prediction?.adjustment ?? null),
         decidedAt: new Date(),
       };
 
@@ -248,14 +310,9 @@ export const setFileCategories = async (
   });
 };
 
-/** What the AI is asked about a tag. Its aliases aren't in it, and asking every file again is slow. */
-const getQuestion = ({
-  name,
-  description,
-  filingRules,
-  rulesEnabled,
-}: Pick<CategoryDetails, "name" | "description" | "filingRules" | "rulesEnabled">) =>
-  JSON.stringify([name, description, filingRules, rulesEnabled]);
+// Changing a rule affects future uploads. Do not start an estate-wide historical review.
+const getQuestion = ({ name, description }: Pick<CategoryDetails, "name" | "description">) =>
+  JSON.stringify([name, description]);
 
 const refuseTakenName = async <Result>(write: () => Promise<Result>) => {
   try {
@@ -276,3 +333,38 @@ const notFound = (message: string) =>
   new AppError(AppErrorCode.NOT_FOUND, {
     message,
   });
+
+const requireRuleAdmin = async (userId: number, estateId: number) => {
+  const reader = await getActiveMembership(userId);
+  if (!reader || reader.estateId !== estateId || !hasPermission(reader, "estate.manage")) {
+    throw new AppError(AppErrorCode.UNAUTHORIZED);
+  }
+};
+
+// Files tagged before fingerprinting keep a sample. Read it outside the file lock.
+const legacyFingerprint = async (estateId: number, fileId: string) => {
+  const [row] = await db
+    .select({
+      id: files.id,
+    })
+    .from(files)
+    .where(
+      and(
+        eq(files.estateId, estateId),
+        eq(files.id, fileId),
+        isNull(files.tagFingerprint),
+        isNotNull(files.filingPattern),
+        isNull(files.bidId),
+        isNull(files.deletedAt),
+      ),
+    );
+  if (!row) {
+    return null;
+  }
+  const upload = await findNewestUpload(db, fileId);
+  if (!upload?.sampleKey) {
+    return null;
+  }
+  const sample = await readSample(upload.sampleKey).catch(() => null);
+  return sample ? { uploadId: upload.id, fingerprint: sampleFingerprint(sample) } : null;
+};

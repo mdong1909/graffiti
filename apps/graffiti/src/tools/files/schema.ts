@@ -31,15 +31,15 @@ export const ZSetFileCategoriesInputSchema = z
   .object({
     id: z.string(),
     description: z.string().trim().max(2000).optional(),
-    ruleCategoryId: z.string().min(1).optional(),
-    example: z.string().trim().min(5).max(240).nullable().optional(),
+    editToken: z.uuid().optional(),
+    undoToken: z.uuid().optional(),
     add: z.array(z.string()).max(200),
     remove: z.array(z.string()).max(200),
   })
+  .strict()
   .refine(
-    ({ ruleCategoryId, example, add }) =>
-      !ruleCategoryId || Boolean(example && add.includes(ruleCategoryId)),
-    { message: "A rule needs a confirmed category and an example" },
+    ({ undoToken, editToken, add, remove, description }) =>
+      !undoToken || (!editToken && !add.length && !remove.length && description === undefined),
   )
   .refine(({ add, remove }) => new Set([...add, ...remove]).size === add.length + remove.length, {
     message: "A category is named twice",
@@ -63,3 +63,9 @@ export const ZRestoreAliasesInputSchema = z.object({
   aliases: z.array(z.string().trim().min(1).max(60)).max(12),
 });
 export type RestoreAliasesInput = z.infer<typeof ZRestoreAliasesInputSchema>;
+
+export const ZReviewRuleInputSchema = z.object({
+  id: z.string().min(1),
+  token: z.string().length(128),
+  approve: z.boolean(),
+});

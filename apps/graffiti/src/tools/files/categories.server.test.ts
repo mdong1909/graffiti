@@ -3,6 +3,7 @@ import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { tagVersion } from "@graffiti/shared/tags/administration.ts";
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
+import { z } from "zod";
 
 import { db } from "../../../db/client";
 import { categories, fileCategories, files } from "../../../db/schema/index";
@@ -282,5 +283,83 @@ describe("tag administration", () => {
     expect(await undo()).toMatchObject({ ok: true, data: { aliases: [] } });
     await update("Accounts");
     expect(refusalCodeOf(await undo())).toBe(AppErrorCode.INVALID_REQUEST);
+  });
+});
+
+describe("estate filing rule approval", () => {
+  it("rejects non-admin writes, stale approval and cross-estate review, and records one explicit approval", async () => {
+    const { user, team } = await seedUser();
+    const other = await seedUser();
+    const agent = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.AGENT });
+    const [tag] = await db
+      .select()
+      .from(categories)
+      .where(and(eq(categories.estateId, team.id), eq(categories.name, "Finance")));
+    const pattern = "Monthly table of consolidated supplier invoices";
+    const edit = {
+      id: tag.id,
+      name: tag.name,
+      description: tag.description,
+      filingRules: [pattern],
+    };
+    expect(refusalCodeOf(await save(agent.id, "update", edit))).toBe(AppErrorCode.UNAUTHORIZED);
+    expect(refusalCodeOf(await save(agent.id, "create", { ...RR, filingRules: [pattern] }))).toBe(
+      AppErrorCode.UNAUTHORIZED,
+    );
+    for (let i = 0; i < 5; i++) {
+      const file = await seedFile({ estateId: team.id });
+      await db
+        .update(files)
+        .set({
+          filingPattern: pattern,
+          tagFingerprint: "document" + i,
+        })
+        .where(eq(files.id, file.id));
+      await setOnFile(i % 2 ? agent.id : user.id, file.id, { add: [tag.id] });
+      await db
+        .update(fileCategories)
+        .set({
+          decidedAt: new Date(Date.now() - i * 86_400_000),
+        })
+        .where(eq(fileCategories.fileId, file.id));
+    }
+    const view = await callFateAs(user.id, {
+      kind: "query",
+      name: "tagOverview",
+      select: ["proposals"],
+    });
+    expect(view).toMatchObject({
+      ok: true,
+      data: { proposals: [{ pattern, count: 5, reviewers: 2 }] },
+    });
+    expect(
+      await callFateAs(agent.id, { kind: "query", name: "tagOverview", select: ["proposals"] }),
+    ).toMatchObject({ data: { proposals: [] } });
+    const { proposals } = view.ok
+      ? z
+          .object({
+            proposals: z.array(
+              z.object({
+                token: z.string(),
+              }),
+            ),
+          })
+          .parse(view.data)
+      : { proposals: [] };
+    const review = async (actor: number, token = proposals[0].token) =>
+      await callFateAs(actor, {
+        kind: "mutation",
+        name: "category.reviewRule",
+        input: { id: tag.id, token, approve: true },
+        select: ["filingRules"],
+      });
+    expect(refusalCodeOf(await review(agent.id))).toBe(AppErrorCode.UNAUTHORIZED);
+    expect((await review(other.user.id)).ok).toBe(false);
+    expect((await review(user.id, "a".repeat(128))).ok).toBe(false);
+    expect(await db.query.categories.findFirst({ where: eq(categories.id, tag.id) })).toMatchObject(
+      { filingRules: [] },
+    );
+    expect(await review(user.id)).toMatchObject({ ok: true, data: { filingRules: [pattern] } });
+    expect((await review(user.id)).ok).toBe(false);
   });
 });
