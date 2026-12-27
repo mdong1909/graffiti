@@ -3,7 +3,7 @@ import { CategoriesSection } from "@graffiti/ui/files/CategoriesSection";
 import { CategoryDialog } from "@graffiti/ui/files/CategoryDialog";
 import { FileCategoriesDialog } from "@graffiti/ui/files/FileCategoriesDialog";
 import { FileDetailsWaiting } from "@graffiti/ui/files/FileDetailsWaiting";
-import { FileTile, FileTiles } from "@graffiti/ui/files/FileTile";
+import { FileTile, FileTileImage, FileTiles } from "@graffiti/ui/files/FileTile";
 import { UploadFilesButton } from "@graffiti/ui/files/UploadFilesButton";
 import { FormSection } from "@graffiti/ui/FormSection";
 import { OverlayFooter } from "@graffiti/ui/OverlayFooter";
@@ -46,11 +46,11 @@ export function Files() {
           <Variant label="For a page of files, with their descriptions">
             <TilesDemo />
           </Variant>
-          <Variant label="For a photo, which fills the space with its middle">
+          <Variant label="FileTileImage shows a skeleton while the photo loads">
             <FileTiles>
               <FileTile
                 name="Leak at basement 2"
-                picture={<img src={PHOTO} alt="" data-photo />}
+                picture={<FileTileImage src={PHOTO} isPhoto />}
                 category="Repairs"
                 about={
                   <Text size="xs" c="dimmed">

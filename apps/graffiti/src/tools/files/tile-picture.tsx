@@ -1,4 +1,6 @@
-import { KeptPicture } from "./kept-picture";
+import { FileTileImage } from "@graffiti/ui/files/FileTile";
+
+import { isPictureKept, keepPicture } from "./kept-pictures";
 import { formatTilePicturePath } from "./paths";
 import type { FileRow } from "./views";
 
@@ -7,5 +9,19 @@ export const getTilePicture = ({
   pdfId,
   hasPreview,
   isPhoto,
-}: Pick<FileRow, "pdfId" | "hasPreview" | "isPhoto">) =>
-  hasPreview ? <KeptPicture path={formatTilePicturePath(pdfId)} isPhoto={isPhoto} /> : null;
+}: Pick<FileRow, "pdfId" | "hasPreview" | "isPhoto">) => {
+  if (!hasPreview) {
+    return null;
+  }
+
+  const src = formatTilePicturePath(pdfId);
+
+  return (
+    <FileTileImage
+      src={src}
+      isPhoto={isPhoto}
+      isCached={isPictureKept(src)}
+      onReady={keepPicture}
+    />
+  );
+};

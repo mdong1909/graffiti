@@ -1,4 +1,5 @@
 import { Badge } from "@graffiti/ui/Badge";
+import { FileTileImage } from "@graffiti/ui/files/FileTile";
 import { Group, Text } from "@mantine/core";
 import { CheckIcon, LockSimpleIcon } from "@phosphor-icons/react";
 
@@ -10,7 +11,7 @@ import { PdfPage } from "./pdf-page";
 /** Null where nothing can draw it, as for a PDF with a password. */
 export const getPicture = (file: EstateFile, pixelsPerPoint = 0.5) => {
   if (file.photo !== undefined) {
-    return <img src={file.photo} alt="" data-photo />;
+    return <FileTileImage src={file.photo} isPhoto />;
   }
 
   return file.isLocked ? null : (

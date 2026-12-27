@@ -5,7 +5,7 @@ import type { Locator } from "vite-plus/test/browser";
 
 import { Badge } from "../Badge.tsx";
 import { renderInBrowser } from "../browser-testing.tsx";
-import { FileTile, FileTiles } from "./FileTile.tsx";
+import { FileTile, FileTileImage, FileTiles } from "./FileTile.tsx";
 
 const COUNT = 300;
 const LAST = `File ${COUNT}`;
@@ -99,3 +99,37 @@ const getElement = (locator: Locator) => {
 
   return element;
 };
+
+describe("FileTileImage", () => {
+  it("fills the preview while the image loads and keeps the tile the same height", async () => {
+    const { container } = renderInBrowser(
+      drawPicture(
+        "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40'/%3E",
+      ),
+    );
+    const loading = container.querySelector("[data-loading-picture]");
+    const height = tileHeight("Leak");
+
+    expect(loading?.getBoundingClientRect().height).toBeGreaterThan(0);
+    await expect.poll(() => container.querySelector("img")?.naturalWidth).toBe(80);
+    await expect.poll(() => container.querySelector("[data-loading-picture]")).toBeNull();
+    expect(tileHeight("Leak")).toBe(height);
+  });
+
+  it("replaces a failed preview with the file icon", async () => {
+    const { container } = renderInBrowser(drawPicture("data:image/png,broken"));
+
+    await expect.poll(() => container.querySelector("svg")).not.toBeNull();
+    expect(container.querySelector("[data-loading-picture]")).toBeNull();
+    expect(container.querySelector("img")).toBeNull();
+  });
+});
+
+const drawPicture = (src: string) => (
+  <FileTile
+    name="Leak"
+    about="Added"
+    picture={<FileTileImage src={src} isPhoto />}
+    onOpen={() => {}}
+  />
+);
