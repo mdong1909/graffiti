@@ -45,6 +45,7 @@ import {
  * A recipient of an envelope, as the document page shows it. `authOptions` is JSON text.
  */
 export type RecipientRecord = {
+  userId: number | null;
   id: number;
   envelopeId: string;
   email: string;
@@ -64,6 +65,7 @@ export type RecipientRecord = {
 };
 
 export const recipientDataView = dataView<RecipientRecord>("Recipient")({
+  userId: true,
   id: true,
   envelopeId: true,
   email: true,
@@ -486,6 +488,7 @@ const toIso = (date: Date | null) => (date ? date.toISOString() : null);
 
 type RecipientLiteRow = Pick<
   RecipientRow,
+  | "userId"
   | "id"
   | "envelopeId"
   | "email"
@@ -505,6 +508,7 @@ type RecipientLiteRow = Pick<
 >;
 
 export const toRecipientRecord = (row: RecipientLiteRow): RecipientRecord => ({
+  userId: row.userId,
   id: row.id,
   envelopeId: row.envelopeId,
   email: row.email,

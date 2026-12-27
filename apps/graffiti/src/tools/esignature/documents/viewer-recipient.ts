@@ -1,16 +1,17 @@
 import { DocumentStatus, SigningStatus } from "@graffiti/shared/records/enums.ts";
-import { findRecipientByEmail, isRecipientExpired } from "@graffiti/shared/utils/recipients.ts";
+import { findAccountRecipient, isRecipientExpired } from "@graffiti/shared/utils/recipients.ts";
 
 import type { TDocumentPageEnvelope } from "./records";
 
 type Recipient = Pick<
   TDocumentPageEnvelope["recipients"][number],
-  "email" | "signingStatus" | "expiresAt"
+  "userId" | "email" | "signingStatus" | "expiresAt"
 >;
 
 type FindViewerRecipientOptions<T extends Recipient> = {
   status: DocumentStatus;
   recipients: Array<T>;
+  userId: number;
   userEmail: string;
   /** The estate's own email, for someone who may sign for it. */
   teamEmail?: string;
@@ -20,16 +21,16 @@ type FindViewerRecipientOptions<T extends Recipient> = {
 export const findViewerRecipient = <T extends Recipient>({
   status,
   recipients,
-  ...emails
+  ...viewer
 }: FindViewerRecipientOptions<T>) => {
   // Someone can be asked in their own name and in the team's, so a place still to be signed comes first.
   const recipient =
-    findRecipientByEmail({
+    findAccountRecipient({
       recipients: recipients.filter(
         (each) => each.signingStatus === SigningStatus.NOT_SIGNED && !isRecipientExpired(each),
       ),
-      ...emails,
-    }) ?? findRecipientByEmail({ recipients, ...emails });
+      ...viewer,
+    }) ?? findAccountRecipient({ recipients, ...viewer });
 
   return {
     recipient,

@@ -230,6 +230,7 @@
     "./people/AgentOwner": "./src/people/AgentOwner.tsx",
     "./people/AgentPresence": "./src/people/AgentPresence.tsx",
     "./people/CountryFlag": "./src/people/CountryFlag.tsx",
+    "./people/EmailChangeDialog": "./src/people/EmailChangeDialog.tsx",
     "./people/EmailFact": "./src/people/EmailFact.tsx",
     "./people/FewPeople": "./src/people/FewPeople.tsx",
     "./people/fewPeopleText": "./src/people/fewPeopleText.ts",

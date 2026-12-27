@@ -48,6 +48,7 @@ const adminQueries = ({ user }: Target) => [
 
 const adminChanges = ({ user }: Target) => [
   { name: "adminUser.update", input: { id: user.id, name: "Taken over" } },
+  { name: "adminUser.requestEmailChange", input: { id: user.id, email: "change@example.com" } },
   { name: "adminUser.enable", input: { id: user.id } },
   { name: "adminUser.disable", input: { id: user.id } },
   { name: "adminUser.resetTwoFactor", input: { userId: user.id } },

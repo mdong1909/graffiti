@@ -138,18 +138,33 @@ export const formatSigningLink = (token: string) => `${getAppUrl()}/sign/${token
 export const canRecipientHaveFields = ({ role }: Pick<Recipient, "role">) =>
   role !== RecipientRole.CC;
 
+// A later holder of the email must never inherit a signing link tied to another account.
+export const isAccountRecipient = (
+  recipient: Pick<Recipient, "userId" | "email">,
+  userId: number,
+  userEmail: string,
+) =>
+  recipient.userId === null
+    ? recipient.email.trim().toLowerCase() === userEmail.toLowerCase()
+    : recipient.userId === userId;
+
 /** The person's own place among the recipients, or their team's when they have none. */
-export const findRecipientByEmail = <T extends { email: string }>({
+export const findAccountRecipient = <T extends { email: string; userId: number | null }>({
   recipients,
+  userId,
   userEmail,
   teamEmail,
 }: {
   recipients: Array<T>;
+  userId: number;
   userEmail: string;
   teamEmail?: string | null;
 }) =>
-  recipients.find(({ email }) => email === userEmail) ??
-  (teamEmail ? recipients.find(({ email }) => email === teamEmail) : undefined);
+  recipients.find((recipient) => recipient.userId === userId) ??
+  recipients.find((recipient) => isAccountRecipient(recipient, userId, userEmail)) ??
+  (teamEmail
+    ? recipients.find((recipient) => recipient.userId === null && recipient.email === teamEmail)
+    : undefined);
 
 export const isRecipientEmailValidForSending = (recipient: Pick<TRecipientLite, "email">) => {
   return zEmail().safeParse(recipient.email).success;

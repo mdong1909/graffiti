@@ -1,5 +1,6 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
+import { findAccountRecipient } from "@graffiti/shared/utils/recipients.ts";
 import { ActionIcon, Menu } from "@mantine/core";
 import { DotsThreeIcon, DownloadSimpleIcon, XCircleIcon } from "@phosphor-icons/react";
 import { useState } from "react";
@@ -36,7 +37,11 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
     onOpenChange: (open: boolean) => setOpenDialog(open ? dialog : null),
   });
 
-  const recipient = envelope.recipients.find((recipient) => recipient.email === user.email);
+  const recipient = findAccountRecipient({
+    recipients: envelope.recipients,
+    userId: user.id,
+    userEmail: user.email,
+  });
 
   const isEstateDocument = envelope.estateId === team.id;
   const canManage =

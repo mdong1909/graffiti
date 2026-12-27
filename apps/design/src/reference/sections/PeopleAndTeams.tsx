@@ -21,6 +21,7 @@ import { AgentMention } from "@graffiti/ui/people/AgentMention";
 import { AgentName } from "@graffiti/ui/people/AgentName";
 import { AgentOwner } from "@graffiti/ui/people/AgentOwner";
 import { AgentPresence } from "@graffiti/ui/people/AgentPresence";
+import { EmailChangeDialog } from "@graffiti/ui/people/EmailChangeDialog";
 import { FewPeople } from "@graffiti/ui/people/FewPeople";
 import { fewPeopleText } from "@graffiti/ui/people/fewPeopleText";
 import type { IdentityPerson } from "@graffiti/ui/people/identity";
@@ -367,6 +368,7 @@ export function PeopleAndTeams() {
         title="People and teams"
         description="How people and teams are drawn everywhere Graffiti shows them."
         entries={[
+          "EmailChangeDialog",
           "PersonAvatar",
           "FewPeople",
           "AccountAvatar",
@@ -396,6 +398,22 @@ export function PeopleAndTeams() {
         ]}
       />
 
+      <Entry
+        name="EmailChangeDialog"
+        from="@graffiti/ui/people/EmailChangeDialog"
+        purpose="Request a change of sign-in email or confirm it with the codes from both inboxes."
+        props={[
+          ["currentEmail", "The member’s sign-in address"],
+          ["onRequest or onConfirm", "Send codes or check both codes and save the change"],
+        ]}
+      >
+        <Variant label="Admin request">
+          <EmailChangeDialog currentEmail="ada@example.com" onRequest={() => Promise.resolve()} />
+        </Variant>
+        <Variant label="Member confirmation">
+          <EmailChangeDialog currentEmail="ada@example.com" onConfirm={() => Promise.resolve()} />
+        </Variant>
+      </Entry>
       <Entry
         name="PersonAvatar"
         from="@graffiti/ui/people/PersonAvatar"
