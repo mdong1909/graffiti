@@ -308,7 +308,7 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
 
             onChange([first.id], {
               example,
-              ...(description !== undefined && { description }),
+              ...(description !== undefined && { description, hasAiDescription: false }),
               categories: kept.map(({ name }) => name),
               unsureCategories: [],
             });

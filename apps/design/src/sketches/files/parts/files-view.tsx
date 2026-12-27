@@ -9,6 +9,7 @@ import {
   FolderIcon,
   LockSimpleIcon,
   MagnifyingGlassIcon,
+  SparkleIcon,
   TextAlignLeftIcon,
 } from "@phosphor-icons/react";
 
@@ -70,7 +71,7 @@ export const FilesView = ({
       }
       about={<FileState file={file} />}
       category={file.description || undefined}
-      categoryIcon={TextAlignLeftIcon}
+      categoryIcon={file.hasAiDescription ? SparkleIcon : TextAlignLeftIcon}
       onOpen={() => onOpen(file.id)}
       menu={
         file.opensOn === undefined && (

@@ -333,9 +333,7 @@ describe("categorizeFile", () => {
       },
     });
     expect(await findCategoriesOf(fileId)).toEqual(["Finance APPLIED AI"]);
-    expect(await readActivity(user.id, fileId)).toContainEqual(
-      expect.stringContaining("Monthly invoice submission"),
-    );
+    expect(await readActivity(user.id, fileId)).toContain("Added tags: Finance");
     await setOnFile(user.id, fileId, "Finance", false);
     await categorizeFile({ fileId, ask: answerWith({ Finance: 0.99 }) });
     expect(await findCategoriesOf(fileId)).toEqual(["Finance REMOVED PERSON"]);
@@ -458,9 +456,7 @@ describe("categorizeFile", () => {
       },
     });
     expect(await findCategoriesOf(fileId)).toEqual(["Meeting APPLIED AI"]);
-    expect(await readActivity(user.id, fileId)).not.toContainEqual(
-      expect.stringContaining("filed under Finance"),
-    );
+    expect(await readActivity(user.id, fileId)).toContain("Added tags: Meeting");
   });
 
   it("links policy roles once across retries, honors a manual removal and clears automatic links on replacement", async () => {
@@ -669,9 +665,7 @@ describe("categorizeFile", () => {
 
     expect(await findCategoriesOf(fileId)).toEqual(["Finance APPLIED AI"]);
     expect(asked).toEqual([12, 1]);
-    expect((await readActivity(user.id, fileId)).slice(1)).toEqual([
-      "The AI chose its tags: Finance",
-    ]);
+    expect((await readActivity(user.id, fileId)).slice(1)).toEqual(["Added tags: Finance"]);
     expect(await readFile(user.id, fileId)).toEqual([
       expect.objectContaining({ areCategoriesChecked: true }),
     ]);
@@ -764,9 +758,7 @@ describe("a category reworded while the AI read", () => {
       },
     });
 
-    expect((await readActivity(user.id, fileId)).slice(1)).toEqual([
-      "The AI chose its tags: Lifts",
-    ]);
+    expect((await readActivity(user.id, fileId)).slice(1)).toEqual(["Added tags: Lifts"]);
   });
 
   it("leaves the file unchecked when asking about it again fails", async () => {
@@ -795,7 +787,7 @@ describe("a category reworded while the AI read", () => {
     });
 
     await expect(run).rejects.toThrow("Unavailable");
-    expect((await readActivity(user.id, fileId)).join()).not.toContain("The AI");
+    expect((await readActivity(user.id, fileId)).join()).not.toContain("Added tags");
     expect(await readFile(user.id, fileId)).toEqual([
       expect.objectContaining({ areCategoriesChecked: false }),
     ]);
@@ -888,7 +880,7 @@ describe("a new or reworded category", () => {
     });
 
     for (const id of ids) {
-      expect((await readActivity(user.id, id)).slice(1)).toEqual(["The AI chose its tags: R&R"]);
+      expect((await readActivity(user.id, id)).slice(1)).toEqual(["Added tags: R&R"]);
     }
   });
 
@@ -920,7 +912,7 @@ describe("a file's activity", () => {
 
     expect(await readActivity(user.id, await upload(user.id))).toEqual([
       "Casey Example uploaded it",
-      "The AI chose its tags: Cleaning, Finance",
+      "Added tags: Cleaning, Finance",
     ]);
   });
 

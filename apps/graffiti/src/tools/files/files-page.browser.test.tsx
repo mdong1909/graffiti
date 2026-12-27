@@ -50,6 +50,25 @@ const confirm = async (title: string, action: string) => {
 const LIFT = { id: "lift", name: "Lift contract" };
 const GARDEN = { id: "garden", name: "Garden contract" };
 
+describe("file descriptions", () => {
+  it("marks only AI descriptions in details", async () => {
+    await drawFilesPage({
+      files: [
+        { ...LIFT, description: "Lift maintenance", hasAiDescription: true },
+        { ...GARDEN, description: "Garden maintenance" },
+      ],
+    });
+    const lift = await openDetails(LIFT.name);
+    await expect.element(lift.getByRole("img", { name: "AI-generated description" })).toBeVisible();
+    await userEvent.keyboard("{Escape}");
+    const garden = await openDetails(GARDEN.name);
+    await expect.element(garden.getByText("Garden maintenance")).toBeVisible();
+    await expect
+      .element(garden.getByRole("img", { name: "AI-generated description" }))
+      .not.toBeInTheDocument();
+  });
+});
+
 describe("the C shortcut", () => {
   it("shows only the key when hovering over Upload", async () => {
     await drawFilesPage({ files: [LIFT] });

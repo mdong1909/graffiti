@@ -10,7 +10,7 @@ export const FileView = view<FileRecord>()({
   broker: true,
   brokerId: true,
   filingPattern: true,
-  filingNotes: true,
+  hasAiDescription: true,
   example: true,
   vendor: true,
   vendorId: true,
