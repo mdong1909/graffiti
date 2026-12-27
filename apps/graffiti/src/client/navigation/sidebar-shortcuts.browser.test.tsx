@@ -3,7 +3,7 @@ import { mouse } from "@graffiti/testing/mouse";
 import { renderInBrowser } from "@graffiti/ui/browser-testing";
 import { useShortcut, useShortcutKeymap } from "@graffiti/ui/shortcuts";
 import { MantineThemeProvider } from "@mantine/core";
-import { beforeEach, expect, it } from "vite-plus/test";
+import { beforeEach, expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
 import { PageWithoutServer } from "~/tools/esignature/testing/browser-page";
@@ -76,6 +76,12 @@ it("never shows the names while the letters beside the icons fade out", async ()
     childList: true,
     subtree: true,
   });
+
+  // Opening the place can keep the page too busy to draw, which holds up the fade.
+  const drawFrame = window.requestAnimationFrame.bind(window);
+  vi.stubGlobal("requestAnimationFrame", (draw: FrameRequestCallback) =>
+    window.setTimeout(() => drawFrame(draw), SLOW_FRAME_MS),
+  );
 
   await userEvent.keyboard("f");
   await expect.poll(tips).toEqual([]);
@@ -160,6 +166,9 @@ const tips = () =>
     .getByRole("tooltip")
     .elements()
     .map((tip) => tip.textContent);
+
+// Two of them are longer than a tip takes to fade out.
+const SLOW_FRAME_MS = 300;
 
 // Longer than the open sidebar's tips take to open.
 const TIP_WAIT_MS = 900;

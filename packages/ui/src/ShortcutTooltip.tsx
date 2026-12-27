@@ -97,8 +97,17 @@ function TipContent({
     if (isOnItsOwn) {
       return;
     }
-    const timer = setTimeout(() => setKept(null), FADED_MS);
-    return () => clearTimeout(timer);
+    // Mantine waits two frames before it starts the fade, however long a busy page takes to draw them.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        timer = setTimeout(() => setKept(null), FADED_MS);
+      });
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+    };
   }, [isOnItsOwn]);
 
   if (kept?.nextKey) {
@@ -115,5 +124,5 @@ function TipContent({
   );
 }
 
-/** Longer than a tip takes to fade out (Mantine's 100ms, and the frames before it starts). */
-const FADED_MS = 250;
+/** Longer than a tip takes to fade out, which is Mantine's 100ms. */
+const FADED_MS = 200;
