@@ -17,23 +17,23 @@ export type ItemFile = { fileId: string } | StoredUpload;
  */
 export const linkFile = async (
   tx: Tx,
-  { teamId, uploadedById, file }: { teamId: number; uploadedById: number; file: ItemFile },
+  { estateId, uploadedById, file }: { estateId: number; uploadedById: number; file: ItemFile },
 ) => {
   if (!("fileId" in file)) {
     return await insertUploadedFile(tx, {
       ...file,
-      teamId,
+      estateId,
       uploadedById,
     });
   }
 
-  await assertFileCanBeSigned(tx, teamId, file.fileId);
+  await assertFileCanBeSigned(tx, estateId, file.fileId);
 
   return file.fileId;
 };
 
-const assertFileCanBeSigned = async (tx: Tx, teamId: number, fileId: string) => {
-  const [locked] = await lockFiles(tx, teamId, [fileId]);
+const assertFileCanBeSigned = async (tx: Tx, estateId: number, fileId: string) => {
+  const [locked] = await lockFiles(tx, estateId, [fileId]);
 
   if (!locked) {
     throw new AppError(AppErrorCode.NOT_FOUND, {

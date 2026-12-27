@@ -27,26 +27,26 @@ export const createVendor = async (
   userId: number,
   { name, uen, categoryIds, contacts }: CreateVendorInput,
 ) => {
-  const teamId = await requireVendorsTeam(userId, "vendors.update");
+  const estateId = await requireVendorsTeam(userId, "vendors.update");
   const id = generateDatabaseId("vendor");
 
   await db.transaction(async (tx) => {
-    await lockVendorNames(tx, teamId);
-    await refuseTakenName(tx, { teamId, id, name });
-    await refuseTakenUen(tx, { teamId, id, uen });
+    await lockVendorNames(tx, estateId);
+    await refuseTakenName(tx, { estateId, id, name });
+    await refuseTakenUen(tx, { estateId, id, uen });
 
     await tx.insert(vendors).values({
       id,
-      teamId,
+      estateId,
       name,
       uen,
       status: SuggestionStatus.APPROVED,
     });
-    await setCategories(tx, { teamId, id, categoryIds });
+    await setCategories(tx, { estateId, id, categoryIds });
     await setContacts(tx, id, contacts);
     await recordEvent(tx, {
       kind: "vendors.added",
-      teamId,
+      estateId,
       actor: {
         userId,
       },
@@ -64,20 +64,20 @@ export const updateVendor = async (
   userId: number,
   { id, name, uen, categoryIds, contacts }: UpdateVendorInput,
 ) => {
-  const teamId = await requireVendorsTeam(userId, "vendors.update");
+  const estateId = await requireVendorsTeam(userId, "vendors.update");
 
   await db.transaction(async (tx) => {
-    await lockVendorNames(tx, teamId);
+    await lockVendorNames(tx, estateId);
 
-    const vendor = await lockVendor(tx, teamId, id);
+    const vendor = await lockVendor(tx, estateId, id);
 
     if (name !== undefined && name !== vendor.name) {
-      await refuseTakenName(tx, { teamId, id, name });
+      await refuseTakenName(tx, { estateId, id, name });
       await rename(tx, vendor, name);
     }
 
     if (uen !== undefined && uen !== vendor.uen) {
-      await refuseTakenUen(tx, { teamId, id, uen });
+      await refuseTakenUen(tx, { estateId, id, uen });
       await tx
         .update(vendors)
         .set({
@@ -87,7 +87,7 @@ export const updateVendor = async (
     }
 
     if (categoryIds) {
-      await setCategories(tx, { teamId, id, categoryIds });
+      await setCategories(tx, { estateId, id, categoryIds });
     }
 
     if (contacts) {
@@ -101,10 +101,10 @@ export const setVendorArchived = async (
   userId: number,
   { id, isArchived }: SetVendorArchivedInput,
 ) => {
-  const teamId = await requireVendorsTeam(userId, "vendors.update");
+  const estateId = await requireVendorsTeam(userId, "vendors.update");
 
   await db.transaction(async (tx) => {
-    const vendor = await lockVendor(tx, teamId, id);
+    const vendor = await lockVendor(tx, estateId, id);
 
     if ((vendor.archivedAt !== null) === isArchived) {
       return;
@@ -119,7 +119,7 @@ export const setVendorArchived = async (
       .where(eq(vendors.id, id));
     await recordEvent(tx, {
       kind: isArchived ? "vendors.archived" : "vendors.returned",
-      teamId,
+      estateId,
       actor: {
         userId,
       },
@@ -133,12 +133,12 @@ export const setVendorArchived = async (
 
 /** Deletes one made by mistake. Anything that links to it keeps it. */
 export const deleteVendor = async (userId: number, id: string) => {
-  const teamId = await requireVendorsTeam(userId, "vendors.update");
+  const estateId = await requireVendorsTeam(userId, "vendors.update");
 
   await db.transaction(async (tx) => {
     // Nothing new can link to it from here on, by its name or its id.
-    await lockVendorNames(tx, teamId);
-    await lockVendor(tx, teamId, id);
+    await lockVendorNames(tx, estateId);
+    await lockVendor(tx, estateId, id);
 
     if ((await findLinkedVendorIds(tx, [id])).has(id)) {
       throw refuse(
@@ -151,11 +151,11 @@ export const deleteVendor = async (userId: number, id: string) => {
 };
 
 /** One of the team's vendors, which nobody else can change or link to until the transaction ends. */
-export const lockVendor = async (tx: Tx, teamId: number, id: string) => {
+export const lockVendor = async (tx: Tx, estateId: number, id: string) => {
   const [vendor] = await tx
     .select()
     .from(vendors)
-    .where(and(eq(vendors.id, id), eq(vendors.teamId, teamId)))
+    .where(and(eq(vendors.id, id), eq(vendors.estateId, estateId)))
     .for("update");
 
   if (!vendor) {
@@ -193,7 +193,7 @@ const rename = async (tx: Tx, vendor: typeof vendors.$inferSelect, name: string)
 
   if (name.toLowerCase() !== vendor.name.toLowerCase()) {
     await tx.insert(vendorAliases).values({
-      teamId: vendor.teamId,
+      estateId: vendor.estateId,
       vendorId: vendor.id,
       name: vendor.name,
     });
@@ -201,15 +201,15 @@ const rename = async (tx: Tx, vendor: typeof vendors.$inferSelect, name: string)
 };
 
 type NameOwner = {
-  teamId: number;
+  estateId: number;
   id: string;
 };
 
 const refuseTakenName = async (
   tx: Tx,
-  { teamId, id, name }: NameOwner & Pick<CreateVendorInput, "name">,
+  { estateId, id, name }: NameOwner & Pick<CreateVendorInput, "name">,
 ) => {
-  const taken = await findVendorByName(tx, teamId, name);
+  const taken = await findVendorByName(tx, estateId, name);
 
   if (taken && taken.id !== id) {
     throw refuse(
@@ -222,7 +222,7 @@ const refuseTakenName = async (
 
 const refuseTakenUen = async (
   tx: Tx,
-  { teamId, id, uen }: NameOwner & Pick<CreateVendorInput, "uen">,
+  { estateId, id, uen }: NameOwner & Pick<CreateVendorInput, "uen">,
 ) => {
   if (uen === null) {
     return;
@@ -233,7 +233,7 @@ const refuseTakenUen = async (
       name: vendors.name,
     })
     .from(vendors)
-    .where(and(eq(vendors.teamId, teamId), eq(vendors.uen, uen), ne(vendors.id, id)));
+    .where(and(eq(vendors.estateId, estateId), eq(vendors.uen, uen), ne(vendors.id, id)));
 
   if (taken) {
     throw refuse(`${taken.name} has this UEN already, so they may be the same company.`);
@@ -242,7 +242,7 @@ const refuseTakenUen = async (
 
 const setCategories = async (
   tx: Tx,
-  { teamId, id, categoryIds }: NameOwner & Pick<CreateVendorInput, "categoryIds">,
+  { estateId, id, categoryIds }: NameOwner & Pick<CreateVendorInput, "categoryIds">,
 ) => {
   await tx.delete(vendorCategories).where(eq(vendorCategories.vendorId, id));
 
@@ -252,7 +252,7 @@ const setCategories = async (
       categoryId: categories.id,
     })
     .from(categories)
-    .where(and(eq(categories.teamId, teamId), inArray(categories.id, [...categoryIds])))
+    .where(and(eq(categories.estateId, estateId), inArray(categories.id, [...categoryIds])))
     .for("key share");
 
   if (found.length > 0) {

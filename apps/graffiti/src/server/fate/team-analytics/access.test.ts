@@ -1,4 +1,4 @@
-import { DocumentStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus, EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
@@ -23,7 +23,7 @@ afterAll(async () => {
 const NO_RECORD = { ok: true, data: null };
 
 const teamAnalytics = (
-  teamId: number,
+  estateId: number,
   extraArgs: { userId?: number; userEmail?: string } = {},
 ) => ({
   kind: "query" as const,
@@ -31,7 +31,7 @@ const teamAnalytics = (
   args: {
     range: "30d",
     timezone: "UTC",
-    teamId,
+    estateId,
     ...extraArgs,
   },
   select: ["id", "overview", "documentsOverTime", "statusBreakdown", "memberActivity"],
@@ -41,7 +41,7 @@ const teamAnalytics = (
 const seedAnalytics = async () => {
   const { user: owner, team: siblingTeam } = await seedUser();
   const team = await seedTeamForOwner({ ownerUserId: owner.id });
-  const agent = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.AGENT });
+  const agent = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.AGENT });
   const { user: recipient } = await seedUser();
   const { user: outsider, team: outsiderTeam } = await seedUser();
 
@@ -79,7 +79,7 @@ const seedAnalytics = async () => {
 describe("teamAnalytics", () => {
   it("shows a team's analytics to its admins only", async () => {
     const { owner, agent, team } = await seedAnalytics();
-    const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+    const council = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.COUNCIL });
 
     expect(await callFateAs(owner.id, teamAnalytics(team.id))).toMatchObject({
       ok: true,
@@ -109,7 +109,7 @@ describe("teamAnalytics", () => {
       outsider,
       recipient,
       "admin of the owner's other team": await seedTeamMember({
-        teamId: siblingTeam.id,
+        estateId: siblingTeam.id,
         isAdmin: true,
       }),
     };

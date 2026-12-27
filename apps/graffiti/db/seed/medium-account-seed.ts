@@ -1,9 +1,9 @@
-import { DocumentStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus, EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { asc, eq } from "drizzle-orm";
 import { nanoid } from "nanoid";
 
 import { db } from "../client";
-import { recipients, teams, users } from "../schema/index";
+import { recipients, estates, users } from "../schema/index";
 import { seedBlankDocument } from "./documents";
 import { seedTeamMembers } from "./teams";
 import { assertFound } from "./utils";
@@ -25,19 +25,19 @@ export const seedDatabase = async () => {
   console.log(`[SEEDING]: Creating medium account with ${DOCUMENT_COUNT} documents...`);
 
   const team = assertFound(
-    await db.query.teams.findFirst({
-      orderBy: asc(teams.id),
+    await db.query.estates.findFirst({
+      orderBy: asc(estates.id),
     }),
     "estate",
   );
 
   const [user] = await seedTeamMembers({
-    teamId: team.id,
+    estateId: team.id,
     members: [
       {
         name: "Medium Account",
         email: MEDIUM_ACCOUNT_EMAIL,
-        role: TeamMemberRole.AGENT,
+        role: EstateMemberRole.AGENT,
       },
     ],
   });

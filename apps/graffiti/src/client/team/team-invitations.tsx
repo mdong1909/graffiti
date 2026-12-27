@@ -1,4 +1,4 @@
-import { TeamMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
 import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
 import { ControlNote } from "@graffiti/ui/ControlNote";
 import { Dialog } from "@graffiti/ui/Dialog";
@@ -25,7 +25,7 @@ import classes from "./team-invitations.module.css";
 export const TeamInvitations = ({ className }: { className?: string }) => {
   const [isOpen, setIsOpen] = useState(false);
 
-  const request = teamInvitationsRequest(TeamMemberInviteStatus.PENDING);
+  const request = teamInvitationsRequest(EstateMemberInviteStatus.PENDING);
 
   const { teamInvitations: invitationsRef } = usePageRequest(request);
   const refetch = useRefetch(request);

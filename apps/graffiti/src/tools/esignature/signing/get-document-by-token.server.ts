@@ -32,7 +32,7 @@ export const getDocumentByToken = async ({ token }: GetDocumentByTokenOptions) =
     ),
     columns: {
       id: true,
-      teamId: true,
+      estateId: true,
       title: true,
       status: true,
       deletedAt: true,
@@ -72,7 +72,7 @@ export const getDocumentByToken = async ({ token }: GetDocumentByTokenOptions) =
   // Not the recipients themselves: each one's token would let its holder sign as them.
   return {
     id: envelope.id,
-    teamId: envelope.teamId,
+    estateId: envelope.estateId,
     title: envelope.title,
     status: envelope.status,
     envelopeItem,

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 const ZDeleteTeamMembersRequestSchema = z.object({
-  teamId: z.number().describe("The ID of the team to remove the members from."),
+  estateId: z.number().describe("The ID of the team to remove the members from."),
   memberIds: z.array(z.string()).min(1).describe("The IDs of the members to remove from the team."),
 });
 

@@ -16,5 +16,5 @@ export const requireTendersTeam = async (userId: number, permission: TendersPerm
     });
   }
 
-  return membership.teamId;
+  return membership.estateId;
 };

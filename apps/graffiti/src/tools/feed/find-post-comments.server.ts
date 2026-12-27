@@ -27,7 +27,7 @@ export const findPostComments = async (reader: FeedReader, posts: ReadonlyArray<
       .where(inArray(feedComments.postId, postIds))
       .orderBy(asc(feedComments.createdAt), asc(feedComments.id)),
     findIssueComments(
-      reader.teamId,
+      reader.estateId,
       issuePosts.flatMap(({ thingId }) => thingId ?? []),
     ),
     findCommentReactions(postIds),

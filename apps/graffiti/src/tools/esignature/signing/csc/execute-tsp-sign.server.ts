@@ -222,7 +222,7 @@ export const executeTspSign = async (
   assertSessionConfirmed(
     session,
     await db.transaction(
-      async (tx) => await lockSigner(tx, { recipient, teamId: envelope.teamId, viewerId }),
+      async (tx) => await lockSigner(tx, { recipient, estateId: envelope.estateId, viewerId }),
     ),
     extractDocumentAuthMethods({
       documentAuth: envelope.authOptions,
@@ -442,7 +442,7 @@ export const executeTspSign = async (
 
     const signer = await lockSigner(tx, {
       recipient: lockedRecipient,
-      teamId: envelope.teamId,
+      estateId: envelope.estateId,
       viewerId,
     });
 
@@ -516,7 +516,7 @@ export const executeTspSign = async (
 
     await recordEvent(tx, {
       kind: "esignature.signed",
-      teamId: envelope.teamId,
+      estateId: envelope.estateId,
       actor: {
         userId,
         name: recipient.name,

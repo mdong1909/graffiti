@@ -8,7 +8,7 @@ import { tendersEvents } from "./events";
 
 /** Tells whoever opened a tender about its bids, and when it opens, about its closing ahead of time. */
 export const tellOfTender = async (tx: Tx, event: typeof events.$inferSelect) => {
-  const { kind, teamId, thingId } = event;
+  const { kind, estateId, thingId } = event;
 
   if (kind !== "tenders.opened" && kind !== "tenders.bid" && kind !== "tenders.declined") {
     return;
@@ -23,7 +23,7 @@ export const tellOfTender = async (tx: Tx, event: typeof events.$inferSelect) =>
     .from(tenders)
     .where(eq(tenders.id, thingId));
   const notice = {
-    teamId,
+    estateId,
     thingId,
     userIds: [createdById],
   };

@@ -11,7 +11,7 @@ import { getEnvelopeWhere } from "./get-envelope-by-id.server";
 
 export interface FindDocumentAuditLogsOptions {
   userId: number;
-  teamId: number;
+  estateId: number;
   envelopeId: string;
   page?: number;
   perPage?: number;
@@ -24,7 +24,7 @@ export interface FindDocumentAuditLogsOptions {
 
 export const findDocumentAuditLogs = async ({
   userId,
-  teamId,
+  estateId,
   envelopeId,
   page = 1,
   perPage = 30,
@@ -40,7 +40,7 @@ export const findDocumentAuditLogs = async ({
       id: envelopeId,
     },
     userId,
-    teamId,
+    estateId,
     permission: "esignature.view",
   });
 

@@ -9,7 +9,7 @@ import {
   EnvelopeItemSchema,
   EnvelopeSchema,
   SignatureSchema,
-  TeamSchema,
+  EstateSchema,
   UserSchema,
 } from "@graffiti/shared/records/rows.ts";
 import { ZFieldSchema } from "@graffiti/shared/types/field.ts";
@@ -39,7 +39,7 @@ const ZEnvelopeForSigningResponse = z.object({
     title: true,
     authOptions: true,
     userId: true,
-    teamId: true,
+    estateId: true,
     signatureLevel: true,
   }).extend({
     documentMeta: DocumentMetaSchema.pick({
@@ -79,7 +79,7 @@ const ZEnvelopeForSigningResponse = z.object({
       documentDataId: true,
     }).array(),
 
-    team: TeamSchema.pick({
+    team: EstateSchema.pick({
       id: true,
       name: true,
     }),
@@ -194,7 +194,7 @@ export const getEnvelopeForRecipientSigning = async ({
         },
         with: {
           teamEmail: true,
-          teamGlobalSettings: {
+          estateGlobalSettings: {
             columns: {
               includeSenderDetails: true,
             },
@@ -223,7 +223,7 @@ export const getEnvelopeForRecipientSigning = async ({
     await assertSenderNotDisabled({ envelopeId: envelope.id });
   }
 
-  const { includeSenderDetails } = envelope.team.teamGlobalSettings;
+  const { includeSenderDetails } = envelope.team.estateGlobalSettings;
 
   // Get the signature if they have put it in already.
   const recipientSignature = recipient.fields.find(({ signature }) => signature)?.signature ?? null;

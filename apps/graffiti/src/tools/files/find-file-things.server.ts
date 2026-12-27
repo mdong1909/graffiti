@@ -6,7 +6,7 @@ import type { Thing } from "../define-thing";
 import { formatFilePath } from "./paths";
 
 /** Where each file opens, by id. One in the trash or gone for good has nowhere. */
-export const findFileThings = async (teamId: number, ids: ReadonlyArray<string>) => {
+export const findFileThings = async (estateId: number, ids: ReadonlyArray<string>) => {
   if (ids.length === 0) {
     return new Map<string, Thing>();
   }
@@ -16,7 +16,7 @@ export const findFileThings = async (teamId: number, ids: ReadonlyArray<string>)
       id: files.id,
     })
     .from(files)
-    .where(and(eq(files.teamId, teamId), inArray(files.id, [...ids]), isNull(files.deletedAt)));
+    .where(and(eq(files.estateId, estateId), inArray(files.id, [...ids]), isNull(files.deletedAt)));
 
   return new Map(
     rows.map(({ id }): [string, Thing] => [

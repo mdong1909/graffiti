@@ -2,7 +2,7 @@ import { db } from "@db/client";
 import { userSecurityAuditLogs, users } from "@db/schema/index";
 import { seedTeamMember } from "@db/seed/teams";
 import { seedUser } from "@db/seed/users";
-import { TeamMemberRole, UserSecurityAuditLogType } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberRole, UserSecurityAuditLogType } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 
 import { apiSignin } from "../fixtures/authentication";
@@ -15,8 +15,8 @@ const LATE_ON_THE_FIRST = new Date("2026-01-01T17:00:00Z");
 const seedLateDates = async () => {
   const { user: admin, team } = await seedUser();
   const member = await seedTeamMember({
-    teamId: team.id,
-    role: TeamMemberRole.AGENT,
+    estateId: team.id,
+    role: EstateMemberRole.AGENT,
     // Members are listed by name, and the first page can be full of other tests' people.
     name: `0000000000 ${admin.name}`,
   });

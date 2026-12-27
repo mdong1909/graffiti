@@ -9,8 +9,8 @@ import {
   documentSigningOrderEnum,
   documentStatusEnum,
 } from "./enums";
+import { estates } from "./estates";
 import { files } from "./files";
-import { teams } from "./teams";
 
 export const envelopes = pgTable(
   "Envelope",
@@ -32,9 +32,9 @@ export const envelopes = pgTable(
     userId: integer()
       .notNull()
       .references(() => users.id, { onDelete: "restrict", onUpdate: "cascade" }),
-    teamId: integer()
+    estateId: integer()
       .notNull()
-      .references(() => teams.id, { onDelete: "cascade", onUpdate: "cascade" }),
+      .references(() => estates.id, { onDelete: "cascade", onUpdate: "cascade" }),
     documentMetaId: text()
       .notNull()
       .unique()
@@ -43,7 +43,7 @@ export const envelopes = pgTable(
   (t) => [
     index("Envelope_status_idx").on(t.status),
     index("Envelope_userId_idx").on(t.userId),
-    index("Envelope_teamId_idx").on(t.teamId),
+    index("Envelope_estateId_idx").on(t.estateId),
     index("Envelope_createdAt_idx").on(t.createdAt),
   ],
 );

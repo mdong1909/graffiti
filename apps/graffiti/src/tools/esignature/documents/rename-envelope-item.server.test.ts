@@ -37,7 +37,7 @@ const rename = async (
     kind: "mutation",
     name: "envelope.renameItem",
     input: {
-      teamId: team.id,
+      estateId: team.id,
       envelopeId,
       envelopeItemId,
       title,

@@ -1,36 +1,36 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import type { TeamGlobalSettings } from "@graffiti/shared/records/rows.ts";
+import type { EstateGlobalSettings } from "@graffiti/shared/records/rows.ts";
 import { eq } from "drizzle-orm";
 
 import { db } from "../../../db/client";
-import { teams } from "../../../db/schema/index";
+import { estates } from "../../../db/schema/index";
 
 export type EmailContextResponse = {
-  settings: Omit<TeamGlobalSettings, "id">;
+  settings: Omit<EstateGlobalSettings, "id">;
   /**
    * Whether the team is prevented from sending emails.
    *
    * When true, ALL emails sent on behalf of this team must be skipped.
    */
   emailsDisabled: boolean;
-  teamId: number;
+  estateId: number;
   teamName: string;
 };
 
 export const getEmailContext = async ({
-  teamId,
+  estateId,
 }: {
-  teamId: number;
+  estateId: number;
 }): Promise<EmailContextResponse> => {
-  const team = await db.query.teams.findFirst({
-    where: eq(teams.id, teamId),
+  const team = await db.query.estates.findFirst({
+    where: eq(estates.id, estateId),
     with: {
       owner: {
         columns: {
           banned: true,
         },
       },
-      teamGlobalSettings: true,
+      estateGlobalSettings: true,
     },
   });
 
@@ -39,9 +39,9 @@ export const getEmailContext = async ({
   }
 
   return {
-    settings: team.teamGlobalSettings,
+    settings: team.estateGlobalSettings,
     emailsDisabled: Boolean(team.owner.banned),
-    teamId: team.id,
+    estateId: team.id,
     teamName: team.name,
   };
 };

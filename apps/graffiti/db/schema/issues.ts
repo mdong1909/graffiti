@@ -12,8 +12,8 @@ import {
 
 import { users } from "./auth-tables";
 import { issueStatusEnum } from "./enums";
+import { estates } from "./estates";
 import { categories, files } from "./files";
-import { teams } from "./teams";
 import { tenders } from "./tenders";
 import { vendors } from "./vendors";
 
@@ -24,9 +24,9 @@ export const issues = pgTable(
     id: text()
       .primaryKey()
       .$defaultFn(() => generateDatabaseId("issue")),
-    teamId: integer()
+    estateId: integer()
       .notNull()
-      .references(() => teams.id, { onDelete: "cascade", onUpdate: "cascade" }),
+      .references(() => estates.id, { onDelete: "cascade", onUpdate: "cascade" }),
     // Counts up for each estate, so people can say "Issue 42".
     number: integer().notNull(),
     title: text().notNull(),
@@ -54,7 +54,7 @@ export const issues = pgTable(
     createdAt: timestamp({ precision: 3, mode: "date" }).notNull(),
   },
   (t) => [
-    uniqueIndex("Issue_teamId_number_key").on(t.teamId, t.number),
+    uniqueIndex("Issue_estateId_number_key").on(t.estateId, t.number),
     index("Issue_ownerId_idx").on(t.ownerId),
   ],
 );

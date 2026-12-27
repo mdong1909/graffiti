@@ -166,7 +166,7 @@ const makeEnvelopeForSigning = (fields: Array<Field>): EnvelopeForSigningRespons
       deletedAt: null,
       authOptions: null,
       userId: 1,
-      teamId: 1,
+      estateId: 1,
       signatureLevel: "SES",
       documentMeta: DOCUMENT_META,
       recipients: [recipient],

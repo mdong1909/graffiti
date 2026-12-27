@@ -14,14 +14,14 @@ export type UpdateTeamMemberOptions = TUpdateTeamMemberRequest & {
  */
 export const updateTeamMember = async ({
   userId,
-  teamId,
+  estateId,
   memberId,
   data,
 }: UpdateTeamMemberOptions) => {
-  const team = await db.query.teams.findFirst({
+  const team = await db.query.estates.findFirst({
     where: (team) =>
       buildTeamAccessCondition(team, {
-        teamId,
+        estateId,
         userId,
         permission: "people.manage",
       }),
@@ -37,7 +37,7 @@ export const updateTeamMember = async ({
   }
 
   await setMemberAccess({
-    teamId: team.id,
+    estateId: team.id,
     member: {
       memberId,
     },

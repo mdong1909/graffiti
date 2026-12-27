@@ -44,7 +44,7 @@ export const AvatarRow = ({ team }: AvatarRowProps) => {
       }
 
       if (team) {
-        body.set("teamId", String(team.id));
+        body.set("estateId", String(team.id));
       }
 
       await postAccountRoute("/api/account/avatar", body, ZAvatarResponseSchema);

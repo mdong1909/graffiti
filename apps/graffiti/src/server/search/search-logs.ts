@@ -11,11 +11,11 @@ export const logSearch = async (
   userId: number,
   { query, resultCount, picked }: TLogSearchInput,
 ) => {
-  const teamId = await requireFilesTeam(userId, "files.view");
+  const estateId = await requireFilesTeam(userId, "files.view");
 
   if (picked?.kind === "file") {
     const file = await db.query.files.findFirst({
-      where: and(eq(files.id, picked.id), eq(files.teamId, teamId)),
+      where: and(eq(files.id, picked.id), eq(files.estateId, estateId)),
       columns: {
         id: true,
       },
@@ -30,7 +30,7 @@ export const logSearch = async (
 
   if (picked?.kind === "vendor") {
     const vendor = await db.query.vendors.findFirst({
-      where: and(eq(vendors.id, picked.id), eq(vendors.teamId, teamId)),
+      where: and(eq(vendors.id, picked.id), eq(vendors.estateId, estateId)),
       columns: {
         id: true,
       },
@@ -46,7 +46,7 @@ export const logSearch = async (
   const [{ id }] = await db
     .insert(searchLogs)
     .values({
-      teamId,
+      estateId,
       query,
       resultCount,
       pickedKind: picked?.kind ?? null,

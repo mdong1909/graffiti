@@ -13,7 +13,7 @@ export type TEnvelopeEditorSurface = {
   userId: number;
   userEmail: string;
   userName: string;
-  teamId: number;
+  estateId: number;
 };
 
 export const openDocumentEnvelopeEditor = async (page: Page): Promise<TEnvelopeEditorSurface> => {
@@ -33,7 +33,7 @@ export const openDocumentEnvelopeEditor = async (page: Page): Promise<TEnvelopeE
     userId: user.id,
     userEmail: user.email,
     userName: user.name ?? "",
-    teamId: team.id,
+    estateId: team.id,
   };
 };
 

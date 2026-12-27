@@ -26,13 +26,13 @@ import type {
 
 /** Puts a file the estate has on an issue, a contract or not. One signed before this closes nothing. */
 export const linkFile = async (userId: number, { id, fileId }: IssueFileInput) =>
-  await link(userId, id, async (tx, teamId) => {
+  await link(userId, id, async (tx, estateId) => {
     const [file] = await tx
       .select({
         name: files.name,
       })
       .from(files)
-      .where(and(eq(files.id, fileId), eq(files.teamId, teamId), isNull(files.deletedAt)));
+      .where(and(eq(files.id, fileId), eq(files.estateId, estateId), isNull(files.deletedAt)));
 
     if (!file) {
       throw notFound("File not found");
@@ -60,13 +60,13 @@ export const unlinkFile = async (userId: number, { id, fileId }: IssueFileInput)
   });
 
 export const linkTender = async (userId: number, { id, tenderId }: IssueTenderInput) =>
-  await link(userId, id, async (tx, teamId) => {
+  await link(userId, id, async (tx, estateId) => {
     const [tender] = await tx
       .select({
         title: tenders.title,
       })
       .from(tenders)
-      .where(and(eq(tenders.id, tenderId), eq(tenders.teamId, teamId)));
+      .where(and(eq(tenders.id, tenderId), eq(tenders.estateId, estateId)));
 
     if (!tender) {
       throw notFound("Tender not found");
@@ -97,12 +97,12 @@ export const linkVendor = async (userId: number, { id, vendor }: AddIssueVendorI
   await link(
     userId,
     id,
-    async (tx, teamId) => {
+    async (tx, estateId) => {
       const added = await tx
         .insert(issueVendors)
         .values({
           issueId: id,
-          vendorId: await findOrCreateVendor(tx, teamId, vendor),
+          vendorId: await findOrCreateVendor(tx, estateId, vendor),
           createdAt: RECORDING_TIME,
         })
         .onConflictDoNothing()
@@ -125,17 +125,17 @@ export const unlinkVendor = async (userId: number, { id, vendorId }: RemoveIssue
 const link = async (
   userId: number,
   id: string,
-  add: (tx: Tx, teamId: number) => Promise<string | null>,
-  lockFirst?: (tx: Tx, teamId: number) => Promise<void>,
+  add: (tx: Tx, estateId: number) => Promise<string | null>,
+  lockFirst?: (tx: Tx, estateId: number) => Promise<void>,
 ) => {
-  const teamId = await requireIssuesTeam(userId, "issues.update");
+  const estateId = await requireIssuesTeam(userId, "issues.update");
 
   await db.transaction(async (tx) => {
-    await lockFirst?.(tx, teamId);
+    await lockFirst?.(tx, estateId);
 
-    const { title } = await lockIssue(tx, teamId, id);
+    const { title } = await lockIssue(tx, estateId, id);
     const now = new Date();
-    const linked = await add(tx, teamId);
+    const linked = await add(tx, estateId);
 
     if (linked === null) {
       return;
@@ -150,7 +150,7 @@ const link = async (
     await markRead(tx, userId, [id], now);
     await recordEvent(tx, {
       kind: "issues.linked",
-      teamId,
+      estateId,
       actor: {
         userId,
       },
@@ -166,10 +166,10 @@ const link = async (
 };
 
 const unlink = async (userId: number, id: string, remove: (tx: Tx) => Promise<void>) => {
-  const teamId = await requireIssuesTeam(userId, "issues.update");
+  const estateId = await requireIssuesTeam(userId, "issues.update");
 
   await db.transaction(async (tx) => {
-    await lockIssue(tx, teamId, id);
+    await lockIssue(tx, estateId, id);
     await remove(tx);
   });
 

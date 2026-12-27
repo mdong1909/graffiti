@@ -17,9 +17,9 @@ test("[SEARCH]: Enter opens the file it found, and finds it again once it's clos
   const { user, team } = await seedUser();
   const name = `Lift ${nanoid()}`;
 
-  const { id } = await seedFile({ teamId: team.id, name, vendor: "Up Example" });
+  const { id } = await seedFile({ estateId: team.id, name, vendor: "Up Example" });
 
-  await seedFile({ teamId: team.id, name: "Garden contract", vendor: "Leafy Example" });
+  await seedFile({ estateId: team.id, name: "Garden contract", vendor: "Leafy Example" });
   await apiSignin({ page, email: user.email, redirectPath: "/settings" });
 
   const panel = page.getByRole("dialog", { name });
@@ -47,7 +47,7 @@ test("[SEARCH]: Enter opens the file it found, and finds it again once it's clos
             pickedId: searchLogs.pickedId,
           })
           .from(searchLogs)
-          .where(eq(searchLogs.teamId, team.id))
+          .where(eq(searchLogs.estateId, team.id))
           .orderBy(searchLogs.id),
     )
     .toEqual([

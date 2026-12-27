@@ -53,7 +53,7 @@ import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import type { Envelope, Recipient } from "@graffiti/shared/records/rows.ts";
 
 // Types in function signatures
-export const findDocuments = async ({ userId, teamId }: FindDocumentsOptions) => {
+export const findDocuments = async ({ userId, estateId }: FindDocumentsOptions) => {
   // ...
 };
 ```
@@ -135,7 +135,7 @@ function createDocument() {
 // ✅ Use destructured object parameters for multiple params
 export const findDocuments = async ({
   userId,
-  teamId,
+  estateId,
   status = ExtendedDocumentStatus.ALL,
   page = 1,
   perPage = 10,
@@ -276,7 +276,7 @@ if (!template) {
 ```typescript
 // ✅ Parse errors on the frontend
 try {
-  await updateTeam({ teamId, data });
+  await updateTeam({ estateId, data });
 } catch (err) {
   const error = AppError.parseError(err);
   console.error(error);
@@ -342,8 +342,8 @@ const user = await db.query.users.findFirst({
 
 let team = null;
 
-if (teamId !== undefined) {
-  team = await getTeamById({ userId, teamId });
+if (estateId !== undefined) {
+  team = await getTeamById({ userId, estateId });
 }
 
 // ✅ Blank line before return statements
@@ -374,7 +374,7 @@ return document;
 // ✅ Multi-line when complex
 const options = {
   userId,
-  teamId,
+  estateId,
   status: ExtendedDocumentStatus.ALL,
   page: 1,
 };

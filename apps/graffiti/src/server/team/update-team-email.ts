@@ -2,12 +2,12 @@ import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { eq } from "drizzle-orm";
 
 import { db } from "../../../db/client";
-import { teamEmails } from "../../../db/schema/index";
+import { estateEmails } from "../../../db/schema/index";
 import { buildTeamAccessCondition } from "./team-access";
 
 export type UpdateTeamEmailOptions = {
   userId: number;
-  teamId: number;
+  estateId: number;
   data: {
     name: string;
   };
@@ -15,13 +15,13 @@ export type UpdateTeamEmailOptions = {
 
 export const updateTeamEmail = async ({
   userId,
-  teamId,
+  estateId,
   data,
 }: UpdateTeamEmailOptions): Promise<void> => {
-  const team = await db.query.teams.findFirst({
+  const team = await db.query.estates.findFirst({
     where: (team) =>
       buildTeamAccessCondition(team, {
-        teamId,
+        estateId,
         userId,
         permission: "estate.manage",
       }),
@@ -41,10 +41,10 @@ export const updateTeamEmail = async ({
   }
 
   await db
-    .update(teamEmails)
+    .update(estateEmails)
     .set({
       // Note: Never allow the email to be updated without re-verifying via email.
       name: data.name,
     })
-    .where(eq(teamEmails.teamId, teamId));
+    .where(eq(estateEmails.estateId, estateId));
 };

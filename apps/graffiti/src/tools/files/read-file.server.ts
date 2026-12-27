@@ -8,7 +8,7 @@ import { db } from "../../../db/client";
 import {
   fileVersions,
   files,
-  teamMembers,
+  estateMembers,
   tenderBids,
   tenderInvites,
   tenders,
@@ -80,8 +80,8 @@ const findVersion = async (userId: number, versionId: string) => {
   const [found] = await db
     .select({
       member: {
-        role: teamMembers.role,
-        isAdmin: teamMembers.isAdmin,
+        role: estateMembers.role,
+        isAdmin: estateMembers.isAdmin,
       },
       version: {
         storageKey: fileVersions.storageKey,
@@ -95,13 +95,13 @@ const findVersion = async (userId: number, versionId: string) => {
       // Null for a file that isn't a bid.
       isOpen: sql<boolean | null>`${isClosed}`,
     })
-    .from(teamMembers)
+    .from(estateMembers)
     .leftJoin(fileVersions, eq(fileVersions.id, versionId))
     .leftJoin(
       files,
       and(
         eq(files.id, fileVersions.fileId),
-        eq(files.teamId, teamMembers.teamId),
+        eq(files.estateId, estateMembers.estateId),
         isNull(files.deletedAt),
       ),
     )
@@ -129,7 +129,7 @@ const findVersion = async (userId: number, versionId: string) => {
 };
 
 /** The newest upload of a team's PDF, signed or not, or null when the team has no such file, or it is a photo or a bid. */
-export const readUploadedPdf = async (teamId: number, fileId: string) => {
+export const readUploadedPdf = async (estateId: number, fileId: string) => {
   const [file] = await db
     .select({
       storageKey: fileVersions.storageKey,
@@ -141,7 +141,7 @@ export const readUploadedPdf = async (teamId: number, fileId: string) => {
     .where(
       and(
         eq(files.id, fileId),
-        eq(files.teamId, teamId),
+        eq(files.estateId, estateId),
         eq(files.contentType, PDF_TYPE),
         isNull(files.bidId),
         isNull(files.deletedAt),

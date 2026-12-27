@@ -1,10 +1,10 @@
 import { AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { TeamMemberInviteStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberInviteStatus, EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { and, eq, isNull } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { db } from "../../../../db/client";
-import { teamGlobalSettings, teamMembers, teams } from "../../../../db/schema/index";
+import { estateGlobalSettings, estateMembers, estates } from "../../../../db/schema/index";
 import { seedInvite, seedTeam, seedTeamMember } from "../../../../db/seed/teams";
 import { seedTestEmail, seedUser } from "../../../../db/seed/users";
 import { assertFound } from "../../../../db/seed/utils";
@@ -21,22 +21,22 @@ afterAll(async () => {
   await testDb.dispose();
 });
 
-const readTeamMembers = async (userId: number | null, teamId: number) =>
+const readTeamMembers = async (userId: number | null, estateId: number) =>
   await callFateAs(userId, {
     kind: "query",
-    name: "teamMembers",
+    name: "estateMembers",
     args: {
-      teamId,
+      estateId,
     },
     select: ["id", "count", "members.email"],
   });
 
-const updateTeamSettings = async (userId: number | null, teamId: number) =>
+const updateTeamSettings = async (userId: number | null, estateId: number) =>
   await callFateAs(userId, {
     kind: "mutation",
     name: "team.updateSettings",
     input: {
-      teamId,
+      estateId,
       data: {
         includeSigningCertificate: false,
       },
@@ -44,12 +44,16 @@ const updateTeamSettings = async (userId: number | null, teamId: number) =>
     select: ["id"],
   });
 
-const updateMcstNumber = async (userId: number | null, teamId: number, mcstNumber: string | null) =>
+const updateMcstNumber = async (
+  userId: number | null,
+  estateId: number,
+  mcstNumber: string | null,
+) =>
   await callFateAs(userId, {
     kind: "mutation",
     name: "team.updateSettings",
     input: {
-      teamId,
+      estateId,
       data: {
         mcstNumber,
       },
@@ -57,35 +61,35 @@ const updateMcstNumber = async (userId: number | null, teamId: number, mcstNumbe
     select: ["id", "teamSettings"],
   });
 
-const findMcstNumber = async (teamId: number) => {
-  const team = await db.query.teams.findFirst({
-    where: eq(teams.id, teamId),
+const findMcstNumber = async (estateId: number) => {
+  const team = await db.query.estates.findFirst({
+    where: eq(estates.id, estateId),
     with: {
-      teamGlobalSettings: true,
+      estateGlobalSettings: true,
     },
   });
 
-  return assertFound(team, "team").teamGlobalSettings.mcstNumber;
+  return assertFound(team, "team").estateGlobalSettings.mcstNumber;
 };
 
-const findIncludeSigningCertificate = async (teamId: number) => {
+const findIncludeSigningCertificate = async (estateId: number) => {
   const [settings] = await db
     .select({
-      includeSigningCertificate: teamGlobalSettings.includeSigningCertificate,
+      includeSigningCertificate: estateGlobalSettings.includeSigningCertificate,
     })
-    .from(teamGlobalSettings)
-    .innerJoin(teams, eq(teams.teamGlobalSettingsId, teamGlobalSettings.id))
-    .where(eq(teams.id, teamId));
+    .from(estateGlobalSettings)
+    .innerJoin(estates, eq(estates.estateGlobalSettingsId, estateGlobalSettings.id))
+    .where(eq(estates.id, estateId));
 
   return assertFound(settings, "team settings").includeSigningCertificate;
 };
 
-const findMemberId = async (teamId: number, userId: number) => {
-  const member = await db.query.teamMembers.findFirst({
+const findMemberId = async (estateId: number, userId: number) => {
+  const member = await db.query.estateMembers.findFirst({
     where: and(
-      eq(teamMembers.userId, userId),
-      isNull(teamMembers.endedAt),
-      eq(teamMembers.teamId, teamId),
+      eq(estateMembers.userId, userId),
+      isNull(estateMembers.endedAt),
+      eq(estateMembers.estateId, estateId),
     ),
   });
 
@@ -125,14 +129,14 @@ describe("team access through fate", () => {
   it("keeps a user of another team from changing the settings, members, name or invites", async () => {
     const { team } = await seedTeam();
     const { user: outsider } = await seedUser();
-    const member = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+    const member = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.COUNCIL });
     const memberId = assertFound(await findMemberId(team.id, member.id), "team member");
 
     const removal = await callFateAs(outsider.id, {
       kind: "mutation",
       name: "team.deleteMembers",
       input: {
-        teamId: team.id,
+        estateId: team.id,
         memberIds: [memberId],
       },
       select: ["id"],
@@ -141,7 +145,7 @@ describe("team access through fate", () => {
       kind: "mutation",
       name: "team.update",
       input: {
-        teamId: team.id,
+        estateId: team.id,
         data: {
           name: "Taken over",
         },
@@ -152,11 +156,11 @@ describe("team access through fate", () => {
       kind: "mutation",
       name: "team.inviteMembers",
       input: {
-        teamId: team.id,
+        estateId: team.id,
         invitations: [
           {
             email: "intruder@test.graffiti.test",
-            role: TeamMemberRole.AGENT,
+            role: EstateMemberRole.AGENT,
             isAdmin: true,
           },
         ],
@@ -167,8 +171,8 @@ describe("team access through fate", () => {
     expect((await updateTeamSettings(outsider.id, team.id)).ok).toBe(false);
     expect([removal.ok, rename.ok, invite.ok]).toEqual([false, false, false]);
 
-    const storedTeam = await db.query.teams.findFirst({
-      where: eq(teams.id, team.id),
+    const storedTeam = await db.query.estates.findFirst({
+      where: eq(estates.id, team.id),
       with: {
         invites: true,
       },
@@ -181,14 +185,14 @@ describe("team access through fate", () => {
 
   it("lets a council member read the members but not the invites or change settings", async () => {
     const { team, owner } = await seedTeam();
-    const member = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+    const member = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.COUNCIL });
 
     const update = await updateTeamSettings(member.id, team.id);
     const invites = await callFateAs(member.id, {
       kind: "query",
-      name: "teamMemberInvites",
+      name: "estateMemberInvites",
       args: {
-        teamId: team.id,
+        estateId: team.id,
       },
       select: ["count", "invites.email"],
     });
@@ -230,8 +234,8 @@ describe("team access through fate", () => {
   it("keeps anyone who can't manage the estate from changing its MCST number", async () => {
     const { team, owner } = await seedTeam();
     const { user: outsider } = await seedUser();
-    const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
-    const agent = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.AGENT });
+    const council = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.COUNCIL });
+    const agent = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.AGENT });
 
     await updateMcstNumber(owner.id, team.id, "1234");
 
@@ -248,14 +252,14 @@ describe("team access through fate", () => {
     const { team } = await seedTeam();
     const { user: invitee } = await seedUser();
 
-    const ownInvite = await seedInvite({ email: invitee.email, teamId: team.id });
-    const otherInvite = await seedInvite({ email: seedTestEmail(), teamId: team.id });
+    const ownInvite = await seedInvite({ email: invitee.email, estateId: team.id });
+    const otherInvite = await seedInvite({ email: seedTestEmail(), estateId: team.id });
 
     const invitations = await callFateAs(invitee.id, {
       kind: "query",
       name: "teamInvitations",
       args: {
-        status: TeamMemberInviteStatus.PENDING,
+        status: EstateMemberInviteStatus.PENDING,
       },
       select: ["invitations.token"],
     });

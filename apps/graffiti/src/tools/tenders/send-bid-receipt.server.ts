@@ -15,7 +15,7 @@ type BidReceipt = {
   vendorName: string;
   company: BidCompany;
   email: string;
-  tender: { teamId: number; title: string };
+  tender: { estateId: number; title: string };
   fileName: string;
   /** In hex. */
   sha256: string;
@@ -40,7 +40,7 @@ export const sendBidReceipt = async ({
   isReplacement,
 }: BidReceipt) => {
   try {
-    const { emailsDisabled, teamName } = await getEmailContext({ teamId: tender.teamId });
+    const { emailsDisabled, teamName } = await getEmailContext({ estateId: tender.estateId });
 
     if (emailsDisabled) {
       return false;
@@ -56,7 +56,7 @@ export const sendBidReceipt = async ({
         company: formatBidCompany(company),
         title: tender.title,
         fileName,
-        receivedAt: formatZonedTime(submittedAt, await getEstateTimeZone(tender.teamId)),
+        receivedAt: formatZonedTime(submittedAt, await getEstateTimeZone(tender.estateId)),
         receivedAtUtc: formatUtcTime(submittedAt),
         sha256,
         isReplacement,

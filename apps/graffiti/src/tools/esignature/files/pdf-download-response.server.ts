@@ -7,19 +7,19 @@ import { requireRouteSession } from "../documents/route-session.server";
 
 type PdfGenerator = (options: {
   userId: number;
-  teamId: number;
+  estateId: number;
   envelopeId: string;
 }) => Promise<{ bytes: Uint8Array; envelopeTitle: string }>;
 
 /**
- * A generated PDF of an envelope, downloaded by a signed-in user in the team named by `?teamId=`. The file name is
+ * A generated PDF of an envelope, downloaded by a signed-in user in the team named by `?estateId=`. The file name is
  * the envelope's title plus `suffix`.
  */
 export const pdfDownloadResponse = async (c: Context, suffix: string, generate: PdfGenerator) => {
-  const teamId = z.coerce.number().int().positive().safeParse(c.req.query("teamId"));
+  const estateId = z.coerce.number().int().positive().safeParse(c.req.query("estateId"));
 
-  if (!teamId.success) {
-    return c.json({ error: "Expected a teamId" }, 400);
+  if (!estateId.success) {
+    return c.json({ error: "Expected a estateId" }, 400);
   }
 
   try {
@@ -27,7 +27,7 @@ export const pdfDownloadResponse = async (c: Context, suffix: string, generate: 
 
     const { bytes, envelopeTitle } = await generate({
       userId: user.id,
-      teamId: teamId.data,
+      estateId: estateId.data,
       envelopeId: c.req.param("envelopeId") ?? "",
     });
 

@@ -1,20 +1,20 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import type { TeamMember } from "@graffiti/shared/records/rows.ts";
+import type { EstateMember } from "@graffiti/shared/records/rows.ts";
 import type { FindResultResponse } from "@graffiti/shared/types/search-params.ts";
 import { and, asc, desc, eq, getTableColumns, ilike, or, sql } from "drizzle-orm";
 
 import { db } from "../../../db/client";
-import { teamMembers, users } from "../../../db/schema/index";
+import { estateMembers, users } from "../../../db/schema/index";
 import { isActiveMember } from "./active-member";
 
 export type FindTeamMembersOptions = {
   userId: number;
-  teamId: number;
+  estateId: number;
   query?: string;
   page?: number;
   perPage?: number;
   orderBy?: {
-    column: keyof TeamMember | "name";
+    column: keyof EstateMember | "name";
     direction: "asc" | "desc";
   };
 };
@@ -24,7 +24,7 @@ export type FindTeamMembersOptions = {
  */
 export const findTeamMembers = async ({
   userId,
-  teamId,
+  estateId,
   query,
   page = 1,
   perPage = 10,
@@ -33,11 +33,11 @@ export const findTeamMembers = async ({
   const orderByColumn = orderBy?.column ?? "name";
   const orderByDirection = orderBy?.direction ?? "desc";
 
-  const currentMember = await db.query.teamMembers.findFirst({
+  const currentMember = await db.query.estateMembers.findFirst({
     where: and(
-      eq(teamMembers.userId, userId),
-      eq(teamMembers.teamId, teamId),
-      isActiveMember(teamMembers),
+      eq(estateMembers.userId, userId),
+      eq(estateMembers.estateId, estateId),
+      isActiveMember(estateMembers),
     ),
     columns: {
       id: true,
@@ -49,41 +49,41 @@ export const findTeamMembers = async ({
   }
 
   const whereClause = and(
-    eq(teamMembers.teamId, teamId),
-    isActiveMember(teamMembers),
+    eq(estateMembers.estateId, estateId),
+    isActiveMember(estateMembers),
     query && query.length > 0
       ? or(ilike(users.name, `%${query}%`), ilike(users.email, `%${query}%`))
       : undefined,
   );
 
   const orderByColumnSql =
-    orderByColumn === "name" ? users.name : getTableColumns(teamMembers)[orderByColumn];
+    orderByColumn === "name" ? users.name : getTableColumns(estateMembers)[orderByColumn];
 
   const [rows, count] = await Promise.all([
     db
       .select({
-        id: teamMembers.id,
-        userId: teamMembers.userId,
-        createdAt: teamMembers.createdAt,
-        role: teamMembers.role,
-        isAdmin: teamMembers.isAdmin,
+        id: estateMembers.id,
+        userId: estateMembers.userId,
+        createdAt: estateMembers.createdAt,
+        role: estateMembers.role,
+        isAdmin: estateMembers.isAdmin,
         email: users.email,
         name: users.name,
         avatarImageId: users.avatarImageId,
       })
-      .from(teamMembers)
-      .innerJoin(users, eq(users.id, teamMembers.userId))
+      .from(estateMembers)
+      .innerJoin(users, eq(users.id, estateMembers.userId))
       .where(whereClause)
       .orderBy(
         orderByDirection === "asc" ? asc(orderByColumnSql) : desc(orderByColumnSql),
-        asc(teamMembers.id),
+        asc(estateMembers.id),
       )
       .offset(Math.max(page - 1, 0) * perPage)
       .limit(perPage),
     db
       .select({ count: sql<string>`count(*)` })
-      .from(teamMembers)
-      .innerJoin(users, eq(users.id, teamMembers.userId))
+      .from(estateMembers)
+      .innerJoin(users, eq(users.id, estateMembers.userId))
       .where(whereClause)
       .then(([row]) => Number(row.count)),
   ]);

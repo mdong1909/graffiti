@@ -1,5 +1,5 @@
-import { SigningStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
-import type { Recipient, Team, User } from "@graffiti/shared/records/rows.ts";
+import { SigningStatus, EstateMemberRole } from "@graffiti/shared/records/enums.ts";
+import type { Recipient, Estate, User } from "@graffiti/shared/records/rows.ts";
 import { asc, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
@@ -33,14 +33,14 @@ const findRecipients = async (envelopeId: string) =>
 const linkOf = async (envelopeId: string) => (await findRecipients(envelopeId))[0].userId;
 
 const saveRecipients = async (
-  { owner, team, envelopeId }: { owner: User; team: Pick<Team, "id">; envelopeId: string },
+  { owner, team, envelopeId }: { owner: User; team: Pick<Estate, "id">; envelopeId: string },
   inputs: Array<Partial<Pick<Recipient, "id">> & { email: string }>,
 ) => {
   const result = await callFateAs(owner.id, {
     kind: "mutation",
     name: "envelope.setRecipients",
     input: {
-      teamId: team.id,
+      estateId: team.id,
       envelopeId,
       recipients: inputs.map((input) => ({ name: "Signer", role: "SIGNER", ...input })),
     },
@@ -56,7 +56,7 @@ describe("saving the recipients of a document", () => {
   it("links a member, keeps the link when their email changes, and drops it for another email", async () => {
     const { user: owner, team } = await seedUser();
     const { user: outsider } = await seedUser();
-    const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+    const council = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.COUNCIL });
     const { id: envelopeId } = await seedBlankDocument(owner, team.id);
     const document = { owner, team, envelopeId };
 
@@ -108,7 +108,7 @@ describe("joining from an invite", () => {
       })
       .where(eq(recipients.envelopeId, signed.id));
 
-    const { token } = await seedInvite({ email: invited.email, teamId: team.id });
+    const { token } = await seedInvite({ email: invited.email, estateId: team.id });
 
     await acceptTeamInvitation({ token });
 

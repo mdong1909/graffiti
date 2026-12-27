@@ -108,7 +108,7 @@ export type EnvelopeRecord = {
   envelopeId: string;
   /** The file it asks signatures for. */
   fileId: string;
-  teamId: number;
+  estateId: number;
   title: string;
   status: DocumentStatus;
   /**
@@ -143,7 +143,7 @@ export const envelopeDataView = dataView<EnvelopeRecord>("Envelope")({
   id: true,
   envelopeId: true,
   fileId: true,
-  teamId: true,
+  estateId: true,
   title: true,
   status: true,
   authOptions: true,
@@ -262,9 +262,9 @@ export const envelopeType = fateType<EnvelopeRecord>({
         return null;
       }
 
-      const teamId = await getViewerTeamId(ctx);
+      const estateId = await getViewerTeamId(ctx);
 
-      return teamId === null ? null : envelopeRecordId(teamId, args.id);
+      return estateId === null ? null : envelopeRecordId(estateId, args.id);
     },
   },
 });
@@ -301,12 +301,12 @@ const documentAuditLogsPageType = fateType<DocumentAuditLogsPageRecord>({
           return null;
         }
 
-        const { teamId, envelopeId, page, perPage, cursor, orderByColumn, orderByDirection } =
+        const { estateId, envelopeId, page, perPage, cursor, orderByColumn, orderByDirection } =
           filters;
 
         const result = await findDocumentAuditLogs({
           userId: viewer.id,
-          teamId,
+          estateId,
           envelopeId,
           page,
           perPage,
@@ -340,15 +340,15 @@ const documentAuditLogsPageType = fateType<DocumentAuditLogsPageRecord>({
   root: {
     name: "documentAuditLogs",
     id: async (ctx, args) => {
-      const teamId = await getViewerTeamId(ctx);
+      const estateId = await getViewerTeamId(ctx);
 
-      if (teamId === null) {
+      if (estateId === null) {
         return null;
       }
 
       return pageRecordId(ZDocumentAuditLogsPageFiltersSchema, {
         ...args,
-        teamId,
+        estateId,
       });
     },
   },
@@ -373,7 +373,7 @@ export const loadEnvelopeRecord = async ({
     return null;
   }
 
-  const { teamId, envelopeId } = parsed;
+  const { estateId, envelopeId } = parsed;
 
   const envelope = await getEditorEnvelopeById({
     id: {
@@ -382,7 +382,7 @@ export const loadEnvelopeRecord = async ({
     },
     userId: viewer.id,
     userEmail: viewer.email,
-    teamId,
+    estateId,
   }).catch(nullWhenNotFound);
 
   if (!envelope) {
@@ -392,7 +392,7 @@ export const loadEnvelopeRecord = async ({
   const fieldSignatures = withFieldSignatures
     ? await loadFieldSignatures({
         viewer,
-        teamId,
+        estateId,
         envelopeId,
       })
     : [];
@@ -406,7 +406,7 @@ export const loadEnvelopeRecord = async ({
     id,
     envelopeId: envelope.id,
     fileId: envelope.envelopeItems[0].fileId,
-    teamId: envelope.teamId,
+    estateId: envelope.estateId,
     title: envelope.title,
     status: envelope.status,
     authOptions: JSON.stringify(envelope.authOptions ?? null),
@@ -431,11 +431,11 @@ export const loadEnvelopeRecord = async ({
  */
 const loadFieldSignatures = async ({
   viewer,
-  teamId,
+  estateId,
   envelopeId,
 }: {
   viewer: SessionUser;
-  teamId: number;
+  estateId: number;
   envelopeId: string;
 }): Promise<Array<FieldSignatureRecord>> => {
   const { envelopeWhere } = await getEnvelopeWhere({
@@ -444,7 +444,7 @@ const loadFieldSignatures = async ({
       id: envelopeId,
     },
     userId: viewer.id,
-    teamId,
+    estateId,
     permission: "esignature.view",
   });
 
@@ -479,7 +479,7 @@ const getViewerTeamId = async (ctx: FateContext): Promise<number | null> => {
 
   const membership = await ctx.getMembership();
 
-  return membership?.teamId ?? null;
+  return membership?.estateId ?? null;
 };
 
 const toIso = (date: Date | null) => (date ? date.toISOString() : null);

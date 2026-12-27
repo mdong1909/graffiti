@@ -102,7 +102,7 @@ export const joinNewUser = async (user: CreatedUser) => {
  * request died in between, joins here instead.
  */
 export const assertMayStartSession = async ({ userId }: { userId: string }) => {
-  const [{ db }, { teamMembers, users }, { isActiveMember }, { joinByPendingInvite }] =
+  const [{ db }, { estateMembers, users }, { isActiveMember }, { joinByPendingInvite }] =
     await Promise.all([
       import("../../../db/client"),
       import("../../../db/schema/index"),
@@ -119,8 +119,8 @@ export const assertMayStartSession = async ({ userId }: { userId: string }) => {
       banned: true,
     },
     with: {
-      teamMembers: {
-        where: isActiveMember(teamMembers),
+      estateMembers: {
+        where: isActiveMember(estateMembers),
         columns: {
           id: true,
         },
@@ -130,7 +130,7 @@ export const assertMayStartSession = async ({ userId }: { userId: string }) => {
   });
 
   // The admin plugin refuses a switched-off account itself, with the code the sign-in form knows.
-  if (!user || user.banned || user.teamMembers.length > 0) {
+  if (!user || user.banned || user.estateMembers.length > 0) {
     return;
   }
 

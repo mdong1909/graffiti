@@ -23,7 +23,7 @@ import { lockEnvelope } from "./lock-envelope.server";
 
 export type UpdateEnvelopeOptions = {
   userId: number;
-  teamId: number;
+  estateId: number;
   id: EnvelopeIdOptions;
   data?: {
     title?: string;
@@ -38,7 +38,7 @@ export type UpdateEnvelopeOptions = {
  */
 export const updateEnvelope = async ({
   userId,
-  teamId,
+  estateId,
   id,
   data = {},
   meta = {},
@@ -47,7 +47,7 @@ export const updateEnvelope = async ({
   const { envelopeWhere } = await getEnvelopeWhere({
     id,
     userId,
-    teamId,
+    estateId,
     permission: "esignature.send",
   });
 

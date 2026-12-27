@@ -4,7 +4,7 @@ import { logger } from "@graffiti/shared/utils/logger.ts";
 import { sql } from "drizzle-orm";
 
 import { db } from "../../../db/client";
-import { teamMonthlyStats } from "../../../db/schema/index";
+import { estateMonthlyStats } from "../../../db/schema/index";
 
 const COUNTER_COLUMN = {
   document: "documentCount",
@@ -12,7 +12,7 @@ const COUNTER_COLUMN = {
 } as const;
 
 type RecordTeamUsageOptions = {
-  teamId: number;
+  estateId: number;
   type: keyof typeof COUNTER_COLUMN;
   count: number;
 };
@@ -21,7 +21,7 @@ type RecordTeamUsageOptions = {
  * Adds to the team's counts for the current month, which the admin stats show. A failed write is logged rather
  * than thrown, so counting never blocks the document or email being counted.
  */
-export const recordTeamUsage = async ({ teamId, type, count }: RecordTeamUsageOptions) => {
+export const recordTeamUsage = async ({ estateId, type, count }: RecordTeamUsageOptions) => {
   if (count === 0) {
     return;
   }
@@ -29,23 +29,23 @@ export const recordTeamUsage = async ({ teamId, type, count }: RecordTeamUsageOp
   const column = COUNTER_COLUMN[type];
 
   await db
-    .insert(teamMonthlyStats)
+    .insert(estateMonthlyStats)
     .values({
-      id: generateDatabaseId("team_monthly_stat"),
-      teamId,
+      id: generateDatabaseId("estate_monthly_stat"),
+      estateId,
       period: currentMonthlyPeriod(),
       [column]: count,
     })
     .onConflictDoUpdate({
-      target: [teamMonthlyStats.teamId, teamMonthlyStats.period],
+      target: [estateMonthlyStats.estateId, estateMonthlyStats.period],
       set: {
-        [column]: sql`${teamMonthlyStats[column]} + ${count}`,
+        [column]: sql`${estateMonthlyStats[column]} + ${count}`,
       },
     })
     .catch((error: unknown) => {
       logger.error({
         msg: "Failed to record team usage",
-        teamId,
+        estateId,
         error,
       });
     });

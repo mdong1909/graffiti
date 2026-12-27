@@ -52,7 +52,7 @@ export const completeRecipientSigning = async ({
         id: true,
         authOptions: true,
         signatureLevel: true,
-        teamId: true,
+        estateId: true,
         userId: true,
       },
       with: {

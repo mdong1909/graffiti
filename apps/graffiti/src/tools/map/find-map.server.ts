@@ -9,10 +9,10 @@ import type { Thing } from "../define-thing";
 import { MAP_PATH } from "./paths";
 
 /** The estate's map with what's on it, or null before one is imported. */
-export const findMap = async (teamId: number) =>
+export const findMap = async (estateId: number) =>
   await db.transaction(
     async (tx) => {
-      const [map] = await tx.select().from(estateMaps).where(eq(estateMaps.teamId, teamId));
+      const [map] = await tx.select().from(estateMaps).where(eq(estateMaps.estateId, estateId));
 
       if (!map) {
         return null;
@@ -30,11 +30,11 @@ export const findMap = async (teamId: number) =>
     { isolationLevel: "repeatable read", accessMode: "read only" },
   );
 
-export const findMapId = async (teamId: number) => {
+export const findMapId = async (estateId: number) => {
   const [map] = await db
     .select({ id: estateMaps.id })
     .from(estateMaps)
-    .where(eq(estateMaps.teamId, teamId));
+    .where(eq(estateMaps.estateId, estateId));
 
   return map?.id ?? null;
 };
@@ -62,7 +62,7 @@ export const findMarkers = async (tx: Tx, mapId: string): Promise<Array<Marker>>
 };
 
 /** The ids of the items and tiles that are on a team's map. */
-export const findMappedEquipment = async (teamId: number) => {
+export const findMappedEquipment = async (estateId: number) => {
   const pins = await db
     .select({
       equipmentId: mapPins.equipmentId,
@@ -70,18 +70,18 @@ export const findMappedEquipment = async (teamId: number) => {
     })
     .from(mapPins)
     .innerJoin(estateMaps, eq(estateMaps.id, mapPins.mapId))
-    .where(and(eq(estateMaps.teamId, teamId), eq(mapPins.kind, "equipment")));
+    .where(and(eq(estateMaps.estateId, estateId), eq(mapPins.kind, "equipment")));
 
   return pins.flatMap(({ equipmentId, itemId }) => itemId ?? equipmentId ?? []);
 };
 
 /** Every event about the map opens it. */
-export const findMapThings = async (teamId: number, ids: ReadonlyArray<string>) => {
+export const findMapThings = async (estateId: number, ids: ReadonlyArray<string>) => {
   if (ids.length === 0) {
     return new Map<string, Thing>();
   }
 
-  const mapId = await findMapId(teamId);
+  const mapId = await findMapId(estateId);
 
   return new Map<string, Thing>(mapId === null ? [] : [[mapId, { href: MAP_PATH, state: null }]]);
 };

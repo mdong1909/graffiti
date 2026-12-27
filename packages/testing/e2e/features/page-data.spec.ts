@@ -42,7 +42,7 @@ test("[PAGES]: a name that looks like markup stays text in the page's data, and 
   const name = "</script><script>window.injected = true</script><!-- \u2028 Lift contract";
   const { user, team } = await seedUser();
 
-  await seedFile({ teamId: team.id, name });
+  await seedFile({ estateId: team.id, name });
   await apiSignin({ page, email: user.email, redirectPath: null });
 
   const problems = watchHydration(page);

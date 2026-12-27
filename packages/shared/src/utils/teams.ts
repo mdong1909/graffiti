@@ -1,8 +1,8 @@
 import { DEFAULT_DOCUMENT_DATE_FORMAT } from "../constants/date-formats.ts";
 import { DEFAULT_DOCUMENT_TIME_ZONE } from "../constants/time-zones.ts";
-import type { TeamGlobalSettings } from "../records/rows.ts";
+import type { EstateGlobalSettings } from "../records/rows.ts";
 
-export const generateDefaultTeamSettings = (): Omit<TeamGlobalSettings, "id"> => {
+export const generateDefaultTeamSettings = (): Omit<EstateGlobalSettings, "id"> => {
   return {
     mcstNumber: null,
 

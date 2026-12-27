@@ -33,7 +33,7 @@ const ZAnalyticsRangeFieldsSchema = z.object({
 
 /** Base request shared by every team analytics procedure. */
 const ZTeamAnalyticsRequestSchema = ZAnalyticsRangeFieldsSchema.extend({
-  teamId: z.number().int().positive(),
+  estateId: z.number().int().positive(),
 });
 
 const ZCountSchema = z.number().int().nonnegative();

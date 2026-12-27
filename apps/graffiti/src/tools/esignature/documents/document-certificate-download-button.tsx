@@ -13,13 +13,13 @@ import { usePendingAction } from "./use-pending-action";
 
 export type DocumentCertificateDownloadButtonProps = {
   envelopeId: string;
-  teamId: number;
+  estateId: number;
   documentStatus: DocumentStatus;
 };
 
 export const DocumentCertificateDownloadButton = ({
   envelopeId,
-  teamId,
+  estateId,
   documentStatus,
 }: DocumentCertificateDownloadButtonProps) => {
   const [downloadError, setDownloadError] = useState<string | null>(null);
@@ -29,7 +29,7 @@ export const DocumentCertificateDownloadButton = ({
 
     try {
       const { blob, filename } = await fetchCertificatePdf({
-        teamId,
+        estateId,
         envelopeId,
       });
 

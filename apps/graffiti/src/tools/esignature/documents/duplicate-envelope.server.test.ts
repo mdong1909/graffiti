@@ -47,7 +47,7 @@ const duplicate = async (
     kind: "mutation",
     name: "envelope.duplicate",
     input: {
-      teamId: team.id,
+      estateId: team.id,
       envelopeId,
       ...include,
     },

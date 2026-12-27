@@ -24,22 +24,22 @@ export const createEquipment = async (
   userId: number,
   { vendor, items, ...details }: CreateEquipmentInput,
 ) => {
-  const teamId = await requireEquipmentTeam(userId);
+  const estateId = await requireEquipmentTeam(userId);
   const id = generateDatabaseId("equipment");
 
   await db.transaction(async (tx) => {
     await tx.insert(equipment).values({
       ...details,
       id,
-      teamId,
-      vendorId: vendor === null ? null : await findOrCreateVendor(tx, teamId, vendor),
+      estateId,
+      vendorId: vendor === null ? null : await findOrCreateVendor(tx, estateId, vendor),
       createdById: userId,
     });
 
     await insertItems(tx, id, items);
     await recordEvent(tx, {
       kind: "equipment.added",
-      teamId,
+      estateId,
       actor: {
         userId,
       },
@@ -57,12 +57,12 @@ export const updateEquipment = async (
   userId: number,
   { id, vendor, count, serialNumber, ...details }: UpdateEquipmentInput,
 ) => {
-  const teamId = await requireEquipmentTeam(userId);
+  const estateId = await requireEquipmentTeam(userId);
 
   await db.transaction(async (tx) => {
     // Before the tile is locked, as a merge of two vendors does.
-    const vendorId = vendor === null ? null : await findOrCreateVendor(tx, teamId, vendor);
-    const { tile, items } = await lockEquipment(tx, teamId, id);
+    const vendorId = vendor === null ? null : await findOrCreateVendor(tx, estateId, vendor);
+    const { tile, items } = await lockEquipment(tx, estateId, id);
 
     if (count !== undefined && tile.count === null) {
       throw refuse("Its items say how many there are now. Close this and look again.");
@@ -89,10 +89,10 @@ export const updateEquipment = async (
 
 /** Adds more of the same. A tile that was only a number lists its items from then on. */
 export const addItems = async (userId: number, { id, items: added }: AddItemsInput) => {
-  const teamId = await requireEquipmentTeam(userId);
+  const estateId = await requireEquipmentTeam(userId);
 
   await db.transaction(async (tx) => {
-    const { tile, items } = await lockEquipment(tx, teamId, id);
+    const { tile, items } = await lockEquipment(tx, estateId, id);
 
     if (tile.retiredAt) {
       throw refuse("It’s retired. Put it back in use first.");
@@ -121,7 +121,7 @@ export const addItems = async (userId: number, { id, items: added }: AddItemsInp
     await insertItems(tx, id, added);
     await recordEvent(tx, {
       kind: "equipment.itemsAdded",
-      teamId,
+      estateId,
       actor: {
         userId,
       },
@@ -138,10 +138,10 @@ export const updateItem = async (
   userId: number,
   { id, itemId, name, location, serialNumber }: UpdateItemInput,
 ) => {
-  const teamId = await requireEquipmentTeam(userId);
+  const estateId = await requireEquipmentTeam(userId);
 
   await db.transaction(async (tx) => {
-    const item = getItem(await lockEquipment(tx, teamId, id), itemId);
+    const item = getItem(await lockEquipment(tx, estateId, id), itemId);
 
     await tx
       .update(equipmentItems)
@@ -159,15 +159,15 @@ export const replaceUnit = async (
   userId: number,
   { id, itemId, serialNumber, replacedOn }: ReplaceUnitInput,
 ) => {
-  const teamId = await requireEquipmentTeam(userId);
-  const today = getDay(new Date(), await getEstateTimeZone(teamId));
+  const estateId = await requireEquipmentTeam(userId);
+  const today = getDay(new Date(), await getEstateTimeZone(estateId));
 
   if (replacedOn > today) {
     throw refuse("Pick the day it was replaced, not one still to come.");
   }
 
   await db.transaction(async (tx) => {
-    const locked = await lockEquipment(tx, teamId, id);
+    const locked = await lockEquipment(tx, estateId, id);
     const item = getItem(locked, itemId);
 
     if (locked.tile.retiredAt || item.retiredAt) {
@@ -199,7 +199,7 @@ export const replaceUnit = async (
     });
     await recordEvent(tx, {
       kind: "equipment.replaced",
-      teamId,
+      estateId,
       actor: {
         userId,
       },
@@ -214,10 +214,10 @@ export const replaceUnit = async (
 
 /** Retires a tile or one of its items, or puts it back in use. Doing it twice changes nothing. */
 export const setRetired = async (userId: number, { id, itemId, isRetired }: SetRetiredInput) => {
-  const teamId = await requireEquipmentTeam(userId);
+  const estateId = await requireEquipmentTeam(userId);
 
   await db.transaction(async (tx) => {
-    const locked = await lockEquipment(tx, teamId, id);
+    const locked = await lockEquipment(tx, estateId, id);
     const item = itemId === null ? null : getItem(locked, itemId);
 
     if (item && locked.items.length === 1) {
@@ -243,7 +243,7 @@ export const setRetired = async (userId: number, { id, itemId, isRetired }: SetR
 
     await recordEvent(tx, {
       kind: isRetired ? "equipment.retired" : "equipment.returned",
-      teamId,
+      estateId,
       actor: {
         userId,
       },

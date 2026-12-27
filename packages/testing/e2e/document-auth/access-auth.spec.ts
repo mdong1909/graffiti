@@ -45,7 +45,7 @@ const seedTwoFactorAccessDocument = async (recipient: string) => {
 
   const { recipients } = await seedPendingDocumentWithFullFields({
     owner: user,
-    teamId: team.id,
+    estateId: team.id,
     recipients: [recipient],
     fields: [FieldType.SIGNATURE],
     updateDocumentOptions: {

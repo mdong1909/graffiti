@@ -24,7 +24,7 @@ type EventActor =
 
 type RecordEventOptions<Kind extends EventKind> = {
   kind: Kind;
-  teamId: number;
+  estateId: number;
   actor: EventActor;
   thingId: string;
   data: EventDataOf<Kind>;
@@ -40,7 +40,7 @@ type RecordEventOptions<Kind extends EventKind> = {
  */
 export const recordEvent = async <Kind extends EventKind>(
   tx: Tx,
-  { kind, teamId, actor, thingId, data, isPosted = true, knowing }: RecordEventOptions<Kind>,
+  { kind, estateId, actor, thingId, data, isPosted = true, knowing }: RecordEventOptions<Kind>,
 ) => {
   const found = findEventKind(kind);
 
@@ -55,7 +55,7 @@ export const recordEvent = async <Kind extends EventKind>(
   const issue =
     showsOnHome && isFollowed(thingType)
       ? await openIssueFor(tx, {
-          teamId,
+          estateId,
           thingType,
           thingId,
           senderId: kind === "esignature.sent" ? (actor?.userId ?? undefined) : undefined,
@@ -63,7 +63,7 @@ export const recordEvent = async <Kind extends EventKind>(
       : null;
   const closed = await reportProgress(tx, {
     kind,
-    teamId,
+    estateId,
     thingId,
     openedId: issue?.isNew && OPENING_KINDS.has(kind) ? issue.id : undefined,
   });
@@ -71,7 +71,7 @@ export const recordEvent = async <Kind extends EventKind>(
   const [event] = await tx
     .insert(events)
     .values({
-      teamId,
+      estateId,
       kind,
       ...(await readActor(tx, actor)),
       thingType,
@@ -90,7 +90,7 @@ export const recordEvent = async <Kind extends EventKind>(
   for (const { id, kind: closure, title } of closed) {
     await recordEvent(tx, {
       kind: closure,
-      teamId,
+      estateId,
       actor: null,
       thingId: id,
       data: {
@@ -114,7 +114,7 @@ export const openIssueFor = async (tx: Tx, thing: Parameters<typeof findOrOpenIs
   if (opened) {
     await recordEvent(tx, {
       kind: "issues.opened",
-      teamId: thing.teamId,
+      estateId: thing.estateId,
       actor: {
         userId: opened.openedById,
       },

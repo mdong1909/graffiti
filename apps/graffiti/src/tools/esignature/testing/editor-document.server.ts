@@ -122,7 +122,7 @@ export const saveFields = async (
     kind: "mutation",
     name: "envelope.setFields",
     input: {
-      teamId: team.id,
+      estateId: team.id,
       envelopeId,
       fields: fieldInputs,
     },
@@ -152,7 +152,7 @@ export const sendDocument = async (
     kind: "mutation",
     name: "envelope.distribute",
     input: {
-      teamId: team.id,
+      estateId: team.id,
       envelopeId,
       meta,
     },

@@ -2,7 +2,7 @@ import {
   DocumentStatus,
   FieldType,
   SigningStatus,
-  TeamMemberRole,
+  EstateMemberRole,
 } from "@graffiti/shared/records/enums.ts";
 import { mouse } from "@graffiti/testing/mouse";
 import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
@@ -170,7 +170,7 @@ describe("the panel of an open file", () => {
   it("offers download and category editing to council", async () => {
     await drawFilesPage({
       files: [LIFT],
-      role: TeamMemberRole.COUNCIL,
+      role: EstateMemberRole.COUNCIL,
     });
 
     const panel = await openDetails(LIFT.name);
@@ -319,8 +319,8 @@ describe("a file's request for signatures", () => {
   };
 
   it.each([
-    { role: TeamMemberRole.AGENT, actions: ["Download", "Cancel"] },
-    { role: TeamMemberRole.COUNCIL, actions: ["Download", "Cancel"] },
+    { role: EstateMemberRole.AGENT, actions: ["Download", "Cancel"] },
+    { role: EstateMemberRole.COUNCIL, actions: ["Download", "Cancel"] },
   ])("has a menu while it's out, for a $role", async ({ role, actions }) => {
     await drawFilesPage({ files: [LIFT], requests: [pending], role });
 
@@ -376,7 +376,7 @@ describe("a file's request for signatures", () => {
     await drawFilesPage({
       files: [LIFT],
       requests: [{ ...pending, isByLinks: sent.isByLinks }],
-      role: TeamMemberRole.COUNCIL,
+      role: EstateMemberRole.COUNCIL,
     });
 
     const panel = await openDetails(LIFT.name);

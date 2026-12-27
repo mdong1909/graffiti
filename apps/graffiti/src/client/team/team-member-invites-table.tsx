@@ -1,5 +1,5 @@
 import { formatMemberAccess } from "@graffiti/shared/constants/teams-translations.ts";
-import { TeamMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
 import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
 import { ListRow } from "@graffiti/ui/ListRow";
@@ -46,16 +46,16 @@ const TeamMemberInvitesTableContent = () => {
   const fate = useFateClient();
 
   const request = teamMemberInvitesRequest({
-    teamId: team.id,
+    estateId: team.id,
     ...parseTeamTableSearchParams(searchParams),
-    status: TeamMemberInviteStatus.PENDING,
+    status: EstateMemberInviteStatus.PENDING,
   });
 
-  const { teamMemberInvites: invitesPageRef } = useRequest(request);
+  const { estateMemberInvites: invitesPageRef } = useRequest(request);
   const refetch = useRefetchOnTeamDataChange(request);
   const invitesPage = useView(TeamMemberInvitesPageView, invitesPageRef);
 
-  const resendTeamMemberInvite = async (input: { teamId: number; invitationId: string }) => {
+  const resendTeamMemberInvite = async (input: { estateId: number; invitationId: string }) => {
     setFeedback(null);
 
     try {
@@ -81,7 +81,7 @@ const TeamMemberInvitesTableContent = () => {
   };
 
   const deleteTeamMemberInvites = async (input: {
-    teamId: number;
+    estateId: number;
     invitationIds: Array<string>;
   }) => {
     setFeedback(null);
@@ -166,7 +166,7 @@ const TeamMemberInvitesTableContent = () => {
                       leftSection={<ClockCounterClockwiseIcon size={14} />}
                       onClick={async () =>
                         resendTeamMemberInvite({
-                          teamId: team.id,
+                          estateId: team.id,
                           invitationId: invite.id,
                         })
                       }
@@ -178,7 +178,7 @@ const TeamMemberInvitesTableContent = () => {
                       leftSection={<TrashIcon size={14} />}
                       onClick={async () =>
                         deleteTeamMemberInvites({
-                          teamId: team.id,
+                          estateId: team.id,
                           invitationIds: [invite.id],
                         })
                       }

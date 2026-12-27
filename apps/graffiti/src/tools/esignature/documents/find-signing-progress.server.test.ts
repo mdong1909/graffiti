@@ -1,13 +1,13 @@
 import {
   DocumentSigningOrder,
   SigningStatus,
-  TeamMemberRole,
+  EstateMemberRole,
 } from "@graffiti/shared/records/enums.ts";
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { db } from "../../../../db/client";
-import { documentMetas, recipients, teamEmails } from "../../../../db/schema/index";
+import { documentMetas, recipients, estateEmails } from "../../../../db/schema/index";
 import { seedPendingDocument } from "../../../../db/seed/documents";
 import { seedTeamMember } from "../../../../db/seed/teams";
 import { seedUser } from "../../../../db/seed/users";
@@ -26,14 +26,14 @@ afterAll(async () => {
 
 const seedRequest = async () => {
   const { user: owner, team } = await seedUser();
-  const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+  const council = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.COUNCIL });
   const envelope = await seedPendingDocument(owner, team.id, ["vendor@example.test", council]);
 
   const find = async (userId: number, canSend = false) =>
     (
       await findSigningProgress({
         envelopeIds: [envelope.id],
-        teamId: team.id,
+        estateId: team.id,
         viewer: {
           id: userId,
           canSend,
@@ -67,8 +67,8 @@ describe("findSigningProgress", () => {
   it("counts what the estate's own email was asked to sign, only for people who can send", async () => {
     const { owner, team, find } = await seedRequest();
 
-    await db.insert(teamEmails).values({
-      teamId: team.id,
+    await db.insert(estateEmails).values({
+      estateId: team.id,
       name: "Estate Example",
       email: "vendor@example.test",
     });

@@ -90,7 +90,7 @@ export const run = async ({
     return;
   }
 
-  const { emailsDisabled } = await getEmailContext({ teamId: envelope.teamId });
+  const { emailsDisabled } = await getEmailContext({ estateId: envelope.estateId });
 
   // Send confirmation email to the recipient who rejected.
   // Skipped when the team has email sending disabled, since this is sent on its behalf.

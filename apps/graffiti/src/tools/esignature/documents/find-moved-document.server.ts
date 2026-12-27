@@ -17,13 +17,13 @@ export const findMovedDocument = async (userId: number, { pathname, searchParams
     return old && "/";
   }
 
-  const { teamId } = membership;
+  const { estateId } = membership;
 
   if (!hasPermission(membership, "esignature.view")) {
     return "/";
   }
 
-  const contract = await findContractById(teamId, old.envelopeId);
+  const contract = await findContractById(estateId, old.envelopeId);
 
   if (!contract) {
     return null;
@@ -32,7 +32,7 @@ export const findMovedDocument = async (userId: number, { pathname, searchParams
   // The file's editor opens its last request, so an earlier one is only on the file.
   const opensEditor =
     old.isEditor &&
-    (await findLastContract(teamId, contract.fileId))?.envelopeId === contract.envelopeId;
+    (await findLastContract(estateId, contract.fileId))?.envelopeId === contract.envelopeId;
 
   if (!opensEditor) {
     return formatFilePath(contract.fileId);

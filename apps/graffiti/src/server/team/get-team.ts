@@ -2,36 +2,36 @@ import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { and, eq } from "drizzle-orm";
 
 import { db } from "../../../db/client";
-import { teamMembers } from "../../../db/schema/index";
+import { estateMembers } from "../../../db/schema/index";
 import { isActiveMember } from "./active-member";
 import { buildTeamAccessCondition } from "./team-access";
 
 export type GetTeamByIdOptions = {
   userId: number;
-  teamId: number;
+  estateId: number;
 };
 
 /**
  * A team the person is an active member of, for code that starts from a record's team. For the team they work in, use
  * `getActiveTeam`.
  */
-export const getTeamById = async ({ userId, teamId }: GetTeamByIdOptions) => {
-  const team = await db.query.teams.findFirst({
+export const getTeamById = async ({ userId, estateId }: GetTeamByIdOptions) => {
+  const team = await db.query.estates.findFirst({
     where: (team) =>
       buildTeamAccessCondition(team, {
-        teamId,
+        estateId,
         userId,
       }),
     with: {
       teamEmail: true,
       members: {
-        where: and(eq(teamMembers.userId, userId), isActiveMember(teamMembers)),
+        where: and(eq(estateMembers.userId, userId), isActiveMember(estateMembers)),
         columns: {
           role: true,
           isAdmin: true,
         },
       },
-      teamGlobalSettings: true,
+      estateGlobalSettings: true,
     },
   });
 
@@ -41,11 +41,11 @@ export const getTeamById = async ({ userId, teamId }: GetTeamByIdOptions) => {
     });
   }
 
-  const { members, teamGlobalSettings, ...rest } = team;
+  const { members, estateGlobalSettings, ...rest } = team;
 
   return {
     ...rest,
     access: members[0],
-    teamSettings: teamGlobalSettings,
+    teamSettings: estateGlobalSettings,
   };
 };

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { DocumentMetaSchema } from "../records/rows.ts";
 import { EnvelopeItemSchema } from "../records/rows.ts";
 import { EnvelopeSchema } from "../records/rows.ts";
-import { TeamSchema } from "../records/rows.ts";
+import { EstateSchema } from "../records/rows.ts";
 import { ZFieldSchema } from "./field.ts";
 import { ZRecipientLiteSchema } from "./recipient.ts";
 
@@ -23,7 +23,7 @@ const ZEnvelopeSchema = EnvelopeSchema.pick({
   authOptions: true,
   formValues: true,
   userId: true,
-  teamId: true,
+  estateId: true,
 }).extend({
   documentMeta: DocumentMetaSchema.pick({
     signingOrder: true,
@@ -41,7 +41,7 @@ const ZEnvelopeSchema = EnvelopeSchema.pick({
     id: true,
     title: true,
   }).array(),
-  team: TeamSchema.pick({
+  team: EstateSchema.pick({
     id: true,
     url: true,
   }),

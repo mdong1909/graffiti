@@ -92,7 +92,7 @@ export const feedMutations = {
         ctx,
         feedDataView,
         {
-          id: String(reader.teamId),
+          id: String(reader.estateId),
           ...(await findReading(reader)),
           posts: EMPTY_PAGE,
         },

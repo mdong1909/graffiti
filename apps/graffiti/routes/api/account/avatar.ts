@@ -9,11 +9,11 @@ import { defineAccountHandler } from "../../../src/server/account-route";
 import { AVATAR_MAX_BYTES } from "../../../src/shared/avatar";
 
 const ZAvatarTargetSchema = z.object({
-  teamId: z.coerce.number().int().min(1).optional(),
+  estateId: z.coerce.number().int().min(1).optional(),
 });
 
 /**
- * Sets or removes (no `file`) the avatar of the viewer, or of a team (`teamId`) they
+ * Sets or removes (no `file`) the avatar of the viewer, or of a team (`estateId`) they
  * manage; `setAvatarImage` checks that. Answers the new avatar image id, or null once removed.
  */
 export const POST = defineAccountHandler(async ({ c, viewer, metadata }) => {
@@ -28,7 +28,7 @@ export const POST = defineAccountHandler(async ({ c, viewer, metadata }) => {
   const file = body.get("file");
 
   const target = ZAvatarTargetSchema.safeParse({
-    teamId: body.get("teamId") ?? undefined,
+    estateId: body.get("estateId") ?? undefined,
   });
 
   if (!target.success || (file !== null && !(file instanceof File))) {
@@ -43,16 +43,16 @@ export const POST = defineAccountHandler(async ({ c, viewer, metadata }) => {
     });
   }
 
-  const { teamId } = target.data;
+  const { estateId } = target.data;
 
   let avatarTarget: SetAvatarImageOptions["target"] = {
     type: "user",
   };
 
-  if (teamId) {
+  if (estateId) {
     avatarTarget = {
       type: "team",
-      teamId,
+      estateId,
     };
   }
 

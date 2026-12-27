@@ -1,7 +1,7 @@
 import { repoPath } from "@db/seed/repo-path";
 import { seedTeamMember } from "@db/seed/teams";
 import { seedUser } from "@db/seed/users";
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 
 import { apiSignin, apiSignout } from "../fixtures/authentication";
 import { waitForHydration } from "../fixtures/hydration";
@@ -11,7 +11,7 @@ test("[MAP]: an admin adds the map in the settings, and a council member's note 
   page,
 }) => {
   const { user: admin, team } = await seedUser();
-  const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+  const council = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.COUNCIL });
 
   await apiSignin({ page, email: admin.email, redirectPath: "/map" });
   await waitForHydration(page, "main h1");

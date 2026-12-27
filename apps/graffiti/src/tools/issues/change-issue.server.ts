@@ -10,7 +10,7 @@ import {
   issueFollowers,
   issueReads,
   issues,
-  teamMembers,
+  estateMembers,
   users,
 } from "../../../db/schema/index";
 import { recordEvent } from "../../server/events/record-event";
@@ -24,11 +24,11 @@ import { tellOfInherited } from "./tell.server";
 
 /** Opens an issue, which goes to whoever gets new ones. Whoever opened it follows it. */
 export const createIssue = async (userId: number, { title, description }: CreateIssueInput) => {
-  const teamId = await requireIssuesTeam(userId, "issues.update");
+  const estateId = await requireIssuesTeam(userId, "issues.update");
 
   return await db.transaction(async (tx) => {
     const id = await insertIssue(tx, {
-      teamId,
+      estateId,
       createdById: userId,
       title,
       description,
@@ -36,7 +36,7 @@ export const createIssue = async (userId: number, { title, description }: Create
 
     await recordEvent(tx, {
       kind: "issues.opened",
-      teamId,
+      estateId,
       actor: {
         userId,
       },
@@ -55,11 +55,11 @@ export const updateIssue = async (
   userId: number,
   { id, title, description, status, ownerId, dueOn, categoryIds }: UpdateIssueInput,
 ) => {
-  const teamId = await requireIssuesTeam(userId, "issues.update");
+  const estateId = await requireIssuesTeam(userId, "issues.update");
   const now = new Date();
 
   await db.transaction(async (tx) => {
-    const issue = await lockIssue(tx, teamId, id);
+    const issue = await lockIssue(tx, estateId, id);
     const isStatusNew = status !== undefined && status !== issue.status;
 
     await tx
@@ -80,7 +80,7 @@ export const updateIssue = async (
       .where(eq(issues.id, id));
 
     const about = {
-      teamId,
+      estateId,
       actor: {
         userId,
       },
@@ -100,7 +100,7 @@ export const updateIssue = async (
     }
 
     if (ownerId !== undefined && ownerId !== issue.ownerId) {
-      const owner = await giveIssue(tx, { teamId, issueId: id, ownerId });
+      const owner = await giveIssue(tx, { estateId, issueId: id, ownerId });
 
       if (ownerId === userId) {
         await recordEvent(tx, {
@@ -133,11 +133,11 @@ export const updateIssue = async (
         });
       }
     } else if (isStatusNew && issue.status === IssueStatus.DONE) {
-      await replaceOwnerWhoLeft(tx, teamId, issue);
+      await replaceOwnerWhoLeft(tx, estateId, issue);
     }
 
     if (categoryIds) {
-      await setCategories(tx, { teamId, issueId: id, categoryIds });
+      await setCategories(tx, { estateId, issueId: id, categoryIds });
     }
   });
 
@@ -149,10 +149,10 @@ export const followIssue = async (
   userId: number,
   { id, isFollowing }: { id: string; isFollowing: boolean },
 ) => {
-  const teamId = await requireIssuesTeam(userId, "issues.view");
+  const estateId = await requireIssuesTeam(userId, "issues.view");
 
   await db.transaction(async (tx) => {
-    await lockIssue(tx, teamId, id);
+    await lockIssue(tx, estateId, id);
 
     if (isFollowing) {
       await tx
@@ -174,7 +174,7 @@ export const followIssue = async (
 
 /** Marks the estate's issues as read by the person: the ones in `ids`, or all of them. */
 export const readIssues = async (userId: number, ids?: ReadonlyArray<string>) => {
-  const teamId = await requireIssuesTeam(userId, "issues.view");
+  const estateId = await requireIssuesTeam(userId, "issues.view");
 
   await db.transaction(async (tx) => {
     const own = await tx
@@ -182,7 +182,7 @@ export const readIssues = async (userId: number, ids?: ReadonlyArray<string>) =>
         id: issues.id,
       })
       .from(issues)
-      .where(and(eq(issues.teamId, teamId), ids && inArray(issues.id, [...ids])));
+      .where(and(eq(issues.estateId, estateId), ids && inArray(issues.id, [...ids])));
 
     await markRead(
       tx,
@@ -194,13 +194,13 @@ export const readIssues = async (userId: number, ids?: ReadonlyArray<string>) =>
 };
 
 /** Holds an issue and its team. Refuses one of another estate as if it didn't exist. */
-export const lockIssue = async (tx: Tx, teamId: number, id: string) => {
-  await lockTeam(tx, teamId);
+export const lockIssue = async (tx: Tx, estateId: number, id: string) => {
+  await lockTeam(tx, estateId);
 
   const [issue] = await tx
     .select()
     .from(issues)
-    .where(and(eq(issues.id, id), eq(issues.teamId, teamId)))
+    .where(and(eq(issues.id, id), eq(issues.estateId, estateId)))
     .for("no key update");
 
   if (!issue) {
@@ -213,25 +213,25 @@ export const lockIssue = async (tx: Tx, teamId: number, id: string) => {
 };
 
 type GiveIssueOptions = {
-  teamId: number;
+  estateId: number;
   issueId: string;
   ownerId: number;
 };
 
 /** Gives an issue to a member, who then has no need to follow it. Answers with their name. */
-const giveIssue = async (tx: Tx, { teamId, issueId, ownerId }: GiveIssueOptions) => {
+const giveIssue = async (tx: Tx, { estateId, issueId, ownerId }: GiveIssueOptions) => {
   const [member] = await tx
     .select({
       name: users.name,
       email: users.email,
     })
-    .from(teamMembers)
-    .innerJoin(users, eq(users.id, teamMembers.userId))
+    .from(estateMembers)
+    .innerJoin(users, eq(users.id, estateMembers.userId))
     .where(
       and(
-        eq(teamMembers.teamId, teamId),
-        eq(teamMembers.userId, ownerId),
-        isActiveMember(teamMembers),
+        eq(estateMembers.estateId, estateId),
+        eq(estateMembers.userId, ownerId),
+        isActiveMember(estateMembers),
       ),
     );
 
@@ -257,19 +257,19 @@ const giveIssue = async (tx: Tx, { teamId, issueId, ownerId }: GiveIssueOptions)
 /** A finished issue keeps an owner who left, but an open one needs somebody. */
 const replaceOwnerWhoLeft = async (
   tx: Tx,
-  teamId: number,
+  estateId: number,
   { id, ownerId }: { id: string; ownerId: number },
 ) => {
   const [member] = await tx
     .select({
-      id: teamMembers.id,
+      id: estateMembers.id,
     })
-    .from(teamMembers)
+    .from(estateMembers)
     .where(
       and(
-        eq(teamMembers.teamId, teamId),
-        eq(teamMembers.userId, ownerId),
-        isActiveMember(teamMembers),
+        eq(estateMembers.estateId, estateId),
+        eq(estateMembers.userId, ownerId),
+        isActiveMember(estateMembers),
       ),
     );
 
@@ -277,7 +277,7 @@ const replaceOwnerWhoLeft = async (
     const given = await tx
       .update(issues)
       .set({
-        ownerId: await findDefaultOwner(tx, teamId),
+        ownerId: await findDefaultOwner(tx, estateId),
       })
       .where(eq(issues.id, id))
       .returning();
@@ -287,18 +287,18 @@ const replaceOwnerWhoLeft = async (
 };
 
 type SetCategoriesOptions = {
-  teamId: number;
+  estateId: number;
   issueId: string;
   categoryIds: ReadonlyArray<string>;
 };
 
-const setCategories = async (tx: Tx, { teamId, issueId, categoryIds }: SetCategoriesOptions) => {
+const setCategories = async (tx: Tx, { estateId, issueId, categoryIds }: SetCategoriesOptions) => {
   const found = await tx
     .select({
       id: categories.id,
     })
     .from(categories)
-    .where(and(eq(categories.teamId, teamId), inArray(categories.id, [...categoryIds])));
+    .where(and(eq(categories.estateId, estateId), inArray(categories.id, [...categoryIds])));
 
   if (found.length !== new Set(categoryIds).size) {
     throw new AppError(AppErrorCode.NOT_FOUND, {

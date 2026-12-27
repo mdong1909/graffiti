@@ -17,7 +17,7 @@ import { TeamIdView } from "~/client/team/views";
 import { DialogTrigger } from "~/client/ui/dialog-trigger";
 
 export type TeamEmailAddDialogProps = {
-  teamId: number;
+  estateId: number;
   trigger?: React.ReactNode;
 };
 
@@ -28,7 +28,7 @@ const ZCreateTeamEmailFormSchema = ZCreateTeamEmailVerificationMutationSchema.pi
 
 type TCreateTeamEmailFormSchema = z.infer<typeof ZCreateTeamEmailFormSchema>;
 
-export const TeamEmailAddDialog = ({ teamId, trigger }: TeamEmailAddDialogProps) => {
+export const TeamEmailAddDialog = ({ estateId, trigger }: TeamEmailAddDialogProps) => {
   const [open, setOpen] = useState(false);
 
   const router = useRouter();
@@ -49,7 +49,7 @@ export const TeamEmailAddDialog = ({ teamId, trigger }: TeamEmailAddDialogProps)
       await unwrapMutation(
         fate.mutations.teamEmail.sendVerification({
           input: {
-            teamId,
+            estateId,
             name,
             email,
           },

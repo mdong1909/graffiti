@@ -54,7 +54,7 @@ const seedSentDocument = async (
   const { user: owner, team } = await seedUser();
   const { document } = await seedPendingDocumentWithFullFields({
     owner,
-    teamId: team.id,
+    estateId: team.id,
     recipients: people.map(() => email()),
     recipientsCreateOptions: people,
     fields: fieldTypes,

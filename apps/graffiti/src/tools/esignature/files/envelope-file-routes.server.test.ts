@@ -77,21 +77,21 @@ const downloadVersionOf = async (userId: number, envelopeId: string, version: st
     `/api/files/envelope/${envelopeId}/envelopeItem/${(await findItem(envelopeId)).id}/download/${version}`,
   );
 
-const downloadCertificateOf = async (userId: number | null, envelopeId: string, teamId: number) =>
+const downloadCertificateOf = async (userId: number | null, envelopeId: string, estateId: number) =>
   await callRouteAs(
     userId,
     { pattern: "/api/files/envelope/:envelopeId/certificate.pdf", route: downloadCertificate },
-    `/api/files/envelope/${envelopeId}/certificate.pdf?teamId=${teamId}`,
+    `/api/files/envelope/${envelopeId}/certificate.pdf?estateId=${estateId}`,
   );
 
 const replacePdfOf = async (
   userId: number | null,
-  { envelopeId, teamId }: { envelopeId: string; teamId: number },
+  { envelopeId, estateId }: { envelopeId: string; estateId: number },
   body?: BodyInit,
 ) => {
   const form = new FormData();
 
-  form.append("teamId", String(teamId));
+  form.append("estateId", String(estateId));
   form.append("file", pdfFile("a4-size.pdf"));
 
   return await callRouteAs(
@@ -125,7 +125,7 @@ const readText = async (envelopeId: string) => {
 
 const upload = async (asset: string, formValues?: Record<string, string | boolean>) => {
   const { user, team } = await seedUser();
-  const envelopeId = await uploadDocument({ userId: user.id, teamId: team.id }, asset, {
+  const envelopeId = await uploadDocument({ userId: user.id, estateId: team.id }, asset, {
     formValues,
   });
   const envelope = await db.query.envelopes.findFirst({
@@ -138,9 +138,13 @@ const upload = async (asset: string, formValues?: Record<string, string | boolea
 describe("downloading a document that isn't finished", () => {
   it("draws in what is signed so far without a certificate, until everyone has signed", async () => {
     const { user: owner, team } = await seedUser();
-    const envelopeId = await uploadDocument({ userId: owner.id, teamId: team.id }, "example.pdf", {
-      recipients: [signer(5), signer(15)],
-    });
+    const envelopeId = await uploadDocument(
+      { userId: owner.id, estateId: team.id },
+      "example.pdf",
+      {
+        recipients: [signer(5), signer(15)],
+      },
+    );
 
     assertAccepted(await sendDocument({ owner, team, envelopeId }));
 
@@ -209,8 +213,8 @@ describe("downloading a certificate", () => {
     expect(certificate.headers.get("x-ratelimit-limit")).toBe("100");
     expect(startOf(await certificate.arrayBuffer())).toBe("%PDF-");
 
-    for (const teamId of [team.id, outsiderTeam.id]) {
-      expect((await downloadCertificateOf(outsider.id, id, teamId)).ok).toBe(false);
+    for (const estateId of [team.id, outsiderTeam.id]) {
+      expect((await downloadCertificateOf(outsider.id, id, estateId)).ok).toBe(false);
     }
   });
 });
@@ -220,9 +224,9 @@ describe("replacing a PDF", () => {
     const { user: owner, team } = await seedUser();
     const { id: envelopeId } = await seedBlankDocument(owner, team.id);
     const { documentDataId } = await findItem(envelopeId);
-    const target = { envelopeId, teamId: team.id };
+    const target = { envelopeId, estateId: team.id };
 
-    const malformed = await replacePdfOf(owner.id, target, JSON.stringify({ teamId: team.id }));
+    const malformed = await replacePdfOf(owner.id, target, JSON.stringify({ estateId: team.id }));
 
     expect(malformed.status).toBe(400);
     expect(await malformed.json()).toMatchObject({ appError: { code: "INVALID_BODY" } });
@@ -241,11 +245,11 @@ describe("replacing a PDF", () => {
     const { id: envelopeId } = await seedBlankDocument(owner, team.id);
     const { documentDataId } = await findItem(envelopeId);
 
-    for (const teamId of [team.id, outsiderTeam.id]) {
-      expect((await replacePdfOf(outsider.id, { envelopeId, teamId })).ok).toBe(false);
+    for (const estateId of [team.id, outsiderTeam.id]) {
+      expect((await replacePdfOf(outsider.id, { envelopeId, estateId })).ok).toBe(false);
     }
 
-    expect((await replacePdfOf(null, { envelopeId, teamId: team.id })).status).toBe(401);
+    expect((await replacePdfOf(null, { envelopeId, estateId: team.id })).status).toBe(401);
     expect((await findItem(envelopeId)).documentDataId).toBe(documentDataId);
   });
 });
@@ -285,7 +289,7 @@ describe("uploading a document", () => {
     const { user: outsider } = await seedUser();
 
     const planted = await postEnvelope(outsider.id, {
-      teamId: team.id,
+      estateId: team.id,
       payload: { title: "Planted" },
       file: pdfFile("example.pdf"),
     });
@@ -293,7 +297,7 @@ describe("uploading a document", () => {
     expect(planted.status).toBe(404);
     expect(
       await db.query.envelopes.findMany({
-        where: eq(envelopes.teamId, team.id),
+        where: eq(envelopes.estateId, team.id),
       }),
     ).toEqual([]);
   });

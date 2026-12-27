@@ -12,7 +12,7 @@ import { findTenderSummaries } from "../tenders/find-tenders.server";
 import { formatIssuePath } from "./paths";
 
 /** Where each issue opens and how it stands, by id. */
-export const findIssueThings = async (teamId: number, ids: ReadonlyArray<string>) => {
+export const findIssueThings = async (estateId: number, ids: ReadonlyArray<string>) => {
   if (ids.length === 0) {
     return new Map<string, Thing>();
   }
@@ -25,7 +25,7 @@ export const findIssueThings = async (teamId: number, ids: ReadonlyArray<string>
       status: issues.status,
     })
     .from(issues)
-    .where(and(eq(issues.teamId, teamId), inArray(issues.id, [...ids])));
+    .where(and(eq(issues.estateId, estateId), inArray(issues.id, [...ids])));
 
   return new Map(
     rows.map(({ id, number, title, status }): [string, Thing] => [
@@ -40,14 +40,18 @@ export const findIssueThings = async (teamId: number, ids: ReadonlyArray<string>
 };
 
 type FindIssueTendersOptions = {
-  teamId: number;
+  estateId: number;
   issueId: string;
   /** The estate's. */
   timeZone: string;
 };
 
 /** The tenders on an issue, the first linked first, as they stand now. */
-export const findIssueTenders = async ({ teamId, issueId, timeZone }: FindIssueTendersOptions) => {
+export const findIssueTenders = async ({
+  estateId,
+  issueId,
+  timeZone,
+}: FindIssueTendersOptions) => {
   const linked = await db
     .select({
       id: issueTenders.tenderId,
@@ -61,7 +65,7 @@ export const findIssueTenders = async ({ teamId, issueId, timeZone }: FindIssueT
   }
 
   const tenders = await findTenderSummaries(
-    teamId,
+    estateId,
     linked.map(({ id }) => id),
   );
 
@@ -82,7 +86,7 @@ export const findIssueTenders = async ({ teamId, issueId, timeZone }: FindIssueT
 };
 
 type FindIssueContractsOptions = {
-  teamId: number;
+  estateId: number;
   /** The estate's. */
   timeZone: string;
   viewer: {
@@ -94,7 +98,7 @@ type FindIssueContractsOptions = {
 
 /** Which of an issue's files are contracts, and how their signing stands. A file only being prepared isn't one yet. */
 export const findIssueContracts = async ({
-  teamId,
+  estateId,
   timeZone,
   viewer,
   files,
@@ -106,7 +110,7 @@ export const findIssueContracts = async ({
   const requests = await findFileEnvelopes(files.map(({ id }) => id));
   const progress = await findSigningProgress({
     envelopeIds: [...requests.values()].map(({ envelopeId }) => envelopeId),
-    teamId,
+    estateId,
     viewer,
   });
 

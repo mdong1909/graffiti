@@ -2,7 +2,7 @@ import {
   DocumentDistributionMethod,
   DocumentSigningOrder,
   DocumentStatus,
-  TeamMemberRole,
+  EstateMemberRole,
 } from "@graffiti/shared/records/enums.ts";
 import type { TEditorEnvelope } from "@graffiti/shared/types/envelope-editor.ts";
 import { renderInBrowser } from "@graffiti/ui/browser-testing";
@@ -140,7 +140,7 @@ export const makeEnvelope = (overrides: Partial<TEditorEnvelope> = {}): TEditorE
   deletedAt: null,
   authOptions: null,
   userId: SESSION.user.id,
-  teamId: TEAM.id,
+  estateId: TEAM.id,
   documentMeta: {
     id: "meta_1",
     signingOrder: DocumentSigningOrder.PARALLEL,
@@ -187,7 +187,7 @@ export const TEAM = {
   updatedAt: LONG_AGO,
   avatarImageId: null,
   ownerUserId: 1,
-  access: { role: TeamMemberRole.AGENT, isAdmin: false },
+  access: { role: EstateMemberRole.AGENT, isAdmin: false },
   teamEmail: null,
   hasMap: true,
 };

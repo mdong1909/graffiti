@@ -36,7 +36,7 @@ export const createTender = async (
   userId: number,
   { title, description, closesAt, vendors }: CreateTenderInput,
 ) => {
-  const teamId = await requireTendersTeam(userId, "tenders.manage");
+  const estateId = await requireTendersTeam(userId, "tenders.manage");
   const closes = new Date(closesAt);
 
   if (closes.getTime() <= Date.now()) {
@@ -44,12 +44,12 @@ export const createTender = async (
   }
 
   const { tender, invites } = await db.transaction(async (tx) => {
-    await lockVendorNames(tx, teamId);
+    await lockVendorNames(tx, estateId);
 
     const [tender] = await tx
       .insert(tenders)
       .values({
-        teamId,
+        estateId,
         createdById: userId,
         title,
         description,
@@ -59,7 +59,7 @@ export const createTender = async (
 
     await recordEvent(tx, {
       kind: "tenders.opened",
-      teamId,
+      estateId,
       actor: {
         userId,
       },
@@ -85,10 +85,10 @@ export const inviteVendors = async (userId: number, { id, vendors }: InviteVendo
       tender,
       await db.transaction(async (tx) => {
         // Before the event, which may lock the tender's issue.
-        await lockVendorNames(tx, tender.teamId);
+        await lockVendorNames(tx, tender.estateId);
         await recordEvent(tx, {
           kind: "tenders.invited",
-          teamId: tender.teamId,
+          estateId: tender.estateId,
           actor: {
             userId,
           },
@@ -134,7 +134,7 @@ export const resendInvite = async (userId: number, { id, inviteId }: ResendInvit
 
     await recordEvent(tx, {
       kind: "tenders.resent",
-      teamId: tender.teamId,
+      estateId: tender.estateId,
       actor: {
         userId,
       },
@@ -164,14 +164,14 @@ type NewInvite = {
 
 const insertInvites = async (
   tx: Tx,
-  { id: tenderId, teamId }: Pick<typeof tenders.$inferSelect, "id" | "teamId">,
+  { id: tenderId, estateId }: Pick<typeof tenders.$inferSelect, "id" | "estateId">,
   vendors: ReadonlyArray<VendorInput>,
 ): Promise<Array<NewInvite>> => {
   const invites: Array<NewInvite> = [];
 
   for (const { name, email } of vendors) {
     const token = nanoid(TOKEN_LENGTH);
-    const vendorId = await findOrCreateVendor(tx, teamId, name);
+    const vendorId = await findOrCreateVendor(tx, estateId, name);
 
     await addVendorEmail(tx, vendorId, email);
 
@@ -202,13 +202,13 @@ const sendInvites = async (
   tender: typeof tenders.$inferSelect,
   invites: ReadonlyArray<NewInvite>,
 ) => {
-  const { emailsDisabled, teamName } = await getEmailContext({ teamId: tender.teamId });
+  const { emailsDisabled, teamName } = await getEmailContext({ estateId: tender.estateId });
 
   if (emailsDisabled) {
     return;
   }
 
-  const closesAt = formatZonedTime(tender.closesAt, await getEstateTimeZone(tender.teamId));
+  const closesAt = formatZonedTime(tender.closesAt, await getEstateTimeZone(tender.estateId));
 
   await Promise.all(
     invites.map(async ({ id, vendorName, email, token }) => {
@@ -241,7 +241,7 @@ const sendInvites = async (
 };
 
 const requireOpenTender = async (userId: number, id: string) => {
-  const teamId = await requireTendersTeam(userId, "tenders.manage");
+  const estateId = await requireTendersTeam(userId, "tenders.manage");
 
   const [found] = await db
     .select({
@@ -249,7 +249,7 @@ const requireOpenTender = async (userId: number, id: string) => {
       isClosed,
     })
     .from(tenders)
-    .where(and(eq(tenders.id, id), eq(tenders.teamId, teamId)));
+    .where(and(eq(tenders.id, id), eq(tenders.estateId, estateId)));
 
   if (!found) {
     throw new AppError(AppErrorCode.NOT_FOUND, {

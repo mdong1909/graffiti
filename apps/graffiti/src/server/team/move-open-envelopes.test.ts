@@ -1,4 +1,4 @@
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
@@ -8,7 +8,7 @@ import {
   documentAuditLogs,
   envelopes,
   recipients,
-  teamMembers,
+  estateMembers,
   users,
 } from "../../../db/schema/index";
 import {
@@ -39,8 +39,8 @@ afterAll(async () => {
 const seedLeaver = async () => {
   const { user: owner, team } = await seedUser();
   const leaver = await seedTeamMember({
-    teamId: team.id,
-    role: TeamMemberRole.AGENT,
+    estateId: team.id,
+    role: EstateMemberRole.AGENT,
     name: "Former Agent",
   });
 
@@ -65,11 +65,11 @@ const ban = async (userId: number) => {
 
 const joinedOn = async (userId: number, day: string) => {
   await db
-    .update(teamMembers)
+    .update(estateMembers)
     .set({
       createdAt: new Date(day),
     })
-    .where(eq(teamMembers.userId, userId));
+    .where(eq(estateMembers.userId, userId));
 };
 
 const findEnvelope = async (envelopeId: string) =>
@@ -98,10 +98,10 @@ const setDisabled = async (actorId: number, userId: number, isDisabled: boolean)
     select: ["id"],
   });
 
-const removeMember = async (actorId: number, teamId: number, userId: number) => {
+const removeMember = async (actorId: number, estateId: number, userId: number) => {
   const member = assertFound(
-    await db.query.teamMembers.findFirst({
-      where: eq(teamMembers.userId, userId),
+    await db.query.estateMembers.findFirst({
+      where: eq(estateMembers.userId, userId),
     }),
     "team member",
   );
@@ -110,7 +110,7 @@ const removeMember = async (actorId: number, teamId: number, userId: number) => 
     kind: "mutation",
     name: "team.deleteMembers",
     input: {
-      teamId,
+      estateId,
       memberIds: [member.id],
     },
     select: ["id"],
@@ -158,9 +158,9 @@ describe("moveOpenEnvelopes", () => {
 
   it("falls back to the admin who joined first when the owner's account is off", async () => {
     const { owner, team, leaver, pending } = await seedLeaver();
-    const newer = await seedTeamMember({ teamId: team.id, isAdmin: true });
-    const older = await seedTeamMember({ teamId: team.id, isAdmin: true });
-    const agent = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.AGENT });
+    const newer = await seedTeamMember({ estateId: team.id, isAdmin: true });
+    const older = await seedTeamMember({ estateId: team.id, isAdmin: true });
+    const agent = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.AGENT });
 
     await joinedOn(agent.id, "2020-01-01");
     await joinedOn(older.id, "2021-01-01");
@@ -174,11 +174,11 @@ describe("moveOpenEnvelopes", () => {
   it("gives them to a council member who is an admin when they joined before the other admins", async () => {
     const { owner, team, leaver, pending } = await seedLeaver();
     const council = await seedTeamMember({
-      teamId: team.id,
-      role: TeamMemberRole.COUNCIL,
+      estateId: team.id,
+      role: EstateMemberRole.COUNCIL,
       isAdmin: true,
     });
-    const agent = await seedTeamMember({ teamId: team.id, isAdmin: true });
+    const agent = await seedTeamMember({ estateId: team.id, isAdmin: true });
 
     await joinedOn(council.id, "2020-01-01");
     await joinedOn(agent.id, "2021-01-01");
@@ -190,7 +190,7 @@ describe("moveOpenEnvelopes", () => {
 
   it("refuses to switch off the last active admin, and changes nothing", async () => {
     const { owner, team, leaver, pending } = await seedLeaver();
-    const lastAdmin = await seedTeamMember({ teamId: team.id, isAdmin: true });
+    const lastAdmin = await seedTeamMember({ estateId: team.id, isAdmin: true });
     const { user: elsewhere } = await seedUser();
 
     await ban(owner.id);
@@ -219,7 +219,7 @@ describe("moveOpenEnvelopes", () => {
     const { owner, team, leaver } = await seedLeaver();
     const { document, recipients: signers } = await seedPendingDocumentWithFullFields({
       owner: leaver,
-      teamId: team.id,
+      estateId: team.id,
       recipients: [seedTestEmail()],
       fields: [],
     });

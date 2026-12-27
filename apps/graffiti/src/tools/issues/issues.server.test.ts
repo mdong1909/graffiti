@@ -1,5 +1,5 @@
 import { AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
@@ -10,9 +10,9 @@ import {
   files,
   issueCommentTexts,
   issues,
-  teamGlobalSettings,
-  teamMembers,
-  teams,
+  estateGlobalSettings,
+  estateMembers,
+  estates,
 } from "../../../db/schema/index";
 import { seedFile } from "../../../db/seed/files";
 import { seedTeamMember } from "../../../db/seed/teams";
@@ -69,17 +69,17 @@ const SELECT = Object.keys(ZIssue.shape);
 const seedEstate = async () => {
   const { user: admin, team } = await seedUser({ name: "Admin Example" });
   const agent = await seedTeamMember({
-    teamId: team.id,
+    estateId: team.id,
     name: "Agent Example",
-    role: TeamMemberRole.AGENT,
+    role: EstateMemberRole.AGENT,
   });
   const council = await seedTeamMember({
-    teamId: team.id,
+    estateId: team.id,
     name: "Council Example",
-    role: TeamMemberRole.COUNCIL,
+    role: EstateMemberRole.COUNCIL,
   });
 
-  return { admin, agent, council, teamId: team.id };
+  return { admin, agent, council, estateId: team.id };
 };
 
 const mutate = async (userId: number | null, name: string, input: unknown) =>
@@ -128,18 +128,18 @@ const lastUpdateOf = async (id: string) => {
   return issue.lastUpdateAt;
 };
 
-const setIssueOwner = async (adminId: number, teamId: number, issueOwnerId: number) =>
+const setIssueOwner = async (adminId: number, estateId: number, issueOwnerId: number) =>
   await callFateAs(adminId, {
     kind: "mutation",
     name: "team.updateSettings",
-    input: { teamId, data: { issueOwnerId } },
+    input: { estateId, data: { issueOwnerId } },
     select: ["id"],
   });
 
-const removeMember = async (adminId: number, teamId: number, userId: number) => {
+const removeMember = async (adminId: number, estateId: number, userId: number) => {
   const member = assertFound(
-    await db.query.teamMembers.findFirst({
-      where: eq(teamMembers.userId, userId),
+    await db.query.estateMembers.findFirst({
+      where: eq(estateMembers.userId, userId),
     }),
     "member",
   );
@@ -147,7 +147,7 @@ const removeMember = async (adminId: number, teamId: number, userId: number) => 
   return await callFateAs(adminId, {
     kind: "mutation",
     name: "team.deleteMembers",
-    input: { teamId, memberIds: [member.id] },
+    input: { estateId, memberIds: [member.id] },
     select: ["id"],
   });
 };
@@ -163,9 +163,9 @@ describe("opening an issue", () => {
   });
 
   it("gives it to the agent in the settings, and has whoever opened it follow", async () => {
-    const { admin, agent, council, teamId } = await seedEstate();
+    const { admin, agent, council, estateId } = await seedEstate();
 
-    expect(await setIssueOwner(admin.id, teamId, agent.id)).toMatchObject({ ok: true });
+    expect(await setIssueOwner(admin.id, estateId, agent.id)).toMatchObject({ ok: true });
     expect(await open(council.id)).toMatchObject({
       ownerId: agent.id,
       followers: [{ userId: council.id }],
@@ -175,11 +175,11 @@ describe("opening an issue", () => {
   });
 
   it("accepts a council member as default owner and refuses another estate’s member", async () => {
-    const { admin, council, teamId } = await seedEstate();
+    const { admin, council, estateId } = await seedEstate();
     const other = await seedEstate();
 
-    expect(await setIssueOwner(admin.id, teamId, council.id)).toMatchObject({ ok: true });
-    expect(refusalCodeOf(await setIssueOwner(admin.id, teamId, other.agent.id))).toBe(
+    expect(await setIssueOwner(admin.id, estateId, council.id)).toMatchObject({ ok: true });
+    expect(refusalCodeOf(await setIssueOwner(admin.id, estateId, other.agent.id))).toBe(
       AppErrorCode.INVALID_REQUEST,
     );
     expect(await open(admin.id)).toMatchObject({ ownerId: council.id });
@@ -218,10 +218,10 @@ describe("another estate's issue", () => {
     const { agent } = await seedEstate();
     const other = await seedEstate();
     const { id } = await open(agent.id);
-    const file = await seedFile({ teamId: other.teamId });
+    const file = await seedFile({ estateId: other.estateId });
     const category = assertFound(
       await db.query.categories.findFirst({
-        where: (category) => eq(category.teamId, other.teamId),
+        where: (category) => eq(category.estateId, other.estateId),
       }),
       "category",
     );
@@ -375,9 +375,9 @@ describe("a deleted comment", () => {
 
 describe("an issue's files", () => {
   it("come with an update, and stay in Files when they're taken off", async () => {
-    const { council, teamId } = await seedEstate();
+    const { council, estateId } = await seedEstate();
     const { id } = await open(council.id);
-    const file = await seedFile({ teamId });
+    const file = await seedFile({ estateId });
 
     await comment(council.id, id, "", [file.id]);
     expect(await read(council.id, id)).toMatchObject({
@@ -394,8 +394,8 @@ describe("an issue's files", () => {
 
 describe("someone whose membership ended", () => {
   it("loses access, and their open issues go to whoever gets new ones", async () => {
-    const { admin, agent, council, teamId } = await seedEstate();
-    const next = await seedTeamMember({ teamId, role: TeamMemberRole.AGENT });
+    const { admin, agent, council, estateId } = await seedEstate();
+    const next = await seedTeamMember({ estateId, role: EstateMemberRole.AGENT });
     const isOpen = await open(council.id);
     const isDone = await open(council.id);
 
@@ -404,8 +404,8 @@ describe("someone whose membership ended", () => {
     }
 
     await mutate(agent.id, "update", { id: isDone.id, status: "DONE" });
-    await setIssueOwner(admin.id, teamId, next.id);
-    expect(await removeMember(admin.id, teamId, agent.id)).toMatchObject({ ok: true });
+    await setIssueOwner(admin.id, estateId, next.id);
+    expect(await removeMember(admin.id, estateId, agent.id)).toMatchObject({ ok: true });
 
     expect(await read(council.id, isOpen.id)).toMatchObject({ ownerId: next.id });
     expect(await read(council.id, isDone.id)).toMatchObject({ ownerId: agent.id });
@@ -423,18 +423,18 @@ describe("someone whose membership ended", () => {
   });
 
   it("gets no more new issues, though the settings still name them", async () => {
-    const { admin, agent, council, teamId } = await seedEstate();
+    const { admin, agent, council, estateId } = await seedEstate();
 
-    await setIssueOwner(admin.id, teamId, agent.id);
-    await removeMember(admin.id, teamId, agent.id);
+    await setIssueOwner(admin.id, estateId, agent.id);
+    await removeMember(admin.id, estateId, agent.id);
 
     const [settings] = await db
       .select({
-        issueOwnerId: teamGlobalSettings.issueOwnerId,
+        issueOwnerId: estateGlobalSettings.issueOwnerId,
       })
-      .from(teamGlobalSettings)
-      .innerJoin(teams, eq(teams.teamGlobalSettingsId, teamGlobalSettings.id))
-      .where(eq(teams.id, teamId));
+      .from(estateGlobalSettings)
+      .innerJoin(estates, eq(estates.estateGlobalSettingsId, estateGlobalSettings.id))
+      .where(eq(estates.id, estateId));
 
     expect(settings.issueOwnerId).toBe(agent.id);
     expect((await open(council.id)).ownerId).toBe(admin.id);

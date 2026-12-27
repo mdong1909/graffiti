@@ -54,7 +54,7 @@ test("[PRIVATE_FILES]: a browser that opened a signing link keeps nothing once t
   const { user, team } = await seedUser();
   const { document, recipients: signers } = await seedPendingDocumentWithFullFields({
     owner: user,
-    teamId: team.id,
+    estateId: team.id,
     recipients: [seedTestEmail()],
     fields: [FieldType.SIGNATURE],
   });

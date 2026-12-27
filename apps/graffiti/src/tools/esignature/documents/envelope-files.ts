@@ -5,14 +5,14 @@ import { z } from "zod";
  * An envelope's signing certificate as a PDF, with the file name the server gave it. Throws the library's `AppError`.
  */
 export const fetchCertificatePdf = async ({
-  teamId,
+  estateId,
   envelopeId,
 }: {
-  teamId: number;
+  estateId: number;
   envelopeId: string;
 }): Promise<{ blob: Blob; filename: string }> => {
   const response = await fetch(
-    `/api/files/envelope/${encodeURIComponent(envelopeId)}/certificate.pdf?teamId=${encodeURIComponent(String(teamId))}`,
+    `/api/files/envelope/${encodeURIComponent(envelopeId)}/certificate.pdf?estateId=${encodeURIComponent(String(estateId))}`,
   );
 
   if (!response.ok) {

@@ -42,7 +42,7 @@ const fieldSelection = {
 const editorEnvelopeSelection = {
   id: true,
   envelopeId: true,
-  teamId: true,
+  estateId: true,
   title: true,
   status: true,
   authOptions: true,

@@ -33,7 +33,7 @@ export const teamEmailMutations = {
         ...input,
       });
 
-      return await readTeamId(ctx, input.teamId, selection);
+      return await readTeamId(ctx, input.estateId, selection);
     },
   }),
 
@@ -41,15 +41,15 @@ export const teamEmailMutations = {
     type: "TeamEmail",
     input: ZDeleteTeamEmailMutationSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
-      const { teamId } = input;
+      const { estateId } = input;
 
       await deleteTeamEmail({
         userId: viewer.id,
         userEmail: viewer.email,
-        teamId,
+        estateId,
       });
 
-      return await readRecord(ctx, teamEmailIdDataView, { id: teamId }, selection);
+      return await readRecord(ctx, teamEmailIdDataView, { id: estateId }, selection);
     },
   }),
 
@@ -57,10 +57,10 @@ export const teamEmailMutations = {
     type: "Team",
     input: ZCreateTeamEmailVerificationMutationSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
-      const { teamId, email, name } = input;
+      const { estateId, email, name } = input;
 
       await createTeamEmailVerification({
-        teamId,
+        estateId,
         userId: viewer.id,
         data: {
           email,
@@ -68,7 +68,7 @@ export const teamEmailMutations = {
         },
       });
 
-      return await readTeamId(ctx, teamId, selection);
+      return await readTeamId(ctx, estateId, selection);
     },
   }),
 
@@ -76,14 +76,14 @@ export const teamEmailMutations = {
     type: "Team",
     input: ZResendTeamEmailVerificationMutationSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
-      const { teamId } = input;
+      const { estateId } = input;
 
       await resendTeamEmailVerification({
         userId: viewer.id,
-        teamId,
+        estateId,
       });
 
-      return await readTeamId(ctx, teamId, selection);
+      return await readTeamId(ctx, estateId, selection);
     },
   }),
 
@@ -91,14 +91,14 @@ export const teamEmailMutations = {
     type: "Team",
     input: ZDeleteTeamEmailVerificationMutationSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
-      const { teamId } = input;
+      const { estateId } = input;
 
       await deleteTeamEmailVerification({
         userId: viewer.id,
-        teamId,
+        estateId,
       });
 
-      return await readTeamId(ctx, teamId, selection);
+      return await readTeamId(ctx, estateId, selection);
     },
   }),
 };

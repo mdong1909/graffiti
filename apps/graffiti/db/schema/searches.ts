@@ -1,7 +1,7 @@
 import type { SearchPickKind } from "@graffiti/shared/search/log.ts";
 import { index, integer, pgTable, serial, text, timestamp } from "drizzle-orm/pg-core";
 
-import { teams } from "./teams";
+import { estates } from "./estates";
 
 /**
  * What people looked for in the header's search, to see what it fails to find. It never says who searched, since a
@@ -11,9 +11,9 @@ export const searchLogs = pgTable(
   "SearchLog",
   {
     id: serial().primaryKey(),
-    teamId: integer()
+    estateId: integer()
       .notNull()
-      .references(() => teams.id, { onDelete: "cascade", onUpdate: "cascade" }),
+      .references(() => estates.id, { onDelete: "cascade", onUpdate: "cascade" }),
     query: text().notNull(),
     resultCount: integer().notNull(),
     // What was opened from the results. Null when nothing was.

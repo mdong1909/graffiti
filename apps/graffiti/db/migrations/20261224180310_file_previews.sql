@@ -1,1 +1,0 @@
-ALTER TABLE "FileVersion" ADD COLUMN "previewKey" text;

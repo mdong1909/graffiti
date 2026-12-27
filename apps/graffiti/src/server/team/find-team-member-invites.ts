@@ -1,19 +1,19 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import type { TeamMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
+import type { EstateMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
 import type { FindResultResponse } from "@graffiti/shared/types/search-params.ts";
 import { and, desc, eq, ilike } from "drizzle-orm";
 
 import { db } from "../../../db/client";
-import { teamMemberInvites } from "../../../db/schema/index";
+import { estateMemberInvites } from "../../../db/schema/index";
 import { buildTeamAccessCondition } from "./team-access";
 
 type FindTeamMemberInvitesOptions = {
   userId: number;
-  teamId: number;
+  estateId: number;
   query?: string;
   page?: number;
   perPage?: number;
-  status?: TeamMemberInviteStatus;
+  status?: EstateMemberInviteStatus;
 };
 
 /**
@@ -21,16 +21,16 @@ type FindTeamMemberInvitesOptions = {
  */
 export const findTeamMemberInvites = async ({
   userId,
-  teamId,
+  estateId,
   query,
   page = 1,
   perPage = 10,
   status,
 }: FindTeamMemberInvitesOptions) => {
-  const team = await db.query.teams.findFirst({
+  const team = await db.query.estates.findFirst({
     where: (team) =>
       buildTeamAccessCondition(team, {
-        teamId,
+        estateId,
         userId,
         permission: "people.manage",
       }),
@@ -44,20 +44,20 @@ export const findTeamMemberInvites = async ({
   }
 
   const whereClause = and(
-    eq(teamMemberInvites.teamId, team.id),
-    status === undefined ? undefined : eq(teamMemberInvites.status, status),
-    query ? ilike(teamMemberInvites.email, `%${query}%`) : undefined,
+    eq(estateMemberInvites.estateId, team.id),
+    status === undefined ? undefined : eq(estateMemberInvites.status, status),
+    query ? ilike(estateMemberInvites.email, `%${query}%`) : undefined,
   );
 
   const [data, count] = await Promise.all([
-    db.query.teamMemberInvites.findMany({
+    db.query.estateMemberInvites.findMany({
       where: whereClause,
       offset: Math.max(page - 1, 0) * perPage,
       limit: perPage,
-      orderBy: [desc(teamMemberInvites.createdAt), desc(teamMemberInvites.id)],
+      orderBy: [desc(estateMemberInvites.createdAt), desc(estateMemberInvites.id)],
       columns: {
         id: true,
-        teamId: true,
+        estateId: true,
         email: true,
         createdAt: true,
         resentAt: true,
@@ -66,7 +66,7 @@ export const findTeamMemberInvites = async ({
         status: true,
       },
     }),
-    db.$count(teamMemberInvites, whereClause),
+    db.$count(estateMemberInvites, whereClause),
   ]);
 
   return {

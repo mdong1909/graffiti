@@ -122,7 +122,7 @@ export const run = async ({
     return;
   }
 
-  const { teamId, emailsDisabled } = await getEmailContext({ teamId: envelope.teamId });
+  const { estateId, emailsDisabled } = await getEmailContext({ estateId: envelope.estateId });
 
   // Don't send reminders if the owner is disabled (e.g. banned) or the team
   // has email sending disabled.
@@ -141,7 +141,7 @@ export const run = async ({
   const signDocumentLink = `${getAppUrl()}/sign/${recipient.token}`;
 
   await recordTeamUsage({
-    teamId,
+    estateId,
     type: "email",
     count: 1,
   });
@@ -169,7 +169,7 @@ export const run = async ({
     headers: buildEnvelopeEmailHeaders({
       userId: envelope.userId,
       envelopeId: envelope.id,
-      teamId: envelope.teamId,
+      estateId: envelope.estateId,
     }),
   });
 

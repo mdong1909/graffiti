@@ -15,16 +15,16 @@ type EventRow = typeof events.$inferSelect;
  * tender goes in the post of the issue it's followed as.
  */
 export const addToPost = async (tx: Tx, event: EventRow, issueId: string | null = null) => {
-  const { id: eventId, teamId, actorId, createdAt } = event;
+  const { id: eventId, estateId, actorId, createdAt } = event;
   const about =
     issueId === null ? event : { ...event, thingType: issuesEvents.thingType, thingId: issueId };
   const { thingType } = about;
-  const { key, thingId } = getPostKey(about, await getEstateTimeZone(teamId, tx));
+  const { key, thingId } = getPostKey(about, await getEstateTimeZone(estateId, tx));
 
   const [post] = await tx
     .insert(feedPosts)
     .values({
-      teamId,
+      estateId,
       key,
       thingType,
       thingId,
@@ -32,7 +32,7 @@ export const addToPost = async (tx: Tx, event: EventRow, issueId: string | null 
       activeById: actorId,
     })
     .onConflictDoUpdate({
-      target: [feedPosts.teamId, feedPosts.key],
+      target: [feedPosts.estateId, feedPosts.key],
       set: {
         activeAt: sql`greatest(${feedPosts.activeAt}, excluded."activeAt")`,
         // An event can be recorded after one that happened later, which stays the last.

@@ -37,7 +37,7 @@ export const TeamEmailUsage = ({ teamEmail, onRevoked }: TeamEmailUsageProps) =>
       await unwrapMutation(
         fate.mutations.teamEmail.delete({
           input: {
-            teamId: teamEmail.id,
+            estateId: teamEmail.id,
           },
           view: TeamEmailIdView,
         }),

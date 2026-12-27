@@ -9,7 +9,7 @@ import { generateCertificatePdf } from "../pdf/generate-certificate-pdf.server";
 
 type EnvelopePdfOptions = {
   userId: number;
-  teamId: number;
+  estateId: number;
   envelopeId: string;
 };
 
@@ -24,7 +24,7 @@ type EnvelopePdf = {
  */
 export const generateEnvelopeCertificatePdf = async ({
   userId,
-  teamId,
+  estateId,
   envelopeId,
 }: EnvelopePdfOptions): Promise<EnvelopePdf> => {
   const { envelopeWhere } = await getEnvelopeWhere({
@@ -33,7 +33,7 @@ export const generateEnvelopeCertificatePdf = async ({
       id: envelopeId,
     },
     userId,
-    teamId,
+    estateId,
     permission: "esignature.view",
   });
 

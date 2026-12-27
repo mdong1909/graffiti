@@ -1,6 +1,6 @@
 import { setStorageProvider } from "@graffiti/server/upload/providers/index.ts";
 import { AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
@@ -8,9 +8,9 @@ import { db } from "../../../db/client";
 import {
   files,
   fileVersions,
-  teamGlobalSettings,
-  teamMembers,
-  teams,
+  estateGlobalSettings,
+  estateMembers,
+  estates,
 } from "../../../db/schema/index";
 import { seedDraftDocument, seedPendingDocument } from "../../../db/seed/documents";
 import { seedFile } from "../../../db/seed/files";
@@ -51,9 +51,9 @@ afterAll(async () => {
 
 const seedEstate = async () => {
   const { user: owner, team } = await seedUser({ name: "Owner Example" });
-  const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+  const council = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.COUNCIL });
 
-  return { owner, council, teamId: team.id };
+  return { owner, council, estateId: team.id };
 };
 
 const listFiles = async (userId: number | null, select = ["files.id", "files.name"]) =>
@@ -78,12 +78,12 @@ const findStored = async (id: string) =>
 
 describe("reading files", () => {
   it("shows a council member their estate's files, the last added first, and no other's", async () => {
-    const { council, teamId } = await seedEstate();
+    const { council, estateId } = await seedEstate();
     const other = await seedEstate();
 
-    await seedFile({ teamId, name: "Older", createdAt: new Date("2026-01-01") });
-    await seedFile({ teamId, name: "Newer", createdAt: new Date("2026-06-01") });
-    await seedFile({ teamId: other.teamId, name: "Not ours" });
+    await seedFile({ estateId, name: "Older", createdAt: new Date("2026-01-01") });
+    await seedFile({ estateId, name: "Newer", createdAt: new Date("2026-06-01") });
+    await seedFile({ estateId: other.estateId, name: "Not ours" });
 
     const result = await listFiles(council.id);
 
@@ -99,9 +99,9 @@ describe("reading files", () => {
   });
 
   it("shows council their estate’s file details even in the trash", async () => {
-    const { owner, council, teamId } = await seedEstate();
+    const { owner, council, estateId } = await seedEstate();
     const outsider = await seedEstate();
-    const { id } = await seedFile({ teamId, name: "Minutes", signedAt: null });
+    const { id } = await seedFile({ estateId, name: "Minutes", signedAt: null });
     const open = async (userId: number) =>
       await callFateAs(userId, {
         kind: "query",
@@ -118,15 +118,15 @@ describe("reading files", () => {
   });
 
   it("tells a council member how far each request is, and which waits for them", async () => {
-    const { owner, council, teamId } = await seedEstate();
+    const { owner, council, estateId } = await seedEstate();
 
-    await seedPendingDocument(owner, teamId, [council], {
+    await seedPendingDocument(owner, estateId, [council], {
       createDocumentOptions: { title: "Roof repairs" },
     });
-    await seedPendingDocument(owner, teamId, [seedTestEmail()], {
+    await seedPendingDocument(owner, estateId, [seedTestEmail()], {
       createDocumentOptions: { title: "Garden repairs" },
     });
-    await seedDraftDocument(owner, teamId, [], {
+    await seedDraftDocument(owner, estateId, [], {
       createDocumentOptions: { title: "Gate repairs" },
     });
 
@@ -172,9 +172,9 @@ describe("reading files", () => {
   });
 
   it("gives the categories without the files, or with them, as asked", async () => {
-    const { owner, teamId } = await seedEstate();
+    const { owner, estateId } = await seedEstate();
 
-    await seedFile({ teamId, name: "Roof plan" });
+    await seedFile({ estateId, name: "Roof plan" });
 
     const alone = await listFiles(owner.id, ["categories.name"]);
     const both = await listFiles(owner.id, ["categories.name", "files.name"]);
@@ -188,14 +188,14 @@ describe("reading files", () => {
   });
 
   it("gives days in the estate's time zone", async () => {
-    const { owner, teamId } = await seedEstate();
-    const team = await db.query.teams.findFirst({ where: eq(teams.id, teamId) });
+    const { owner, estateId } = await seedEstate();
+    const team = await db.query.estates.findFirst({ where: eq(estates.id, estateId) });
 
     await db
-      .update(teamGlobalSettings)
+      .update(estateGlobalSettings)
       .set({ documentTimezone: "Asia/Singapore" })
-      .where(eq(teamGlobalSettings.id, team?.teamGlobalSettingsId ?? ""));
-    await seedFile({ teamId, signedAt: new Date("2026-12-09T17:00:00Z") });
+      .where(eq(estateGlobalSettings.id, team?.estateGlobalSettingsId ?? ""));
+    await seedFile({ estateId, signedAt: new Date("2026-12-09T17:00:00Z") });
 
     expect(await listFiles(owner.id, ["files.signedOn"])).toMatchObject({
       data: {
@@ -207,15 +207,15 @@ describe("reading files", () => {
   });
 
   it("refuses someone signed out, and someone whose membership ended", async () => {
-    const { council, teamId } = await seedEstate();
-    const { pdfId } = await seedFile({ teamId });
+    const { council, estateId } = await seedEstate();
+    const { pdfId } = await seedFile({ estateId });
 
     expect((await readFileVersion(council.id, pdfId))?.bytes).toEqual(PDF);
 
     await db
-      .update(teamMembers)
+      .update(estateMembers)
       .set({ endedAt: new Date() })
-      .where(eq(teamMembers.userId, council.id));
+      .where(eq(estateMembers.userId, council.id));
 
     expect(refusalCodeOf(await listFiles(null))).toBe(AppErrorCode.UNAUTHORIZED);
     expect(refusalCodeOf(await listFiles(council.id))).toBe(AppErrorCode.UNAUTHORIZED);
@@ -225,9 +225,9 @@ describe("reading files", () => {
   });
 
   it("does not open another estate's PDF", async () => {
-    const { teamId } = await seedEstate();
+    const { estateId } = await seedEstate();
     const other = await seedEstate();
-    const { pdfId } = await seedFile({ teamId });
+    const { pdfId } = await seedFile({ estateId });
 
     expect(await readFileVersion(other.owner.id, pdfId)).toBeNull();
   });
@@ -282,9 +282,9 @@ describe("uploading a PDF", () => {
     const { council } = await seedEstate();
 
     await db
-      .update(teamMembers)
+      .update(estateMembers)
       .set({ endedAt: new Date() })
-      .where(eq(teamMembers.userId, council.id));
+      .where(eq(estateMembers.userId, council.id));
 
     const storedCount = stored.size;
 
@@ -299,8 +299,8 @@ describe("uploading a PDF", () => {
 
 describe("the version people see", () => {
   it("is the newest signed one, even when something was uploaded since", async () => {
-    const { owner, teamId } = await seedEstate();
-    const { id } = await seedFile({ teamId });
+    const { owner, estateId } = await seedEstate();
+    const { id } = await seedFile({ estateId });
 
     const [, resealed] = await db
       .insert(fileVersions)
@@ -333,8 +333,8 @@ describe("the version people see", () => {
 
 describe("changing a file", () => {
   it("lets a council member correct it, and marks only what they changed as a person's", async () => {
-    const { council, teamId } = await seedEstate();
-    const { id } = await seedFile({ teamId });
+    const { council, estateId } = await seedEstate();
+    const { id } = await seedFile({ estateId });
 
     const result = await change(council.id, "update", {
       id,
@@ -353,16 +353,16 @@ describe("changing a file", () => {
   });
 
   it("keeps everything when nothing was changed", async () => {
-    const { council, teamId } = await seedEstate();
-    const { id } = await seedFile({ teamId });
+    const { council, estateId } = await seedEstate();
+    const { id } = await seedFile({ estateId });
 
     expect(await change(council.id, "update", { id })).toMatchObject({ ok: true, data: { id } });
   });
 
   it("uses the vendor there is, however it is typed", async () => {
-    const { owner, teamId } = await seedEstate();
-    const known = await seedFile({ teamId, vendor: "Up and Down Example" });
-    const { id } = await seedFile({ teamId });
+    const { owner, estateId } = await seedEstate();
+    const known = await seedFile({ estateId, vendor: "Up and Down Example" });
+    const { id } = await seedFile({ estateId });
 
     await change(owner.id, "update", { id, vendor: "up and down example" });
 
@@ -370,9 +370,9 @@ describe("changing a file", () => {
   });
 
   it("refuses another estate's file", async () => {
-    const { teamId } = await seedEstate();
+    const { estateId } = await seedEstate();
     const other = await seedEstate();
-    const { id } = await seedFile({ teamId });
+    const { id } = await seedFile({ estateId });
     const before = await findStored(id);
 
     expect(await change(other.owner.id, "update", { id, vendor: "Taken over" })).toMatchObject({

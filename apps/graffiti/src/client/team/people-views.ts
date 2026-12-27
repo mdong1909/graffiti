@@ -1,4 +1,4 @@
-import type { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import type { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { view } from "react-fate";
 
 import type { AdminUser, AdminUserRow, AdminUsersPage } from "../../server/fate/server";
@@ -23,7 +23,7 @@ export type TAdminUser = {
   id: number;
   name: string;
   email: string;
-  role: TeamMemberRole | null;
+  role: EstateMemberRole | null;
   isAdmin: boolean;
   banned: boolean | null;
   twoFactorEnabled: boolean | null;
@@ -75,7 +75,7 @@ export const AdminUsersPageView = view<AdminUsersPage>()({
 
 export type TPeopleFilters = {
   query?: string;
-  role?: TeamMemberRole;
+  role?: EstateMemberRole;
   isAdmin?: boolean;
   page?: number;
   perPage?: number;

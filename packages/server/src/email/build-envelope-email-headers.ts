@@ -1,7 +1,7 @@
 export type BuildEnvelopeEmailHeadersOptions = {
   userId: number;
   envelopeId: string;
-  teamId: number;
+  estateId: number;
 };
 
 /**
@@ -16,11 +16,11 @@ export type BuildEnvelopeEmailHeadersOptions = {
 export const buildEnvelopeEmailHeaders = ({
   userId,
   envelopeId,
-  teamId,
+  estateId,
 }: BuildEnvelopeEmailHeadersOptions): Record<string, string> => {
   return {
     "X-Graffiti-Sender-User-Id": String(userId),
     "X-Graffiti-Envelope-Id": envelopeId,
-    "X-Graffiti-Team-Id": String(teamId),
+    "X-Graffiti-Team-Id": String(estateId),
   };
 };

@@ -182,7 +182,7 @@ const handlePendingFileRequest = async ({
 
 type CheckEnvelopeFileAccessOptions = {
   userId: number;
-  teamId: number;
+  estateId: number;
 };
 
 /**
@@ -190,9 +190,9 @@ type CheckEnvelopeFileAccessOptions = {
  */
 export const checkEnvelopeFileAccess = async ({
   userId,
-  teamId,
+  estateId,
 }: CheckEnvelopeFileAccessOptions): Promise<boolean> => {
-  const team = await getTeamById({ userId, teamId }).catch(() => null);
+  const team = await getTeamById({ userId, estateId }).catch(() => null);
 
   return team !== null && hasPermission(team.access, "esignature.view");
 };

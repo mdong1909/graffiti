@@ -127,7 +127,7 @@ const Recipient = ({ envelope, recipient }: RecipientProps) => {
       await unwrapMutation(
         fate.mutations.envelope.redistribute({
           input: {
-            teamId: team.id,
+            estateId: team.id,
             envelopeId: envelope.id,
             recipients: [recipient.id],
           },

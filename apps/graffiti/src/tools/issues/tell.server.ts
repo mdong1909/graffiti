@@ -42,7 +42,7 @@ export const tellOfIssue = async (tx: Tx, event: EventRow, knowing: ReadonlyArra
 
     case "issues.commented": {
       const { title, commentId } = issuesEvents.kinds[kind].data.parse(event.data);
-      const tagged = await findTagged(tx, event.teamId, await findText(tx, commentId));
+      const tagged = await findTagged(tx, event.estateId, await findText(tx, commentId));
       const involved = await findInvolved(tx, event.thingId);
       const notice = {
         ...toNotice(event),
@@ -77,13 +77,13 @@ export const tellOfIssue = async (tx: Tx, event: EventRow, knowing: ReadonlyArra
 type EditedComment = {
   id: string;
   authorId: number;
-  issue: Pick<typeof issues.$inferSelect, "id" | "teamId" | "title">;
+  issue: Pick<typeof issues.$inferSelect, "id" | "estateId" | "title">;
   text: string;
 };
 
 /** Tells whoever an edit tags. Someone the comment tagged already isn't told again. */
 export const tellOfEdit = async (tx: Tx, { id, authorId, issue, text }: EditedComment) => {
-  const tagged = await findTagged(tx, issue.teamId, text);
+  const tagged = await findTagged(tx, issue.estateId, text);
 
   if (tagged.length === 0) {
     return;
@@ -98,7 +98,7 @@ export const tellOfEdit = async (tx: Tx, { id, authorId, issue, text }: EditedCo
 
   await notify(tx, {
     kind: "issues.mentioned",
-    teamId: issue.teamId,
+    estateId: issue.estateId,
     userIds: tagged.filter((userId) => !told.some((each) => each.userId === userId)),
     actor: await findActor(tx, authorId),
     thingId: issue.id,
@@ -109,14 +109,14 @@ export const tellOfEdit = async (tx: Tx, { id, authorId, issue, text }: EditedCo
   });
 };
 
-type InheritedIssue = Pick<typeof issues.$inferSelect, "id" | "teamId" | "ownerId" | "title">;
+type InheritedIssue = Pick<typeof issues.$inferSelect, "id" | "estateId" | "ownerId" | "title">;
 
 /** Tells people about the issues they were given because someone left. */
 export const tellOfInherited = async (tx: Tx, inherited: ReadonlyArray<InheritedIssue>) => {
-  for (const { id, teamId, ownerId, title } of inherited) {
+  for (const { id, estateId, ownerId, title } of inherited) {
     await notify(tx, {
       kind: "issues.inherited",
-      teamId,
+      estateId,
       userIds: [ownerId],
       actor: null,
       thingId: id,
@@ -128,7 +128,7 @@ export const tellOfInherited = async (tx: Tx, inherited: ReadonlyArray<Inherited
 };
 
 const toNotice = (event: EventRow) => ({
-  teamId: event.teamId,
+  estateId: event.estateId,
   actor: getEventActor(event),
   thingId: event.thingId,
 });

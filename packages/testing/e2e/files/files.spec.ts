@@ -8,7 +8,7 @@ import { seedFile } from "@db/seed/files";
 import { seedTeamMember } from "@db/seed/teams";
 import { seedUser } from "@db/seed/users";
 import { assertFound } from "@db/seed/utils";
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 
 import { newAnonymousApi } from "../fixtures/api-contexts";
@@ -42,8 +42,8 @@ const tileOf = (page: Page, name: string) => page.getByRole("article", { name })
 test("[FILES]: search finds a contract", async ({ page }) => {
   const { user, team } = await seedUser();
 
-  await seedFile({ teamId: team.id, name: "Lift contract", vendor: "Up Example" });
-  await seedFile({ teamId: team.id, name: "Garden contract", vendor: "Leafy Example" });
+  await seedFile({ estateId: team.id, name: "Lift contract", vendor: "Up Example" });
+  await seedFile({ estateId: team.id, name: "Garden contract", vendor: "Leafy Example" });
   await openFiles(page, user.email);
 
   await (await openSearch(page)).fill("contract");
@@ -59,9 +59,9 @@ test("[FILES]: an agent adds a category from a file, and renames it in the setti
   page,
 }) => {
   const { team } = await seedUser();
-  const agent = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.AGENT });
+  const agent = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.AGENT });
 
-  await seedFile({ teamId: team.id, name: "Tender report" });
+  await seedFile({ estateId: team.id, name: "Tender report" });
   await openFiles(page, agent.email);
   await tileOf(page, "Tender report").click();
 
@@ -105,7 +105,7 @@ test("[FILES]: an agent adds a category from a file, and renames it in the setti
 
 test("[FILES]: a council member uploads a PDF, and anything else is refused", async ({ page }) => {
   const { team } = await seedUser();
-  const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+  const council = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.COUNCIL });
   const pdf = fs.readFileSync(EXAMPLE_PDF_PATH);
 
   await apiSignin({ page, email: council.email, redirectPath: "/files" });
@@ -172,7 +172,7 @@ test("[FILES]: two people asking for signatures on one file at once start one re
 
   const file = assertFound(
     await db.query.files.findFirst({
-      where: eq(files.teamId, team.id),
+      where: eq(files.estateId, team.id),
     }),
     "file",
   );
@@ -185,7 +185,7 @@ test("[FILES]: two people asking for signatures on one file at once start one re
           kind: "mutation",
           name: "envelope.requestSignatures",
           input: {
-            teamId: team.id,
+            estateId: team.id,
             fileId: file.id,
           },
           select: ["envelopeId"],
@@ -205,10 +205,10 @@ test("[FILES]: a deleted file goes to the trash, and comes back when it's restor
   page,
 }) => {
   const { team } = await seedUser();
-  const agent = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.AGENT });
+  const agent = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.AGENT });
 
-  await seedFile({ teamId: team.id, name: "Old minutes", signedAt: null });
-  await seedFile({ teamId: team.id, name: "Lift contract" });
+  await seedFile({ estateId: team.id, name: "Old minutes", signedAt: null });
+  await seedFile({ estateId: team.id, name: "Lift contract" });
   await openFiles(page, agent.email);
 
   await tileOf(page, "Lift contract").click();
@@ -251,7 +251,7 @@ test("[FILES]: a deleted file goes to the trash, and comes back when it's restor
 
 test("[FILES]: home opens a linked file that none of its posts is about", async ({ page }) => {
   const { user, team } = await seedUser();
-  const { id } = await seedFile({ teamId: team.id, name: "Old minutes", vendor: "Up Example" });
+  const { id } = await seedFile({ estateId: team.id, name: "Old minutes", vendor: "Up Example" });
 
   await apiSignin({ page, email: user.email, redirectPath: `/?file=${id}` });
 

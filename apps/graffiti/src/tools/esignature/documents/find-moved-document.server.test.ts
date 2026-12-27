@@ -1,9 +1,9 @@
-import { DocumentStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus, EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { db } from "../../../../db/client";
-import { envelopeItems, envelopes, teamMembers } from "../../../../db/schema/index";
+import { envelopeItems, envelopes, estateMembers } from "../../../../db/schema/index";
 import { seedPendingDocument } from "../../../../db/seed/documents";
 import { seedTeamMember } from "../../../../db/seed/teams";
 import { seedUser } from "../../../../db/seed/users";
@@ -75,14 +75,14 @@ describe("findMovedDocument", () => {
     const { id } = await seedContract();
     const { user: outsider } = await seedUser();
     const { team } = await seedUser();
-    const former = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+    const former = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.COUNCIL });
 
     await db
-      .update(teamMembers)
+      .update(estateMembers)
       .set({
         endedAt: new Date(),
       })
-      .where(eq(teamMembers.userId, former.id));
+      .where(eq(estateMembers.userId, former.id));
 
     expect(await find(outsider.id, `/esignature/${id}`)).toBeNull();
     expect(await find(former.id, `/esignature/${id}`)).toBe("/");

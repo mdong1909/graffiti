@@ -1,6 +1,6 @@
 import { setStorageProvider } from "@graffiti/server/upload/providers/index.ts";
 import { SIGNATURE_DISCLOSURE_VERSION } from "@graffiti/shared/constants/signature-disclosure.ts";
-import { DocumentStatus, IssueStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus, IssueStatus, EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { and, eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
@@ -17,7 +17,7 @@ import {
   issueComments,
   issues,
   notifications,
-  teams,
+  estates,
   tenders,
 } from "../../../db/schema/index";
 import { seedPendingDocumentWithFullFields } from "../../../db/seed/documents";
@@ -60,7 +60,7 @@ afterAll(async () => {
 
 const seedEstate = async () => {
   const { user: owner, team } = await seedUser({ name: "Namey McFakerson" });
-  const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+  const council = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.COUNCIL });
 
   return { owner, council, team };
 };
@@ -196,11 +196,11 @@ const makeEarlier = async (minutes: number) => {
   });
 };
 
-const findFileId = async (teamId: number, name: string) => {
+const findFileId = async (estateId: number, name: string) => {
   const [{ id }] = await db
     .select({ id: files.id })
     .from(files)
-    .where(and(eq(files.teamId, teamId), eq(files.name, name)));
+    .where(and(eq(files.estateId, estateId), eq(files.name, name)));
 
   return id;
 };
@@ -226,13 +226,13 @@ const act = async (
   );
 
 /** Something that has a post of its own, unlike an upload. */
-const report = async (teamId: number, userId: number, title: string) =>
+const report = async (estateId: number, userId: number, title: string) =>
   await inItsOwnMillisecond(
     async () =>
       await db.transaction(async (tx) => {
         await recordEvent(tx, {
           kind: "equipment.itemsAdded",
-          teamId,
+          estateId,
           actor: { userId },
           thingId: `equipment_${title}`,
           data: { title, count: 1 },
@@ -251,11 +251,11 @@ const change = async (userId: number, name: string, id: string) => {
   expect(refusalCodeOf(result)).toBeNull();
 };
 
-const openTender = async (userId: number, teamId: number, title: string) => {
+const openTender = async (userId: number, estateId: number, title: string) => {
   const [{ id }] = await db
     .insert(tenders)
     .values({
-      teamId,
+      estateId,
       createdById: userId,
       title,
       description: "",
@@ -269,7 +269,7 @@ const openTender = async (userId: number, teamId: number, title: string) => {
 const sendContract = async ({ owner, team }: Awaited<ReturnType<typeof seedEstate>>) => {
   const { document, recipients } = await seedPendingDocumentWithFullFields({
     owner,
-    teamId: team.id,
+    estateId: team.id,
     recipients: ["casey@vendor.test"],
     fields: [],
   });
@@ -336,7 +336,7 @@ describe("the feed", () => {
     await callFateAs(estate.owner.id, {
       kind: "mutation",
       name: "envelope.cancel",
-      input: { teamId: estate.team.id, envelopeId: id.id },
+      input: { estateId: estate.team.id, envelopeId: id.id },
       select: ["id"],
     });
 
@@ -424,7 +424,7 @@ describe("the feed", () => {
         .insert(events)
         .values(
           ["file_1", "file_2", "file_3"].map((thingId) => ({
-            teamId: team.id,
+            estateId: team.id,
             kind: "files.replaced",
             thingType: "file",
             thingId,
@@ -524,15 +524,15 @@ const readPostFiles = async (userId: number, page: { first: number; after?: stri
   };
 };
 
-/** A file with a post of its own in `teamId`, as a new version had before only uploads were posted. */
-const postFile = async (teamId: number, userId: number, file: { id: string; name: string }) =>
+/** A file with a post of its own in `estateId`, as a new version had before only uploads were posted. */
+const postFile = async (estateId: number, userId: number, file: { id: string; name: string }) =>
   await inItsOwnMillisecond(
     async () =>
       await db.transaction(async (tx) => {
         const [event] = await tx
           .insert(events)
           .values({
-            teamId,
+            estateId,
             kind: "files.replaced",
             actorId: userId,
             thingType: "file",
@@ -550,7 +550,7 @@ describe("the files of posts", () => {
     const { owner, council, team } = await seedEstate();
 
     for (const name of ["Older", "Newer"]) {
-      await postFile(team.id, owner.id, await seedFile({ teamId: team.id, name }));
+      await postFile(team.id, owner.id, await seedFile({ estateId: team.id, name }));
     }
 
     const first = await readPostFiles(council.id, { first: 1 });
@@ -564,7 +564,7 @@ describe("the files of posts", () => {
   it("leave out one in the trash, even for who put it there, and one of another team", async () => {
     const { owner, team } = await seedEstate();
     const other = await seedEstate();
-    const theirs = await seedFile({ teamId: other.team.id, name: "Not ours" });
+    const theirs = await seedFile({ estateId: other.team.id, name: "Not ours" });
     const { id } = await uploadFile(owner.id, "Old minutes");
 
     await postFile(team.id, owner.id, theirs);
@@ -601,10 +601,10 @@ describe("the files of posts", () => {
   it("are kept from someone who may read the feed but not see files", async () => {
     const { owner, council, team } = await seedEstate();
 
-    await postFile(team.id, owner.id, await seedFile({ teamId: team.id, name: "Lift contract" }));
+    await postFile(team.id, owner.id, await seedFile({ estateId: team.id, name: "Lift contract" }));
 
-    const namesFor = async (role: TeamMemberRole) => {
-      const member = { teamId: team.id, role, isAdmin: false };
+    const namesFor = async (role: EstateMemberRole) => {
+      const member = { estateId: team.id, role, isAdmin: false };
       const ctx: FateContext = {
         viewer: { ...council, twoFactorEnabled: false, banned: false },
         session: null,
@@ -612,7 +612,7 @@ describe("the files of posts", () => {
         metadata: { requestMetadata: {}, source: "app", auth: "session" },
       };
       const posts = await findPosts(
-        { teamId: team.id, role: TeamMemberRole.COUNCIL, isAdmin: false, userId: council.id },
+        { estateId: team.id, role: EstateMemberRole.COUNCIL, isAdmin: false, userId: council.id },
         { take: 5 },
       );
       const withFiles = await addPostFiles(ctx, posts, { fields: ["name"] });
@@ -620,17 +620,17 @@ describe("the files of posts", () => {
       return withFiles.map(({ files }) => files.map(({ name }) => name));
     };
 
-    expect(await namesFor(TeamMemberRole.COUNCIL)).toEqual([["Lift contract"]]);
+    expect(await namesFor(EstateMemberRole.COUNCIL)).toEqual([["Lift contract"]]);
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- both roles there are may see files
-    expect(await namesFor("TENANT" as TeamMemberRole)).toEqual([[]]);
+    expect(await namesFor("TENANT" as EstateMemberRole)).toEqual([[]]);
   });
 
   it("are all that home loads, with the one its address opens", async () => {
     const { owner, council, team } = await seedEstate();
 
-    await postFile(team.id, owner.id, await seedFile({ teamId: team.id, name: "On a post" }));
+    await postFile(team.id, owner.id, await seedFile({ estateId: team.id, name: "On a post" }));
 
-    const quiet = await seedFile({ teamId: team.id, name: "On no post" });
+    const quiet = await seedFile({ estateId: team.id, name: "On no post" });
     const home = await (await openPageAs(council.id, "/")).text();
 
     expect(home).toContain("On a post");
@@ -702,11 +702,11 @@ describe("posts", () => {
     const [commented] = (await readFeed(owner.id)).posts;
 
     await db.transaction(async (tx) => {
-      const [event] = await tx.select().from(events).where(eq(events.teamId, team.id));
+      const [event] = await tx.select().from(events).where(eq(events.estateId, team.id));
       const [late] = await tx
         .insert(events)
         .values({
-          teamId: team.id,
+          estateId: team.id,
           kind: event.kind,
           thingType: event.thingType,
           thingId: event.thingId,
@@ -755,7 +755,7 @@ describe("posts", () => {
     await followContractsAndTenders();
 
     const before = await readFeed(owner.id);
-    const all = await db.select().from(issues).where(eq(issues.teamId, team.id));
+    const all = await db.select().from(issues).where(eq(issues.estateId, team.id));
 
     for (const { id } of all) {
       await inItsOwnMillisecond(
@@ -792,7 +792,7 @@ describe("posts", () => {
         await db.transaction(async (tx) => {
           await recordEvent(tx, {
             kind: "esignature.sent",
-            teamId: team.id,
+            estateId: team.id,
             actor: { userId: owner.id },
             thingId: contract.id.id,
             data: { title: contract.title, signerCount: 1 },
@@ -840,7 +840,7 @@ describe("posts", () => {
           await db.transaction(async (tx) => {
             await recordEvent(tx, {
               kind: "tenders.invited",
-              teamId: team.id,
+              estateId: team.id,
               actor: { userId },
               thingId: tenderId,
               data: { title: "Roof", vendors },
@@ -866,7 +866,7 @@ describe("posts", () => {
 
   it("say once what one person does to many pieces of equipment, or adds to one in a row", async () => {
     const { owner, council, team } = await seedEstate();
-    const about = { teamId: team.id, actor: { userId: owner.id } };
+    const about = { estateId: team.id, actor: { userId: owner.id } };
     const tell = async (event: ItemEvent) =>
       await inItsOwnMillisecond(
         async () =>
@@ -1114,7 +1114,7 @@ describe("posts", () => {
 
   it("let nobody but its author and an admin delete a comment", async () => {
     const { owner, council, team } = await seedEstate();
-    const other = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+    const other = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.COUNCIL });
 
     await report(team.id, owner.id, "First");
 
@@ -1235,7 +1235,7 @@ describe("events", () => {
       .transaction(async (tx) => {
         await recordEvent(tx, {
           kind: "files.uploaded",
-          teamId: team.id,
+          estateId: team.id,
           actor: { userId: owner.id },
           thingId: "file_1",
           data: { title: "Undone" },
@@ -1250,7 +1250,7 @@ describe("events", () => {
 
   it("can't be changed or deleted, except with their whole team", async () => {
     const { owner, team } = await seedEstate();
-    const isTeams = sql`"teamId" = ${team.id}`;
+    const isTeams = sql`"estateId" = ${team.id}`;
 
     await uploadFile(owner.id, "Kept");
 
@@ -1260,7 +1260,7 @@ describe("events", () => {
     await expect(db.delete(events).where(isTeams)).rejects.toThrow();
     expect(await db.$count(events, isTeams)).toBe(1);
 
-    await db.delete(teams).where(sql`"id" = ${team.id}`);
+    await db.delete(estates).where(sql`"id" = ${team.id}`);
     expect(await db.$count(events, isTeams)).toBe(0);
   });
 });

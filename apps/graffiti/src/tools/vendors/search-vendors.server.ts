@@ -7,14 +7,14 @@ import { VENDOR_SEARCH_LIMIT } from "./search-results";
 import type { FoundVendor } from "./search-results";
 
 type SearchVendorsOptions = {
-  teamId: number;
+  estateId: number;
   /** Every word has to be in one of its names, its UEN, a category or a contact. */
   words: string;
 };
 
 /** The team's vendors that match: by name first, archived ones last. */
-export const searchVendors = async ({ teamId, words }: SearchVendorsOptions) => {
-  const vendors = await findVendorDetails(teamId);
+export const searchVendors = async ({ estateId, words }: SearchVendorsOptions) => {
+  const vendors = await findVendorDetails(estateId);
   const found = sortBy(
     vendors.filter((vendor) => matchesVendor(vendor, words.split(/\s+/).filter(Boolean))),
     ({ archivedOn }) => archivedOn !== null,

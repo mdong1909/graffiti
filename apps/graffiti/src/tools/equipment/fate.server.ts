@@ -59,7 +59,7 @@ export type EquipmentPage = Entity<
 export const findEquipmentRecords = async (ctx: FateContext, ids: ReadonlyArray<string>) => {
   const membership = await ctx.getMembership();
 
-  return membership ? await findEquipment(membership.teamId, ids) : [];
+  return membership ? await findEquipment(membership.estateId, ids) : [];
 };
 
 export const equipmentType = fateType<EquipmentDetails>({
@@ -72,22 +72,22 @@ export const equipmentPageType = fateType<EquipmentPageRecord>({
   byIds: async ({ ctx, ids }) => {
     const membership = await ctx.getMembership();
 
-    if (!membership || !ids.includes(String(membership.teamId))) {
+    if (!membership || !ids.includes(String(membership.estateId))) {
       return [];
     }
 
-    const { teamId } = membership;
+    const { estateId } = membership;
     const [equipment, linkableFiles, mapped, vendorChoices, timeZone] = await Promise.all([
-      findEquipment(teamId),
-      findLinkableFiles(teamId),
-      findMappedEquipment(teamId),
-      findVendorChoices(teamId),
-      getEstateTimeZone(teamId),
+      findEquipment(estateId),
+      findLinkableFiles(estateId),
+      findMappedEquipment(estateId),
+      findVendorChoices(estateId),
+      getEstateTimeZone(estateId),
     ]);
 
     return [
       {
-        id: String(teamId),
+        id: String(estateId),
         today: getDay(new Date(), timeZone),
         equipment,
         linkableFiles,
@@ -101,7 +101,7 @@ export const equipmentPageType = fateType<EquipmentPageRecord>({
     id: async (ctx) => {
       const membership = await ctx.getMembership();
 
-      return membership ? String(membership.teamId) : null;
+      return membership ? String(membership.estateId) : null;
     },
   },
 });

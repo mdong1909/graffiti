@@ -10,13 +10,13 @@ import { getEnvelopeWhere, unsafeBuildEnvelopeIdCondition } from "./get-envelope
 export type DeleteDocumentOptions = {
   id: EnvelopeIdOptions;
   userId: number;
-  teamId: number;
+  estateId: number;
 };
 
 /**
  * Deletes a draft for whoever may send it. Someone who was only asked to sign hides their own copy instead.
  */
-export const deleteDocument = async ({ id, userId, teamId }: DeleteDocumentOptions) => {
+export const deleteDocument = async ({ id, userId, estateId }: DeleteDocumentOptions) => {
   const user = await db.query.users.findFirst({
     where: eq(users.id, userId),
   });
@@ -47,7 +47,7 @@ export const deleteDocument = async ({ id, userId, teamId }: DeleteDocumentOptio
   const hasDeleteAccess = await getEnvelopeWhere({
     id,
     userId,
-    teamId,
+    estateId,
     permission: "esignature.send",
   })
     .then(({ envelopeWhere }) =>

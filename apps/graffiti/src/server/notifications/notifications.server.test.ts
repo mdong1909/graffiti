@@ -5,7 +5,7 @@ import {
   DocumentStatus,
   IssueStatus,
   SigningStatus,
-  TeamMemberRole,
+  EstateMemberRole,
 } from "@graffiti/shared/records/enums.ts";
 import { setConfigSource } from "@graffiti/shared/utils/config.ts";
 import { and, eq, sql } from "drizzle-orm";
@@ -20,7 +20,7 @@ import {
   issues,
   notifications,
   recipients,
-  teamMembers,
+  estateMembers,
 } from "../../../db/schema/index";
 import { seedTeamMember } from "../../../db/seed/teams";
 import { seedTestEmail, seedUser } from "../../../db/seed/users";
@@ -127,22 +127,22 @@ const act = async (userId: number, name: string, input: object) => {
 const seedEstate = async () => {
   const { user: admin, team } = await seedUser({ name: "Admin Example" });
   const agent = await seedTeamMember({
-    teamId: team.id,
+    estateId: team.id,
     name: "Agent Example",
-    role: TeamMemberRole.AGENT,
+    role: EstateMemberRole.AGENT,
   });
   const council = await seedTeamMember({
-    teamId: team.id,
+    estateId: team.id,
     name: "Council Example",
-    role: TeamMemberRole.COUNCIL,
+    role: EstateMemberRole.COUNCIL,
   });
 
   await act(admin.id, "team.updateSettings", {
-    teamId: team.id,
+    estateId: team.id,
     data: { issueOwnerId: agent.id },
   });
 
-  return { admin, agent, council, teamId: team.id };
+  return { admin, agent, council, estateId: team.id };
 };
 
 type Estate = Awaited<ReturnType<typeof seedEstate>>;
@@ -289,11 +289,11 @@ describe("tagging someone in an update", () => {
     const id = await openIssue(estate);
 
     await db
-      .update(teamMembers)
+      .update(estateMembers)
       .set({
         endedAt: new Date(),
       })
-      .where(eq(teamMembers.userId, estate.admin.id));
+      .where(eq(estateMembers.userId, estate.admin.id));
     await comment(estate.council.id, id, "@Outside Example @Admin Example hello");
 
     const told = await db.select().from(notifications).where(isMention(id));
@@ -323,7 +323,7 @@ const isMention = (issueId: string) =>
 const sendContract = async (signingOrder: DocumentSigningOrder, isCouncilFirst = true) => {
   const document = await seedEditorDocument([[signatureAt(5)], [signatureAt(50)]]);
   const { owner, team, envelopeId, signers } = document;
-  const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+  const council = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.COUNCIL });
   const [first, second] = signers;
 
   await db
@@ -349,7 +349,7 @@ const sendContract = async (signingOrder: DocumentSigningOrder, isCouncilFirst =
     .where(eq(documentMetas.id, envelope.documentMetaId));
   assertAccepted(await sendDocument(document));
 
-  return { owner, council, teamId: team.id, envelopeId, first, second };
+  return { owner, council, estateId: team.id, envelopeId, first, second };
 };
 
 /** Signs as someone outside, who needs no account. */
@@ -398,14 +398,14 @@ describe("a contract", () => {
     await db.transaction(async (tx) => {
       await recordEvent(tx, {
         kind: "esignature.completed",
-        teamId: contract.teamId,
+        estateId: contract.estateId,
         actor: null,
         thingId: contract.envelopeId,
         data: { title: "Lift contract" },
       });
     });
 
-    const [issue] = await db.select().from(issues).where(eq(issues.teamId, contract.teamId));
+    const [issue] = await db.select().from(issues).where(eq(issues.estateId, contract.estateId));
 
     expect(issue.status).toBe(IssueStatus.DONE);
     expect(await kindsFor(contract.owner.id)).toEqual(["esignature.completed"]);
@@ -465,8 +465,8 @@ describe("a contract", () => {
   });
 
   it("gives a signing link to nobody but its signer", async () => {
-    const { council, owner, teamId, first } = await sendContract(DocumentSigningOrder.PARALLEL);
-    const other = await seedTeamMember({ teamId, role: TeamMemberRole.COUNCIL });
+    const { council, owner, estateId, first } = await sendContract(DocumentSigningOrder.PARALLEL);
+    const other = await seedTeamMember({ estateId, role: EstateMemberRole.COUNCIL });
 
     expect(await asksOf(council.id)).toHaveLength(1);
 
@@ -662,15 +662,15 @@ describe("a post on home", () => {
 
 describe("the team", () => {
   it("tells its admins who joined and who left", async () => {
-    const { admin, agent, council, teamId } = await seedEstate();
+    const { admin, agent, council, estateId } = await seedEstate();
     const { user: newcomer } = await seedUser({ name: "Newcomer Example" });
 
     await db.transaction(async (tx) => {
       await takeUpInvite(tx, {
         invite: {
           email: newcomer.email,
-          teamId,
-          role: TeamMemberRole.COUNCIL,
+          estateId,
+          role: EstateMemberRole.COUNCIL,
           isAdmin: false,
         },
         userId: newcomer.id,
@@ -682,23 +682,23 @@ describe("the team", () => {
     ]);
     expect(await bellOf(agent.id)).toEqual([]);
 
-    const secondAdmin = await seedTeamMember({ teamId, name: "Second Example" });
+    const secondAdmin = await seedTeamMember({ estateId, name: "Second Example" });
 
     await db
-      .update(teamMembers)
+      .update(estateMembers)
       .set({
         isAdmin: true,
       })
-      .where(eq(teamMembers.userId, secondAdmin.id));
+      .where(eq(estateMembers.userId, secondAdmin.id));
 
     const member = assertFound(
-      await db.query.teamMembers.findFirst({
-        where: eq(teamMembers.userId, council.id),
+      await db.query.estateMembers.findFirst({
+        where: eq(estateMembers.userId, council.id),
       }),
       "member",
     );
 
-    await act(admin.id, "team.deleteMembers", { teamId, memberIds: [member.id] });
+    await act(admin.id, "team.deleteMembers", { estateId, memberIds: [member.id] });
 
     expect(await bellOf(secondAdmin.id)).toMatchObject([
       { kind: "people.left", title: "Council Example", actorName: "Admin Example" },

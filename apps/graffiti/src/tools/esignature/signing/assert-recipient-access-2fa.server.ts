@@ -14,7 +14,7 @@ import { verifyAccess2FACodeRateLimit } from "../../../server/rate-limit/rate-li
 import { isAccessCodeValid } from "./recipient-access.server";
 
 export type AssertRecipientAccess2FAOptions = {
-  envelope: Pick<Envelope, "id" | "authOptions" | "teamId">;
+  envelope: Pick<Envelope, "id" | "authOptions" | "estateId">;
   recipient: Pick<
     Recipient,
     "id" | "name" | "email" | "authOptions" | "envelopeId" | "userId" | "role" | "signingStatus"

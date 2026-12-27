@@ -5,7 +5,7 @@ import { files, issueComments, issueFiles, issues, users } from "../../../db/sch
 import { findCommentTexts } from "./comment-texts.server";
 
 /** What people said about the team's issues as it reads now, the earliest first. Deleted comments are left out. */
-export const findIssueComments = async (teamId: number, issueIds: ReadonlyArray<string>) => {
+export const findIssueComments = async (estateId: number, issueIds: ReadonlyArray<string>) => {
   if (issueIds.length === 0) {
     return [];
   }
@@ -22,7 +22,7 @@ export const findIssueComments = async (teamId: number, issueIds: ReadonlyArray<
     .innerJoin(users, eq(users.id, issueComments.authorId))
     .where(
       and(
-        eq(issues.teamId, teamId),
+        eq(issues.estateId, estateId),
         inArray(issueComments.issueId, [...issueIds]),
         isNull(issueComments.deletedAt),
       ),

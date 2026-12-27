@@ -34,18 +34,18 @@ export type GetTeamAnalyticsMemberActivityOptions = TGetTeamAnalyticsMemberActiv
 export const getTeamAnalyticsMemberActivity = async ({
   userId,
   userEmail,
-  teamId,
+  estateId,
   range,
   from,
   to,
   timezone,
 }: GetTeamAnalyticsMemberActivityOptions): Promise<TGetTeamAnalyticsMemberActivityResponse> => {
-  const scope = await getTeamAnalyticsScope({ teamId, userId, userEmail });
+  const scope = await getTeamAnalyticsScope({ estateId, userId, userEmail });
   const resolvedRange = resolveTeamAnalyticsRange({ range, from, to, timezone });
 
   const { start, end } = resolvedRange;
 
-  const members = await getTeamAnalyticsMembers(scope.teamId);
+  const members = await getTeamAnalyticsMembers(scope.estateId);
 
   if (members.length === 0) {
     return {

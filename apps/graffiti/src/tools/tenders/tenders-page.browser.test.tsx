@@ -1,4 +1,4 @@
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { renderPageInBrowser } from "@graffiti/ui/browser-testing";
 import { TimeProvider } from "@graffiti/ui/TimeProvider";
 import { Box } from "@mantine/core";
@@ -96,7 +96,7 @@ const drawTenders = async (tenders = [LIFTS, GARDEN]) => {
         team={{
           ...TEAM,
           access: {
-            role: TeamMemberRole.AGENT,
+            role: EstateMemberRole.AGENT,
             isAdmin: false,
           },
         }}

@@ -19,7 +19,7 @@ export const recordCompleted = async (
 
   const [envelope] = await tx
     .select({
-      teamId: envelopes.teamId,
+      estateId: envelopes.estateId,
       title: envelopes.title,
     })
     .from(envelopes)
@@ -27,7 +27,7 @@ export const recordCompleted = async (
 
   await recordEvent(tx, {
     kind: "esignature.completed",
-    teamId: envelope.teamId,
+    estateId: envelope.estateId,
     actor: null,
     thingId: envelopeId,
     data: {

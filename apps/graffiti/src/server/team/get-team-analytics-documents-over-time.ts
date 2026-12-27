@@ -23,13 +23,13 @@ export type GetTeamAnalyticsDocumentsOverTimeOptions = TGetTeamAnalyticsDocument
 export const getTeamAnalyticsDocumentsOverTime = async ({
   userId,
   userEmail,
-  teamId,
+  estateId,
   range,
   from,
   to,
   timezone,
 }: GetTeamAnalyticsDocumentsOverTimeOptions): Promise<TGetTeamAnalyticsDocumentsOverTimeResponse> => {
-  const scope = await getTeamAnalyticsScope({ teamId, userId, userEmail });
+  const scope = await getTeamAnalyticsScope({ estateId, userId, userEmail });
   const resolvedRange = resolveTeamAnalyticsRange({ range, from, to, timezone });
 
   const { start, end, bucket } = resolvedRange;

@@ -1,5 +1,5 @@
 import { db } from "@db/client";
-import { teamMembers } from "@db/schema/index";
+import { estateMembers } from "@db/schema/index";
 import { seedUser } from "@db/seed/users";
 import type { Page } from "@playwright/test";
 import { eq } from "drizzle-orm";
@@ -73,7 +73,7 @@ test("[NAVIGATION]: following a link after the membership ended leads to the set
   const { user } = await seedUser();
 
   await apiSignin({ page, email: user.email });
-  await db.delete(teamMembers).where(eq(teamMembers.userId, user.id));
+  await db.delete(estateMembers).where(eq(estateMembers.userId, user.id));
   await openTool(page, "/files");
 
   await expect(page).toHaveURL("/settings");

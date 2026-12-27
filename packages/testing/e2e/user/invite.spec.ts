@@ -1,8 +1,8 @@
 import { db } from "@db/client";
-import { teamMemberInvites, users } from "@db/schema/index";
+import { estateMemberInvites, users } from "@db/schema/index";
 import { seedInvite } from "@db/seed/teams";
 import { seedTestEmail, seedUser } from "@db/seed/users";
-import { TeamMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 
 import { apiSignin, apiSignout, checkSessionValid } from "../fixtures/authentication";
@@ -64,7 +64,7 @@ test("[INVITE]: an invited person joins through the identity provider from the i
   const email = seedTestEmail();
   const invite = await seedInvite({
     email,
-    teamId: team.id,
+    estateId: team.id,
   });
 
   await page.goto(`/team/invite/${invite.token}`);
@@ -96,18 +96,18 @@ test("[INVITE]: declining creates no account", async ({ page }) => {
   const email = seedTestEmail();
   const invite = await seedInvite({
     email,
-    teamId: team.id,
+    estateId: team.id,
   });
 
   await page.goto(`/team/invite/${invite.token}`);
   await page.getByRole("button", { name: "Decline invitation" }).click();
   await expect(page.getByRole("button", { name: "Create account" })).toHaveCount(0);
 
-  const declined = await db.query.teamMemberInvites.findFirst({
-    where: eq(teamMemberInvites.id, invite.id),
+  const declined = await db.query.estateMemberInvites.findFirst({
+    where: eq(estateMemberInvites.id, invite.id),
   });
 
-  expect(declined?.status).toBe(TeamMemberInviteStatus.DECLINED);
+  expect(declined?.status).toBe(EstateMemberInviteStatus.DECLINED);
   expect(
     await db.query.users.findFirst({
       where: eq(users.email, email),

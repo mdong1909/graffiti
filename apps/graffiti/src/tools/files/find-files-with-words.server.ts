@@ -6,8 +6,8 @@ import { db } from "../../../db/client";
 import { files, fileVersions } from "../../../db/schema/index";
 
 /** For each word, the ids of the team's files whose newest upload has a word that starts with it. */
-export const findFilesWithWords = async (teamId: number, words: ReadonlyArray<string>) => {
-  const [first, second, ...rest] = words.map((word) => selectFilesWithWord(teamId, word));
+export const findFilesWithWords = async (estateId: number, words: ReadonlyArray<string>) => {
+  const [first, second, ...rest] = words.map((word) => selectFilesWithWord(estateId, word));
   const rows = words.length > 1 ? await unionAll(first, second, ...rest) : await first;
   const found = new Map(words.map((word) => [word, new Set<string>()]));
 
@@ -18,7 +18,7 @@ export const findFilesWithWords = async (teamId: number, words: ReadonlyArray<st
   return found;
 };
 
-const selectFilesWithWord = (teamId: number, word: string) => {
+const selectFilesWithWord = (estateId: number, word: string) => {
   const newer = alias(fileVersions, "newer");
   // Quoted, so what was typed is only ever words and never the operators of a search.
   const query = `'${word.replaceAll(/['\\]/g, (character) => character + character)}':*`;
@@ -32,7 +32,7 @@ const selectFilesWithWord = (teamId: number, word: string) => {
     .innerJoin(files, eq(files.id, fileVersions.fileId))
     .where(
       and(
-        eq(files.teamId, teamId),
+        eq(files.estateId, estateId),
         isNull(files.deletedAt),
         eq(fileVersions.kind, FileVersionKind.UPLOADED),
         sql`to_tsvector('simple', ${fileVersions.text}) @@ to_tsquery('simple', ${query})`,

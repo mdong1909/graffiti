@@ -1,5 +1,5 @@
 import { setStorageProvider } from "@graffiti/server/upload/providers/index.ts";
-import { DocumentStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus, EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { PDF } from "@libpdf/core";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
@@ -52,10 +52,10 @@ const createPdf = async () => {
 
 const seedEstate = async () => {
   const { user: owner, team } = await seedUser();
-  const agent = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.AGENT });
-  const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+  const agent = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.AGENT });
+  const council = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.COUNCIL });
 
-  return { owner, agent, council, teamId: team.id };
+  return { owner, agent, council, estateId: team.id };
 };
 
 const upload = async (userId: number) => {
@@ -91,11 +91,11 @@ const findFile = async (id: string) =>
     where: eq(files.id, id),
   });
 
-const requestSignatures = async (userId: number, teamId: number, fileId: string) => {
+const requestSignatures = async (userId: number, estateId: number, fileId: string) => {
   const result = await callFateAs(userId, {
     kind: "mutation",
     name: "envelope.requestSignatures",
-    input: { teamId, fileId },
+    input: { estateId, fileId },
     select: ["envelopeId"],
   });
   const item = await db.query.envelopeItems.findFirst({
@@ -141,17 +141,19 @@ describe("file.trash", () => {
   });
 
   it("refuses every role a file that was signed or ever sent, and leaves its new draft alone", async () => {
-    const { owner, agent, council, teamId } = await seedEstate();
+    const { owner, agent, council, estateId } = await seedEstate();
     const sent = await upload(council.id);
-    const signed = await seedFile({ teamId });
-    const first = await requestSignatures(agent.id, teamId, sent.id);
+    const signed = await seedFile({ estateId });
+    const first = await requestSignatures(agent.id, estateId, sent.id);
 
     await db
       .update(envelopes)
       .set({ status: DocumentStatus.REJECTED })
       .where(eq(envelopes.id, first.envelopeId));
 
-    expect((await requestSignatures(agent.id, teamId, sent.id)).result).toMatchObject({ ok: true });
+    expect((await requestSignatures(agent.id, estateId, sent.id)).result).toMatchObject({
+      ok: true,
+    });
 
     for (const user of [owner, agent, council]) {
       expect(refusalCodeOf(await change(user.id, "trash", sent.id))).toBe("INVALID_REQUEST");
@@ -168,9 +170,9 @@ describe("file.trash", () => {
   });
 
   it("deletes the draft request the file is in, and keeps the uploaded PDF", async () => {
-    const { agent, teamId } = await seedEstate();
+    const { agent, estateId } = await seedEstate();
     const file = await upload(agent.id);
-    const { envelopeId } = await requestSignatures(agent.id, teamId, file.id);
+    const { envelopeId } = await requestSignatures(agent.id, estateId, file.id);
 
     const copy = await findWorkingCopy(envelopeId);
 
@@ -193,15 +195,15 @@ describe("file.trash", () => {
 
 describe("a file in the trash", () => {
   it("can't be opened, changed or sent, and is there only for a manager and whoever uploaded it", async () => {
-    const { agent, council, teamId } = await seedEstate();
-    const other = await seedTeamMember({ teamId, role: TeamMemberRole.COUNCIL });
+    const { agent, council, estateId } = await seedEstate();
+    const other = await seedTeamMember({ estateId, role: EstateMemberRole.COUNCIL });
     const file = await upload(council.id);
 
     await change(council.id, "trash", file.id);
 
     expect(await readFileVersion(agent.id, file.versionId)).toBeNull();
     expect(refusalCodeOf(await change(agent.id, "update", file.id))).toBe("NOT_FOUND");
-    expect(refusalCodeOf((await requestSignatures(agent.id, teamId, file.id)).result)).toBe(
+    expect(refusalCodeOf((await requestSignatures(agent.id, estateId, file.id)).result)).toBe(
       "NOT_FOUND",
     );
     expect(await listIds(agent.id)).toContain(file.id);
@@ -210,8 +212,8 @@ describe("a file in the trash", () => {
   });
 
   it("opens again once another council member restores it", async () => {
-    const { council, teamId } = await seedEstate();
-    const other = await seedTeamMember({ teamId, role: TeamMemberRole.COUNCIL });
+    const { council, estateId } = await seedEstate();
+    const other = await seedTeamMember({ estateId, role: EstateMemberRole.COUNCIL });
     const file = await upload(council.id);
 
     await change(council.id, "trash", file.id);

@@ -1,5 +1,5 @@
 import { generateDatabaseId } from "@graffiti/shared/id.ts";
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { generateDefaultTeamSettings } from "@graffiti/shared/utils/teams.ts";
 import { asc, eq, sql } from "drizzle-orm";
 
@@ -8,13 +8,13 @@ import { db } from "./client";
 import {
   accounts,
   categories,
-  teamGlobalSettings,
-  teamMembers,
-  teams,
+  estateGlobalSettings,
+  estateMembers,
+  estates,
   users,
 } from "./schema/index";
 
-// The migration that added `Category` gave these to the estates there were then.
+// What every new estate starts with.
 const STARTING_CATEGORIES = [
   {
     name: "Finance",
@@ -81,34 +81,34 @@ type InsertTeamOptions = {
  */
 export const insertTeam = async (tx: Tx, { ownerUserId, name, url }: InsertTeamOptions) => {
   const [settings] = await tx
-    .insert(teamGlobalSettings)
+    .insert(estateGlobalSettings)
     .values({
       ...generateDefaultTeamSettings(),
-      id: generateDatabaseId("team_setting"),
+      id: generateDatabaseId("estate_setting"),
     })
     .returning();
 
   const [team] = await tx
-    .insert(teams)
+    .insert(estates)
     .values({
       name,
       url,
       ownerUserId,
-      teamGlobalSettingsId: settings.id,
+      estateGlobalSettingsId: settings.id,
     })
     .returning();
 
-  await tx.insert(teamMembers).values({
+  await tx.insert(estateMembers).values({
     id: generateDatabaseId("member"),
-    role: TeamMemberRole.AGENT,
+    role: EstateMemberRole.AGENT,
     isAdmin: true,
     userId: ownerUserId,
-    teamId: team.id,
+    estateId: team.id,
   });
 
   await tx.insert(categories).values(
     STARTING_CATEGORIES.map((category) => ({
-      teamId: team.id,
+      estateId: team.id,
       ...category,
     })),
   );
@@ -122,9 +122,9 @@ export const DEFAULT_ESTATE_URL = "estate";
 export const hasEstate = async () => {
   const [estate] = await db
     .select({
-      id: teams.id,
+      id: estates.id,
     })
-    .from(teams)
+    .from(estates)
     .limit(1);
 
   return estate !== undefined;
@@ -157,12 +157,12 @@ export const setUpEstate = async ({ name, url, admin }: SetUpEstateOptions) => {
 
     const [existing] = await tx
       .select({
-        estate: teams,
+        estate: estates,
         owner: users,
       })
-      .from(teams)
-      .innerJoin(users, eq(users.id, teams.ownerUserId))
-      .orderBy(asc(teams.id))
+      .from(estates)
+      .innerJoin(users, eq(users.id, estates.ownerUserId))
+      .orderBy(asc(estates.id))
       .limit(1);
 
     if (existing) {

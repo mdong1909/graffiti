@@ -4,7 +4,7 @@ import { check, index, integer, pgTable, text, timestamp, uniqueIndex } from "dr
 
 import { users } from "./auth-tables";
 import { suggestionStatusEnum } from "./enums";
-import { teams } from "./teams";
+import { estates } from "./estates";
 
 /** A company the estate has dealt with, or asked to bid. It has no account. */
 export const vendors = pgTable(
@@ -13,9 +13,9 @@ export const vendors = pgTable(
     id: text()
       .primaryKey()
       .$defaultFn(() => generateDatabaseId("vendor")),
-    teamId: integer()
+    estateId: integer()
       .notNull()
-      .references(() => teams.id, { onDelete: "cascade", onUpdate: "cascade" }),
+      .references(() => estates.id, { onDelete: "cascade", onUpdate: "cascade" }),
     name: text().notNull(),
     // Its registration number with ACRA. Null until someone says.
     uen: text(),
@@ -28,8 +28,8 @@ export const vendors = pgTable(
     createdAt: timestamp({ precision: 3, mode: "date" }).notNull().defaultNow(),
   },
   (t) => [
-    uniqueIndex("Vendor_teamId_name_key").on(t.teamId, sql`lower(${t.name})`),
-    uniqueIndex("Vendor_teamId_uen_key").on(t.teamId, t.uen),
+    uniqueIndex("Vendor_estateId_name_key").on(t.estateId, sql`lower(${t.name})`),
+    uniqueIndex("Vendor_estateId_uen_key").on(t.estateId, t.uen),
     check("Vendor_archived_check", sql`(${t.archivedAt} IS NULL) = (${t.archivedById} IS NULL)`),
   ],
 );
@@ -39,16 +39,16 @@ export const vendorAliases = pgTable(
   "VendorAlias",
   {
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
-    teamId: integer()
+    estateId: integer()
       .notNull()
-      .references(() => teams.id, { onDelete: "cascade", onUpdate: "cascade" }),
+      .references(() => estates.id, { onDelete: "cascade", onUpdate: "cascade" }),
     vendorId: text()
       .notNull()
       .references(() => vendors.id, { onDelete: "cascade", onUpdate: "cascade" }),
     name: text().notNull(),
   },
   (t) => [
-    uniqueIndex("VendorAlias_teamId_name_key").on(t.teamId, sql`lower(${t.name})`),
+    uniqueIndex("VendorAlias_estateId_name_key").on(t.estateId, sql`lower(${t.name})`),
     index("VendorAlias_vendorId_idx").on(t.vendorId),
   ],
 );

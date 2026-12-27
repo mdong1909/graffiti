@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { db } from "../../../db/client";
-import { teamMembers, users } from "../../../db/schema/index";
+import { estateMembers, users } from "../../../db/schema/index";
 import { seedInvite } from "../../../db/seed/teams";
 import { seedUser } from "../../../db/seed/users";
 import { createTestDb } from "../../../db/testing/test-db";
@@ -23,12 +23,12 @@ afterAll(async () => {
 /** The id of the member who joins a new team when an invite to `email` is accepted. */
 const acceptInviteTo = async (email: string) => {
   const { user: owner, team } = await seedUser();
-  const { token } = await seedInvite({ email, teamId: team.id });
+  const { token } = await seedInvite({ email, estateId: team.id });
 
   await acceptTeamInvitation({ token });
 
-  const members = await db.query.teamMembers.findMany({
-    where: eq(teamMembers.teamId, team.id),
+  const members = await db.query.estateMembers.findMany({
+    where: eq(estateMembers.estateId, team.id),
   });
 
   return members.map(({ userId }) => userId).filter((userId) => userId !== owner.id);

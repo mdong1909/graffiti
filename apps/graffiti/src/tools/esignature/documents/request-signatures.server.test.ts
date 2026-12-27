@@ -77,15 +77,15 @@ const seedUpload = async (bytes?: Uint8Array) => {
     sample: null,
   });
 
-  return { owner, teamId: team.id, fileId: id, upload };
+  return { owner, estateId: team.id, fileId: id, upload };
 };
 
-const request = async (userId: number, teamId: number, fileId: string) =>
+const request = async (userId: number, estateId: number, fileId: string) =>
   await callFateAs(userId, {
     kind: "mutation",
     name: "envelope.requestSignatures",
     input: {
-      teamId,
+      estateId,
       fileId,
     },
     select: ["envelopeId"],
@@ -120,8 +120,8 @@ const findHashes = async (envelopeId: string) =>
     })
   ).map(({ type, data }) => [type, z.object({ sha256: z.string() }).parse(data).sha256]);
 
-const requestItem = async ({ owner, teamId, fileId }: Awaited<ReturnType<typeof seedUpload>>) => {
-  expect(await request(owner.id, teamId, fileId)).toMatchObject({ ok: true });
+const requestItem = async ({ owner, estateId, fileId }: Awaited<ReturnType<typeof seedUpload>>) => {
+  expect(await request(owner.id, estateId, fileId)).toMatchObject({ ok: true });
 
   return assertFound((await findItems(fileId))[0], "envelope item");
 };
@@ -146,12 +146,12 @@ describe("envelope.requestSignatures", () => {
     "refuses a file whose request is %s",
     async (status) => {
       const seeded = await seedUpload();
-      const { owner, teamId, fileId } = seeded;
+      const { owner, estateId, fileId } = seeded;
       const { envelopeId } = await requestItem(seeded);
 
       await db.update(envelopes).set({ status }).where(eq(envelopes.id, envelopeId));
 
-      expect(refusalCodeOf(await request(owner.id, teamId, fileId))).toBe("INVALID_REQUEST");
+      expect(refusalCodeOf(await request(owner.id, estateId, fileId))).toBe("INVALID_REQUEST");
       expect(await findItems(fileId)).toHaveLength(1);
     },
   );
@@ -160,20 +160,20 @@ describe("envelope.requestSignatures", () => {
     "starts again from the upload after a request was %s",
     async (status) => {
       const seeded = await seedUpload();
-      const { owner, teamId, fileId } = seeded;
+      const { owner, estateId, fileId } = seeded;
       const { envelopeId } = await requestItem(seeded);
 
       await db.update(envelopes).set({ status }).where(eq(envelopes.id, envelopeId));
 
-      expect(await request(owner.id, teamId, fileId)).toMatchObject({ ok: true });
+      expect(await request(owner.id, estateId, fileId)).toMatchObject({ ok: true });
       expect(await findItems(fileId)).toHaveLength(2);
     },
   );
 
   it("refuses another estate's agent, and a signed file, and starts nothing", async () => {
-    const { teamId, fileId, owner } = await seedUpload();
+    const { estateId, fileId, owner } = await seedUpload();
     const other = await seedUser();
-    const signed = await seedFile({ teamId });
+    const signed = await seedFile({ estateId });
 
     stored.set(
       assertFound((await findVersions(signed.id))[0], "version").storageKey,
@@ -181,9 +181,9 @@ describe("envelope.requestSignatures", () => {
     );
 
     const results = [
-      await request(other.user.id, teamId, fileId),
+      await request(other.user.id, estateId, fileId),
       await request(other.user.id, other.team.id, fileId),
-      await request(owner.id, teamId, signed.id),
+      await request(owner.id, estateId, signed.id),
     ];
 
     expect(results.map(({ ok }) => ok)).toEqual(Array(3).fill(false));
@@ -201,7 +201,7 @@ describe("envelope.requestSignatures", () => {
         createdAt: new Date("2026-01-01"),
       })
       .where(eq(envelopes.id, refused.envelopeId));
-    await request(seeded.owner.id, seeded.teamId, seeded.fileId);
+    await request(seeded.owner.id, seeded.estateId, seeded.fileId);
 
     const items = await findItems(seeded.fileId);
     const again = items.find(({ id }) => id !== refused.id);
@@ -230,7 +230,7 @@ describe("envelope.requestSignatures", () => {
   });
 
   it("refuses a photo, even when an envelope is made with it directly", async () => {
-    const { owner, teamId, fileId } = await seedUpload();
+    const { owner, estateId, fileId } = await seedUpload();
 
     await db
       .update(files)
@@ -239,7 +239,7 @@ describe("envelope.requestSignatures", () => {
       })
       .where(eq(files.id, fileId));
 
-    expect(await request(owner.id, teamId, fileId)).toMatchObject({
+    expect(await request(owner.id, estateId, fileId)).toMatchObject({
       ok: false,
       error: { code: "NOT_FOUND" },
     });
@@ -247,7 +247,7 @@ describe("envelope.requestSignatures", () => {
       db.transaction(
         async (tx) =>
           await linkFile(tx, {
-            teamId,
+            estateId,
             uploadedById: owner.id,
             file: { fileId },
           }),
@@ -257,9 +257,9 @@ describe("envelope.requestSignatures", () => {
   });
 
   it("refuses a PDF that needs a password", async () => {
-    const { owner, teamId, fileId } = await seedUpload(await createPdf("secret"));
+    const { owner, estateId, fileId } = await seedUpload(await createPdf("secret"));
 
-    expect(refusalCodeOf(await request(owner.id, teamId, fileId))).toBe("INVALID_DOCUMENT_FILE");
+    expect(refusalCodeOf(await request(owner.id, estateId, fileId))).toBe("INVALID_DOCUMENT_FILE");
     expect(await findItems(fileId)).toEqual([]);
   });
 });
@@ -267,7 +267,7 @@ describe("envelope.requestSignatures", () => {
 describe("a draft request's file", () => {
   it("stays when the draft is thrown away, and can be asked for again", async () => {
     const seeded = await seedUpload();
-    const { owner, teamId, fileId } = seeded;
+    const { owner, estateId, fileId } = seeded;
     const { envelopeId, documentDataId } = await requestItem(seeded);
     const copy = await findCopy(documentDataId);
 
@@ -279,7 +279,7 @@ describe("a draft request's file", () => {
     expect((await findVersions(fileId)).map(({ storageKey }) => stored.get(storageKey))).toEqual([
       seeded.upload,
     ]);
-    expect(await request(owner.id, teamId, fileId)).toMatchObject({ ok: true });
+    expect(await request(owner.id, estateId, fileId)).toMatchObject({ ok: true });
   });
 
   it("keeps its first upload when the PDF is replaced, and the hashes of both", async () => {

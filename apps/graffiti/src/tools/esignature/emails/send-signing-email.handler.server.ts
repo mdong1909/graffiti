@@ -101,7 +101,9 @@ export const run = async ({
     return;
   }
 
-  const { settings, teamId, emailsDisabled } = await getEmailContext({ teamId: envelope.teamId });
+  const { settings, estateId, emailsDisabled } = await getEmailContext({
+    estateId: envelope.estateId,
+  });
 
   // Don't send signing invitations if the team has email sending disabled or the owner is disabled (e.g. banned).
   if (envelope.user.banned || emailsDisabled) {
@@ -142,7 +144,7 @@ export const run = async ({
 
   if (isRecipientEmailValidForSending(recipient)) {
     await recordTeamUsage({
-      teamId,
+      estateId,
       type: "email",
       count: 1,
     });
@@ -158,7 +160,7 @@ export const run = async ({
         headers: buildEnvelopeEmailHeaders({
           userId,
           envelopeId: envelope.id,
-          teamId: envelope.teamId,
+          estateId: envelope.estateId,
         }),
       });
     });

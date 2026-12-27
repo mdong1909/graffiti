@@ -1,4 +1,4 @@
-import type { TeamMemberInviteStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import type { EstateMemberInviteStatus, EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { dataView, hasNestedSelection, list } from "@nkzw/fate/server";
 import type { Entity } from "@nkzw/fate/server";
 
@@ -20,9 +20,9 @@ import { nullWhenRefused } from "./refused";
 
 export type TeamMemberRecord = {
   id: string;
-  teamId: number;
+  estateId: number;
   userId: number;
-  role: TeamMemberRole;
+  role: EstateMemberRole;
   isAdmin: boolean;
   email: string;
   name: string | null;
@@ -32,7 +32,7 @@ export type TeamMemberRecord = {
 
 export const teamMemberDataView = dataView<TeamMemberRecord>("TeamMember")({
   id: true,
-  teamId: true,
+  estateId: true,
   userId: true,
   role: true,
   isAdmin: true,
@@ -98,7 +98,7 @@ export const teamType = fateType<TeamRecord>({
       ids.map(async (id) => {
         const team = await getTeamById({
           userId: viewer.id,
-          teamId: Number(id),
+          estateId: Number(id),
         }).catch(nullWhenNotFound);
 
         if (!team) {
@@ -108,7 +108,7 @@ export const teamType = fateType<TeamRecord>({
         const members = withMembers
           ? await getTeamMembers({
               userId: viewer.id,
-              teamId: team.id,
+              estateId: team.id,
             }).catch(nullWhenRefused)
           : null;
 
@@ -128,7 +128,7 @@ export const teamType = fateType<TeamRecord>({
 
       const membership = await ctx.getMembership();
 
-      return membership ? String(membership.teamId) : null;
+      return membership ? String(membership.estateId) : null;
     },
   },
 });
@@ -189,7 +189,7 @@ export const teamMembersPageType = fateType<TeamMembersPageRecord>({
         return (
           result && {
             ...toPage(id, result),
-            members: result.data.map((member) => toTeamMemberRecord(filters.teamId, member)),
+            members: result.data.map((member) => toTeamMemberRecord(filters.estateId, member)),
           }
         );
       }),
@@ -198,25 +198,25 @@ export const teamMembersPageType = fateType<TeamMembersPageRecord>({
     return pages.filter((page) => page !== null);
   },
   root: {
-    name: "teamMembers",
+    name: "estateMembers",
     id: (_ctx, args) => argsRecordId(ZTeamMembersFiltersSchema, args),
   },
 });
 
 export type TeamMemberInviteRecord = {
   id: string;
-  teamId: number;
+  estateId: number;
   email: string;
   createdAt: string;
   resentAt: string | null;
-  role: TeamMemberRole;
+  role: EstateMemberRole;
   isAdmin: boolean;
-  status: TeamMemberInviteStatus;
+  status: EstateMemberInviteStatus;
 };
 
 export const teamMemberInviteDataView = dataView<TeamMemberInviteRecord>("TeamMemberInvite")({
   id: true,
-  teamId: true,
+  estateId: true,
   email: true,
   createdAt: true,
   resentAt: true,
@@ -284,7 +284,7 @@ export const teamMemberInvitesPageType = fateType<TeamMemberInvitesPageRecord>({
             ...toPage(id, result),
             invites: result.data.map((invite) => ({
               id: invite.id,
-              teamId: invite.teamId,
+              estateId: invite.estateId,
               email: invite.email,
               createdAt: invite.createdAt.toISOString(),
               resentAt: invite.resentAt?.toISOString() ?? null,
@@ -300,7 +300,7 @@ export const teamMemberInvitesPageType = fateType<TeamMemberInvitesPageRecord>({
     return pages.filter((page) => page !== null);
   },
   root: {
-    name: "teamMemberInvites",
+    name: "estateMemberInvites",
     id: (_ctx, args) => argsRecordId(ZTeamMemberInvitesFiltersSchema, args),
   },
 });
@@ -438,11 +438,11 @@ export const toTeamRecord = (team: Awaited<ReturnType<typeof getTeamById>>): Tea
 };
 
 const toTeamMemberRecord = (
-  teamId: number,
+  estateId: number,
   member: {
     id: string;
     userId: number;
-    role: TeamMemberRole;
+    role: EstateMemberRole;
     isAdmin: boolean;
     email: string;
     name: string | null;
@@ -451,7 +451,7 @@ const toTeamMemberRecord = (
   },
 ): TeamMemberRecord => ({
   id: member.id,
-  teamId,
+  estateId,
   userId: member.userId,
   role: member.role,
   isAdmin: member.isAdmin,

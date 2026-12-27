@@ -3,7 +3,7 @@ import {
   ReadStatus,
   SendStatus,
   SigningStatus,
-  TeamMemberRole,
+  EstateMemberRole,
 } from "@graffiti/shared/records/enums.ts";
 import type { User } from "@graffiti/shared/records/rows.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
@@ -15,8 +15,8 @@ import {
   documentAuditLogs,
   envelopes,
   recipients,
-  teamMembers,
-  teams,
+  estateMembers,
+  estates,
   users,
 } from "../schema/index";
 import { seedBlankDocument } from "./documents";
@@ -165,7 +165,7 @@ const RECIPIENT_NAMES = [
 
 type MemberSpec = {
   name: string;
-  role: TeamMemberRole;
+  role: EstateMemberRole;
   isAdmin?: boolean;
 };
 
@@ -325,16 +325,16 @@ const TEAM_SPECS: Array<TeamSpec> = [
   {
     url: "analytics-quiet",
     name: "Quiet Team",
-    members: [{ name: "Harper Quinn", role: TeamMemberRole.AGENT }],
+    members: [{ name: "Harper Quinn", role: EstateMemberRole.AGENT }],
     buildDocuments: buildQuietDocuments,
   },
   {
     url: "analytics-steady",
     name: "Steady Team",
     members: [
-      { name: "Marcus Lindqvist", role: TeamMemberRole.AGENT },
-      { name: "Elena Rossi", role: TeamMemberRole.AGENT },
-      { name: "Priya Natarajan", role: TeamMemberRole.AGENT },
+      { name: "Marcus Lindqvist", role: EstateMemberRole.AGENT },
+      { name: "Elena Rossi", role: EstateMemberRole.AGENT },
+      { name: "Priya Natarajan", role: EstateMemberRole.AGENT },
     ],
     buildDocuments: buildSteadyDocuments,
   },
@@ -342,13 +342,13 @@ const TEAM_SPECS: Array<TeamSpec> = [
     url: "analytics-busy",
     name: "Busy Team",
     members: [
-      { name: "Jonas Weber", role: TeamMemberRole.AGENT, isAdmin: true },
-      { name: "Amara Okonkwo", role: TeamMemberRole.AGENT },
-      { name: "Diego Alvarez", role: TeamMemberRole.AGENT },
-      { name: "Hana Sato", role: TeamMemberRole.AGENT },
-      { name: "Oliver Bennett", role: TeamMemberRole.AGENT },
-      { name: "Chloe Dubois", role: TeamMemberRole.AGENT },
-      { name: "Ravi Menon", role: TeamMemberRole.AGENT },
+      { name: "Jonas Weber", role: EstateMemberRole.AGENT, isAdmin: true },
+      { name: "Amara Okonkwo", role: EstateMemberRole.AGENT },
+      { name: "Diego Alvarez", role: EstateMemberRole.AGENT },
+      { name: "Hana Sato", role: EstateMemberRole.AGENT },
+      { name: "Oliver Bennett", role: EstateMemberRole.AGENT },
+      { name: "Chloe Dubois", role: EstateMemberRole.AGENT },
+      { name: "Ravi Menon", role: EstateMemberRole.AGENT },
     ],
     buildDocuments: buildBusyDocuments,
   },
@@ -377,8 +377,8 @@ const getAdminUser = async () => {
  * recreate it from scratch. Mirrors the cleanup done by `deleteTeam`.
  */
 const deleteExistingTeam = async (teamUrl: string, ownerUserId: number) => {
-  const existingTeam = await db.query.teams.findFirst({
-    where: eq(teams.url, teamUrl),
+  const existingTeam = await db.query.estates.findFirst({
+    where: eq(estates.url, teamUrl),
   });
 
   if (!existingTeam) {
@@ -389,7 +389,7 @@ const deleteExistingTeam = async (teamUrl: string, ownerUserId: number) => {
     throw new Error(`Team "${teamUrl}" exists but belongs to a different owner. Aborting.`);
   }
 
-  await db.delete(teams).where(eq(teams.id, existingTeam.id));
+  await db.delete(estates).where(eq(estates.id, existingTeam.id));
 
   return true;
 };
@@ -397,12 +397,12 @@ const deleteExistingTeam = async (teamUrl: string, ownerUserId: number) => {
 const seedDocument = async ({
   spec,
   index,
-  teamId,
+  estateId,
   senders,
 }: {
   spec: DocumentSpec;
   index: number;
-  teamId: number;
+  estateId: number;
   senders: Array<User>;
 }) => {
   const sender = senders[spec.senderIndex];
@@ -428,7 +428,7 @@ const seedDocument = async ({
   // Completed 0.5-5 days after being sent.
   const completedAt = notInFuture(new Date(sentAt.getTime() + randInt(12, 120) * HOUR_MS));
 
-  const envelope = await seedBlankDocument(sender, teamId, {
+  const envelope = await seedBlankDocument(sender, estateId, {
     createDocumentOptions: {
       title,
       status: spec.status,
@@ -492,7 +492,7 @@ const seedAnalyticsTeam = async ({
   });
 
   const members = await seedTeamMembers({
-    teamId: team.id,
+    estateId: team.id,
     members: spec.members.map((memberSpec) => ({
       name: memberSpec.name,
       email: `${spec.url}-${toEmailSlug(memberSpec.name)}@${MEMBER_EMAIL_DOMAIN}`,
@@ -509,7 +509,7 @@ const seedAnalyticsTeam = async ({
   let index = 0;
 
   for (const documentSpec of documentSpecs) {
-    await seedDocument({ spec: documentSpec, index, teamId: team.id, senders });
+    await seedDocument({ spec: documentSpec, index, estateId: team.id, senders });
     index += 1;
   }
 
@@ -533,8 +533,8 @@ const seedAnalyticsTeam = async ({
  * rather than what the specs intended.
  */
 const verifyTeam = async (teamUrl: string) => {
-  const team = await db.query.teams.findFirst({
-    where: eq(teams.url, teamUrl),
+  const team = await db.query.estates.findFirst({
+    where: eq(estates.url, teamUrl),
   });
 
   if (!team) {
@@ -543,15 +543,15 @@ const verifyTeam = async (teamUrl: string) => {
 
   const [memberRow] = await db
     .select({ total: count() })
-    .from(teamMembers)
-    .where(eq(teamMembers.teamId, team.id));
+    .from(estateMembers)
+    .where(eq(estateMembers.estateId, team.id));
 
   const memberCount = memberRow.total;
 
   const statusGroups = await db
     .select({ status: envelopes.status, total: count() })
     .from(envelopes)
-    .where(and(eq(envelopes.teamId, team.id)))
+    .where(and(eq(envelopes.estateId, team.id)))
     .groupBy(envelopes.status);
 
   const [sentLog] = await db
@@ -561,7 +561,7 @@ const verifyTeam = async (teamUrl: string) => {
     .where(
       and(
         eq(documentAuditLogs.type, DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_SENT),
-        eq(envelopes.teamId, team.id),
+        eq(envelopes.estateId, team.id),
       ),
     );
 
@@ -569,7 +569,7 @@ const verifyTeam = async (teamUrl: string) => {
     const [row] = await db
       .select({ total: count() })
       .from(envelopes)
-      .where(and(eq(envelopes.teamId, team.id), gte(envelopes.createdAt, since)));
+      .where(and(eq(envelopes.estateId, team.id), gte(envelopes.createdAt, since)));
 
     return row.total;
   };

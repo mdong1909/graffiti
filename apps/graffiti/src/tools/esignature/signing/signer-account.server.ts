@@ -2,13 +2,13 @@ import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import {
   RecipientRole,
   SigningStatus,
-  TeamMemberInviteStatus,
+  EstateMemberInviteStatus,
 } from "@graffiti/shared/records/enums.ts";
 import type { Recipient } from "@graffiti/shared/records/rows.ts";
 import { and, asc, eq, sql } from "drizzle-orm";
 
 import type { Db, Tx } from "../../../../db/client";
-import { teamMemberInvites, teamMembers, users } from "../../../../db/schema/index";
+import { estateMemberInvites, estateMembers, users } from "../../../../db/schema/index";
 import { isInviteForEmail } from "../../../server/team/pending-invite";
 
 type SignerRecipient = Pick<Recipient, "userId" | "email" | "role" | "signingStatus">;
@@ -35,7 +35,7 @@ export type Signer =
 
 type FindSignerOptions = {
   recipient: SignerRecipient;
-  teamId: number;
+  estateId: number;
 };
 
 /**
@@ -45,7 +45,7 @@ type FindSignerOptions = {
  */
 export const findSigner = async (
   client: Db | Tx,
-  { recipient, teamId }: FindSignerOptions,
+  { recipient, estateId }: FindSignerOptions,
 ): Promise<Signer> => {
   // A CC only gets a copy. Someone who signed by link before they joined can still open what they signed.
   if (
@@ -56,26 +56,26 @@ export const findSigner = async (
   }
 
   const userId =
-    recipient.userId ?? (await findMemberIdByEmail(client, { email: recipient.email, teamId }));
+    recipient.userId ?? (await findMemberIdByEmail(client, { email: recipient.email, estateId }));
 
   if (userId !== null) {
     return {
       type: "ACCOUNT",
       userId,
-      isActive: await isActiveSigner(client, { userId, teamId }),
+      isActive: await isActiveSigner(client, { userId, estateId }),
     };
   }
 
   const [invite] = await client
     .select({
-      id: teamMemberInvites.id,
+      id: estateMemberInvites.id,
     })
-    .from(teamMemberInvites)
+    .from(estateMemberInvites)
     .where(
       and(
-        eq(teamMemberInvites.teamId, teamId),
+        eq(estateMemberInvites.estateId, estateId),
         // An expired invite counts too: it can be sent again, and until then the link alone must not be enough.
-        eq(teamMemberInvites.status, TeamMemberInviteStatus.PENDING),
+        eq(estateMemberInvites.status, EstateMemberInviteStatus.PENDING),
         isInviteForEmail(recipient.email.trim()),
       ),
     )
@@ -133,7 +133,7 @@ export type SigningViewer = {
  */
 export const lockSigner = async (
   tx: Tx,
-  { recipient, teamId, viewerId }: FindSignerOptions & { viewerId: number | undefined },
+  { recipient, estateId, viewerId }: FindSignerOptions & { viewerId: number | undefined },
 ) => {
   if (viewerId !== undefined) {
     await tx
@@ -145,7 +145,7 @@ export const lockSigner = async (
       .for("share");
   }
 
-  const signer = await findSigner(tx, { recipient, teamId });
+  const signer = await findSigner(tx, { recipient, estateId });
 
   assertSignerAccess(getSignerAccess(signer, viewerId));
 
@@ -154,17 +154,17 @@ export const lockSigner = async (
 
 const findMemberIdByEmail = async (
   client: Db | Tx,
-  { email, teamId }: { email: string; teamId: number },
+  { email, estateId }: { email: string; estateId: number },
 ) => {
   const [member] = await client
     .select({
       userId: users.id,
     })
     .from(users)
-    .innerJoin(teamMembers, eq(teamMembers.userId, users.id))
+    .innerJoin(estateMembers, eq(estateMembers.userId, users.id))
     .where(
       and(
-        eq(teamMembers.teamId, teamId),
+        eq(estateMembers.estateId, estateId),
         eq(sql`lower(${users.email})`, email.trim().toLowerCase()),
       ),
     )
@@ -176,16 +176,16 @@ const findMemberIdByEmail = async (
 
 const isActiveSigner = async (
   client: Db | Tx,
-  { userId, teamId }: { userId: number; teamId: number },
+  { userId, estateId }: { userId: number; estateId: number },
 ) => {
   const [member] = await client
     .select({
-      endedAt: teamMembers.endedAt,
+      endedAt: estateMembers.endedAt,
       banned: users.banned,
     })
-    .from(teamMembers)
-    .innerJoin(users, eq(users.id, teamMembers.userId))
-    .where(and(eq(teamMembers.userId, userId), eq(teamMembers.teamId, teamId)));
+    .from(estateMembers)
+    .innerJoin(users, eq(users.id, estateMembers.userId))
+    .where(and(eq(estateMembers.userId, userId), eq(estateMembers.estateId, estateId)));
 
   return member !== undefined && member.endedAt === null && !member.banned;
 };

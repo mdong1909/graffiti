@@ -15,10 +15,10 @@ import { esignatureEvents } from "./events";
 
 /** Tells a contract's sender how signing goes, its signers how it ended, and whoever signs next that it's their turn. */
 export const tellOfContract = async (tx: Tx, event: typeof events.$inferSelect) => {
-  const { kind, teamId, thingId } = event;
+  const { kind, estateId, thingId } = event;
   const envelope = await findContract(tx, thingId);
   const notice = {
-    teamId,
+    estateId,
     thingId,
     actor: getEventActor(event),
   };
@@ -58,11 +58,11 @@ export const tellOfExpiry = async (
   tx: Tx,
   { envelopeId, name, email }: Pick<RecipientRow, "envelopeId" | "name" | "email">,
 ) => {
-  const { teamId, userId, title } = await findContract(tx, envelopeId);
+  const { estateId, userId, title } = await findContract(tx, envelopeId);
 
   await notify(tx, {
     kind: "esignature.expired",
-    teamId,
+    estateId,
     userIds: [userId],
     actor: null,
     thingId: envelopeId,
@@ -97,7 +97,7 @@ type Contract = Awaited<ReturnType<typeof findContract>>;
 const tellWhoseTurn = async (
   tx: Tx,
   event: typeof events.$inferSelect,
-  { id, teamId, title, documentMeta, signatureLevel, recipients: everyone }: Contract,
+  { id, estateId, title, documentMeta, signatureLevel, recipients: everyone }: Contract,
 ) => {
   const isSequential = documentMeta.signingOrder === DocumentSigningOrder.SEQUENTIAL;
   const strictlySequential = isTspEnvelope({ signatureLevel });
@@ -134,7 +134,7 @@ const tellWhoseTurn = async (
 
   await notify(tx, {
     kind: "esignature.yourTurn",
-    teamId,
+    estateId,
     userIds: getAccounts(next).filter((userId) => !knowing.has(userId)),
     actor: null,
     thingId: id,

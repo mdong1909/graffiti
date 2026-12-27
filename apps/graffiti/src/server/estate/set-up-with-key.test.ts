@@ -1,6 +1,6 @@
 import { verifyPasswordHash } from "@graffiti/server/auth/password-hash.ts";
 import { AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { afterEach, beforeEach, describe, expect, it } from "vite-plus/test";
 
 import { db } from "../../../db/client";
@@ -36,11 +36,11 @@ describe("setUpWithKey", () => {
     const owner = await setUpWithKey(INPUT);
 
     expect(await hasEstate()).toBe(true);
-    expect(await db.query.teams.findMany()).toMatchObject([
+    expect(await db.query.estates.findMany()).toMatchObject([
       { name: "Harbour View", ownerUserId: owner.id },
     ]);
-    expect(await db.query.teamMembers.findMany()).toMatchObject([
-      { userId: owner.id, role: TeamMemberRole.AGENT, isAdmin: true },
+    expect(await db.query.estateMembers.findMany()).toMatchObject([
+      { userId: owner.id, role: EstateMemberRole.AGENT, isAdmin: true },
     ]);
     expect(owner).toMatchObject({ email: "ada@example.com", emailVerified: true });
 
@@ -78,6 +78,6 @@ describe("setUpWithKey", () => {
     });
 
     expect(await db.query.users.findMany()).toMatchObject([{ email: "ada@example.com" }]);
-    expect(await db.query.teams.findMany()).toMatchObject([{ name: "Harbour View" }]);
+    expect(await db.query.estates.findMany()).toMatchObject([{ name: "Harbour View" }]);
   });
 });

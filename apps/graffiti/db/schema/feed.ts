@@ -11,8 +11,8 @@ import {
 } from "drizzle-orm/pg-core";
 
 import { users } from "./auth-tables";
+import { estates } from "./estates";
 import { events } from "./events";
-import { teams } from "./teams";
 
 /** Events that read as one post on home, such as a day's uploads by one person. It moves up with each event and comment. */
 export const feedPosts = pgTable(
@@ -21,9 +21,9 @@ export const feedPosts = pgTable(
     id: text()
       .primaryKey()
       .$defaultFn(() => generateDatabaseId("feed_post")),
-    teamId: integer()
+    estateId: integer()
       .notNull()
-      .references(() => teams.id, { onDelete: "cascade", onUpdate: "cascade" }),
+      .references(() => estates.id, { onDelete: "cascade", onUpdate: "cascade" }),
     // Which events belong to it (`src/tools/feed/post-key.ts`).
     key: text().notNull(),
     thingType: text().notNull(),
@@ -34,8 +34,8 @@ export const feedPosts = pgTable(
     activeById: integer(),
   },
   (t) => [
-    uniqueIndex("FeedPost_teamId_key_key").on(t.teamId, t.key),
-    index("FeedPost_teamId_activeAt_id_idx").on(t.teamId, t.activeAt, t.id),
+    uniqueIndex("FeedPost_estateId_key_key").on(t.estateId, t.key),
+    index("FeedPost_estateId_activeAt_id_idx").on(t.estateId, t.activeAt, t.id),
   ],
 );
 
@@ -113,13 +113,13 @@ export const feedCommentReactions = pgTable(
 export const feedReads = pgTable(
   "FeedRead",
   {
-    teamId: integer()
+    estateId: integer()
       .notNull()
-      .references(() => teams.id, { onDelete: "cascade", onUpdate: "cascade" }),
+      .references(() => estates.id, { onDelete: "cascade", onUpdate: "cascade" }),
     userId: integer()
       .notNull()
       .references(() => users.id, { onDelete: "cascade", onUpdate: "cascade" }),
     readAt: timestamp({ precision: 3, mode: "date" }).notNull(),
   },
-  (t) => [primaryKey({ columns: [t.teamId, t.userId] })],
+  (t) => [primaryKey({ columns: [t.estateId, t.userId] })],
 );

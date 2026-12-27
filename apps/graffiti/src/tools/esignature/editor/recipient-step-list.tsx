@@ -34,7 +34,7 @@ export const RecipientStepList = () => {
   const debouncedRecipientSearchQuery = useDebouncedValue(recipientSearchQuery, 500);
 
   const recipientSuggestions = useRecipientSuggestions(
-    envelope.teamId,
+    envelope.estateId,
     debouncedRecipientSearchQuery,
   );
 
@@ -135,7 +135,7 @@ type TRecipientSuggestionsResult = {
  * Suggestions for a query of two or more characters. Fetched outside Suspense, so typing never swaps the editor for a
  * fallback; a failed lookup shows no suggestions.
  */
-const useRecipientSuggestions = (teamId: number, query: string) => {
+const useRecipientSuggestions = (estateId: number, query: string) => {
   const fate = useFateClient();
 
   const [result, setResult] = useState<TRecipientSuggestionsResult | null>(null);
@@ -151,7 +151,7 @@ const useRecipientSuggestions = (teamId: number, query: string) => {
 
     const load = async (): Promise<Array<TRecipientSuggestion>> => {
       const { recipientSuggestions: ref } = await fate.request(
-        recipientSuggestionsRequest(teamId, query),
+        recipientSuggestionsRequest(estateId, query),
       );
 
       if (!ref) {
@@ -177,7 +177,7 @@ const useRecipientSuggestions = (teamId: number, query: string) => {
     return () => {
       isCancelled = true;
     };
-  }, [fate, teamId, query, isEnabled]);
+  }, [fate, estateId, query, isEnabled]);
 
   const isCurrent = isEnabled && result?.query === query;
 

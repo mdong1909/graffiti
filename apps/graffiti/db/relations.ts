@@ -5,8 +5,8 @@ import * as schema from "./schema/index";
 export const usersRelations = relations(schema.users, ({ many, one }) => ({
   accounts: many(schema.accounts),
   sessions: many(schema.sessions),
-  ownedTeams: many(schema.teams),
-  teamMembers: many(schema.teamMembers),
+  ownedEstates: many(schema.estates),
+  estateMembers: many(schema.estateMembers),
   envelopes: many(schema.envelopes),
   securityAuditLogs: many(schema.userSecurityAuditLogs),
   siteSettings: many(schema.siteSettings),
@@ -36,10 +36,10 @@ export const twoFactorsRelations = relations(schema.twoFactors, ({ one }) => ({
   user: one(schema.users, { fields: [schema.twoFactors.userId], references: [schema.users.id] }),
 }));
 
-export const teamMonthlyStatsRelations = relations(schema.teamMonthlyStats, ({ one }) => ({
-  team: one(schema.teams, {
-    fields: [schema.teamMonthlyStats.teamId],
-    references: [schema.teams.id],
+export const estateMonthlyStatsRelations = relations(schema.estateMonthlyStats, ({ one }) => ({
+  team: one(schema.estates, {
+    fields: [schema.estateMonthlyStats.estateId],
+    references: [schema.estates.id],
   }),
 }));
 
@@ -57,7 +57,10 @@ export const envelopesRelations = relations(schema.envelopes, ({ many, one }) =>
   fields: many(schema.fields),
   auditLogs: many(schema.documentAuditLogs),
   user: one(schema.users, { fields: [schema.envelopes.userId], references: [schema.users.id] }),
-  team: one(schema.teams, { fields: [schema.envelopes.teamId], references: [schema.teams.id] }),
+  team: one(schema.estates, {
+    fields: [schema.envelopes.estateId],
+    references: [schema.estates.id],
+  }),
   documentMeta: one(schema.documentMetas, {
     fields: [schema.envelopes.documentMetaId],
     references: [schema.documentMetas.id],
@@ -147,58 +150,64 @@ export const cscSessionsRelations = relations(schema.cscSessions, ({ one }) => (
   }),
 }));
 
-export const teamMembersRelations = relations(schema.teamMembers, ({ one }) => ({
-  user: one(schema.users, { fields: [schema.teamMembers.userId], references: [schema.users.id] }),
-  team: one(schema.teams, { fields: [schema.teamMembers.teamId], references: [schema.teams.id] }),
-}));
-
-export const teamMemberInvitesRelations = relations(schema.teamMemberInvites, ({ one }) => ({
-  team: one(schema.teams, {
-    fields: [schema.teamMemberInvites.teamId],
-    references: [schema.teams.id],
+export const estateMembersRelations = relations(schema.estateMembers, ({ one }) => ({
+  user: one(schema.users, { fields: [schema.estateMembers.userId], references: [schema.users.id] }),
+  team: one(schema.estates, {
+    fields: [schema.estateMembers.estateId],
+    references: [schema.estates.id],
   }),
 }));
 
-export const teamGlobalSettingsRelations = relations(schema.teamGlobalSettings, ({ one }) => ({
-  team: one(schema.teams),
+export const estateMemberInvitesRelations = relations(schema.estateMemberInvites, ({ one }) => ({
+  team: one(schema.estates, {
+    fields: [schema.estateMemberInvites.estateId],
+    references: [schema.estates.id],
+  }),
+}));
+
+export const estateGlobalSettingsRelations = relations(schema.estateGlobalSettings, ({ one }) => ({
+  team: one(schema.estates),
 }));
 
 export const estateMapsRelations = relations(schema.estateMaps, ({ one }) => ({
-  team: one(schema.teams, {
-    fields: [schema.estateMaps.teamId],
-    references: [schema.teams.id],
+  team: one(schema.estates, {
+    fields: [schema.estateMaps.estateId],
+    references: [schema.estates.id],
   }),
 }));
 
-export const teamsRelations = relations(schema.teams, ({ many, one }) => ({
+export const estatesRelations = relations(schema.estates, ({ many, one }) => ({
   estateMap: one(schema.estateMaps),
-  teamEmail: one(schema.teamEmails),
-  emailVerification: one(schema.teamEmailVerifications),
+  teamEmail: one(schema.estateEmails),
+  emailVerification: one(schema.estateEmailVerifications),
   avatarImage: one(schema.avatarImages, {
-    fields: [schema.teams.avatarImageId],
+    fields: [schema.estates.avatarImageId],
     references: [schema.avatarImages.id],
   }),
   envelopes: many(schema.envelopes),
-  members: many(schema.teamMembers),
-  invites: many(schema.teamMemberInvites),
-  monthlyStats: many(schema.teamMonthlyStats),
-  owner: one(schema.users, { fields: [schema.teams.ownerUserId], references: [schema.users.id] }),
-  teamGlobalSettings: one(schema.teamGlobalSettings, {
-    fields: [schema.teams.teamGlobalSettingsId],
-    references: [schema.teamGlobalSettings.id],
+  members: many(schema.estateMembers),
+  invites: many(schema.estateMemberInvites),
+  monthlyStats: many(schema.estateMonthlyStats),
+  owner: one(schema.users, { fields: [schema.estates.ownerUserId], references: [schema.users.id] }),
+  estateGlobalSettings: one(schema.estateGlobalSettings, {
+    fields: [schema.estates.estateGlobalSettingsId],
+    references: [schema.estateGlobalSettings.id],
   }),
 }));
 
-export const teamEmailsRelations = relations(schema.teamEmails, ({ one }) => ({
-  team: one(schema.teams, { fields: [schema.teamEmails.teamId], references: [schema.teams.id] }),
+export const estateEmailsRelations = relations(schema.estateEmails, ({ one }) => ({
+  team: one(schema.estates, {
+    fields: [schema.estateEmails.estateId],
+    references: [schema.estates.id],
+  }),
 }));
 
-export const teamEmailVerificationsRelations = relations(
-  schema.teamEmailVerifications,
+export const estateEmailVerificationsRelations = relations(
+  schema.estateEmailVerifications,
   ({ one }) => ({
-    team: one(schema.teams, {
-      fields: [schema.teamEmailVerifications.teamId],
-      references: [schema.teams.id],
+    team: one(schema.estates, {
+      fields: [schema.estateEmailVerifications.estateId],
+      references: [schema.estates.id],
     }),
   }),
 );
@@ -211,7 +220,7 @@ export const siteSettingsRelations = relations(schema.siteSettings, ({ one }) =>
 }));
 
 export const avatarImagesRelations = relations(schema.avatarImages, ({ many }) => ({
-  team: many(schema.teams),
+  team: many(schema.estates),
   user: many(schema.users),
 }));
 

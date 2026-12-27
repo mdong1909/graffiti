@@ -21,7 +21,7 @@ export const loader = defineHandler(rateLimitMiddleware(bidTokenRateLimit), asyn
   }
 
   const { tender, teamName, vendorName, email, isClosed, declinedAt, bid } = page;
-  const timeZone = await getEstateTimeZone(tender.teamId);
+  const timeZone = await getEstateTimeZone(tender.estateId);
 
   return {
     token,
@@ -33,7 +33,7 @@ export const loader = defineHandler(rateLimitMiddleware(bidTokenRateLimit), asyn
       closesAt: formatZonedTime(tender.closesAt, timeZone),
       isClosed,
     },
-    uen: bid?.uen ?? (await findLastUen(tender.teamId, email)),
+    uen: bid?.uen ?? (await findLastUen(tender.estateId, email)),
     hasDeclined: declinedAt !== null,
     bid: bid && {
       fileName: bid.fileName,

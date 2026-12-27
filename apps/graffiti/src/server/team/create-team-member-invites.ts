@@ -3,8 +3,8 @@ import { TeamInviteEmailTemplate } from "@graffiti/email/templates/team-invite";
 import { getAppUrl } from "@graffiti/shared/constants/app.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { generateDatabaseId } from "@graffiti/shared/id.ts";
-import { TeamMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
-import type { Team } from "@graffiti/shared/records/rows.ts";
+import { EstateMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
+import type { Estate } from "@graffiti/shared/records/rows.ts";
 import type { TCreateTeamMemberInvitesRequest } from "@graffiti/shared/types/team/create-team-member-invites.types.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { and, eq, inArray, sql } from "drizzle-orm";
@@ -12,7 +12,7 @@ import { nanoid } from "nanoid";
 import { createElement } from "react";
 
 import { db } from "../../../db/client";
-import { teamMemberInvites } from "../../../db/schema/index";
+import { estateMemberInvites } from "../../../db/schema/index";
 import { getEmailContext } from "../email/get-email-context";
 import { getInviteExpiry, isPendingInvite } from "./pending-invite";
 import { buildTeamAccessCondition } from "./team-access";
@@ -20,7 +20,7 @@ import { buildTeamAccessCondition } from "./team-access";
 export type CreateTeamMemberInvitesOptions = {
   userId: number;
   userName: string;
-  teamId: number;
+  estateId: number;
   invitations: TCreateTeamMemberInvitesRequest["invitations"];
 };
 
@@ -31,13 +31,13 @@ export type CreateTeamMemberInvitesOptions = {
 export const createTeamMemberInvites = async ({
   userId,
   userName,
-  teamId,
+  estateId,
   invitations,
 }: CreateTeamMemberInvitesOptions): Promise<void> => {
-  const team = await db.query.teams.findFirst({
+  const team = await db.query.estates.findFirst({
     where: (team) =>
       buildTeamAccessCondition(team, {
-        teamId,
+        estateId,
         userId,
         permission: "people.manage",
       }),
@@ -88,11 +88,11 @@ export const createTeamMemberInvites = async ({
       !teamMemberEmails.has(invitation.email) && !teamMemberInviteEmails.has(invitation.email),
   );
 
-  const invitesToCreate: Array<typeof teamMemberInvites.$inferInsert> = usersToInvite.map(
+  const invitesToCreate: Array<typeof estateMemberInvites.$inferInsert> = usersToInvite.map(
     ({ email, role, isAdmin }) => ({
       id: generateDatabaseId("member_invite"),
       email,
-      teamId: team.id,
+      estateId: team.id,
       role,
       isAdmin,
       token: nanoid(32),
@@ -103,18 +103,18 @@ export const createTeamMemberInvites = async ({
   if (invitesToCreate.length > 0) {
     await db.transaction(async (tx) => {
       // Only expired ones are left to match here, and the new invite takes their place.
-      await tx.delete(teamMemberInvites).where(
+      await tx.delete(estateMemberInvites).where(
         and(
-          eq(teamMemberInvites.teamId, team.id),
-          eq(teamMemberInvites.status, TeamMemberInviteStatus.PENDING),
+          eq(estateMemberInvites.estateId, team.id),
+          eq(estateMemberInvites.status, EstateMemberInviteStatus.PENDING),
           inArray(
-            sql`lower(${teamMemberInvites.email})`,
+            sql`lower(${estateMemberInvites.email})`,
             invitesToCreate.map(({ email }) => email),
           ),
         ),
       );
 
-      await tx.insert(teamMemberInvites).values(invitesToCreate);
+      await tx.insert(estateMemberInvites).values(invitesToCreate);
     });
   }
 
@@ -147,7 +147,7 @@ type SendTeamMemberInviteEmailOptions = {
   email: string;
   senderName: string;
   token: string;
-  team: Pick<Team, "id" | "name">;
+  team: Pick<Estate, "id" | "name">;
 };
 
 /**
@@ -167,7 +167,7 @@ export const sendTeamMemberInviteEmail = async ({
     teamName: team.name,
   });
 
-  const { emailsDisabled } = await getEmailContext({ teamId: team.id });
+  const { emailsDisabled } = await getEmailContext({ estateId: team.id });
 
   // Member invites can be sent to anyone, so block them when the team has email sending disabled.
   if (emailsDisabled) {

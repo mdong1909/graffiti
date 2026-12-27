@@ -6,7 +6,7 @@ import { eq } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import type { Tx } from "../../../db/client";
-import { estateMaps, mapPins, teams } from "../../../db/schema/index";
+import { estateMaps, mapPins, estates } from "../../../db/schema/index";
 import { recordEvent } from "../../server/events/record-event";
 import { findMarkers } from "./find-map.server";
 import { findPinnedEquipment } from "./find-pinned-equipment.server";
@@ -16,18 +16,18 @@ import { toPinRow } from "./to-pin-row.server";
 
 /** Saves a map file as the estate's map. What people have put on the map before stays on it. */
 export const importMap = async (userId: number, text: string) => {
-  const teamId = await requireMapTeam(userId, "map.manage");
+  const estateId = await requireMapTeam(userId, "map.manage");
   const file = readOrRefuse(parseMapFile(text));
 
   await db.transaction(async (tx) => {
     // Two first imports at once would otherwise both find no map.
-    await tx.select({ id: teams.id }).from(teams).where(eq(teams.id, teamId)).for("update");
+    await tx.select({ id: estates.id }).from(estates).where(eq(estates.id, estateId)).for("update");
 
     // Holds off anyone changing a pin until the new drawing is in.
     const [current] = await tx
       .select({ id: estateMaps.id })
       .from(estateMaps)
-      .where(eq(estateMaps.teamId, teamId))
+      .where(eq(estateMaps.estateId, estateId))
       .for("update");
 
     const before = current ? await findMarkers(tx, current.id) : [];
@@ -48,19 +48,19 @@ export const importMap = async (userId: number, text: string) => {
       await tx.insert(estateMaps).values({
         ...imported,
         id: mapId,
-        teamId,
+        estateId,
       });
     }
 
     if (before.length === 0) {
-      await addMarkers(tx, { userId, teamId, mapId, markers });
+      await addMarkers(tx, { userId, estateId, mapId, markers });
     } else {
       await letGoOfPlaces(tx, before, markers);
     }
 
     await recordEvent(tx, {
       kind: current ? "map.replaced" : "map.imported",
-      teamId,
+      estateId,
       actor: {
         userId,
       },
@@ -74,7 +74,7 @@ export const importMap = async (userId: number, text: string) => {
 
 type AddMarkersOptions = {
   userId: number;
-  teamId: number;
+  estateId: number;
   mapId: string;
   markers: Estate["markers"];
 };
@@ -85,8 +85,8 @@ const withOwnIds = (estate: Estate): Estate => ({
   markers: estate.markers.map((marker) => ({ ...marker, id: generateDatabaseId("map_pin") })),
 });
 
-const addMarkers = async (tx: Tx, { userId, teamId, mapId, markers }: AddMarkersOptions) => {
-  const pinned = await findPinnedEquipment(tx, teamId, markers);
+const addMarkers = async (tx: Tx, { userId, estateId, mapId, markers }: AddMarkersOptions) => {
+  const pinned = await findPinnedEquipment(tx, estateId, markers);
   const rows = markers.map((marker) => ({
     ...toPinRow(marker, pinned),
     mapId,

@@ -159,7 +159,7 @@ export const RequestSignatures = ({ isDisabled }: RequestSignaturesProps) => {
       const { fileId } = await unwrapMutation(
         fate.mutations.envelope.distribute({
           input: {
-            teamId: team.id,
+            estateId: team.id,
             envelopeId: envelope.id,
             meta,
           },

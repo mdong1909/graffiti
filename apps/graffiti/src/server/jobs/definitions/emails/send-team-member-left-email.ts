@@ -4,7 +4,7 @@ import { z } from "zod";
 const SEND_TEAM_MEMBER_LEFT_EMAIL_JOB_DEFINITION_ID = "send.team-member-left.email";
 
 const SEND_TEAM_MEMBER_LEFT_EMAIL_JOB_DEFINITION_SCHEMA = z.object({
-  teamId: z.number(),
+  estateId: z.number(),
   memberUserId: z.number(),
 });
 

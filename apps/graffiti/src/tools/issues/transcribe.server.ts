@@ -17,7 +17,7 @@ type TranscribeOptions = {
 
 /** Writes down what someone said about the issues, for them to check. Neither the recording nor the words are kept. */
 export const transcribe = async ({ userId, audio, ask }: TranscribeOptions) => {
-  const teamId = await requireIssuesTeam(userId, "issues.update");
+  const estateId = await requireIssuesTeam(userId, "issues.update");
 
   if (audio.length > MAX_RECORDING_BYTES || !isRecording(audio)) {
     throw new AppError(AppErrorCode.INVALID_BODY, {
@@ -45,7 +45,7 @@ export const transcribe = async ({ userId, audio, ask }: TranscribeOptions) => {
     });
   }
 
-  const issues = await findIssues({ teamId, viewerId: userId, now: new Date() });
+  const issues = await findIssues({ estateId, viewerId: userId, now: new Date() });
   const names = issues
     .filter(({ status }) => status !== IssueStatus.DONE)
     .map(({ title }) => title);

@@ -4,7 +4,7 @@ import {
   DocumentStatus,
   IssueStatus,
   SendStatus,
-  TeamMemberRole,
+  EstateMemberRole,
 } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
@@ -68,35 +68,35 @@ const findEnvelope = async (id: string) =>
     },
   });
 
-const deleteEnvelope = async (userId: number, teamId: number, envelopeId: string) =>
+const deleteEnvelope = async (userId: number, estateId: number, envelopeId: string) =>
   await callFateAs(userId, {
     kind: "mutation",
     name: "envelope.delete",
     input: {
-      teamId,
-      id: `${teamId}:${envelopeId}`,
+      estateId,
+      id: `${estateId}:${envelopeId}`,
     },
     select: ["id"],
   });
 
-const cancelEnvelope = async (userId: number, teamId: number, envelopeId: string) =>
+const cancelEnvelope = async (userId: number, estateId: number, envelopeId: string) =>
   await callFateAs(userId, {
     kind: "mutation",
     name: "envelope.cancel",
     input: {
-      teamId,
+      estateId,
       envelopeId,
       reason: "Wrong terms",
     },
     select: ["id"],
   });
 
-const renameEnvelope = async (userId: number, teamId: number, envelopeId: string) =>
+const renameEnvelope = async (userId: number, estateId: number, envelopeId: string) =>
   await callFateAs(userId, {
     kind: "mutation",
     name: "envelope.update",
     input: {
-      teamId,
+      estateId,
       envelopeId,
       data: {
         title: "Taken over",
@@ -106,11 +106,11 @@ const renameEnvelope = async (userId: number, teamId: number, envelopeId: string
   });
 
 describe("envelope.delete", () => {
-  it.each([TeamMemberRole.AGENT, TeamMemberRole.COUNCIL])(
+  it.each([EstateMemberRole.AGENT, EstateMemberRole.COUNCIL])(
     "allows a %s who did not create it",
     async (role) => {
       const { team, id } = await seedDocument(DocumentStatus.DRAFT);
-      const member = await seedTeamMember({ teamId: team.id, role });
+      const member = await seedTeamMember({ estateId: team.id, role });
 
       expect(await deleteEnvelope(member.id, team.id, id)).toMatchObject({ ok: true });
       expect(await findEnvelope(id)).toBeUndefined();
@@ -119,11 +119,11 @@ describe("envelope.delete", () => {
 });
 
 describe("envelope.cancel", () => {
-  it.each([TeamMemberRole.AGENT, TeamMemberRole.COUNCIL])(
+  it.each([EstateMemberRole.AGENT, EstateMemberRole.COUNCIL])(
     "allows a %s who did not create it",
     async (role) => {
       const { team, id } = await seedDocument(DocumentStatus.PENDING);
-      const member = await seedTeamMember({ teamId: team.id, role });
+      const member = await seedTeamMember({ estateId: team.id, role });
 
       expect(await cancelEnvelope(member.id, team.id, id)).toMatchObject({ ok: true });
       expect(await findEnvelope(id)).toMatchObject({ status: DocumentStatus.CANCELLED });
@@ -152,7 +152,7 @@ describe("envelope.distribute", () => {
 
     expect(
       await db.query.issues.findMany({
-        where: eq(issues.teamId, document.team.id),
+        where: eq(issues.estateId, document.team.id),
       }),
     ).toMatchObject([{ status: IssueStatus.DOING, createdById: document.owner.id }]);
   });
@@ -195,7 +195,7 @@ describe("envelope.redistribute", () => {
         kind: "mutation",
         name: "envelope.redistribute",
         input: {
-          teamId: document.team.id,
+          estateId: document.team.id,
           envelopeId: document.envelopeId,
           recipients: [picked.id],
         },
@@ -219,7 +219,7 @@ describe("envelope.update", () => {
       kind: "mutation",
       name: "envelope.update",
       input: {
-        teamId: team.id,
+        estateId: team.id,
         envelopeId: id,
         meta: {
           signingOrder: DocumentSigningOrder.SEQUENTIAL,
@@ -243,10 +243,10 @@ describe("envelope mutations", () => {
     const { user: outsider, team: outsiderTeam } = await seedUser();
     const before = await findEnvelope(id);
 
-    for (const teamId of [team.id, outsiderTeam.id]) {
-      expect(refusalCodeOf(await deleteEnvelope(outsider.id, teamId, id))).toBe("UNAUTHORIZED");
-      expect((await cancelEnvelope(outsider.id, teamId, id)).ok).toBe(false);
-      expect((await renameEnvelope(outsider.id, teamId, id)).ok).toBe(false);
+    for (const estateId of [team.id, outsiderTeam.id]) {
+      expect(refusalCodeOf(await deleteEnvelope(outsider.id, estateId, id))).toBe("UNAUTHORIZED");
+      expect((await cancelEnvelope(outsider.id, estateId, id)).ok).toBe(false);
+      expect((await renameEnvelope(outsider.id, estateId, id)).ok).toBe(false);
     }
 
     expect(await findEnvelope(id)).toEqual(before);

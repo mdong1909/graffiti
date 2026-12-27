@@ -1,6 +1,6 @@
-import type { TeamEmailVerification } from "@db/types";
+import type { EstateEmailVerification } from "@db/types";
 import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
-import type { Team, TeamEmail } from "@graffiti/shared/records/rows.ts";
+import type { Estate, EstateEmail } from "@graffiti/shared/records/rows.ts";
 import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
 import { Dialog } from "@graffiti/ui/Dialog";
 import { FormSection } from "@graffiti/ui/FormSection";
@@ -24,9 +24,9 @@ export type TeamEmailDeleteDialogProps = {
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   teamName: string;
-  team: Pick<Team, "id" | "avatarImageId" | "name">;
-  teamEmail: Pick<TeamEmail, "email" | "name"> | null;
-  emailVerification: Pick<TeamEmailVerification, "email" | "name" | "expiresAt"> | null;
+  team: Pick<Estate, "id" | "avatarImageId" | "name">;
+  teamEmail: Pick<EstateEmail, "email" | "name"> | null;
+  emailVerification: Pick<EstateEmailVerification, "email" | "name" | "expiresAt"> | null;
 };
 
 export const TeamEmailDeleteDialog = ({
@@ -53,7 +53,7 @@ export const TeamEmailDeleteDialog = ({
       await unwrapMutation(
         fate.mutations.teamEmail.delete({
           input: {
-            teamId: team.id,
+            estateId: team.id,
           },
           view: TeamEmailIdView,
         }),
@@ -68,7 +68,7 @@ export const TeamEmailDeleteDialog = ({
       await unwrapMutation(
         fate.mutations.teamEmail.deleteVerification({
           input: {
-            teamId: team.id,
+            estateId: team.id,
           },
           view: TeamIdView,
         }),

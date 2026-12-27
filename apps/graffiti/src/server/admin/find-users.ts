@@ -1,14 +1,14 @@
-import type { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import type { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import type { FindResultResponse } from "@graffiti/shared/types/search-params.ts";
 import { and, desc, eq, exists, ilike, inArray, or, sql } from "drizzle-orm";
 
 import { db } from "../../../db/client";
-import { teamMembers, users } from "../../../db/schema/index";
+import { estateMembers, users } from "../../../db/schema/index";
 import { isActiveMember } from "../team/active-member";
 
 export type FindUsersOptions = {
   query?: string;
-  role?: TeamMemberRole;
+  role?: EstateMemberRole;
   /** Only the admins. */
   isAdmin?: boolean;
   page?: number;
@@ -28,13 +28,13 @@ export const findUsers = async ({
       ? inArray(
           users.id,
           db
-            .select({ id: teamMembers.userId })
-            .from(teamMembers)
+            .select({ id: estateMembers.userId })
+            .from(estateMembers)
             .where(
               and(
-                role ? eq(teamMembers.role, role) : undefined,
-                isAdmin ? eq(teamMembers.isAdmin, true) : undefined,
-                isActiveMember(teamMembers),
+                role ? eq(estateMembers.role, role) : undefined,
+                isAdmin ? eq(estateMembers.isAdmin, true) : undefined,
+                isActiveMember(estateMembers),
               ),
             ),
         )
@@ -53,20 +53,20 @@ export const findUsers = async ({
       name: users.name,
       email: users.email,
       // Null once the membership has ended.
-      role: sql<TeamMemberRole | null>`(
-          select "TeamMember"."role"
-          from "TeamMember"
-          where "TeamMember"."userId" = "user"."id"
-            and "TeamMember"."endedAt" is null
-          order by "TeamMember"."role"
+      role: sql<EstateMemberRole | null>`(
+          select "EstateMember"."role"
+          from "EstateMember"
+          where "EstateMember"."userId" = "user"."id"
+            and "EstateMember"."endedAt" is null
+          order by "EstateMember"."role"
           limit 1
         )`,
       isAdmin: sql<boolean>`exists (
           select 1
-          from "TeamMember"
-          where "TeamMember"."userId" = "user"."id"
-            and "TeamMember"."endedAt" is null
-            and "TeamMember"."isAdmin"
+          from "EstateMember"
+          where "EstateMember"."userId" = "user"."id"
+            and "EstateMember"."endedAt" is null
+            and "EstateMember"."isAdmin"
         )`,
       documentCount: sql<number>`(
           select count(*)::int
@@ -84,9 +84,9 @@ export const findUsers = async ({
       desc(
         exists(
           db
-            .select({ id: teamMembers.id })
-            .from(teamMembers)
-            .where(and(eq(teamMembers.userId, users.id), isActiveMember(teamMembers))),
+            .select({ id: estateMembers.id })
+            .from(estateMembers)
+            .where(and(eq(estateMembers.userId, users.id), isActiveMember(estateMembers))),
         ),
       ),
       sql`lower(${users.name})`,

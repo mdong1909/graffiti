@@ -1,4 +1,4 @@
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { generateDefaultTeamSettings } from "@graffiti/shared/utils/teams.ts";
 import { renderPageInBrowser } from "@graffiti/ui/browser-testing";
 import { useState } from "react";
@@ -29,9 +29,9 @@ const ADMIN_SESSION = {
 
 const MEMBER = {
   id: "member_2",
-  teamId: TEAM.id,
+  estateId: TEAM.id,
   userId: 2,
-  role: TeamMemberRole.COUNCIL as TeamMemberRole,
+  role: EstateMemberRole.COUNCIL as EstateMemberRole,
   isAdmin: false,
   email: "direct@example.com",
   name: "Direct Member",
@@ -90,8 +90,8 @@ const drawTeamSettings = async ({
             users: listOf(found.map(makePerson)),
           };
         },
-        teamMembers: () => ({ ...PAGE, members: listOf([MEMBER]) }),
-        teamMemberInvites: () => ({ ...PAGE, count: 0, invites: listOf([]) }),
+        estateMembers: () => ({ ...PAGE, members: listOf([MEMBER]) }),
+        estateMemberInvites: () => ({ ...PAGE, count: 0, invites: listOf([]) }),
         "team.updateMember": ({ memberId, data }) => {
           writes.push(`access of ${String(memberId)}`);
           saved = saved.map((member) =>
@@ -162,7 +162,7 @@ const makePerson = ({ userId, name, email, role, isAdmin, createdAt }: typeof ME
 });
 
 const ZAccess = z.object({
-  role: z.enum(TeamMemberRole),
+  role: z.enum(EstateMemberRole),
   isAdmin: z.boolean(),
 });
 
@@ -198,7 +198,7 @@ it("doesn't save the page on Enter in the members' search", async () => {
 });
 
 it("asks who gets new issues when the agent who does is removed, and saves that first", async () => {
-  const agent = { ...MEMBER, role: TeamMemberRole.AGENT };
+  const agent = { ...MEMBER, role: EstateMemberRole.AGENT };
   const next = {
     ...MEMBER,
     id: "member_3",

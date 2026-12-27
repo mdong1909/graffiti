@@ -6,13 +6,13 @@ import { and, eq, exists, or } from "drizzle-orm";
 import { createElement } from "react";
 
 import { db } from "../../../db/client";
-import { teamEmails } from "../../../db/schema/index";
+import { estateEmails } from "../../../db/schema/index";
 import { buildTeamAccessCondition } from "./team-access";
 
 export type DeleteTeamEmailOptions = {
   userId: number;
   userEmail: string;
-  teamId: number;
+  estateId: number;
 };
 
 /**
@@ -20,22 +20,22 @@ export type DeleteTeamEmailOptions = {
  *
  * The user must either be part of the team with the required permissions, or the owner of the email.
  */
-export const deleteTeamEmail = async ({ userId, userEmail, teamId }: DeleteTeamEmailOptions) => {
-  const team = await db.query.teams.findFirst({
+export const deleteTeamEmail = async ({ userId, userEmail, estateId }: DeleteTeamEmailOptions) => {
+  const team = await db.query.estates.findFirst({
     where: (team) =>
       or(
         buildTeamAccessCondition(team, {
-          teamId,
+          estateId,
           userId,
           permission: "estate.manage",
         }),
         and(
-          eq(team.id, teamId),
+          eq(team.id, estateId),
           exists(
             db
-              .select({ teamId: teamEmails.teamId })
-              .from(teamEmails)
-              .where(and(eq(teamEmails.teamId, team.id), eq(teamEmails.email, userEmail))),
+              .select({ estateId: estateEmails.estateId })
+              .from(estateEmails)
+              .where(and(eq(estateEmails.estateId, team.id), eq(estateEmails.email, userEmail))),
           ),
         ),
       ),
@@ -56,7 +56,7 @@ export const deleteTeamEmail = async ({ userId, userEmail, teamId }: DeleteTeamE
     });
   }
 
-  await db.delete(teamEmails).where(eq(teamEmails.teamId, teamId));
+  await db.delete(estateEmails).where(eq(estateEmails.estateId, estateId));
 
   try {
     const assetBaseUrl = getAppUrl();

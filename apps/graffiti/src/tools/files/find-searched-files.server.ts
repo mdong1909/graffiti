@@ -7,8 +7,8 @@ import { db } from "../../../db/client";
 import {
   fileVersions,
   files,
-  teamGlobalSettings,
-  teams,
+  estateGlobalSettings,
+  estates,
   tenderBids,
   tenderInvites,
   tenders,
@@ -27,7 +27,7 @@ import type { SearchedFile } from "./views";
  * of what `findFiles` answers with is most of its work, and a search runs on every pause in typing.
  */
 export const findSearchedFiles = async (
-  teamId: number,
+  estateId: number,
 ): Promise<Array<SearchedFile & { id: string; isPhoto: boolean }>> => {
   const rows = await db
     .select({
@@ -39,11 +39,11 @@ export const findSearchedFiles = async (
       signedAt: files.signedAt,
       vendor: vendors.name,
       addedBy: ADDED_BY,
-      estateTimeZone: teamGlobalSettings.documentTimezone,
+      estateTimeZone: estateGlobalSettings.documentTimezone,
     })
     .from(files)
-    .innerJoin(teams, eq(teams.id, files.teamId))
-    .innerJoin(teamGlobalSettings, eq(teamGlobalSettings.id, teams.teamGlobalSettingsId))
+    .innerJoin(estates, eq(estates.id, files.estateId))
+    .innerJoin(estateGlobalSettings, eq(estateGlobalSettings.id, estates.estateGlobalSettingsId))
     .innerJoin(uploaders, eq(uploaders.id, files.uploadedById))
     .leftJoin(vendors, eq(vendors.id, files.vendorId))
     .leftJoin(tenderBids, eq(tenderBids.id, files.bidId))
@@ -51,7 +51,7 @@ export const findSearchedFiles = async (
     .leftJoin(tenders, eq(tenders.id, tenderInvites.tenderId))
     .where(
       and(
-        eq(files.teamId, teamId),
+        eq(files.estateId, estateId),
         isNull(files.deletedAt),
         exists(
           db
@@ -71,7 +71,7 @@ export const findSearchedFiles = async (
       id: files.id,
     })
     .from(files)
-    .where(and(eq(files.teamId, teamId), isNull(files.deletedAt)));
+    .where(and(eq(files.estateId, estateId), isNull(files.deletedAt)));
   const [requests, signers, categoryNames] = await Promise.all([
     findFileEnvelopes(fileIds),
     findFileSigners(fileIds),
@@ -82,7 +82,7 @@ export const findSearchedFiles = async (
     envelopeIds: [...requests.values()].flatMap(({ status, envelopeId }) =>
       status === "PENDING" ? [envelopeId] : [],
     ),
-    teamId,
+    estateId,
     viewer: null,
   });
   const timeZone = rows.at(0)?.estateTimeZone ?? DEFAULT_DOCUMENT_TIME_ZONE;

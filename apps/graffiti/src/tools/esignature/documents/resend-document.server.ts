@@ -39,7 +39,7 @@ export type ResendDocumentOptions = {
   id: EnvelopeIdOptions;
   userId: number;
   recipients: Array<number>;
-  teamId: number;
+  estateId: number;
   requestMetadata: ApiRequestMetadata;
 };
 
@@ -47,7 +47,7 @@ export const resendDocument = async ({
   id,
   userId,
   recipients,
-  teamId,
+  estateId,
   requestMetadata,
 }: ResendDocumentOptions) => {
   const user = await db.query.users.findFirst({
@@ -74,7 +74,7 @@ export const resendDocument = async ({
   const { envelopeWhere } = await getEnvelopeWhere({
     id,
     userId,
-    teamId,
+    estateId,
     permission: "esignature.send",
   });
 
@@ -123,7 +123,7 @@ export const resendDocument = async ({
   );
 
   const emailContext = isSentByEmail(envelope.documentMeta)
-    ? await getEmailContext({ teamId: envelope.teamId })
+    ? await getEmailContext({ estateId: envelope.estateId })
     : null;
 
   // Don't resend any emails if the document is sent without email or the team has email sending disabled.
@@ -167,7 +167,7 @@ export const resendDocument = async ({
   const { settings } = emailContext;
 
   await recordTeamUsage({
-    teamId: envelope.teamId,
+    estateId: envelope.estateId,
     count: recipientsToRemind.length,
     type: "email",
   });
@@ -224,7 +224,7 @@ export const resendDocument = async ({
         headers: buildEnvelopeEmailHeaders({
           userId: envelope.userId,
           envelopeId: envelope.id,
-          teamId: envelope.teamId,
+          estateId: envelope.estateId,
         }),
       });
 

@@ -32,10 +32,10 @@ export const identityConfirmationMethodEnum = pgEnum(
   toTuple(enums.IdentityConfirmationMethod),
 );
 export const fieldTypeEnum = pgEnum("FieldType", toTuple(enums.FieldType));
-export const teamMemberRoleEnum = pgEnum("TeamMemberRole", toTuple(enums.TeamMemberRole));
-export const teamMemberInviteStatusEnum = pgEnum(
-  "TeamMemberInviteStatus",
-  toTuple(enums.TeamMemberInviteStatus),
+export const estateMemberRoleEnum = pgEnum("EstateMemberRole", toTuple(enums.EstateMemberRole));
+export const estateMemberInviteStatusEnum = pgEnum(
+  "EstateMemberInviteStatus",
+  toTuple(enums.EstateMemberInviteStatus),
 );
 export const suggestionStatusEnum = pgEnum("SuggestionStatus", toTuple(enums.SuggestionStatus));
 export const fileCategoryStatusEnum = pgEnum(

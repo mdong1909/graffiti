@@ -1,6 +1,6 @@
 import { index, integer, jsonb, pgTable, serial, text, timestamp } from "drizzle-orm/pg-core";
 
-import { teams } from "./teams";
+import { estates } from "./estates";
 
 /**
  * What happened across the estate, one row each. Nothing edits or deletes a row: a trigger in the migration refuses
@@ -10,9 +10,9 @@ export const events = pgTable(
   "Event",
   {
     id: serial().primaryKey(),
-    teamId: integer()
+    estateId: integer()
       .notNull()
-      .references(() => teams.id, { onDelete: "cascade", onUpdate: "cascade" }),
+      .references(() => estates.id, { onDelete: "cascade", onUpdate: "cascade" }),
     // The tool, then what happened: "files.uploaded".
     kind: text().notNull(),
     // Null for someone without an account, and for the app itself, which has no name or email either.
@@ -27,8 +27,8 @@ export const events = pgTable(
     createdAt: timestamp({ precision: 3, mode: "date" }).notNull().defaultNow(),
   },
   (t) => [
-    index("Event_teamId_createdAt_id_idx").on(t.teamId, t.createdAt, t.id),
-    // Not `teamId` or `thingType` first: a thing's id is unique by itself, and not every query gives the others.
+    index("Event_estateId_createdAt_id_idx").on(t.estateId, t.createdAt, t.id),
+    // Not `estateId` or `thingType` first: a thing's id is unique by itself, and not every query gives the others.
     index("Event_thingId_idx").on(t.thingId),
   ],
 );

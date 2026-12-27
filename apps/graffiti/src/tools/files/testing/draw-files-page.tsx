@@ -5,7 +5,7 @@ import {
   RecipientRole,
   SendStatus,
   SigningStatus,
-  TeamMemberRole,
+  EstateMemberRole,
 } from "@graffiti/shared/records/enums.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import { renderPageInBrowser } from "@graffiti/ui/browser-testing";
@@ -50,7 +50,7 @@ type FilesPageOptions = {
   requests?: ReadonlyArray<SignatureRequest>;
   /** The words inside each file, by its id. */
   words?: Readonly<Record<string, string>>;
-  role?: TeamMemberRole;
+  role?: EstateMemberRole;
   address?: string;
 };
 
@@ -63,7 +63,7 @@ export const drawFilesPage = async ({
   categories = [],
   requests = [],
   words = {},
-  role = TeamMemberRole.AGENT,
+  role = EstateMemberRole.AGENT,
   address = "/files",
 }: FilesPageOptions) => {
   let savedFiles = files.map(makeFile);
@@ -246,7 +246,7 @@ const makeEnvelopeRecord = ({
   id: `${TEAM.id}:${id}`,
   envelopeId: id,
   fileId,
-  teamId: TEAM.id,
+  estateId: TEAM.id,
   title: "Lease",
   status,
   userId: SESSION.user.id,

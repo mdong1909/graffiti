@@ -16,5 +16,5 @@ export const requireVendorsTeam = async (
     });
   }
 
-  return membership.teamId;
+  return membership.estateId;
 };

@@ -9,7 +9,7 @@ import { isCcRecipient, isRecipientExpired } from "@graffiti/shared/utils/recipi
 import { eq, inArray, sql } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
-import { envelopes, teamEmails, users } from "../../../../db/schema/index";
+import { envelopes, estateEmails, users } from "../../../../db/schema/index";
 
 type SigningProgress = {
   signedCount: number;
@@ -26,7 +26,7 @@ type Viewer = {
 
 type FindSigningProgressOptions = {
   envelopeIds: ReadonlyArray<string>;
-  teamId: number;
+  estateId: number;
   /** Null when whose turn it is doesn't matter: `isYourTurn` is then always false. */
   viewer: Viewer | null;
 };
@@ -34,7 +34,7 @@ type FindSigningProgressOptions = {
 /** How far each request for signatures is, by its id. */
 export const findSigningProgress = async ({
   envelopeIds,
-  teamId,
+  estateId,
   viewer,
 }: FindSigningProgressOptions) => {
   if (envelopeIds.length === 0) {
@@ -67,7 +67,7 @@ export const findSigningProgress = async ({
         },
       },
     }),
-    viewer ? findSigningEmails(teamId, viewer) : new Set<string>(),
+    viewer ? findSigningEmails(estateId, viewer) : new Set<string>(),
   ]);
 
   return new Map(
@@ -99,14 +99,14 @@ export const findSigningProgress = async ({
   );
 };
 
-const findSigningEmails = async (teamId: number, { id, canSend }: Viewer) => {
+const findSigningEmails = async (estateId: number, { id, canSend }: Viewer) => {
   const [found] = await db
     .select({
       own: users.email,
-      estates: teamEmails.email,
+      estates: estateEmails.email,
     })
     .from(users)
-    .leftJoin(teamEmails, canSend ? eq(teamEmails.teamId, teamId) : sql`false`)
+    .leftJoin(estateEmails, canSend ? eq(estateEmails.estateId, estateId) : sql`false`)
     .where(eq(users.id, id));
 
   return new Set([found?.own, found?.estates].filter((email) => typeof email === "string"));

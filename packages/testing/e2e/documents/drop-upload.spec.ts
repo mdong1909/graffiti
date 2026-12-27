@@ -35,7 +35,7 @@ const dragFiles = async (page: Page, files: Array<DroppedFile>) =>
     { files, content: examplePdf },
   );
 
-const findUploads = async (teamId: number) =>
+const findUploads = async (estateId: number) =>
   await db
     .select({
       name: files.name,
@@ -45,7 +45,7 @@ const findUploads = async (teamId: number) =>
     })
     .from(files)
     .innerJoin(fileVersions, eq(fileVersions.fileId, files.id))
-    .where(eq(files.teamId, teamId))
+    .where(eq(files.estateId, estateId))
     .orderBy(files.name);
 
 test("[DOCUMENTS]: a PDF dropped away from the files page becomes a file, and the notice leads to it", async ({

@@ -8,8 +8,8 @@ import { db } from "../../../db/client";
 import {
   fileVersions,
   files,
-  teamGlobalSettings,
-  teams,
+  estateGlobalSettings,
+  estates,
   tenderBids,
   tenderInvites,
   tenders,
@@ -27,7 +27,7 @@ import { getDay } from "./file-status";
 import { getTrashCutoff, getTrashEnd } from "./trash";
 
 type FindRowsOptions = {
-  teamId: number;
+  estateId: number;
   /** Who is asking. A file in the trash is there for a manager and for whoever uploaded it, until its time is over. */
   viewer: {
     id: number;
@@ -46,7 +46,7 @@ type FindFilesOptions = FindRowsOptions & {
 };
 
 /** The files `viewer` may see, the last added first. */
-const findRows = async ({ teamId, viewer, ids, now }: FindRowsOptions) => {
+const findRows = async ({ estateId, viewer, ids, now }: FindRowsOptions) => {
   const shownVersions = selectShownVersions(ids);
 
   return await db
@@ -61,11 +61,11 @@ const findRows = async ({ teamId, viewer, ids, now }: FindRowsOptions) => {
       closesAt: tenders.closesAt,
       // Null for a file that isn't a bid.
       isOpen: sql<boolean | null>`${isClosed}`,
-      estateTimeZone: teamGlobalSettings.documentTimezone,
+      estateTimeZone: estateGlobalSettings.documentTimezone,
     })
     .from(files)
-    .innerJoin(teams, eq(teams.id, files.teamId))
-    .innerJoin(teamGlobalSettings, eq(teamGlobalSettings.id, teams.teamGlobalSettingsId))
+    .innerJoin(estates, eq(estates.id, files.estateId))
+    .innerJoin(estateGlobalSettings, eq(estateGlobalSettings.id, estates.estateGlobalSettingsId))
     .innerJoin(shownVersions, eq(shownVersions.fileId, files.id))
     .innerJoin(uploaders, eq(uploaders.id, files.uploadedById))
     .leftJoin(vendors, eq(vendors.id, files.vendorId))
@@ -75,7 +75,7 @@ const findRows = async ({ teamId, viewer, ids, now }: FindRowsOptions) => {
     .leftJoin(deleters, eq(deleters.id, files.deletedById))
     .where(
       and(
-        eq(files.teamId, teamId),
+        eq(files.estateId, estateId),
         ids && inArray(files.id, [...ids]),
         or(
           isNull(files.deletedAt),
@@ -131,18 +131,18 @@ const describeBriefly = (row: FileRow, request: FileEnvelopes | undefined) => {
 export type BriefFile = ReturnType<typeof describeBriefly>;
 
 /** A team's files, the last added first, with their days in the estate's time zone. */
-export const findFiles = async ({ teamId, viewer, ids, now }: FindFilesOptions) => {
-  const rows = await findRows({ teamId, viewer, ids, now });
+export const findFiles = async ({ estateId, viewer, ids, now }: FindFilesOptions) => {
+  const rows = await findRows({ estateId, viewer, ids, now });
   const fileIds = rows.map(({ file }) => file.id);
   const [requests, signers, categoryNames, issuesOf] = await Promise.all([
     findFileEnvelopes(fileIds),
     findFileSigners(fileIds),
     findFileCategoryNames(fileIds),
-    viewer.canSeeIssues ? findFileIssues(teamId, fileIds) : new Map<string, never>(),
+    viewer.canSeeIssues ? findFileIssues(estateId, fileIds) : new Map<string, never>(),
   ]);
   const progress = await findSigningProgress({
     envelopeIds: [...requests.values()].map(({ envelopeId }) => envelopeId),
-    teamId,
+    estateId,
     viewer,
   });
   const timeZone = rows.at(0)?.estateTimeZone ?? DEFAULT_DOCUMENT_TIME_ZONE;

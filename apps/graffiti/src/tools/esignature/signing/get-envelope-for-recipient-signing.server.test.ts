@@ -26,7 +26,7 @@ const seedTwoDocuments = async () => {
   const seedDocument = async () =>
     await seedPendingDocumentWithFullFields({
       owner,
-      teamId: team.id,
+      estateId: team.id,
       recipients: [seedTestEmail(), seedTestEmail()],
       fields: [FieldType.SIGNATURE],
     });
