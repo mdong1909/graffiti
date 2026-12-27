@@ -1,6 +1,5 @@
+import { ZJsonTextSchema } from "@graffiti/shared/utils/json-text.ts";
 import { z } from "zod";
-
-import { ZJsonTextSchema } from "./json-text";
 
 const ZPendingSignaturesSchema = z.array(
   z.object({

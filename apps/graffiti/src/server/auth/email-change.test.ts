@@ -10,6 +10,7 @@ import { createTestDb } from "../../../db/testing/test-db";
 import { callFateAs } from "../fate/call-fate-as";
 import { runJobsInProcess } from "../jobs/run-jobs-in-process";
 import { callAuth } from "./call-auth";
+import { readEmailChange } from "./email-change";
 
 let testDb: Awaited<ReturnType<typeof createTestDb>>;
 beforeAll(async () => {
@@ -48,10 +49,14 @@ const setup = async () => {
       data: { email: member.email },
     });
     const currentCode = code(member.email);
-    const newCode = code(email);
+    const token =
+      emailsTo(email)
+        .at(-1)
+        ?.text.match(/emailChange=([a-zA-Z0-9_-]{32})/)?.[1] ?? "";
+    expect(code(email)).toBeUndefined();
     expect(currentCode).toBeDefined();
-    expect(newCode).toBeDefined();
-    return { email, currentCode, newCode };
+    expect(token).toHaveLength(32);
+    return { email, currentCode, token };
   };
   return { admin, member, team, email, send, emailsTo };
 };
@@ -68,8 +73,23 @@ describe("adminUser.requestEmailChange", () => {
   });
 });
 
+describe("readEmailChange", () => {
+  it("shows the proposed address only to the right member without spending the link", async () => {
+    const { admin, member, email, send } = await setup();
+    const proof = await send();
+    expect(await readEmailChange(admin.id, proof.token)).toBeNull();
+    expect(await readEmailChange(member.id, "invalid")).toBeNull();
+    expect(await readEmailChange(member.id, proof.token)).toEqual({ email, token: proof.token });
+    expect(await confirm(member.id, { ...proof, token: "x".repeat(32) })).toMatchObject({
+      ok: false,
+    });
+    expect(await confirm(member.id, proof)).toMatchObject({ ok: true });
+    expect(await readEmailChange(member.id, proof.token)).toBeNull();
+  });
+});
+
 describe("viewer.confirmEmailChange", () => {
-  it("binds both codes to the signed-in member and the proposed address, and spends them once", async () => {
+  it("binds the link and code to the signed-in member and the proposed address, and spends them once", async () => {
     const { admin, member, send, email } = await setup();
     const proof = await send();
     expect(await confirm(admin.id, { ...proof, userId: member.id })).toMatchObject({ ok: false });
@@ -109,10 +129,11 @@ describe("viewer.confirmEmailChange", () => {
     ).toEqual([{ userId: member.id }, { userId: member.id }]);
   });
 
-  it("rejects replaced and expired codes", async () => {
+  it("rejects replaced and expired links", async () => {
     const { member, send } = await setup();
     const first = await send();
     const second = await send();
+    expect(await readEmailChange(member.id, first.token)).toBeNull();
     expect(await confirm(member.id, first)).toMatchObject({ ok: false });
     await db
       .update(verifications)
@@ -120,6 +141,7 @@ describe("viewer.confirmEmailChange", () => {
         expiresAt: new Date(0),
       })
       .where(eq(verifications.identifier, `email-change:${member.id}`));
+    expect(await readEmailChange(member.id, second.token)).toBeNull();
     expect(await confirm(member.id, second)).toMatchObject({ ok: false });
   });
   it("rechecks availability before committing a change", async () => {
