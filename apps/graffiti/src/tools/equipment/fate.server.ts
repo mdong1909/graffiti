@@ -42,7 +42,7 @@ type EquipmentPageRecord = {
   /** The vendors there are to pick from. */
   vendorNames: Array<string>;
   /** The estate's own list, to pick from. */
-  categories: Array<{ id: string; name: string }>;
+  categories: Array<{ id: string; name: string; aliases: Array<string> }>;
 };
 
 export const equipmentPageDataView = dataView<EquipmentPageRecord>("EquipmentPage")({
@@ -100,7 +100,7 @@ export const equipmentPageType = fateType<EquipmentPageRecord>({
         linkableFiles,
         mapped,
         vendorNames: vendorChoices.map(({ name }) => name),
-        categories: categories.map(({ id, name }) => ({ id, name })),
+        categories: categories.map(({ id, name, aliases }) => ({ id, name, aliases })),
       },
     ];
   },

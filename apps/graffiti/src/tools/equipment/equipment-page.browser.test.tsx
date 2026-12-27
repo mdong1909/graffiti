@@ -101,7 +101,7 @@ describe("EquipmentPage", () => {
 
     expect(page.getByRole("searchbox").query()).toBeNull();
     expect(tileOf(/Old pump/).query()).toBeNull();
-    await page.getByRole("button", { name: "Category" }).click();
+    await page.getByRole("button", { name: "Tag" }).click();
     await page.getByRole("menuitemcheckbox", { name: /^Gym/ }).click();
     await expect.element(tileOf(/Lounge chairs/)).not.toBeInTheDocument();
     await expect.element(tileOf(/Treadmills/)).toBeVisible();
@@ -184,6 +184,20 @@ describe("EquipmentPage", () => {
     await page.getByRole("button", { name: "Add equipment" }).click();
     await expect.element(name).toHaveValue("");
     await form.getByRole("button", { name: "Cancel" }).click();
+  });
+
+  it("adds a suggested estate tag to equipment only after a click", async () => {
+    const create = vi.fn(() => ({ ...TREADMILLS, id: "bike" }));
+    await drawEquipment({ "equipment.create": create });
+    await page.getByRole("button", { name: "Add equipment" }).click();
+    const form = panelOf("Add equipment");
+    await form.getByRole("textbox", { name: "Name" }).fill("Gym bike");
+    const suggestion = form.getByRole("button", { name: "Add tag Gym" });
+    await suggestion.click();
+    await expect.element(suggestion).not.toBeInTheDocument();
+    await form.getByRole("button", { name: "Add equipment" }).click();
+    await expect.element(form).not.toBeInTheDocument();
+    expect(create).toHaveBeenCalledWith(expect.objectContaining({ categoryIds: ["gym"] }));
   });
 
   it("names several at once after what they are, and sends each one", async () => {

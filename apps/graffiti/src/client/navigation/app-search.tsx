@@ -1,4 +1,3 @@
-import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import type { TeamSession } from "@graffiti/shared/types/team/team-session.ts";
 import { rankBySearch } from "@graffiti/shared/utils/search-match.ts";
 import {
@@ -37,6 +36,7 @@ import { useFateClient } from "react-fate";
 import { useSession } from "~/client/auth/session";
 import { toHref } from "~/client/url/href";
 import { ANYWHERE } from "~/shared/anywhere-shortcuts";
+import { resultsPath } from "~/shared/estate-search";
 import { formatSearchPath } from "~/tools/files/paths";
 import { getVisibleTools, isToolLocked } from "~/tools/registry";
 
@@ -56,7 +56,7 @@ export const SEARCH = defineShortcut({
   group: ANYWHERE,
 });
 
-/** The one search, in the bar of every signed-in page: the estate's vendors and files, and the app's pages. */
+/** The one search, in the bar of every signed-in page: the estate's tags and records, and the app's pages. */
 export const AppSearch = () => {
   const { team } = useSession();
   const access = team?.access ?? null;
@@ -75,20 +75,19 @@ export const AppSearch = () => {
     query: words,
     scope: null,
     sources: getSearchSources(access),
-    search: async (source, asked) => ({
+    search: async (_source, asked) => ({
       status: "ok" as const,
-      ...(await searchSource(fate, source, asked)),
+      ...(await searchSource(fate, asked)),
     }),
   });
 
   // An answer to what was typed before is no answer: Enter would open a file that doesn't match.
   const answers = remote.loading ? [] : remote.groups;
-  const getResults = (id: "files" | "vendors") =>
-    answers.flatMap(({ source, response }) =>
-      source.id === id && response.status === "ok" ? response.results : [],
-    );
-  const files = getResults("files");
-  const vendors = getResults("vendors");
+  const results = answers.flatMap(({ response }) =>
+    response.status === "ok" ? response.results : [],
+  );
+  const files = results.filter((r) => r.group === "Files");
+  const vendors = results.filter((r) => r.group === "Vendors");
   const places = words === "" ? [] : rankBySearch(getPlaces(team), words, ({ title }) => title);
   const themes = words === "" ? [] : rankBySearch(THEMES, words, ({ title }) => `${title} mode`);
 
@@ -121,7 +120,7 @@ export const AppSearch = () => {
   };
 
   const sections = [
-    ...groupResults([...vendors, ...files]),
+    ...groupResults(results),
     { label: "Go to", items: places },
     { label: "Theme", items: themes },
   ].filter(({ items }) => items.length > 0);
@@ -131,7 +130,7 @@ export const AppSearch = () => {
 
     onPick(getPick(id));
 
-    const item = [...vendors, ...files, ...places].find((option) => option.id === id);
+    const item = [...results, ...places].find((option) => option.id === id);
 
     if (theme) {
       updateAppearance({ mode: theme.mode });
@@ -141,6 +140,9 @@ export const AppSearch = () => {
       void router.visit(toHref(item.href));
     }
 
+    if (id === ALL_RESULTS) {
+      void router.visit(toHref(resultsPath(words)));
+    }
     if (id === ALL_FILES) {
       void router.visit(toHref(formatSearchPath(words)));
     }
@@ -158,11 +160,7 @@ export const AppSearch = () => {
     <SearchBox
       store={store}
       label="Search"
-      placeholder={
-        access !== null && hasPermission(access, "vendors.view")
-          ? "Search files, vendors and settings"
-          : "Search files and settings"
-      }
+      placeholder="Search records, tags and settings"
       query={query}
       onQueryChange={(next) => {
         setQuery(next);
@@ -183,6 +181,22 @@ export const AppSearch = () => {
           </Box>
         )}
 
+        {sections.map(({ label, items }) => (
+          <SearchGroup key={label} label={label}>
+            {items.map((item) => (
+              <ResultOption key={item.id} {...item} onOpenAside={() => onPick(getPick(item.id))} />
+            ))}
+          </SearchGroup>
+        ))}
+
+        {remoteCount > 0 && (
+          <SearchOption value={ALL_RESULTS}>
+            <ResultRow
+              icon={<Mark color="gray" icon={MagnifyingGlassIcon} />}
+              title={`Show all results (${remoteCount})`}
+            />
+          </SearchOption>
+        )}
         {files.length > 1 && (
           <SearchOption value={ALL_FILES}>
             <ResultRow
@@ -191,14 +205,6 @@ export const AppSearch = () => {
             />
           </SearchOption>
         )}
-
-        {sections.map(({ label, items }) => (
-          <SearchGroup key={label} label={label}>
-            {items.map((item) => (
-              <ResultOption key={item.id} {...item} onOpenAside={() => onPick(getPick(item.id))} />
-            ))}
-          </SearchGroup>
-        ))}
 
         {remote.failed && sections.length > 0 && (
           <Text size="xs" c="dimmed" p="xs">
@@ -216,6 +222,7 @@ export const AppSearch = () => {
   );
 };
 
+const ALL_RESULTS = "all-results";
 const ALL_FILES = "all-files";
 
 type ResultOptionProps = Pick<SearchResult, "id" | "title" | "subtitle" | "icon" | "color"> &

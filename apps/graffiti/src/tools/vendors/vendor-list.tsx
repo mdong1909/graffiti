@@ -57,7 +57,7 @@ export const VendorList = ({ vendors, categories, isMissing, onAdd }: VendorList
             <FilterButtons
               filters={[
                 {
-                  label: "Category",
+                  label: "Tag",
                   icon: TagIcon,
                   options: categories.map(({ id, name }) => ({
                     value: id,
@@ -106,7 +106,7 @@ export const VendorList = ({ vendors, categories, isMissing, onAdd }: VendorList
           />
         ) : (
           <EmptyNote icon={listed.length > 0 ? TagIcon : StorefrontIcon} bordered>
-            {listed.length > 0 ? "No vendors in this category" : "No vendors yet"}
+            {listed.length > 0 ? "No vendors with this tag" : "No vendors yet"}
           </EmptyNote>
         )}
       </Stack>

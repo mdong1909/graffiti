@@ -113,7 +113,7 @@ export const EquipmentBrowser = ({
             <FilterButtons
               filters={[
                 {
-                  label: "Category",
+                  label: "Tag",
                   icon: TagIcon,
                   options: categories.map(({ id, name }) => ({
                     value: id,
@@ -164,7 +164,7 @@ export const EquipmentBrowser = ({
           </Tiles>
         ) : (
           <EmptyNote icon={listed.length > 0 ? TagIcon : ToolboxIcon} bordered>
-            {listed.length > 0 ? "No equipment in this category" : "No equipment yet"}
+            {listed.length > 0 ? "No equipment with this tag" : "No equipment yet"}
           </EmptyNote>
         )}
       </Stack>

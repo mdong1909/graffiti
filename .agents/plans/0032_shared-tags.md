@@ -3,7 +3,48 @@
 Find a record by subject even if its filename is meaningless. The shell is the only
 search entry point. Use ordinary text and database matching with no inference per search.
 
+This merges [0031 estate filing](0031_estate-filing.md) with cross-tool discovery.
+Tags are a core Graffiti feature available to every tool, including future tools.
+Each condo owns one vocabulary of stable IDs, names and aliases. Category is a legacy
+storage name. Users see tags with no separate category or document type requirement.
+Keep vendor links separate. Each tool supplies permission-checked matches, source IDs,
+display text and links to the original records. A tag rename applies across tools.
+
+## Shell search and relevance
+
+1. Reuse PostgreSQL full-text search and the baseline pg_trgm extension. Add indexes
+   for normalized terms and aliases as needed. Query indexed candidates in each allowed
+   tool before loading details. Replace the per-query read of every file. Debounce typing,
+   discard stale replies and cap dropdown results. Fetch totals and pages on demand.
+2. Normalize case and whitespace, preserve identifiers and recognize longest phrases
+   first. Resolve exact names and estate aliases (elevator → Lifts, E&O → Errors and
+   omissions). Use prefix matching as users type. Try indexed trigram similarity for
+   unmatched words of four or more characters. Suggest ambiguous corrections, never
+   silently rewrite short codes, invoice numbers or selected tags.
+3. Rank exact identifiers and titles first, then full tag coverage, descriptions and
+   weaker fuzzy or body-only matches. Prefer matches covering all query concepts.
+   Explicit tag selections require every selected ID. Keep related terms distinct from
+   synonyms. A quote and a tender may be related without being interchangeable.
+4. Group suggestions and top records by tool in the shell. Open a record directly.
+   Selecting a tag offers all visible records carrying it across tools. Show all for
+   free text preserves the query and ranking. Both use the same permission checks
+   before ranking, snippets, suggestions or counts. Provide tool tabs and pagination
+   on the results page, keeping the only search input in the shell.
+5. Benchmark exact, typo, alias, multi-tag, ambiguous and no-match queries on reviewed
+   examples. Target an intended match in the first three for at least 90% of known-item
+   queries and p95 server latency under 200 ms at 10k and 100k records per estate.
+   Measure cold and warm runs, query plans, index storage and database cost. Require
+   zero unauthorized disclosures. Compare a dedicated engine only if tuning falls short.
+
 ## Phase 1 — Files
+
+Apply human decisions first, then estate rules, then defaults and model suggestions.
+Offer a per-file correction or an explicit choice to remember a pattern. Exclude machine
+decisions, deleted records and superseded versions from examples. Recheck rule freshness.
+Verify the primary vendor from content, using a registration number or unambiguous
+name and aliases under the vendor lock. Create only a verified missing primary vendor.
+For policies prefer the insurer. Leave comparisons and multi-payee summaries unlinked.
+Preserve manual links, flag conflicts for review and skip date extraction.
 
 1. Preserve Category as the estate vocabulary with stable IDs, rules and unique names.
    FileCategory stores assignments, provenance, removals and optional confirmed examples.

@@ -166,7 +166,7 @@ const TicketDemo = () => {
         facts={[
           { label: "Status", value: <StatusWords /> },
           { label: "Owner", value: <OwnerDemo /> },
-          { label: "Categories", isPlain: true, value: <CategoriesDemo /> },
+          { label: "Tags", isPlain: true, value: <CategoriesDemo /> },
         ]}
         foot={
           <Text size="sm" c="dimmed" p="md">
@@ -221,6 +221,7 @@ const CategoriesDemo = () => {
 
   return (
     <IssueCategoryPicker
+      fields={["Pool inspection"]}
       picked={ids.map(toCategory)}
       categories={["Building repairs", "Lifts", "Pool"].map(toCategory)}
       onChange={setIds}

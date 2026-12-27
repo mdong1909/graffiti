@@ -153,7 +153,7 @@ export const IssueInbox = ({ startsAt }: IssueInboxProps) => {
                     })),
                   },
                   {
-                    title: "Category",
+                    title: "Tag",
                     value: categories,
                     onChange: setCategories,
                     options: listCategories(desk.issues).map((name) => ({

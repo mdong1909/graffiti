@@ -29,7 +29,7 @@ type VendorsPageRecord = {
   id: string;
   vendors: Array<VendorDetails>;
   /** The kinds of work a vendor can do, from the estate's own list. */
-  categories: Array<{ id: string; name: string }>;
+  categories: Array<{ id: string; name: string; aliases: Array<string> }>;
 };
 
 export const vendorsPageDataView = dataView<VendorsPageRecord>("VendorsPage")({
@@ -78,7 +78,7 @@ export const findVendorsPageRecord = async (
   return {
     id: String(membership.estateId),
     vendors,
-    categories: categories.map(({ id, name }) => ({ id, name })),
+    categories: categories.map(({ id, name, aliases }) => ({ id, name, aliases })),
   };
 };
 

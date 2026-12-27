@@ -28,6 +28,7 @@ export const TYPE_POLICY: Readonly<Record<string, PolicyRule>> = {
   File: "files.view",
   FilesPage: "files.view",
   Category: "files.view",
+  EstateSearch: "estate.view",
   FileSearch: "files.view",
 
   Tender: "tenders.view",

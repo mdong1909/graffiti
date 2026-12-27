@@ -127,7 +127,7 @@ export const NewIssuePanel = ({ equipment = [], onCreate, onClose }: NewIssuePan
                   onChange={(event) => change({ description: event.currentTarget.value })}
                 />
                 <MultiSelect
-                  label="Categories"
+                  label="Tags"
                   comboboxProps={INSIDE}
                   data={ESTATE_CATEGORIES.map(({ name }) => name)}
                   value={[...draft.categories]}

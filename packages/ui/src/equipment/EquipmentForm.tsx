@@ -28,6 +28,7 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { FormSection } from "../FormSection.tsx";
 import { OverlayFooter } from "../OverlayFooter.tsx";
 import { SidePanel, SidePanelForm, SidePanelSubmit } from "../SidePanel.tsx";
+import { TagSuggestions } from "../TagSuggestions.tsx";
 import { VendorField } from "../vendors/VendorField.tsx";
 import { SAVE_FAILURE } from "./equipmentActions.ts";
 import type { EquipmentActions } from "./equipmentActions.ts";
@@ -67,6 +68,7 @@ export const EquipmentForm = ({
     name: ["name", "count", "tellsApart", "items"],
   });
 
+  const tagFields = useWatch({ control, name: ["name", "location", "model", "notes"] });
   const hasTyped = isDirty || draft !== undefined;
 
   const isSeveral = isNew && (count ?? 1) > 1;
@@ -179,14 +181,22 @@ export const EquipmentForm = ({
                 control={control}
                 name="categoryIds"
                 render={({ field }) => (
-                  <MultiSelect
-                    {...field}
-                    label="Categories"
-                    placeholder={field.value.length > 0 ? undefined : "What it’s part of"}
-                    searchable
-                    comboboxProps={{ withinPortal: false }}
-                    data={categories.map(({ id, name }) => ({ value: id, label: name }))}
-                  />
+                  <Stack gap={4}>
+                    <MultiSelect
+                      {...field}
+                      label="Tags"
+                      placeholder={field.value.length > 0 ? undefined : "What it’s part of"}
+                      searchable
+                      comboboxProps={{ withinPortal: false }}
+                      data={categories.map(({ id, name }) => ({ value: id, label: name }))}
+                    />
+                    <TagSuggestions
+                      tags={categories}
+                      fields={tagFields}
+                      picked={field.value}
+                      onChange={field.onChange}
+                    />
+                  </Stack>
                 )}
               />
             )}

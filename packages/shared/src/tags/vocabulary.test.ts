@@ -6,6 +6,7 @@ import {
   requestedTags,
   resolveTag,
   starterTags,
+  suggestTags,
 } from "./vocabulary.ts";
 
 describe("resolveTag", () => {
@@ -41,5 +42,21 @@ describe("requestedTags", () => {
     );
     expect(matches(["Roof"])).toBe(false);
     expect(matches(["Works"])).toBe(true);
+  });
+});
+
+describe("suggestTags", () => {
+  it("prefers the longest phrase, respects local aliases and excludes picked or ambiguous terms", () => {
+    const tags = [
+      { id: "1", name: "Lifts" },
+      { id: "2", name: "Fire safety", aliases: ["Smoke alarm", "Check"] },
+      { id: "3", name: "Fire" },
+      { id: "4", name: "Security", aliases: ["Check"] },
+      { id: "5", name: "Repairs" },
+    ];
+    expect(
+      suggestTags(tags, ["Fire safety, elevator, smoke alarm", "check repairs"], ["5"]),
+    ).toEqual([tags[1], tags[0]]);
+    expect(suggestTags(tags, ["forklift", "fire safety"], ["2"])).toEqual([]);
   });
 });

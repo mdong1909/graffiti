@@ -7,10 +7,11 @@ import { EntryList } from "@graffiti/ui/forms/EntryList";
 import { FormSection } from "@graffiti/ui/FormSection";
 import { OverlayFooter } from "@graffiti/ui/OverlayFooter";
 import { SidePanel, SidePanelForm, SidePanelSubmit } from "@graffiti/ui/SidePanel";
+import { TagSuggestions } from "@graffiti/ui/TagSuggestions";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, MultiSelect, Stack, TextInput } from "@mantine/core";
 import { useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 
 import type { VendorActions } from "./use-vendor-actions";
 import { VendorFormActions } from "./vendor-form-actions";
@@ -37,6 +38,7 @@ export const VendorForm = ({ vendor, categories, actions, onMerge, onClose }: Ve
   });
   const { control } = form;
   const { isDirty, isSubmitting, errors } = form.formState;
+  const tagFields = useWatch({ control, name: ["name"] });
   const hasTyped = isDirty || draft !== undefined;
 
   const save = form.handleSubmit(async (values) => {
@@ -134,14 +136,22 @@ export const VendorForm = ({ vendor, categories, actions, onMerge, onClose }: Ve
                 control={control}
                 name="categoryIds"
                 render={({ field }) => (
-                  <MultiSelect
-                    {...field}
-                    label="Categories"
-                    placeholder={field.value.length > 0 ? undefined : "The work it does"}
-                    searchable
-                    comboboxProps={{ withinPortal: false }}
-                    data={categories.map(({ id, name }) => ({ value: id, label: name }))}
-                  />
+                  <Stack gap={4}>
+                    <MultiSelect
+                      {...field}
+                      label="Tags"
+                      placeholder={field.value.length > 0 ? undefined : "The work it does"}
+                      searchable
+                      comboboxProps={{ withinPortal: false }}
+                      data={categories.map(({ id, name }) => ({ value: id, label: name }))}
+                    />
+                    <TagSuggestions
+                      tags={categories}
+                      fields={tagFields}
+                      picked={field.value}
+                      onChange={field.onChange}
+                    />
+                  </Stack>
                 )}
               />
             )}

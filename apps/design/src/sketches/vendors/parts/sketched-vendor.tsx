@@ -30,7 +30,7 @@ export const SketchedVendor = ({ vendor, children }: SketchedVendorProps) => {
         [
           { label: "UEN", value: uen },
           {
-            label: "Categories",
+            label: "Tags",
             value: (
               <Group gap={6}>
                 {categories.map((category) => (

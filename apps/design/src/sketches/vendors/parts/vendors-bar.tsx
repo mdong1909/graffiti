@@ -15,7 +15,7 @@ export const useCategoryFilter = (vendors: ReadonlyArray<Vendor>) => {
   );
 
   const filter: Filter = {
-    label: "Category",
+    label: "Tag",
     icon: TagIcon,
     options: [...names].map(([value, label]) => ({
       value,

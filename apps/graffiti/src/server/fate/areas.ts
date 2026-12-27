@@ -28,6 +28,8 @@ import adminTypes from "./admin/types";
 import appVersionTypes from "./app-version/types";
 import { notificationsMutations } from "./notifications/mutations";
 import notificationsTypes from "./notifications/types";
+import searchTypes from "./search/types";
+export * from "./search/types";
 import { searchMutations } from "./search/mutations";
 import teamAnalyticsTypes from "./team-analytics/types";
 import { teamEmailMutations } from "./team-email/mutations";
@@ -83,6 +85,7 @@ export const AREA_TYPES = [
   ...feedTypes,
   ...filesTypes,
   ...fileSearchTypes,
+  ...searchTypes,
   ...issueDraftsTypes,
   ...issuesTypes,
   ...mapTypes,
