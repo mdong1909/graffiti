@@ -449,14 +449,7 @@ export const EMAIL_SAMPLES: ReadonlyArray<EmailSample> = [
     when: "An admin asks to change their sign-in address.",
     template: "email-change",
     sentFrom: "apps/graffiti/src/server/auth/email-change.ts",
-    react: (
-      <EmailChangeTemplate
-        code="48291307"
-        newEmail="new@example.com"
-        expiresInMinutes={15}
-        settingsUrl={APP + "/settings#profile"}
-      />
-    ),
+    react: <EmailChangeTemplate code="48291307" newEmail="new@example.com" expiresInMinutes={15} />,
   },
   {
     slug: "email-change-new",
@@ -469,10 +462,8 @@ export const EMAIL_SAMPLES: ReadonlyArray<EmailSample> = [
     sentFrom: "apps/graffiti/src/server/auth/email-change.ts",
     react: (
       <EmailChangeTemplate
-        code="14352081"
-        newEmail={null}
+        confirmationUrl={APP + "/settings?emailChange=example"}
         expiresInMinutes={15}
-        settingsUrl={APP + "/settings#profile"}
       />
     ),
   },

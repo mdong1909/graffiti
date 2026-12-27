@@ -1,11 +1,11 @@
 import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import { ZDocumentAuthOptionsSchema } from "@graffiti/shared/types/document-auth.ts";
+import { ZJsonTextSchema } from "@graffiti/shared/utils/json-text.ts";
 import { useFateClient, view } from "react-fate";
 import { z } from "zod";
 
 import { unwrapMutation } from "../../../client/fate/unwrap-mutation";
 import type { Envelope } from "../../../server/fate/server";
-import { ZJsonTextSchema } from "../documents/json-text";
 import type { SaveEnvelope, SavedEnvelope } from "./envelope-editor-provider";
 
 const SavedEnvelopeView = view<Envelope>()({
