@@ -45,11 +45,12 @@ export const IssueView = view<Issue>()({
 });
 
 /**
- * What the open issue reads again as it refreshes. The list has the rest, but whether it's unread comes with the
- * activity, so an update that was on screen is marked read.
+ * What the open issue reads again as it refreshes. The list has the rest, but whether it's unread, and since which
+ * update, comes with the activity, so an update that was on screen is marked read.
  */
 export const IssueActivityView = view<Issue>()({
   id: true,
+  updatedAt: true,
   isUnread: true,
   activity: true,
 });

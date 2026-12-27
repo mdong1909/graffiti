@@ -2,7 +2,8 @@ import { IssueStatus, EstateMemberRole } from "@graffiti/shared/records/enums.ts
 import { renderPageInBrowser } from "@graffiti/ui/browser-testing";
 import { revealShortcuts } from "@graffiti/ui/shortcuts";
 import { TimeProvider } from "@graffiti/ui/TimeProvider";
-import { act, Suspense } from "react";
+import { act, Suspense, useState } from "react";
+import type { ReactNode } from "react";
 import { useListView, useRefetch, useRequest, useView, useViews } from "react-fate";
 import { expect, it, onTestFinished, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
@@ -14,6 +15,8 @@ import { TeamProvider } from "../../client/team/team-provider";
 import { PageWithoutServer } from "../esignature/testing/browser-page";
 import { SESSION, TEAM } from "../esignature/testing/draw-editor";
 import { IssueInbox } from "./issue-inbox";
+import { IssuePane } from "./issue-pane";
+import { useIssueActions } from "./use-issue-actions";
 import { IssueListView, IssueRowView, issuesRequest, IssuesPageView } from "./views";
 import type { IssueActivityRow, IssueRow } from "./views";
 
@@ -94,6 +97,38 @@ const drawIssuesPage = async ({
     ...answers,
   });
 
+  const inbox = (
+    <Suspense>
+      <Inbox />
+    </Suspense>
+  );
+
+  skipToolDownloads();
+
+  await drawInApp({
+    fate,
+    address,
+    isAdmin,
+    children: isFramed ? <FramedPage>{inbox}</FramedPage> : inbox,
+  });
+
+  return { writes };
+};
+
+type DrawInAppOptions = {
+  fate: ReturnType<typeof createAnsweredFate>;
+  address?: string;
+  isAdmin?: boolean;
+  children: ReactNode;
+};
+
+/** Draws `children` for a council member who is signed in. */
+const drawInApp = async ({
+  fate,
+  address = "/issues",
+  isAdmin = false,
+  children,
+}: DrawInAppOptions) => {
   const team = {
     ...TEAM,
     access: {
@@ -106,14 +141,6 @@ const drawIssuesPage = async ({
     team,
   };
 
-  const inbox = (
-    <Suspense>
-      <Inbox />
-    </Suspense>
-  );
-
-  skipToolDownloads();
-
   await renderPageInBrowser(
     <PageWithoutServer fate={fate} address={address}>
       <SessionProvider
@@ -124,14 +151,12 @@ const drawIssuesPage = async ({
       >
         <TeamProvider team={team}>
           <TimeProvider clock={{ timeZone: "Asia/Singapore" }} renderedAt={NOW}>
-            {isFramed ? <FramedPage>{inbox}</FramedPage> : inbox}
+            {children}
           </TimeProvider>
         </TeamProvider>
       </SessionProvider>
     </PageWithoutServer>,
   );
-
-  return { writes };
 };
 
 const Inbox = () => {
@@ -592,9 +617,15 @@ it("shows the update that made an issue unread, whether it's open already or ope
   onTestFinished(() => void vi.useRealTimers());
 
   let isUnread = true;
+  let updatedAt = NOW;
   let entries = [makeEntry({ id: "first", text: "They come on Monday" })];
+  const addUpdate = (id: string, text: string) => {
+    isUnread = true;
+    updatedAt += 1;
+    entries = [makeEntry({ id, text, at: updatedAt }), ...entries];
+  };
   const readLift = () => ({
-    ...makeIssue({ ...LIFT, isUnread }),
+    ...makeIssue({ ...LIFT, isUnread, updatedAt }),
     activity: { entries, files: [], tenders: [], contracts: [] },
   });
   const gate = {
@@ -630,15 +661,13 @@ it("shows the update that made an issue unread, whether it's open already or ope
   await expect.element(issue.getByText("They come on Monday")).toBeInTheDocument();
   await expect.poll(() => isUnread).toBe(false);
 
-  isUnread = true;
-  entries = [makeEntry({ id: "second", text: "They came early" }), ...entries];
+  addUpdate("second", "They came early");
   await vi.advanceTimersByTimeAsync(10_000);
   await expect.element(issue.getByText("They came early")).toBeInTheDocument();
   await expect.poll(() => isUnread).toBe(false);
 
   // The issue's own refresh, 30 seconds after it was opened, comes before the list's.
-  isUnread = true;
-  entries = [makeEntry({ id: "between", text: "They need a part" }), ...entries];
+  addUpdate("between", "They need a part");
   await vi.advanceTimersByTimeAsync(20_000);
   await expect.element(issue.getByText("They need a part")).toBeInTheDocument();
   await expect.poll(() => isUnread).toBe(false);
@@ -646,12 +675,54 @@ it("shows the update that made an issue unread, whether it's open already or ope
   await page.getByRole("button", { name: /Fix the gate.*#43/ }).click();
   await expect.element(issue).not.toBeInTheDocument();
 
-  isUnread = true;
-  entries = [makeEntry({ id: "third", text: "It works again" }), ...entries];
+  addUpdate("third", "It works again");
   await row.click();
   await expect.element(issue.getByText("It works again")).toBeInTheDocument();
   await expect.poll(() => isUnread).toBe(false);
 });
+
+it("reads an update that comes before the issue was drawn as read", async () => {
+  const reads: Array<{ withActivity: boolean }> = [];
+
+  await drawInApp({
+    fate: createAnsweredFate({
+      issue: () => ({
+        ...makeIssue(LIFT),
+        activity: { entries: [], files: [], tenders: [], contracts: [] },
+      }),
+    }),
+    children: <PaneNeverDrawnAsRead onRead={(options) => void reads.push(options)} />,
+  });
+
+  await expect.poll(() => reads).toEqual([{ withActivity: false }]);
+
+  await page.getByRole("button", { name: "Bring an update" }).click();
+  await expect.poll(() => reads).toEqual([{ withActivity: false }, { withActivity: true }]);
+});
+
+const PaneNeverDrawnAsRead = ({
+  onRead,
+}: {
+  onRead: (options: { withActivity: boolean }) => void;
+}) => {
+  const actions = useIssueActions(async () => {});
+  const [updatedAt, setUpdatedAt] = useState(NOW);
+
+  return (
+    <>
+      <button type="button" onClick={() => setUpdatedAt(NOW + 1)}>
+        Bring an update
+      </button>
+      <IssuePane
+        issue={makeIssue({ ...LIFT, isUnread: true, updatedAt })}
+        categories={[]}
+        vendorNames={[]}
+        actions={{ ...actions, read: async (_, options) => onRead(options) }}
+        onBack={() => {}}
+      />
+    </>
+  );
+};
 
 it("brings the viewer's own update into view", async () => {
   let entries = Array.from({ length: 40 }, (_, index) =>

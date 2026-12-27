@@ -53,7 +53,7 @@ type IssuePaneProps = {
 
 /** One issue with its facts down the side, over the text where there's no room. */
 export const IssuePane = ({ issue, categories, vendorNames, actions, onBack }: IssuePaneProps) => {
-  const { id, number, title, description, dueOn, isUnread } = issue;
+  const { id, number, title, description, dueOn, isUnread, updatedAt } = issue;
 
   const [isLinking, setIsLinking] = useState(false);
   const people = useTaggablePeople();
@@ -71,7 +71,8 @@ export const IssuePane = ({ issue, categories, vendorNames, actions, onBack }: I
     }
 
     isOpening.current = false;
-  }, [isUnread]);
+    // The next update can arrive before React has drawn the issue as read, so `isUnread` alone may never change.
+  }, [isUnread, updatedAt]);
 
   return (
     <IssueTicket
