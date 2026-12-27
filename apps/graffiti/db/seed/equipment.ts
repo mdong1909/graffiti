@@ -2,12 +2,19 @@ import type { CreateEquipmentInput } from "@graffiti/shared/equipment/inputs.ts"
 
 import { createEquipment } from "../../src/tools/equipment/change-equipment.server";
 import { linkFile } from "../../src/tools/equipment/link-files.server";
+import { findCategories } from "../../src/tools/files/categories.server";
 import { seedFile } from "./files";
 
 /** Some made-up equipment for Kestrel Gardens, added the way an admin would, with a contract for its lifts. */
 export const seedEquipment = async (adminId: number, estateId: number) => {
-  for (const input of EQUIPMENT) {
-    await createEquipment(adminId, { ...BLANK, ...input });
+  const pickCategory = await findCategoryIds(estateId);
+
+  for (const { category, ...input } of EQUIPMENT) {
+    await createEquipment(adminId, {
+      ...BLANK,
+      ...input,
+      categoryIds: category === undefined ? [] : pickCategory(category),
+    });
   }
 
   const lifts = await createEquipment(adminId, {
@@ -15,6 +22,7 @@ export const seedEquipment = async (adminId: number, estateId: number) => {
     name: "Lifts",
     icon: "elevator",
     location: "Every block",
+    categoryIds: pickCategory("Lifts"),
     vendor: "Up and Down Lifts Example",
     model: "Riser 5",
     items: ["A", "B", "C"].map((block, index) => ({
@@ -38,6 +46,13 @@ export const seedEquipment = async (adminId: number, estateId: number) => {
   });
 };
 
+/** The estate starts with some. */
+const findCategoryIds = async (estateId: number) => {
+  const rows = await findCategories(estateId);
+
+  return (name: string) => rows.filter((category) => category.name === name).map(({ id }) => id);
+};
+
 const BLANK = {
   location: "",
   vendor: null,
@@ -48,11 +63,13 @@ const BLANK = {
 };
 
 const EQUIPMENT: ReadonlyArray<
-  Pick<CreateEquipmentInput, "name" | "icon"> & Partial<CreateEquipmentInput>
+  Pick<CreateEquipmentInput, "name" | "icon"> &
+    Partial<CreateEquipmentInput> & { category?: string }
 > = [
   {
     name: "Fire extinguishers",
     icon: "extinguisher",
+    category: "Fire safety",
     location: "Every level",
     vendor: "Extinguish Example Engineering",
     items: ["A", "B", "C"].flatMap((block) =>

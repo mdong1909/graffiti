@@ -5,6 +5,7 @@ import type { Entity } from "@nkzw/fate/server";
 import type { FateContext } from "../../server/fate/context";
 import { fateType } from "../../server/fate/define";
 import { getEstateTimeZone } from "../../server/team/get-estate-time-zone";
+import { findCategories } from "../files/categories.server";
 import { getDay } from "../files/file-status";
 import { findMappedEquipment } from "../map/find-map.server";
 import { findVendorChoices } from "../vendors/find-or-create-vendor.server";
@@ -16,6 +17,7 @@ export const equipmentDataView = dataView<EquipmentDetails>("Equipment")({
   name: true,
   icon: true,
   location: true,
+  categories: true,
   vendor: true,
   vendorId: true,
   model: true,
@@ -39,6 +41,8 @@ type EquipmentPageRecord = {
   mapped: Array<string>;
   /** The vendors there are to pick from. */
   vendorNames: Array<string>;
+  /** The estate's own list, to pick from. */
+  categories: Array<{ id: string; name: string }>;
 };
 
 export const equipmentPageDataView = dataView<EquipmentPageRecord>("EquipmentPage")({
@@ -48,6 +52,7 @@ export const equipmentPageDataView = dataView<EquipmentPageRecord>("EquipmentPag
   linkableFiles: true,
   mapped: true,
   vendorNames: true,
+  categories: true,
 });
 
 export type EquipmentPage = Entity<
@@ -77,13 +82,15 @@ export const equipmentPageType = fateType<EquipmentPageRecord>({
     }
 
     const { estateId } = membership;
-    const [equipment, linkableFiles, mapped, vendorChoices, timeZone] = await Promise.all([
-      findEquipment(estateId),
-      findLinkableFiles(estateId),
-      findMappedEquipment(estateId),
-      findVendorChoices(estateId),
-      getEstateTimeZone(estateId),
-    ]);
+    const [equipment, linkableFiles, mapped, vendorChoices, categories, timeZone] =
+      await Promise.all([
+        findEquipment(estateId),
+        findLinkableFiles(estateId),
+        findMappedEquipment(estateId),
+        findVendorChoices(estateId),
+        findCategories(estateId),
+        getEstateTimeZone(estateId),
+      ]);
 
     return [
       {
@@ -93,6 +100,7 @@ export const equipmentPageType = fateType<EquipmentPageRecord>({
         linkableFiles,
         mapped,
         vendorNames: vendorChoices.map(({ name }) => name),
+        categories: categories.map(({ id, name }) => ({ id, name })),
       },
     ];
   },

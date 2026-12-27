@@ -61,7 +61,7 @@ Don't reopen these without the owner. The ones from 2026-12-26 replace the Maint
 - **Items are the ones that are told apart**, each with a name, a place and a serial number. Treadmills and lifts have them. Lounge chairs are only a number, because nobody asks about the seventh chair.
 - What covers a tile covers its items: the lift contract shows on Lift 2. What is about an item shows on its tile too.
 - A tile shows an icon, its name, how many there are, where, and how many issues are open, in red when one is overdue.
-- Tiles are sorted from A to Z, with a search over names, places, vendors and serial numbers.
+- Tiles are sorted from A to Z, with a filter by category. The categories are the estate's own list, the ones Files and Vendors use, and the page has no search of its own (owner, 2026-12-27).
 - Opening one shows its details, open issues, items, files and past issues. **Its past issues are its history**, so nothing is written twice.
 - Something that isn't equipment, such as the building's insurance or its structure, isn't here. Its schedule opens issues that name no equipment.
 
@@ -70,6 +70,7 @@ Don't reopen these without the owner. The ones from 2026-12-26 replace the Maint
 | Table               | Tool        | Holds                                                                                                                |
 | ------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------- |
 | `Equipment`         | `equipment` | A tile: name, icon, how many, location, vendor, model, notes, and when it was retired                                |
+| `EquipmentCategory` | `equipment` | A tile and one of the estate's categories                                                                            |
 | `EquipmentItem`     | `equipment` | One that is told apart: its tile, name, location, and when it was retired. A single thing has one, which isn't shown |
 | `EquipmentUnit`     | `equipment` | What is or was in an item's place: serial number, and the days it was put in and replaced                            |
 | `EquipmentFile`     | `equipment` | A file and the tile it covers, the item when it is only about one, and the unit when it is only about that one       |

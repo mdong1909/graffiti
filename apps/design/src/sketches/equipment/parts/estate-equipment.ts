@@ -2,6 +2,7 @@ import { findEquipment as findIn } from "@graffiti/shared/equipment/equipment.ts
 import type { Equipment, FoundEquipment } from "@graffiti/shared/equipment/equipment.ts";
 import type { EquipmentIconName } from "@graffiti/shared/equipment/icons.ts";
 
+import { ESTATE_CATEGORIES } from "../../files/parts/estate-categories";
 import { TODAY } from "../../files/parts/filed-contracts";
 import { isOverdue } from "../../issues/parts/estate-issues";
 import type { Issue } from "../../issues/parts/estate-issues";
@@ -11,6 +12,8 @@ type ListedEquipment = {
   name: string;
   icon: EquipmentIconName;
   location: string;
+  /** The id of one of the estate's categories. */
+  category?: string;
   /** How many there are. */
   count: number;
   /** The ones that are told apart. Empty for a single thing, and for ones that are only counted. */
@@ -49,6 +52,7 @@ const EVERYTHING: ReadonlyArray<ListedEquipment> = [
     name: "Car park barrier",
     icon: "barrier",
     location: "Main gate",
+    category: "security",
     count: 1,
     items: [],
     vendor: "Gatekeep Sample Systems",
@@ -70,6 +74,7 @@ const EVERYTHING: ReadonlyArray<ListedEquipment> = [
     name: "Fire extinguishers",
     icon: "extinguisher",
     location: "Every level",
+    category: "fire-safety",
     count: 24,
     items: listExtinguishers(),
     vendor: "Extinguish Example Engineering",
@@ -79,6 +84,7 @@ const EVERYTHING: ReadonlyArray<ListedEquipment> = [
     name: "Fire alarm panel",
     icon: "alarm",
     location: "Guardhouse",
+    category: "fire-safety",
     count: 1,
     items: [],
     vendor: "Extinguish Example Engineering",
@@ -90,6 +96,7 @@ const EVERYTHING: ReadonlyArray<ListedEquipment> = [
     name: "Standby generator",
     icon: "power",
     location: "Basement 1",
+    category: "building-repairs",
     count: 1,
     items: [],
     vendor: "Sparky Placeholder Power",
@@ -101,6 +108,7 @@ const EVERYTHING: ReadonlyArray<ListedEquipment> = [
     name: "Lifts",
     icon: "elevator",
     location: "Every block",
+    category: "lifts",
     count: 3,
     items: [
       { id: "lift-1", name: "Lift 1", location: "Block A", serial: "UD-0000-11" },
@@ -142,6 +150,7 @@ const EVERYTHING: ReadonlyArray<ListedEquipment> = [
     name: "Water pumps",
     icon: "engine",
     location: "Basement 1",
+    category: "building-repairs",
     count: 2,
     items: [
       { id: "pump-1", name: "Water pump 1", location: "Basement 1", serial: "WP-0000-01" },
@@ -155,6 +164,7 @@ const EVERYTHING: ReadonlyArray<ListedEquipment> = [
     name: "Water tanks",
     icon: "water",
     location: "Roof",
+    category: "building-repairs",
     count: 2,
     items: [],
     vendor: "Drip Example Pumps",
@@ -239,6 +249,9 @@ const toItem = ({ id, name, location, serial = "" }: ListedItem) => ({
   units: [{ id: `${id}-unit`, serialNumber: serial, installedOn: null, replacedOn: null }],
 });
 
+export const pickCategories = (ids: ReadonlyArray<string>) =>
+  ESTATE_CATEGORIES.filter(({ id }) => ids.includes(id)).map(({ id, name }) => ({ id, name }));
+
 const toEquipment = (listed: ListedEquipment): Equipment => {
   const { id, name, icon, location, count, items, vendor = null, model = "", notes = "" } = listed;
   const isCounted = count > 1 && items.length === 0;
@@ -248,6 +261,7 @@ const toEquipment = (listed: ListedEquipment): Equipment => {
     name,
     icon,
     location,
+    categories: pickCategories(listed.category === undefined ? [] : [listed.category]),
     vendor,
     vendorId: vendor,
     model,

@@ -14,6 +14,7 @@ describe("EquipmentForm", () => {
     await renderInBrowser(
       <EquipmentForm
         vendors={[]}
+        categories={[]}
         actions={{
           create: async () => await saving,
           update: async () => {},
@@ -40,6 +41,7 @@ describe("EquipmentForm", () => {
     await renderInBrowser(
       <EquipmentForm
         vendors={["Up Example"]}
+        categories={[]}
         actions={{
           create: async () => {},
           update: async () => {},
@@ -64,6 +66,7 @@ describe("EquipmentForm", () => {
     await renderInBrowser(
       <EquipmentForm
         vendors={[]}
+        categories={[]}
         actions={{ create, update: async () => {} }}
         onClose={() => {}}
       />,
@@ -102,6 +105,7 @@ describe("EquipmentForm", () => {
     await renderInBrowser(
       <EquipmentForm
         vendors={[]}
+        categories={[]}
         actions={{
           create: async () => "It was sent",
           update: async () => {},

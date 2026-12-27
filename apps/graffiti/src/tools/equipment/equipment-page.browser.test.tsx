@@ -21,11 +21,14 @@ const makeItem = (number: number, changes: Partial<EquipmentItem> = {}): Equipme
   ...changes,
 });
 
+const GYM = { id: "gym", name: "Gym" };
+
 const TREADMILLS: Equipment = {
   id: "treadmills",
   name: "Treadmills",
   icon: "treadmill",
   location: "Gym",
+  categories: [GYM],
   vendor: "Runwell Example",
   vendorId: "runwell",
   model: "",
@@ -50,6 +53,7 @@ const CHAIRS: Equipment = {
   id: "chairs",
   name: "Lounge chairs",
   location: "Pool",
+  categories: [],
   vendor: null,
   vendorId: null,
   count: 12,
@@ -79,6 +83,7 @@ const drawEquipment = async (answers: Answers = {}, address = "/equipment") =>
           ]}
           files={[{ id: "file_1", name: "Contract" }]}
           vendors={["Runwell Example"]}
+          categories={[GYM]}
           mapped={["treadmill-1"]}
           today="2026-12-26"
           onAdded={async () => {}}
@@ -91,15 +96,17 @@ const tileOf = (name: RegExp) => page.getByRole("button", { name });
 const panelOf = (name: string) => page.getByRole("dialog", { name });
 
 describe("EquipmentPage", () => {
-  it("finds a tile by an item's serial number, and keeps retired ones apart", async () => {
+  it("narrows to the picked categories, and keeps retired ones apart", async () => {
     await drawEquipment();
 
+    expect(page.getByRole("searchbox").query()).toBeNull();
     expect(tileOf(/Old pump/).query()).toBeNull();
-    await page.getByRole("searchbox", { name: "Find equipment" }).fill("sn-2");
+    await page.getByRole("button", { name: "Category" }).click();
+    await page.getByRole("menuitemcheckbox", { name: /^Gym/ }).click();
     await expect.element(tileOf(/Lounge chairs/)).not.toBeInTheDocument();
     await expect.element(tileOf(/Treadmills/)).toBeVisible();
 
-    await page.getByRole("searchbox", { name: "Find equipment" }).fill("");
+    await page.getByRole("menuitem", { name: "Clear" }).click();
     await page.getByRole("button", { name: "Retired" }).click();
     await tileOf(/Old pump/).click();
     await expect
@@ -140,19 +147,6 @@ describe("EquipmentPage", () => {
     await expect
       .element(panelOf("Treadmill 2").getByRole("link", { name: "Put on the map" }))
       .toHaveAttribute("href", "/map?open=treadmill-2");
-  });
-
-  it("opens the form for a new one on C, but not while C is typed in the search", async () => {
-    await drawEquipment({});
-
-    await page.getByRole("searchbox", { name: "Find equipment" }).click();
-    await userEvent.keyboard("c");
-    await expect.element(page.getByRole("searchbox", { name: "Find equipment" })).toHaveValue("c");
-    expect(panelOf("Add equipment").query()).toBeNull();
-
-    await userEvent.tab();
-    await userEvent.keyboard("c");
-    await expect.element(panelOf("Add equipment")).toBeVisible();
   });
 
   it("opens the form on C where the button is an icon", async () => {

@@ -23,6 +23,8 @@ export const ZEquipmentDetailsSchema = z.object({
   name: ZNameSchema,
   icon: z.custom<EquipmentIconName>((name) => typeof name === "string" && isEquipmentIcon(name)),
   location: ZShortTextSchema,
+  /** They take the place of the ones there. */
+  categoryIds: z.array(z.string()).max(50),
   /** By name, made if there is none yet. Null when it isn't known. */
   vendor: ZShortTextSchema.min(1).nullable(),
   model: ZShortTextSchema,

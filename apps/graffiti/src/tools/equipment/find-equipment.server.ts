@@ -4,7 +4,9 @@ import { groupBy } from "remeda";
 
 import { db } from "../../../db/client";
 import {
+  categories,
   equipment,
+  equipmentCategories,
   equipmentFiles,
   equipmentItems,
   equipmentUnits,
@@ -23,7 +25,7 @@ export const findEquipment = async (
 ): Promise<Array<Equipment>> => {
   const isAsked = and(eq(equipment.estateId, estateId), ids && inArray(equipment.id, [...ids]));
 
-  const [rows, items, units, links, timeZone] = await Promise.all([
+  const [rows, items, units, links, inCategories, timeZone] = await Promise.all([
     db
       .select({
         tile: equipment,
@@ -59,12 +61,24 @@ export const findEquipment = async (
       .innerJoin(equipment, eq(equipment.id, equipmentFiles.equipmentId))
       .where(and(isAsked, isNull(files.deletedAt)))
       .orderBy(asc(files.name), asc(equipmentFiles.id)),
+    db
+      .select({
+        equipmentId: equipmentCategories.equipmentId,
+        id: categories.id,
+        name: categories.name,
+      })
+      .from(equipmentCategories)
+      .innerJoin(categories, eq(categories.id, equipmentCategories.categoryId))
+      .innerJoin(equipment, eq(equipment.id, equipmentCategories.equipmentId))
+      .where(isAsked)
+      .orderBy(asc(categories.name)),
     getEstateTimeZone(estateId),
   ]);
 
   const unitsOf = groupBy(units, ({ unit }) => unit.itemId);
   const itemsOf = groupBy(items, ({ item }) => item.equipmentId);
   const linksOf = groupBy(links, ({ link }) => link.equipmentId);
+  const categoriesOf = groupBy(inCategories, ({ equipmentId }) => equipmentId);
   const toDay = (at: Date | null) => at && getDay(at, timeZone);
 
   return rows
@@ -73,6 +87,7 @@ export const findEquipment = async (
       name: tile.name,
       icon: tile.icon,
       location: tile.location,
+      categories: (categoriesOf[tile.id] ?? []).map(({ id, name }) => ({ id, name })),
       vendor,
       vendorId: tile.vendorId,
       model: tile.model,

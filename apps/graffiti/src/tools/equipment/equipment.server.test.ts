@@ -5,7 +5,7 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { db } from "../../../db/client";
-import { events, files } from "../../../db/schema/index";
+import { categories, events, files } from "../../../db/schema/index";
 import { seedFile } from "../../../db/seed/files";
 import { seedTeamMember } from "../../../db/seed/teams";
 import { seedUser } from "../../../db/seed/users";
@@ -44,6 +44,7 @@ const details = {
   name: "Treadmills",
   icon: "treadmill",
   location: "Gym",
+  categoryIds: [],
   vendor: "Runwell Example",
   model: "",
   notes: "",
@@ -142,6 +143,40 @@ describe("adding equipment", () => {
       { name: "Pool pump", location: "Gym" },
       { name: "Spare pump", location: "" },
     ]);
+  });
+});
+
+const seedCategory = async ({ team }: Estate, name: string) => {
+  const [category] = await db
+    .insert(categories)
+    .values({
+      estateId: team.id,
+      name,
+      description: "",
+    })
+    .returning({
+      id: categories.id,
+    });
+
+  return category.id;
+};
+
+describe("the categories of a tile", () => {
+  it("are the ones last picked, without another estate's", async () => {
+    const estate = await seedEstate();
+    const gym = await seedCategory(estate, "Gym");
+    const pool = await seedCategory(estate, "Pool");
+    const theirs = await seedCategory(await seedEstate(), "Theirs");
+    const added = await addEquipment(estate, { categoryIds: [pool, theirs, gym] });
+
+    expect(added.categories).toEqual([
+      { id: gym, name: "Gym" },
+      { id: pool, name: "Pool" },
+    ]);
+
+    await change(estate.council.id, "update", { ...details, id: added.id, categoryIds: [pool] });
+
+    expect((await read(estate.team.id, added.id)).categories).toEqual([{ id: pool, name: "Pool" }]);
   });
 });
 
