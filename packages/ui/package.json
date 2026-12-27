@@ -129,6 +129,7 @@
     "./forms/FormSteps": "./src/forms/FormSteps.tsx",
     "./forms/MoneyInput": "./src/forms/MoneyInput.tsx",
     "./forms/PhoneInput": "./src/forms/PhoneInput.tsx",
+    "./forms/SelectedPdf": "./src/forms/SelectedPdf.tsx",
     "./forms/RecordRow": "./src/forms/RecordRow.tsx",
     "./FormSection": "./src/FormSection.tsx",
     "./git/ui/CiCheckMark": "./src/git/ui/CiCheckMark.tsx",

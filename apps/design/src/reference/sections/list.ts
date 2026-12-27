@@ -444,6 +444,7 @@ export const SECTION_GROUPS = [
           "DurationInput",
           "CountedTextarea",
           "FileRequirements",
+          "SelectedPdf",
           "VendorField",
           "VendorsPicker",
         ],

@@ -13,6 +13,7 @@ export default function VendorBidPage(props: Props) {
 
   return (
     <BidPage
+      key={props.token}
       {...props}
       asksToDecline={router.query.has(DECLINE_PARAM)}
       onChanged={async () => {

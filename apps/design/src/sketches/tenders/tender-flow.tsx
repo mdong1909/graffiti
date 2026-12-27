@@ -7,7 +7,7 @@ export const sketch: SketchInfo = {
   summary:
     "Every screen from opening a tender to reading its bids, on desktop and phone, with a comment under each.",
   tradeOff:
-    "The pictures are from one run on December 25, 2026, in light mode, so they don’t follow later changes until they’re taken again.",
+    "The pictures are from one run on December 27, 2026, in light mode, so they don’t follow later changes until they’re taken again.",
   status: "mirror",
   order: 10,
 };
@@ -25,6 +25,7 @@ const FLOW: UserFlow = {
         { file: "list-empty", label: "No tenders yet" },
         { file: "new-tender", label: "New tender" },
         { file: "new-tender-filled", label: "New tender, filled in" },
+        { file: "review-tender", label: "Check the deadline and recipients" },
         { file: "tender-opened", label: "The tender is open" },
         { file: "invite-vendors", label: "Invite another vendor" },
       ],
@@ -39,7 +40,9 @@ const FLOW: UserFlow = {
         { file: "declined", label: "The vendor declined" },
         { file: "bid-uen", label: "Their UEN, checked" },
         { file: "bid-refused", label: "A file that isn’t a PDF" },
+        { file: "bid-review", label: "Review the PDF before sending" },
         { file: "bid-sent", label: "The bid is sent" },
+        { file: "bid-replace", label: "Check the UEN before replacing a bid" },
         { file: "bid-receipt", label: "The receipt email" },
       ],
     },
@@ -50,6 +53,8 @@ const FLOW: UserFlow = {
         { file: "list-taking-bids", label: "The list, accepting bids" },
         { file: "list-statuses", label: "Every status" },
         { file: "tender-sealed", label: "The tender, with sealed bids" },
+        { file: "restore-access", label: "Recover access to a submitted bid" },
+        { file: "resend", label: "Check before replacing a link" },
         { file: "tender-details", label: "The tender’s details" },
         { file: "council-view", label: "What the council sees" },
         { file: "home", label: "The tender on home" },
