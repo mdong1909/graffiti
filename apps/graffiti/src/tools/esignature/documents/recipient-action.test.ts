@@ -10,8 +10,8 @@ import { describe, expect, it } from "vite-plus/test";
 import { makeRecipient } from "../testing/make-recipient";
 import { getRecipientAction } from "./recipient-action";
 
-const ann = makeRecipient({ id: 1, signingOrder: 1 });
-const bob = makeRecipient({ id: 2, signingOrder: 2 });
+const ann = { ...makeRecipient({ id: 1, signingOrder: 1 }), userId: null };
+const bob = { ...makeRecipient({ id: 2, signingOrder: 2 }), userId: null };
 
 type Request = Parameters<typeof getRecipientAction>[0]["envelope"];
 

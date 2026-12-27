@@ -5,7 +5,11 @@ import {
 } from "@graffiti/shared/records/enums.ts";
 import { isTspEnvelope } from "@graffiti/shared/types/signature-level.ts";
 import { isRecipientTurnBySigningOrder } from "@graffiti/shared/utils/recipient-groups.ts";
-import { isCcRecipient, isRecipientExpired } from "@graffiti/shared/utils/recipients.ts";
+import {
+  isAccountRecipient,
+  isCcRecipient,
+  isRecipientExpired,
+} from "@graffiti/shared/utils/recipients.ts";
 import { eq, inArray, sql } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
@@ -41,7 +45,7 @@ export const findSigningProgress = async ({
     return new Map<string, SigningProgress>();
   }
 
-  const [requests, emails] = await Promise.all([
+  const [requests, address] = await Promise.all([
     db.query.envelopes.findMany({
       where: inArray(envelopes.id, [...envelopeIds]),
       columns: {
@@ -58,6 +62,7 @@ export const findSigningProgress = async ({
         recipients: {
           columns: {
             id: true,
+            userId: true,
             email: true,
             role: true,
             signingOrder: true,
@@ -67,7 +72,7 @@ export const findSigningProgress = async ({
         },
       },
     }),
-    viewer ? findSigningEmails(estateId, viewer) : new Set<string>(),
+    viewer ? findSigningEmails(estateId, viewer) : undefined,
   ]);
 
   return new Map(
@@ -85,7 +90,10 @@ export const findSigningProgress = async ({
             request.status === DocumentStatus.PENDING &&
             signers.some(
               (signer) =>
-                emails.has(signer.email) &&
+                viewer !== null &&
+                address !== undefined &&
+                (isAccountRecipient(signer, viewer.id, address.own) ||
+                  (signer.userId === null && signer.email === address.estates)) &&
                 signer.signingStatus === SigningStatus.NOT_SIGNED &&
                 !isRecipientExpired(signer) &&
                 (!isInOrder ||
@@ -109,5 +117,5 @@ const findSigningEmails = async (estateId: number, { id, canSend }: Viewer) => {
     .leftJoin(estateEmails, canSend ? eq(estateEmails.estateId, estateId) : sql`false`)
     .where(eq(users.id, id));
 
-  return new Set([found?.own, found?.estates].filter((email) => typeof email === "string"));
+  return found;
 };

@@ -21,6 +21,7 @@ import { ZJsonTextSchema } from "./json-text";
  * A recipient as fate sends it: dates as ISO text and `authOptions` as JSON text.
  */
 export type RecipientData = {
+  userId: number | null;
   id: number;
   envelopeId: string;
   email: string;
@@ -42,7 +43,10 @@ export type RecipientData = {
 /**
  * A recipient in the shape the document components took from tRPC.
  */
-const toRecipientLite = (recipient: RecipientData): TRecipientLite => ({
+type DocumentRecipient = TRecipientLite & Pick<RecipientData, "userId">;
+
+const toRecipientLite = (recipient: RecipientData): DocumentRecipient => ({
+  userId: recipient.userId,
   id: recipient.id,
   envelopeId: recipient.envelopeId,
   email: recipient.email,
@@ -119,7 +123,7 @@ export type TDocumentPageEnvelope = {
   team: {
     id: number;
   };
-  recipients: Array<TRecipientLite>;
+  recipients: Array<DocumentRecipient>;
   /** Who still has to act and whose account is switched off. */
   leftRecipientIds: Array<number>;
   documentMeta: z.infer<typeof ZDocumentMetaSchema>;

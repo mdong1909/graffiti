@@ -26,6 +26,7 @@ export const DocumentPageViewButton = ({ envelope }: DocumentPageViewButtonProps
   const { recipient, canOpenLink } = findViewerRecipient({
     status: envelope.status,
     recipients: envelope.recipients,
+    userId: user.id,
     userEmail: user.email,
     teamEmail: canSend ? team.teamEmail?.email : undefined,
   });

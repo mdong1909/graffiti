@@ -2,7 +2,8 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, it, expect } from "vite-plus/test";
 
 import { db } from "../../../db/client";
-import { users, verifications, sessions } from "../../../db/schema/index";
+import { users, verifications, sessions, recipients } from "../../../db/schema/index";
+import { seedPendingDocument } from "../../../db/seed/documents";
 import { seedTeamMember } from "../../../db/seed/teams";
 import { seedUser, seedTestEmail } from "../../../db/seed/users";
 import { createTestDb } from "../../../db/testing/test-db";
@@ -52,7 +53,7 @@ const setup = async () => {
     expect(newCode).toBeDefined();
     return { email, currentCode, newCode };
   };
-  return { admin, member, email, send, emailsTo };
+  return { admin, member, team, email, send, emailsTo };
 };
 
 describe("adminUser.requestEmailChange", () => {
@@ -94,6 +95,20 @@ describe("viewer.confirmEmailChange", () => {
       }),
     ).toMatchObject({ email, emailVerified: true });
   });
+  it("keeps pending requests at either address with the member", async () => {
+    const { admin, member, team, email, send } = await setup();
+    const pending = await seedPendingDocument(admin, team.id, [member.email, email]);
+    expect(await confirm(member.id, await send())).toMatchObject({ ok: true });
+    expect(
+      await db.query.recipients.findMany({
+        where: eq(recipients.envelopeId, pending.id),
+        columns: {
+          userId: true,
+        },
+      }),
+    ).toEqual([{ userId: member.id }, { userId: member.id }]);
+  });
+
   it("rejects replaced and expired codes", async () => {
     const { member, send } = await setup();
     const first = await send();

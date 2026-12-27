@@ -18,11 +18,13 @@ import type { Tx } from "../../../db/client";
 import { isUniqueViolation } from "../../../db/errors";
 import {
   estateMembers,
+  envelopes,
   sessions,
   users,
   userSecurityAuditLogs,
   verifications,
 } from "../../../db/schema/index";
+import { linkRecipientsToAccounts } from "../../tools/esignature/signing/link-recipients.server";
 import { assertRateLimit } from "../rate-limit/rate-limit-middleware";
 import { confirmEmailChangeRateLimit, sendEmailChangeRateLimit } from "../rate-limit/rate-limits";
 import { getActiveMembership, ownActiveMembership } from "../team/get-active-team";
@@ -120,6 +122,9 @@ export const confirmEmailChange = async ({
         });
       }
       await checkAddress(tx, proof.email);
+      // Pending requests can still be matched by address. Keep them attached to this account across later changes.
+      const memberInEstate = sql`${envelopes.estateId} = ${member.estateId} and ${users.id} = ${userId}`;
+      await linkRecipientsToAccounts(tx, memberInEstate);
       const [updated] = await tx
         .update(users)
         .set({
@@ -132,6 +137,7 @@ export const confirmEmailChange = async ({
           email: users.email,
           name: users.name,
         });
+      await linkRecipientsToAccounts(tx, memberInEstate);
       // Better Auth keys outstanding reset links by user id, so they would still work from the old inbox.
       await tx
         .delete(verifications)
@@ -163,6 +169,7 @@ const lockMember = async (tx: Tx, userId: number, estateId?: number) => {
   const [member] = await tx
     .select({
       memberId: estateMembers.id,
+      estateId: estateMembers.estateId,
       email: users.email,
       banned: users.banned,
       verified: users.emailVerified,
