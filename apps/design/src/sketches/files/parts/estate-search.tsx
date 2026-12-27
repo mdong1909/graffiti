@@ -69,7 +69,7 @@ export const EstateSearch = ({
     <SearchBox
       store={store}
       label="Search"
-      placeholder="Search files, people and settings"
+      placeholder="Search Graffiti…"
       query={words}
       onQueryChange={(query) => {
         onWordsChange(query);
