@@ -1,9 +1,11 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { ZUpdateUserRequestSchema } from "@graffiti/shared/types/admin/user.ts";
+import { ZEmailChangeSchema } from "@graffiti/shared/types/auth/email-change.ts";
 import { z } from "zod";
 
 import { resetTwoFactor } from "../../../admin/reset-two-factor";
 import { updateUser } from "../../../admin/update-user";
+import { requestEmailChange } from "../../../auth/email-change";
 import { endMemberships } from "../../../team/end-memberships";
 import { restoreMembership } from "../../../team/restore-membership";
 import { getUserById } from "../../../user/get-user-by-id";
@@ -18,7 +20,29 @@ const ZResetTwoFactorInputSchema = z.object({
   userId: z.number(),
 });
 
+const ZRequestEmailChangeInputSchema = ZEmailChangeSchema.extend({
+  id: z.number().int().positive(),
+});
+
 export const adminUserMutations = {
+  "adminUser.requestEmailChange": viewerMutation({
+    type: "AdminUser",
+    input: ZRequestEmailChangeInputSchema,
+    resolve: async ({ ctx, viewer, input, selection }) => {
+      await requestEmailChange({
+        ...input,
+        adminId: viewer.id,
+        ip: ctx.metadata.requestMetadata.ipAddress,
+      });
+      return await readRecord(
+        ctx,
+        adminUserDataView,
+        await loadAdminUserRecord(input.id),
+        selection,
+      );
+    },
+  }),
+
   "adminUser.update": viewerMutation({
     type: "AdminUser",
     input: ZUpdateUserRequestSchema,

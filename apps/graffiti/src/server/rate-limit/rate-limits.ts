@@ -148,3 +148,17 @@ export const filePdfRateLimit = createRateLimit({
   max: 300,
   window: "1m",
 });
+
+export const sendEmailChangeRateLimit = createRateLimit({
+  action: "auth.send-email-change",
+  max: 3,
+  globalMax: 20,
+  window: "15m",
+});
+
+export const confirmEmailChangeRateLimit = createRateLimit({
+  action: "auth.confirm-email-change",
+  max: 8,
+  globalMax: 40,
+  window: "15m",
+});

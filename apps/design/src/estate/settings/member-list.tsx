@@ -2,6 +2,7 @@ import { formatPhoneText } from "@graffiti/shared/phone.ts";
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { ListFilters } from "@graffiti/ui/ListFilters";
+import { EmailChangeDialog } from "@graffiti/ui/people/EmailChangeDialog";
 import type { TableColumn } from "@graffiti/ui/tables/DataTable";
 import { DataTable } from "@graffiti/ui/tables/DataTable";
 import { NoValue } from "@graffiti/ui/tables/NoValue";
@@ -175,9 +176,18 @@ export const MemberList = ({ people, changes, onChange }: MemberListProps) => {
             : []
         }
         action={
-          <Button variant="default" fullWidth>
-            Change name
-          </Button>
+          <Stack gap="xs">
+            <Button variant="default" fullWidth>
+              Change name
+            </Button>
+            {person && (
+              <EmailChangeDialog
+                key={person.id}
+                currentEmail={person.email}
+                onRequest={() => Promise.resolve()}
+              />
+            )}
+          </Stack>
         }
         onPrevious={previous && (() => setOpenId(previous.id))}
         onNext={next && (() => setOpenId(next.id))}

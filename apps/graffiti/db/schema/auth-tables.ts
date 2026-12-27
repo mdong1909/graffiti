@@ -116,3 +116,14 @@ export const passkeys = pgTable(
     index("passkey_credentialID_idx").on(table.credentialID),
   ],
 );
+
+export const verifications = pgTable("verification", {
+  id: integer("id").primaryKey().generatedByDefaultAsIdentity().notNull(),
+  identifier: text("identifier").notNull(),
+  value: text("value").notNull(),
+  expiresAt: timestampColumn("expiresAt").notNull(),
+  createdAt: timestampColumn("createdAt").notNull(),
+  updatedAt: timestampColumn("updatedAt")
+    .notNull()
+    .$onUpdate(() => new Date()),
+});

@@ -1,3 +1,4 @@
+import { ZConfirmEmailChangeSchema as ZConfirmEmailChangeInputSchema } from "@graffiti/shared/types/auth/email-change.ts";
 import { ZPasskeyProofRequestSchema } from "@graffiti/shared/types/identity-confirmation.ts";
 import { ZNameSchema } from "@graffiti/shared/types/name.ts";
 import { ZPhoneNumberSchema } from "@graffiti/shared/types/phone-number.ts";
@@ -5,6 +6,7 @@ import { dataView } from "@nkzw/fate/server";
 import type { Entity } from "@nkzw/fate/server";
 import { z } from "zod";
 
+import { confirmEmailChange } from "../../auth/email-change";
 import { createPasskeyChallenge } from "../../auth/identity-confirmation";
 import { getPasskeyProofSubject, provePasskeyOwner, sendProofCode } from "../../auth/passkey-proof";
 import { updateProfile } from "../../user/update-profile";
@@ -41,6 +43,20 @@ export const ZUpdateProfileInputSchema = z
   });
 
 export const viewerMutations = {
+  "viewer.confirmEmailChange": viewerMutation({
+    type: "Viewer",
+    input: ZConfirmEmailChangeInputSchema,
+    resolve: async ({ ctx, viewer, input, selection }) => {
+      const user = await confirmEmailChange({
+        userId: viewer.id,
+        sessionId: requireContextSession(ctx).id,
+        proof: input,
+        metadata: ctx.metadata,
+      });
+      return await readRecord(ctx, viewerDataView, { ...user, teamSession: null }, selection);
+    },
+  }),
+
   "viewer.updateProfile": viewerMutation({
     type: "Viewer",
     input: ZUpdateProfileInputSchema,
