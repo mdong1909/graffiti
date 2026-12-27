@@ -1,3 +1,4 @@
+import { KeptPicture } from "./kept-picture";
 import { formatTilePicturePath } from "./paths";
 import type { FileRow } from "./views";
 
@@ -7,12 +8,4 @@ export const getTilePicture = ({
   hasPreview,
   isPhoto,
 }: Pick<FileRow, "pdfId" | "hasPreview" | "isPhoto">) =>
-  hasPreview ? (
-    <img
-      src={formatTilePicturePath(pdfId)}
-      alt=""
-      loading="lazy"
-      decoding="async"
-      data-photo={isPhoto || undefined}
-    />
-  ) : null;
+  hasPreview ? <KeptPicture path={formatTilePicturePath(pdfId)} isPhoto={isPhoto} /> : null;

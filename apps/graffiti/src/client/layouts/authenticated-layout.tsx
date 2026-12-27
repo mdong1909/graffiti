@@ -6,6 +6,7 @@ import { useEffect } from "react";
 import type { ReactNode } from "react";
 
 import { EstateUploads, EstateUploadsNotice } from "~/tools/files/file-upload";
+import { forgetPictures } from "~/tools/files/kept-pictures";
 import { getToolForPath, getVisibleTools } from "~/tools/registry";
 
 import { useOptionalSession, useSession } from "../auth/session";
@@ -38,6 +39,8 @@ const SignedInLayout = ({ children }: { children: ReactNode }) => {
   const { path } = useRouter();
 
   const access = team?.access ?? null;
+
+  useEffect(() => forgetPictures, [user.id, team?.id]);
 
   // A client navigation doesn't run the page's loader, and a membership can end or a role change while a page is open.
   if (!canSeePath(path, access)) {
