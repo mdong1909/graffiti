@@ -590,6 +590,16 @@ describe("searching on the page", () => {
   });
 });
 
+it("hides Request signatures for a non-PDF even when it isn't a photo", async () => {
+  await drawFilesPage({ files: [{ id: "notes", name: "Notes", isPdf: false }] });
+
+  const panel = await openPanel("Notes");
+
+  await expect
+    .element(panel.getByRole("button", { name: "Request signatures" }))
+    .not.toBeInTheDocument();
+});
+
 describe("a photo", () => {
   it("opens as a photo to zoom and download, and can't be sent for signatures", async () => {
     await drawFilesPage({

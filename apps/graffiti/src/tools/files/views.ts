@@ -20,6 +20,7 @@ export const FileView = view<FileRecord>()({
   goneOn: true,
   canDelete: true,
   pdfId: true,
+  isPdf: true,
   isPhoto: true,
   hasPreview: true,
   envelopeId: true,
@@ -46,6 +47,7 @@ export const BriefFileView = view<FileRecord>()({
   signedOn: true,
   deletedOn: true,
   pdfId: true,
+  isPdf: true,
   isPhoto: true,
   hasPreview: true,
   envelopeId: true,
@@ -179,6 +181,7 @@ export type BriefFileRow = Pick<
   | "signedOn"
   | "deletedOn"
   | "pdfId"
+  | "isPdf"
   | "isPhoto"
   | "hasPreview"
   | "envelopeId"

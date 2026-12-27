@@ -256,6 +256,27 @@ describe("envelope.requestSignatures", () => {
     expect(await findItems(fileId)).toEqual([]);
   });
 
+  it("refuses a new photo upload even with a PDF filename", async () => {
+    const { user, team } = await seedUser();
+
+    await expect(
+      db.transaction(
+        async (tx) =>
+          await linkFile(tx, {
+            estateId: team.id,
+            uploadedById: user.id,
+            file: {
+              name: "Photo.pdf",
+              contentType: "image/png",
+              storageKey: "photo",
+              previewKey: null,
+              sampleKey: null,
+            },
+          }),
+      ),
+    ).rejects.toThrow("Only a PDF can be signed");
+  });
+
   it("refuses a PDF that needs a password", async () => {
     const { owner, estateId, fileId } = await seedUpload(await createPdf("secret"));
 

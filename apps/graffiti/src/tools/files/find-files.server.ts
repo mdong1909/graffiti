@@ -1,5 +1,5 @@
 import { DEFAULT_DOCUMENT_TIME_ZONE } from "@graffiti/shared/constants/time-zones.ts";
-import { isPhotoType } from "@graffiti/shared/files/file-types.ts";
+import { isPhotoType, PDF_TYPE } from "@graffiti/shared/files/file-types.ts";
 import { FileVersionKind } from "@graffiti/shared/records/enums.ts";
 import { and, asc, desc, eq, gt, inArray, isNull, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
@@ -114,6 +114,7 @@ const describeBriefly = (row: FileRow, request: FileEnvelopes | undefined) => {
     deletedOn: file.deletedAt && getDay(file.deletedAt, timeZone),
     /** The version to show, a photo's too. */
     pdfId: row.pdfId,
+    isPdf: file.contentType === PDF_TYPE,
     isPhoto: isPhotoType(file.contentType),
     /** There is a picture of its first page, at `formatPreviewPath(pdfId)`. */
     hasPreview: row.previewKey !== null,

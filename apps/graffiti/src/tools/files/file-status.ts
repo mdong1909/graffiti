@@ -64,17 +64,17 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** It is a PDF that isn't signed or a bid, and its last request, if there was one, was refused or cancelled. */
 export const canRequestSignatures = ({
-  isPhoto,
+  isPdf,
   tenderId,
   signedOn,
   envelopeStatus,
 }: {
-  isPhoto: boolean;
+  isPdf: boolean;
   tenderId: string | null;
   signedOn: string | null;
   envelopeStatus: DocumentStatus | null;
 }) =>
-  !isPhoto &&
+  isPdf &&
   tenderId === null &&
   signedOn === null &&
   (envelopeStatus === null || envelopeStatus === "REJECTED" || envelopeStatus === "CANCELLED");

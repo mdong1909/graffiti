@@ -218,6 +218,7 @@ export const makeFile = (file: NamedFile): FileRow => ({
   goneOn: null,
   canDelete: true,
   pdfId: `pdf_${file.id}`,
+  isPdf: !file.isPhoto,
   isPhoto: false,
   hasPreview: false,
   envelopeId: null,
