@@ -1,3 +1,4 @@
+import { planTagMerge } from "@graffiti/shared/tags/administration.ts";
 import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
 import { MapSection } from "@graffiti/ui/estate-map/MapSection";
 import { CategoriesSection } from "@graffiti/ui/files/CategoriesSection";
@@ -119,6 +120,27 @@ const Categories = () => {
 
   return (
     <CategoriesSection
+      overview={{
+        usage: categories.map(({ id }, i) => ({ id, total: i + 1 })),
+        reviewed: 10,
+        compared: 6,
+        agreed: 5,
+      }}
+      onRestore={async ({ id, aliases }) =>
+        setCategories((every) => every.map((tag) => (tag.id === id ? { ...tag, aliases } : tag)))
+      }
+      onMerge={async ({ from, to }) => {
+        const source = categories.find((tag) => tag.id === from);
+        const target = categories.find((tag) => tag.id === to);
+        if (source && target) {
+          const { aliases, filingRules } = planTagMerge(source, target, categories);
+          setCategories((every) =>
+            every.flatMap((tag) =>
+              tag.id === from ? [] : [tag.id === to ? { ...tag, aliases, filingRules } : tag],
+            ),
+          );
+        }
+      }}
       categories={categories}
       onCreate={async (draft) => {
         setCategories((every) =>

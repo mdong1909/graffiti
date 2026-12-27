@@ -1,5 +1,6 @@
 import { AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
+import { tagVersion } from "@graffiti/shared/tags/administration.ts";
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
@@ -195,5 +196,70 @@ describe("the list of categories", () => {
       AppErrorCode.NOT_FOUND,
     );
     expect(await idOf("Lifts")).toBe(id);
+  });
+});
+
+describe("tag administration", () => {
+  it("keeps a human exclusion ahead of AI, redirects names, and refuses stale, foreign and non-admin merges", async () => {
+    const { owner, agent, fileId, idOf } = await seedEstate();
+    const other = await seedEstate();
+    const from = await idOf("Lifts");
+    const to = await idOf("Finance");
+    const [source, target] = await Promise.all(
+      [from, to].map(
+        async (id) => (await db.select().from(categories).where(eq(categories.id, id)))[0],
+      ),
+    );
+    const merge = async (userId: number, sourceVersion = tagVersion(source)) =>
+      await callFateAs(userId, {
+        kind: "mutation",
+        name: "category.merge",
+        input: { from, to, sourceVersion, targetVersion: tagVersion(target) },
+        select: ["id", "aliases"],
+      });
+    await setOnFile(owner.id, fileId, { remove: [from] });
+    await db.insert(fileCategories).values({
+      fileId,
+      categoryId: to,
+      status: "APPLIED",
+      setBy: "AI",
+    });
+    expect(refusalCodeOf(await merge(agent.id))).toBe(AppErrorCode.UNAUTHORIZED);
+    expect(refusalCodeOf(await merge(other.owner.id))).toBe(AppErrorCode.NOT_FOUND);
+    expect(refusalCodeOf(await merge(owner.id, "old"))).toBe(AppErrorCode.INVALID_REQUEST);
+    expect(await merge(owner.id)).toMatchObject({
+      ok: true,
+      data: { id: to, aliases: expect.arrayContaining(["Lifts", "Elevator"]) },
+    });
+    expect(await findDecisions(fileId)).toEqual([
+      { categoryId: to, setBy: "PERSON", status: "REMOVED" },
+    ]);
+    expect(await db.select().from(categories).where(eq(categories.id, from))).toEqual([]);
+  });
+  it("prevents alias collisions and refuses undo after a newer edit", async () => {
+    const { owner, idOf } = await seedEstate();
+    const id = await idOf("Finance");
+    const update = async (alias: string) =>
+      await save(owner.id, "update", {
+        id,
+        name: "Finance",
+        description: "Money",
+        aliases: [alias],
+      });
+    expect(refusalCodeOf(await update("eLEVATOR"))).toBe(AppErrorCode.ALREADY_EXISTS);
+    expect(await update("Budget review")).toMatchObject({ ok: true });
+    expect(refusalCodeOf(await save(owner.id, "create", { ...RR, name: "Budget   REVIEW" }))).toBe(
+      AppErrorCode.ALREADY_EXISTS,
+    );
+    const undo = async () =>
+      await callFateAs(owner.id, {
+        kind: "mutation",
+        name: "category.restoreAliases",
+        input: { id, expected: ["Budget review"], aliases: [] },
+        select: ["aliases"],
+      });
+    expect(await undo()).toMatchObject({ ok: true, data: { aliases: [] } });
+    await update("Accounts");
+    expect(refusalCodeOf(await undo())).toBe(AppErrorCode.INVALID_REQUEST);
   });
 });

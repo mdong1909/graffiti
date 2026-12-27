@@ -113,6 +113,14 @@ export function Files() {
         purpose="Estate filing rules and tags, to add to or change, as a section of a settings page. Each saves on its own, apart from the page’s bar."
       >
         <CategoriesSection
+          overview={{
+            usage: ESTATE_CATEGORIES.map(({ id }, i) => ({ id, total: i + 1 })),
+            reviewed: 10,
+            compared: 6,
+            agreed: 5,
+          }}
+          onMerge={async () => null}
+          onRestore={async () => null}
           categories={ESTATE_CATEGORIES.slice(0, 3)}
           onCreate={saveNothing}
           onUpdate={saveNothing}

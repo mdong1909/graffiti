@@ -4,12 +4,19 @@ import { usePageRequest } from "void-fate/react";
 import type { FatePageMode } from "void-fate/react";
 
 import { useCategoryActions } from "./use-category-actions";
-import { CategoriesPageView, categoriesRequest, CategoryListView, CategoryView } from "./views";
+import {
+  TagOverviewView,
+  CategoriesPageView,
+  tagSettingsRequest,
+  CategoryListView,
+  CategoryView,
+} from "./views";
 
 /** The estate's categories, in its settings. Only for someone who may change them. */
 export const EstateCategories = ({ mode }: { mode: FatePageMode }) => {
-  const { files } = usePageRequest(categoriesRequest(), { mode });
-  const refetch = useRefetch(categoriesRequest());
+  const { files, tagOverview } = usePageRequest(tagSettingsRequest(), { mode });
+  const refetch = useRefetch(tagSettingsRequest());
+  const overview = useView(TagOverviewView, tagOverview);
   const page = useView(CategoriesPageView, files);
   const [items = []] = useListView(CategoryListView, page?.categories);
   const categories = useViews(
@@ -17,9 +24,18 @@ export const EstateCategories = ({ mode }: { mode: FatePageMode }) => {
     items.map(({ node }) => node),
   );
 
-  const { create, update } = useCategoryActions(async () => {
+  const { create, update, merge, restore } = useCategoryActions(async () => {
     await refetch();
   });
 
-  return <CategoriesSection categories={categories} onCreate={create} onUpdate={update} />;
+  return (
+    <CategoriesSection
+      overview={overview ?? undefined}
+      onMerge={overview?.canMerge ? merge : undefined}
+      onRestore={restore}
+      categories={categories}
+      onCreate={create}
+      onUpdate={update}
+    />
+  );
 };

@@ -4,6 +4,7 @@ import type { FileCategoryChanges } from "@graffiti/ui/files/FileCategoriesDialo
 import { useFateClient } from "react-fate";
 
 import { unwrapMutation } from "../../client/fate/unwrap-mutation";
+import type { MergeTagsInput, RestoreAliasesInput } from "./schema";
 import { CategoryView, FileView } from "./views";
 
 /** What the categories' dialogs do. Each resolves to why it didn't work, or null once the page shows it. */
@@ -23,6 +24,12 @@ export const useCategoryActions = (onChanged: () => Promise<void>) => {
   };
 
   return {
+    merge: async (input: MergeTagsInput) =>
+      await settle(unwrapMutation(fate.mutations.category.merge({ input, view: CategoryView }))),
+    restore: async (input: RestoreAliasesInput) =>
+      await settle(
+        unwrapMutation(fate.mutations.category.restoreAliases({ input, view: CategoryView })),
+      ),
     create: async (input: CategoryDraft) =>
       await settle(unwrapMutation(fate.mutations.category.create({ input, view: CategoryView }))),
     update: async (id: string, draft: CategoryDraft) =>

@@ -27,6 +27,7 @@ export const TYPE_POLICY: Readonly<Record<string, PolicyRule>> = {
 
   File: "files.view",
   FilesPage: "files.view",
+  TagOverview: "files.manage",
   Category: "files.view",
   RecordTags: "estate.view",
   EstateSearch: "estate.view",
@@ -102,6 +103,8 @@ export const MUTATION_POLICY: Readonly<Record<string, PolicyRule>> = {
   "file.recheck": "files.manage",
   "file.update": "files.tag",
   "file.setCategories": "files.manage",
+  "category.restoreAliases": "files.manage",
+  "category.merge": "estate.manage",
   "category.create": "files.manage",
   "category.update": "files.manage",
   // `files.manage` as well for a file someone else uploaded.

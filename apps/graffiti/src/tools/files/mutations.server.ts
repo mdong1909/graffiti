@@ -3,6 +3,7 @@ import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { FateContext } from "../../server/fate/context";
 import { readRecord, viewerMutation } from "../../server/fate/define";
 import type { FateSelection } from "../../server/fate/define";
+import { mergeTags, restoreAliases } from "./administer-tags.server";
 import { createCategory, setFileCategories, updateCategory } from "./categories.server";
 import { updateFile } from "./change-file.server";
 import {
@@ -15,6 +16,8 @@ import { requireFilesTeam } from "./require-files-team.server";
 import {
   ZCreateCategoryInputSchema,
   ZFileIdSchema,
+  ZMergeTagsInputSchema,
+  ZRestoreAliasesInputSchema,
   ZSetFileCategoriesInputSchema,
   ZUpdateCategoryInputSchema,
   ZUpdateFileSchema,
@@ -56,6 +59,22 @@ export const filesMutations = {
     },
   }),
 
+  "category.restoreAliases": viewerMutation({
+    type: "Category",
+    input: ZRestoreAliasesInputSchema,
+    resolve: async ({ ctx, input, selection }) => {
+      await restoreAliases(await ctx.getMembership(), input);
+      return await readCategoryRecord(ctx, input.id, selection);
+    },
+  }),
+  "category.merge": viewerMutation({
+    type: "Category",
+    input: ZMergeTagsInputSchema,
+    resolve: async ({ ctx, input, selection }) => {
+      const id = await mergeTags(await ctx.getMembership(), input);
+      return await readCategoryRecord(ctx, id, selection);
+    },
+  }),
   "category.create": viewerMutation({
     type: "Category",
     input: ZCreateCategoryInputSchema,
