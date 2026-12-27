@@ -1,6 +1,7 @@
 import { formatPhoneText } from "@graffiti/shared/phone.ts";
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
 import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
+import { EmailChangeDialog } from "@graffiti/ui/people/EmailChangeDialog";
 import { Section } from "@graffiti/ui/Section";
 import { SettingsRow } from "@graffiti/ui/SettingsRow";
 import { useTimeClock } from "@graffiti/ui/TimeProvider";
@@ -36,7 +37,10 @@ export const Sketch = () => (
       <SavedSetting setting={NAME_SETTING} />
       <SettingsRow
         label="Email"
-        description="You sign in with it. It can’t be changed here."
+        description="Ask an admin to start a change, then enter the codes from both inboxes."
+        actions={
+          <EmailChangeDialog currentEmail={ACCOUNT.email} onConfirm={() => Promise.resolve()} />
+        }
         value={ACCOUNT.email}
       />
       <SettingsRow

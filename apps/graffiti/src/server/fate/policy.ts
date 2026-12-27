@@ -175,6 +175,7 @@ export const MUTATION_POLICY: Readonly<Record<string, PolicyRule>> = {
 
   "notifications.read": "own",
 
+  "viewer.confirmEmailChange": "own",
   "viewer.updateProfile": "own",
   "passkeyProof.createChallenge": "own",
   "passkeyProof.sendCode": "own",
@@ -183,6 +184,7 @@ export const MUTATION_POLICY: Readonly<Record<string, PolicyRule>> = {
   // Anyone signed in may send it. Nothing in the app reads it back.
   "feedback.send": "own",
 
+  "adminUser.requestEmailChange": "people.manage",
   "adminUser.update": "people.manage",
   "adminUser.enable": "people.manage",
   "adminUser.disable": "people.manage",

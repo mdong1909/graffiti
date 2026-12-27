@@ -4,8 +4,16 @@ import type {
   sessionTable,
   twoFactorTable,
   userTable,
+  verificationTable,
 } from "../.void/better-auth-schema";
-import type { accounts, passkeys, sessions, twoFactors, users } from "./schema/index";
+import type {
+  accounts,
+  passkeys,
+  sessions,
+  twoFactors,
+  users,
+  verifications,
+} from "./schema/index";
 
 // Fails the typecheck when a table mirrored in `schema/auth-tables.ts` no longer
 // matches the one Void generates from `auth.ts`.
@@ -15,6 +23,8 @@ type IsSame<A, B> =
 type Expect<T extends true> = T;
 
 export type AuthTableMirrors = [
+  Expect<IsSame<typeof verifications.$inferSelect, typeof verificationTable.$inferSelect>>,
+  Expect<IsSame<typeof verifications.$inferInsert, typeof verificationTable.$inferInsert>>,
   Expect<IsSame<typeof users.$inferSelect, typeof userTable.$inferSelect>>,
   Expect<IsSame<typeof users.$inferInsert, typeof userTable.$inferInsert>>,
   Expect<IsSame<typeof sessions.$inferSelect, typeof sessionTable.$inferSelect>>,

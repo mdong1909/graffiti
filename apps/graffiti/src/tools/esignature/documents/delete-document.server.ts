@@ -1,5 +1,6 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { EnvelopeIdOptions } from "@graffiti/shared/utils/envelope.ts";
+import { findAccountRecipient } from "@graffiti/shared/utils/recipients.ts";
 import { eq } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
@@ -59,7 +60,11 @@ export const deleteDocument = async ({ id, userId, estateId }: DeleteDocumentOpt
     .then(Boolean)
     .catch(() => false);
 
-  const userRecipient = envelope.recipients.find((recipient) => recipient.email === user.email);
+  const userRecipient = findAccountRecipient({
+    recipients: envelope.recipients,
+    userId: user.id,
+    userEmail: user.email,
+  });
 
   if (!hasDeleteAccess && !userRecipient) {
     throw new AppError(AppErrorCode.UNAUTHORIZED, {

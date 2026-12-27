@@ -1,6 +1,8 @@
+import { EmailChangeDialog } from "@graffiti/ui/people/EmailChangeDialog";
 import { Stack } from "@mantine/core";
-import { useRequest, useView } from "react-fate";
+import { useFateClient, useRequest, useView } from "react-fate";
 
+import { unwrapMutation } from "~/client/fate/unwrap-mutation";
 import { LeftSignersNotice } from "~/tools/esignature/documents/left-signers-notice";
 import { parsePendingSignatures } from "~/tools/esignature/documents/pending-signatures";
 
@@ -22,6 +24,7 @@ export const PersonActions = ({ userId, isMember }: PersonActionsProps) => {
   const { adminUser: userRef } = useRequest(adminUserRequest(userId), {
     mode: "network-only",
   });
+  const fate = useFateClient();
   const user = useView(AdminUserView, userRef);
 
   if (!user) {
@@ -34,6 +37,19 @@ export const PersonActions = ({ userId, isMember }: PersonActionsProps) => {
         <LeftSignersNotice signatures={parsePendingSignatures(user.pendingSignatures)} />
       )}
       <PersonRenameDialog user={user} />
+      {isMember && !user.banned && user.emailVerified && (
+        <EmailChangeDialog
+          currentEmail={user.email}
+          onRequest={async (email) => {
+            await unwrapMutation(
+              fate.mutations.adminUser.requestEmailChange({
+                input: { id: user.id, email },
+                view: AdminUserView,
+              }),
+            );
+          }}
+        />
+      )}
       {user.twoFactorEnabled && <PersonResetTwoFactorDialog user={user} />}
       {user.banned && <PersonEnableDialog userToEnable={user} />}
       {!user.banned && !isMember && <PersonDisableDialog userToDisable={user} />}

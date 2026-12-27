@@ -291,6 +291,7 @@ const makeEnvelopeRecord = ({
 });
 
 const makeRecipient = (envelopeId: string, recipient?: Partial<RecipientData>): RecipientData => ({
+  userId: null,
   id: 1,
   envelopeId,
   email: "ann@example.com",
