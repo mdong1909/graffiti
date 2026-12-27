@@ -48,16 +48,15 @@ export const filesEvents = defineToolEvents({
     ),
     "files.categorized": defineEvent(
       ZFileCategorizedSchema,
-      ({ categories, isUnsure, reason }) => {
+      ({ categories, isUnsure }) => {
         if (categories.length > 0) {
           return {
-            sentence: "The AI chose its tags",
-            detail: [categories.join(", "), reason].filter(Boolean).join(" · "),
+            sentence: "Added tags",
+            detail: categories.join(", "),
           };
         }
 
         return {
-          ...(reason && { detail: reason }),
           sentence: isUnsure ? "The AI wasn’t sure of its tag" : "The AI found no matching tags",
         };
       },

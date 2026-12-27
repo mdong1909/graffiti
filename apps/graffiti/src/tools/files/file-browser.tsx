@@ -1,6 +1,6 @@
 import { TilesPage } from "@graffiti/shell/layouts/TilesPage.tsx";
 import { FileTile } from "@graffiti/ui/files/FileTile";
-import { TextAlignLeftIcon, LockSimpleIcon } from "@phosphor-icons/react";
+import { SparkleIcon, TextAlignLeftIcon, LockSimpleIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { useFateClient } from "react-fate";
@@ -91,7 +91,7 @@ export const FileBrowser = ({
       }
       about={<FileTileAbout file={file} />}
       category={file.description || undefined}
-      categoryIcon={TextAlignLeftIcon}
+      categoryIcon={file.hasAiDescription ? SparkleIcon : TextAlignLeftIcon}
       onAboutToOpen={getFilePreparation(file)}
       onOpen={() => setOpenId(file.id)}
       menu={

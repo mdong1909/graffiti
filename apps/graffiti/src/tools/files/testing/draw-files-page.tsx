@@ -210,7 +210,7 @@ export const makeFile = (file: NamedFile): FileRow => ({
   broker: null,
   brokerId: null,
   filingPattern: null,
-  filingNotes: null,
+  hasAiDescription: false,
   example: null,
   vendorId: null,
   categories: [],

@@ -33,7 +33,7 @@ export type EarlierRequest = {
 /** One PDF, from the day it's uploaded. A plain upload has no signing, and empty days. */
 export type EstateFile = FiledContract & {
   broker?: string;
-  filingNotes?: string;
+  hasAiDescription?: boolean;
   filingPattern?: string;
   example?: string | null;
   /** The ones the AI isn't sure of. */
@@ -322,8 +322,8 @@ const FILES: ReadonlyArray<EstateFile> = [
     categories: ["Insurance"],
     vendor: "Example Insurance Pte Ltd",
     broker: "Example Risk Advisors Pte Ltd",
-    filingNotes:
-      "Cover from 2027-01-01 to 2027-12-31 · Premium SGD 850.00 · Linked the issuing insurer · Linked the broker",
+    hasAiDescription: true,
+    description: "Public liability cover for 2027, including the insurer and broker.",
     filingPattern:
       "Public liability insurance schedule showing an insurer, broker and coverage period",
     addedBy: AGENT,
@@ -407,7 +407,7 @@ const FILES: ReadonlyArray<EstateFile> = [
 
 const describeCategories = ({ categories, unsureCategories }: EstateFile) => {
   if (categories.length > 0) {
-    return `The AI chose its categories: ${categories.join(", ")}`;
+    return `Added tags: ${categories.join(", ")}`;
   }
 
   return unsureCategories.length > 0

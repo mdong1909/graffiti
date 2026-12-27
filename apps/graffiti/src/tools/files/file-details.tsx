@@ -6,7 +6,7 @@ import { Badge } from "@graffiti/ui/Badge";
 import { FactGrid } from "@graffiti/ui/FactGrid";
 import { NoValue } from "@graffiti/ui/tables/NoValue";
 import { Anchor, Button, Group, Stack, Text } from "@mantine/core";
-import { DownloadSimpleIcon, TagIcon } from "@phosphor-icons/react";
+import { DownloadSimpleIcon, SparkleIcon, TagIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
 import { useState } from "react";
 import { useFateClient } from "react-fate";
@@ -34,13 +34,17 @@ export const FileDetails = ({ file, onEditCategories, onEditVendor }: FileDetail
 
   return (
     <Stack gap="lg">
-      {file.description !== "" && <Text size="sm">{file.description}</Text>}
-      <FactGrid groups={getFacts(file, canTag ? onEditVendor : undefined)} />
-      {file.filingNotes && (
-        <Text size="sm" c="dimmed">
-          AI review · {file.filingNotes}
-        </Text>
+      {file.description !== "" && (
+        <Group gap={6} wrap="nowrap" align="flex-start">
+          {file.hasAiDescription && (
+            <Text component="span" size="sm" c="dimmed">
+              <SparkleIcon size={16} role="img" aria-label="AI-generated description" />
+            </Text>
+          )}
+          <Text size="sm">{file.description}</Text>
+        </Group>
       )}
+      <FactGrid groups={getFacts(file, canTag ? onEditVendor : undefined)} />
       {file.example && <Text size="sm">Remembered for this estate · {file.example}</Text>}
       <Group grow gap="sm">
         {file.lockedUntil === null && file.envelopeStatus !== "COMPLETED" && (

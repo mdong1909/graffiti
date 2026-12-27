@@ -1,6 +1,6 @@
 import { DEFAULT_DOCUMENT_TIME_ZONE } from "@graffiti/shared/constants/time-zones.ts";
 import { isPhotoType, PDF_TYPE } from "@graffiti/shared/files/file-types.ts";
-import { FileVersionKind } from "@graffiti/shared/records/enums.ts";
+import { FiledValueSetBy, FileVersionKind } from "@graffiti/shared/records/enums.ts";
 import { and, asc, desc, eq, gt, inArray, isNull, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 
@@ -163,7 +163,7 @@ export const findFiles = async ({ estateId, viewer, ids, now }: FindFilesOptions
       description: file.description,
       broker: row.broker,
       filingPattern: viewer.canManage ? file.filingPattern : null,
-      filingNotes: file.filingNotes,
+      hasAiDescription: file.descriptionSetBy === FiledValueSetBy.AI,
       example: viewer.canManage ? (categoryNames.get(file.id)?.example ?? null) : null,
       /** The names of the ones it is in. */
       categories: categoryNames.get(file.id)?.applied ?? [],
