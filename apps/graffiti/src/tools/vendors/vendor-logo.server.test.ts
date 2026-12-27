@@ -2,7 +2,7 @@ import { setImagesBinding } from "@graffiti/server/images/images.ts";
 import { setStorageProvider } from "@graffiti/server/upload/providers/index.ts";
 import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
-import { beforeAll, beforeEach, describe, expect, it } from "vite-plus/test";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { db } from "../../../db/client";
 import { avatarImages, vendors } from "../../../db/schema/index";
@@ -11,6 +11,7 @@ import { seedUser } from "../../../db/seed/users";
 import { createTestDb } from "../../../db/testing/test-db";
 import { POST } from "../../../routes/api/vendors/logo";
 import { callRouteAs } from "../../server/call-route-as";
+import { jobs } from "../../server/jobs/client";
 import { runJobsInProcess } from "../../server/jobs/run-jobs-in-process";
 import { createVendor, deleteVendor, updateVendor } from "./change-vendor.server";
 import { mergeVendors } from "./merge-vendors.server";
@@ -212,6 +213,47 @@ describe("a vendor's logo from its site", () => {
     expect(left).not.toContain(gone);
   });
 });
+
+describe("the job that finds logos", () => {
+  it("reads only the sites there are to look at, and gives up on one that doesn't answer", async () => {
+    const { user } = await seedUser();
+    const [found, gone, chosen] = [
+      await add(user.id, "a@job-found.com"),
+      await add(user.id, "a@job-gone.com"),
+      await add(user.id, "a@job-chosen.com"),
+    ];
+    const asked: Array<string> = [];
+
+    await postLogo(user.id, chosen, "picked");
+    vi.stubGlobal("fetch", async (url: string) => {
+      asked.push(new URL(url).hostname);
+
+      if (new URL(url).hostname !== "job-found.com") {
+        throw new TypeError("Nothing is there");
+      }
+
+      return new Response(url.endsWith("/favicon.ico") ? JPEG : "");
+    });
+    runJobsInProcess();
+
+    for (const vendorId of [found, gone, chosen]) {
+      await jobs.triggerJob({
+        name: "internal.find-vendor-logo",
+        payload: {
+          vendorId,
+        },
+      });
+    }
+
+    expect(new Set(asked)).toEqual(new Set(["job-found.com", "job-gone.com", "www.job-gone.com"]));
+    expect(await logoOf(found)).toBeDefined();
+    expect(await findSiteToCheck(gone)).toBeNull();
+    expect(await logoOf(chosen)).toBe("picked");
+  });
+});
+
+/** Enough of one to be taken for a picture. */
+const JPEG = new Uint8Array(64).fill(0xff, 0, 3).fill(0xd8, 1, 2);
 
 describe("a vendor's logo picked by hand", () => {
   it("stays removed once someone removes it", async () => {

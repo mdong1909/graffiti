@@ -62,7 +62,8 @@ const findLogo = async (io: JobRunIO, vendorId: string) => {
     async () => await findSiteToCheck(vendorId),
   );
 
-  if (website === null) {
+  // A task's null comes back as undefined.
+  if (!website) {
     return;
   }
 
