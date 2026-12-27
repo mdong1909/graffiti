@@ -34,7 +34,7 @@ export const useEquipment = (
     openId,
     onOpenChange: setOpenId,
     getFileHref: () => "/tools/files",
-    getVendorHref: () => "/tools/equipment",
+    getVendorHref: () => "/tools/vendors/page",
     actions: {
       create: async ({ items, ...details }) => {
         const id = crypto.randomUUID();

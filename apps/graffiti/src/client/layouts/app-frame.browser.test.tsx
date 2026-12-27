@@ -31,6 +31,21 @@ const drawFrame = async (
       fate={createAnsweredFate({
         appVersion: () => ({ id: "app", build: "next" }),
         fileSearch: ({ query }) => ({ id: String(query), total: 0, files: "[]", fileIds: [] }),
+        vendorSearch: ({ query }) => {
+          const vendors =
+            query === "namey"
+              ? [
+                  {
+                    id: "up",
+                    name: "Up Example",
+                    about: "Namey McFakerson, namey@example.com",
+                    isArchived: false,
+                  },
+                ]
+              : [];
+
+          return { id: String(query), total: vendors.length, vendors };
+        },
         "search.log": () => ({ id: 1 }),
       })}
     >
@@ -69,6 +84,14 @@ it("changes the theme from the search", async () => {
   await expect
     .poll(() => document.documentElement.getAttribute("data-mantine-color-scheme"))
     .toBe("dark");
+});
+
+it("opens a vendor found by its contact", async () => {
+  await drawFrame(WIDE);
+  await search.fill("namey");
+  await page.getByRole("option", { name: /^Up Example/ }).click();
+
+  await expect.element(address).toHaveTextContent("/vendors?vendor=up");
 });
 
 it("gives the search a phone's whole header while it's used", async () => {

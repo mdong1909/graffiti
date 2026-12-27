@@ -3,7 +3,7 @@ import type { TLogSearchInput } from "@graffiti/shared/search/log.ts";
 import { and, asc, eq, inArray, lt } from "drizzle-orm";
 
 import { db } from "../../../db/client";
-import { files, searchLogs } from "../../../db/schema/index";
+import { files, searchLogs, vendors } from "../../../db/schema/index";
 import { requireFilesTeam } from "../../tools/files/require-files-team.server";
 
 /** Keeps a search for the person's estate, without who made it. */
@@ -24,6 +24,21 @@ export const logSearch = async (
     if (!file) {
       throw new AppError(AppErrorCode.NOT_FOUND, {
         message: "File not found",
+      });
+    }
+  }
+
+  if (picked?.kind === "vendor") {
+    const vendor = await db.query.vendors.findFirst({
+      where: and(eq(vendors.id, picked.id), eq(vendors.teamId, teamId)),
+      columns: {
+        id: true,
+      },
+    });
+
+    if (!vendor) {
+      throw new AppError(AppErrorCode.NOT_FOUND, {
+        message: "Vendor not found",
       });
     }
   }

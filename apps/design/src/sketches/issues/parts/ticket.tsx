@@ -106,7 +106,7 @@ export const Ticket = ({ issue, desk, onFoundProblem, header }: TicketProps) => 
             <VendorsPicker
               picked={vendors.map((name) => ({ id: name, name }))}
               vendors={VENDORS}
-              getHref={() => "/tools/issues"}
+              getHref={() => "/tools/vendors/page"}
               onAdd={async (name) => {
                 setVendors([...vendors, name]);
 

@@ -1,3 +1,4 @@
+import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import type { TeamSession } from "@graffiti/shared/types/team/team-session.ts";
 import { rankBySearch } from "@graffiti/shared/utils/search-match.ts";
 import {
@@ -40,7 +41,7 @@ import { formatSearchPath } from "~/tools/files/paths";
 import { getVisibleTools, isToolLocked } from "~/tools/registry";
 
 import { getSearchedPlaces } from "./app-places";
-import { FILES_SOURCE, searchFiles } from "./search-sources";
+import { getSearchSources, searchSource } from "./search-sources";
 import type { SearchResult } from "./search-sources";
 import { useSearchLog } from "./use-search-log";
 
@@ -55,7 +56,7 @@ export const SEARCH = defineShortcut({
   group: ANYWHERE,
 });
 
-/** The one search, in the bar of every signed-in page: the estate's files and the app's pages. */
+/** The one search, in the bar of every signed-in page: the estate's vendors and files, and the app's pages. */
 export const AppSearch = () => {
   const { team } = useSession();
   const access = team?.access ?? null;
@@ -73,22 +74,25 @@ export const AppSearch = () => {
   const remote = useRemoteSearch({
     query: words,
     scope: null,
-    sources: access === null ? [] : [FILES_SOURCE],
-    search: async (_source, asked) => ({
+    sources: getSearchSources(access),
+    search: async (source, asked) => ({
       status: "ok" as const,
-      ...(await searchFiles(fate, asked)),
+      ...(await searchSource(fate, source, asked)),
     }),
   });
 
   // An answer to what was typed before is no answer: Enter would open a file that doesn't match.
   const answers = remote.loading ? [] : remote.groups;
-  const files = answers.flatMap(({ response }) =>
-    response.status === "ok" ? response.results : [],
-  );
+  const getResults = (id: "files" | "vendors") =>
+    answers.flatMap(({ source, response }) =>
+      source.id === id && response.status === "ok" ? response.results : [],
+    );
+  const files = getResults("files");
+  const vendors = getResults("vendors");
   const places = words === "" ? [] : rankBySearch(getPlaces(team), words, ({ title }) => title);
   const themes = words === "" ? [] : rankBySearch(THEMES, words, ({ title }) => `${title} mode`);
 
-  const fileCount = answers.reduce(
+  const remoteCount = answers.reduce(
     (sum, { response }) =>
       response.status === "ok" ? sum + (response.total ?? response.results.length) : sum,
     0,
@@ -96,7 +100,7 @@ export const AppSearch = () => {
 
   const { onFocus, onBlur, onPick } = useSearchLog({
     words,
-    resultCount: fileCount + places.length + themes.length,
+    resultCount: remoteCount + places.length + themes.length,
     isAnswered: access !== null && !remote.loading && !remote.failed,
   });
 
@@ -109,11 +113,15 @@ export const AppSearch = () => {
       return { kind: "file", id } as const;
     }
 
+    if (vendors.some((vendor) => vendor.id === id)) {
+      return { kind: "vendor", id } as const;
+    }
+
     return { kind: themes.some((theme) => theme.id === id) ? "theme" : "page", id } as const;
   };
 
   const sections = [
-    ...groupResults(files),
+    ...groupResults([...vendors, ...files]),
     { label: "Go to", items: places },
     { label: "Theme", items: themes },
   ].filter(({ items }) => items.length > 0);
@@ -123,7 +131,7 @@ export const AppSearch = () => {
 
     onPick(getPick(id));
 
-    const item = [...files, ...places].find((option) => option.id === id);
+    const item = [...vendors, ...files, ...places].find((option) => option.id === id);
 
     if (theme) {
       updateAppearance({ mode: theme.mode });
@@ -150,7 +158,11 @@ export const AppSearch = () => {
     <SearchBox
       store={store}
       label="Search"
-      placeholder="Search files and settings"
+      placeholder={
+        access !== null && hasPermission(access, "vendors.view")
+          ? "Search files, vendors and settings"
+          : "Search files and settings"
+      }
       query={query}
       onQueryChange={(next) => {
         setQuery(next);

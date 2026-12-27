@@ -31,12 +31,13 @@ type FindVendorsOptions = {
   ids?: ReadonlyArray<string>;
 };
 
-/** A team's vendors from A to Z, archived ones too, with what each was part of. */
-export const findVendors = async ({
-  teamId,
-  viewer,
-  ids,
-}: FindVendorsOptions): Promise<Array<Vendor>> => {
+type VendorDetails = Omit<Vendor, "history" | "bidUen" | "canDelete">;
+
+/** A team's vendors from A to Z, archived ones too, without what they were part of. */
+export const findVendorDetails = async (
+  teamId: number,
+  ids?: ReadonlyArray<string>,
+): Promise<Array<VendorDetails>> => {
   const isAsked = and(eq(vendors.teamId, teamId), ids && inArray(vendors.id, [...ids]));
 
   const [rows, aliases, contacts, inCategories, timeZone] = await Promise.all([
@@ -72,15 +73,6 @@ export const findVendors = async ({
     getEstateTimeZone(teamId),
   ]);
 
-  const [history, linkedIds, bidUens] = await Promise.all([
-    findVendorHistory({ teamId, viewer, timeZone }),
-    findLinkedVendorIds(
-      db,
-      rows.map(({ id }) => id),
-    ),
-    hasPermission(viewer.access, "tenders.view") ? findBidUens(teamId) : new Map<string, never>(),
-  ]);
-
   const aliasesOf = groupBy(aliases, ({ vendorId }) => vendorId);
   const contactsOf = groupBy(contacts, ({ contact }) => contact.vendorId);
   const categoriesOf = groupBy(inCategories, ({ vendorId }) => vendorId);
@@ -96,11 +88,36 @@ export const findVendors = async ({
       contacts: (contactsOf[vendor.id] ?? []).map(
         ({ contact: { id, name, role, email, phone } }) => ({ id, name, role, email, phone }),
       ),
-      history: history.get(vendor.id) ?? [],
-      bidUen: bidUens.get(vendor.id) ?? null,
-      canDelete: !linkedIds.has(vendor.id),
     }))
     .sort((one, other) => names.compare(one.name, other.name));
+};
+
+/** A team's vendors from A to Z, archived ones too, with what each was part of. */
+export const findVendors = async ({
+  teamId,
+  viewer,
+  ids,
+}: FindVendorsOptions): Promise<Array<Vendor>> => {
+  const [details, timeZone] = await Promise.all([
+    findVendorDetails(teamId, ids),
+    getEstateTimeZone(teamId),
+  ]);
+
+  const [history, linkedIds, bidUens] = await Promise.all([
+    findVendorHistory({ teamId, viewer, timeZone }),
+    findLinkedVendorIds(
+      db,
+      details.map(({ id }) => id),
+    ),
+    hasPermission(viewer.access, "tenders.view") ? findBidUens(teamId) : new Map<string, never>(),
+  ]);
+
+  return details.map((vendor) => ({
+    ...vendor,
+    history: history.get(vendor.id) ?? [],
+    bidUen: bidUens.get(vendor.id) ?? null,
+    canDelete: !linkedIds.has(vendor.id),
+  }));
 };
 
 /** Every event about a vendor opens its page. One that was merged or deleted has none. */

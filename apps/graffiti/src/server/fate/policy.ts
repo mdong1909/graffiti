@@ -44,6 +44,7 @@ export const TYPE_POLICY: Readonly<Record<string, PolicyRule>> = {
 
   Vendor: "vendors.view",
   VendorsPage: "vendors.view",
+  VendorSearch: "vendors.view",
 
   FeedPost: "feed.view",
   Feed: "feed.view",

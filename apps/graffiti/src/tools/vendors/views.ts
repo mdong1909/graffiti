@@ -1,7 +1,7 @@
 import { definePageRequests } from "@graffiti/shared/fate/pageRequests.ts";
 import { view } from "react-fate";
 
-import type { Vendor, VendorsPage } from "../../server/fate/server";
+import type { Vendor, VendorSearch, VendorsPage } from "../../server/fate/server";
 
 export const VendorView = view<Vendor>()({
   id: true,
@@ -32,6 +32,23 @@ export const vendorsRequest = () =>
   ({
     vendors: {
       view: VendorsPageView,
+    },
+  }) as const;
+
+export const VendorSearchView = view<VendorSearch>()({
+  id: true,
+  total: true,
+  vendors: true,
+});
+
+/** The header's search. */
+export const vendorSearchRequest = (query: string) =>
+  ({
+    vendorSearch: {
+      args: {
+        query,
+      },
+      view: VendorSearchView,
     },
   }) as const;
 

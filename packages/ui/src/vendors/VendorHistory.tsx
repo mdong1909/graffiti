@@ -1,14 +1,5 @@
 import { formatDay } from "@graffiti/shared/utils/format-day.ts";
 import type { VendorHistoryEntry, VendorHistoryKind } from "@graffiti/shared/vendors/vendor.ts";
-import { Badge } from "@graffiti/ui/Badge";
-import { EmptyNote } from "@graffiti/ui/EmptyNote";
-import { FilterButtons } from "@graffiti/ui/FilterButtons";
-import { ListRow } from "@graffiti/ui/ListRow";
-import { Mark } from "@graffiti/ui/Mark";
-import type { MarkColor } from "@graffiti/ui/Mark";
-import { RowList } from "@graffiti/ui/RowList";
-import { Section } from "@graffiti/ui/Section";
-import { ShowMoreRow } from "@graffiti/ui/ShowMoreRow";
 import {
   ClockCounterClockwiseIcon,
   FilePdfIcon,
@@ -20,6 +11,16 @@ import {
 } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 import { useState } from "react";
+
+import { Badge } from "../Badge.tsx";
+import { EmptyNote } from "../EmptyNote.tsx";
+import { FilterButtons } from "../FilterButtons.tsx";
+import { ListRow } from "../ListRow.tsx";
+import { Mark } from "../Mark.tsx";
+import type { MarkColor } from "../Mark.tsx";
+import { RowList } from "../RowList.tsx";
+import { Section } from "../Section.tsx";
+import { ShowMoreRow } from "../ShowMoreRow.tsx";
 
 /** Everything a vendor was part of, the latest first, to narrow to some kinds. */
 export const VendorHistory = ({ history }: { history: ReadonlyArray<VendorHistoryEntry> }) => {
