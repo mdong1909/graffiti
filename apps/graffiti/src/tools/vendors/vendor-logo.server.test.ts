@@ -148,6 +148,21 @@ describe("a vendor's logo from its site", () => {
     expect([...stored.values()]).not.toContain("found");
   });
 
+  it("is never the old site's once a newer one was found while that was being read", async () => {
+    const { user } = await seedUser();
+    const id = await add(user.id, "casey@old-lifts.com");
+
+    await findVendorLogo(id, async () => {
+      await updateVendor(user.id, { id, contacts: [contact("casey@new-lifts.com")] });
+      await findVendorLogo(id, icon("new site"));
+
+      return new TextEncoder().encode("old site");
+    });
+
+    expect(await logoOf(id)).toBe("new site");
+    expect([...stored.values()]).not.toContain("old site");
+  });
+
   it("is looked for once a day for vendors nobody looked at, until a site has answered or given up", async () => {
     const { user } = await seedUser();
     const [found, gone, shared] = [

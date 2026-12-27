@@ -5,6 +5,7 @@ import { getVendorWebsite } from "@graffiti/shared/vendors/website.ts";
 import { and, asc, eq, isNull, ne } from "drizzle-orm";
 
 import { db } from "../../../db/client";
+import type { Tx } from "../../../db/client";
 import { avatarImages, vendorContacts, vendors } from "../../../db/schema/index";
 import { lockVendor, refuse } from "./change-vendor.server";
 import { requireVendorsTeam } from "./require-vendors-team.server";
@@ -48,16 +49,21 @@ export const findSiteToCheck = async (id: string) => {
     return null;
   }
 
-  const contacts = await db
+  const website = await readWebsite(db, id);
+
+  return website === vendor.logoWebsite ? null : website;
+};
+
+const readWebsite = async (reader: Pick<Tx, "select">, id: string) => {
+  const contacts = await reader
     .select({
       email: vendorContacts.email,
     })
     .from(vendorContacts)
     .where(eq(vendorContacts.vendorId, id))
     .orderBy(asc(vendorContacts.createdAt), asc(vendorContacts.id));
-  const website = getVendorWebsite(contacts);
 
-  return website === vendor.logoWebsite ? null : website;
+  return getVendorWebsite(contacts);
 };
 
 type FindIcon = (website: string) => Promise<Uint8Array | null>;
@@ -128,12 +134,12 @@ export const deletePicture = async (imageId: string | null) => {
   }
 };
 
-/** Someone may have picked one, or deleted the vendor, while its site was being read. */
+/** While its site was being read, someone may have picked one, deleted the vendor or changed where its site is. */
 const saveFoundLogo = async (id: string, website: string, imageId: string | null) => {
   const unusedImageId = await db.transaction(async (tx) => {
     const [vendor] = await tx.select().from(vendors).where(eq(vendors.id, id)).for("update");
 
-    if (!vendor || vendor.isLogoChosen) {
+    if (!vendor || vendor.isLogoChosen || (await readWebsite(tx, id)) !== website) {
       return imageId;
     }
 
