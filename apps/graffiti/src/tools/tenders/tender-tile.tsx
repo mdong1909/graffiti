@@ -15,9 +15,9 @@ type TenderTileProps = {
   onOpen: () => void;
 };
 
-/** A tender as its name, who is invited, how many have bid, and until when. */
+/** A tender as its name, who is invited, and until when. */
 export const TenderTile = ({ tender, onOpen }: TenderTileProps) => {
-  const { title, closesAt, isClosed, bidCount, vendors } = tender;
+  const { title, closesAt, isClosed, vendors } = tender;
   const { timeZone } = useTimeClock();
   const badge = getTenderBadge(tender);
   const day = formatDate(new Date(closesAt), { dateStyle: "medium", timeZone });
@@ -36,7 +36,7 @@ export const TenderTile = ({ tender, onOpen }: TenderTileProps) => {
           }))}
         />
       }
-      category={`${bidCount} of ${vendors.length} have bid`}
+      category={`${vendors.length} ${vendors.length === 1 ? "vendor" : "vendors"} invited`}
       categoryIcon={UsersIcon}
       about={
         <>
