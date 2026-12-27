@@ -13,6 +13,8 @@ import { resultsPath } from "~/shared/estate-search";
 import type { Hit, SearchArgs } from "~/shared/estate-search";
 import equipment from "~/tools/equipment/tool";
 import issues from "~/tools/issues/tool";
+import estateMap from "~/tools/map/tool";
+import tenders from "~/tools/tenders/tool";
 import vendors from "~/tools/vendors/tool";
 
 export type SearchResult = SearchResultBase & {
@@ -43,7 +45,13 @@ export const displayHit = (hit: Hit): SearchResult => {
       color: hit.isPhoto ? "blue" : "red",
     };
   }
-  const tool = { Vendors: vendors, Issues: issues, Equipment: equipment }[hit.group];
+  const tool = {
+    Vendors: vendors,
+    Issues: issues,
+    Equipment: equipment,
+    Tenders: tenders,
+    Map: estateMap,
+  }[hit.group];
   return { ...hit, icon: tool.icon, color: tool.color };
 };
 

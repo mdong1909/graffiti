@@ -16,6 +16,7 @@ import {
 import { useState } from "react";
 
 import { useReadWhileOpen } from "../../client/notifications/notifications-provider";
+import { RecordTags } from "../../client/tags/record-tags";
 import { useCurrentTeam } from "../../client/team/team-provider";
 import { PdfReader } from "../files/pdf-reader";
 import { formatBidCompany } from "./company";
@@ -200,6 +201,7 @@ const TenderFacts = ({ tender, closes }: { tender: TenderRow; closes: string }) 
           {description}
         </Text>
       )}
+      <RecordTags key={tender.id} kind="Tenders" recordId={tender.id} />
       <FactGrid
         groups={[
           [

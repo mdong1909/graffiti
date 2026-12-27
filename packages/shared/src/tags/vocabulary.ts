@@ -100,27 +100,52 @@ export const suggestTags = <T extends TagTerm & { id: string }>(
   fields: ReadonlyArray<string>,
   picked: ReadonlyArray<string>,
 ) => {
-  const text = fields.map(tagKey).join("\n");
-  const matches = new Map<string, T>();
-  const occupied = new Set<number>();
+  return createTagMatcher(vocabulary)(fields, picked);
+};
+
+export const createTagMatcher = <T extends TagTerm & { id: string }>(
+  vocabulary: ReadonlyArray<T>,
+) => {
   const terms = [...new Set(vocabulary.flatMap(tagTerms).map(tagKey))]
     .filter(Boolean)
     .sort((a, b) => b.length - a.length);
-  for (const term of terms) {
+  const patterns = terms.map((term) => {
     const escaped = term.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
     const pattern = new RegExp(String.raw`(?<![\p{L}\p{N}])${escaped}(?![\p{L}\p{N}])`, "gu");
-    for (const match of text.matchAll(pattern)) {
-      if (occupied.has(match.index)) {
+    return { term, pattern };
+  });
+  const resolved = new Map<string, T | undefined>();
+  return (fields: ReadonlyArray<string>, picked: ReadonlyArray<string> = []) => {
+    const text = fields.map(tagKey).join("\n");
+    const matches = new Map<string, T>();
+    const occupied = new Set<number>();
+    for (const { term, pattern } of patterns) {
+      if (!text.includes(term)) {
         continue;
       }
-      for (let i = match.index; i < match.index + term.length; i++) {
-        occupied.add(i);
-      }
-      const tag = resolveTag(vocabulary, term);
-      if (tag && !picked.includes(tag.id)) {
-        matches.set(tag.id, tag);
+      for (const match of text.matchAll(pattern)) {
+        if (occupied.has(match.index) || occupied.has(match.index + term.length - 1)) {
+          continue;
+        }
+        for (let i = match.index; i < match.index + term.length; i++) {
+          occupied.add(i);
+        }
+        if (!resolved.has(term)) {
+          resolved.set(term, resolveTag(vocabulary, term));
+        }
+        const tag = resolved.get(term);
+        if (tag && !picked.includes(tag.id)) {
+          matches.set(tag.id, tag);
+        }
       }
     }
-  }
-  return [...matches.values()].slice(0, 5);
+    return [...matches.values()].slice(0, 5);
+  };
+};
+
+export type TagChoice = {
+  id: string;
+  name: string;
+  source: string | null;
+  decision: boolean | null;
 };

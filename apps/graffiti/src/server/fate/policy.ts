@@ -28,6 +28,7 @@ export const TYPE_POLICY: Readonly<Record<string, PolicyRule>> = {
   File: "files.view",
   FilesPage: "files.view",
   Category: "files.view",
+  RecordTags: "estate.view",
   EstateSearch: "estate.view",
   FileSearch: "files.view",
 
@@ -108,6 +109,7 @@ export const MUTATION_POLICY: Readonly<Record<string, PolicyRule>> = {
   "file.restore": "files.upload",
 
   // Kept without who searched. Nothing in the app reads it back.
+  "recordTags.change": "estate.view",
   "search.log": "files.view",
 
   "tender.create": "tenders.manage",

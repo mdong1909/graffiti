@@ -25,3 +25,4 @@ export * from "./schema/users";
 export * from "./schema/vendor-categories";
 export * from "./schema/vendors";
 export * from "./relations";
+export * from "./schema/tag-decisions";

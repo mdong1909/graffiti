@@ -43,7 +43,17 @@ const drawMap = async ({
   address = "/map",
 }: DrawMapOptions) => {
   await renderPageInBrowser(
-    <PageWithoutServer fate={createAnsweredFate(answers)} address={address}>
+    <PageWithoutServer
+      fate={createAnsweredFate({
+        recordTags: () => ({
+          id: "tags",
+          canEdit: true,
+          choices: [{ id: "lift", name: "Lifts", source: "Equipment", decision: null }],
+        }),
+        ...answers,
+      })}
+      address={address}
+    >
       <TeamProvider
         team={{
           ...TEAM,
@@ -125,6 +135,8 @@ describe("MapPage", () => {
     });
 
     await expect.element(page.getByRole("heading", { name: "Lift 1" })).toBeVisible();
+    await page.getByRole("button", { name: "Edit tags" }).click();
+    await expect.element(page.getByRole("checkbox", { name: "Lifts" })).toBeChecked();
     await expect
       .element(page.getByRole("link", { name: "Open in Equipment" }))
       .toHaveAttribute("href", "/equipment?open=lift-1");

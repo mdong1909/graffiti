@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import type { ZFoundFilesSchema } from "../tools/files/search-results";
 
-export const tools = ["Files", "Issues", "Equipment", "Vendors"] as const;
+export const tools = ["Files", "Issues", "Equipment", "Vendors", "Tenders", "Map"] as const;
 type SearchTool = (typeof tools)[number];
 export const pageSize = 20;
 export const ZSearchArgsSchema = z.object({

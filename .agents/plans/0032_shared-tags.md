@@ -79,6 +79,14 @@ Derive tags from scope and linked equipment. Track the source relationship, remo
 its contributions on unlink and preserve human exclusions. Never expose sealed bids or
 restricted relationships through suggestions, logs or counts.
 
+Tenders and Map join the four existing record tools. Home remains a feed. Tender
+tags come from the title and scope only. Map places, towers, stacks and pins open
+directly from shell results. A pin follows the current equipment tile or item.
+Compute these defaults from the current condo vocabulary at read time. Persist
+only manual additions and exclusions in TagDecision. Reset removes one override.
+Keep tags for surviving map IDs on reimport and discard removed targets. Do not
+send content to another model or include invitations, bids or bid attachments.
+
 ## Phase 4 — Administration and evaluation
 
 Add merge previews, collision resolution, usage counts and reversible alias management.
