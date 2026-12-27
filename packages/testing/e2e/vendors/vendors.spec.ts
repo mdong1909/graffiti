@@ -20,7 +20,7 @@ test("[VENDORS]: one listed twice is merged, with its contract and contacts, and
 
   await form.getByRole("textbox", { name: "Name", exact: true }).fill("Runwell");
   await form.getByRole("textbox", { name: "Contact 1 email" }).fill("casey@example.com");
-  await form.getByRole("button", { name: "Add vendor" }).click();
+  await form.getByRole("textbox", { name: "Contact 1 email" }).press("ControlOrMeta+Enter");
 
   await expect(page.getByRole("heading", { name: "Runwell", exact: true })).toBeVisible();
   await expect(page.getByText("This may be the same company as")).toBeVisible();

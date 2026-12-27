@@ -2,9 +2,8 @@ import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
 import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import { createFormDraft } from "@graffiti/shared/formDraft.ts";
 import { FormSection } from "@graffiti/ui/FormSection";
-import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { OverlayFooter } from "@graffiti/ui/OverlayFooter";
-import { SidePanel, SidePanelForm } from "@graffiti/ui/SidePanel";
+import { SidePanel, SidePanelForm, SidePanelSubmit } from "@graffiti/ui/SidePanel";
 import { useTimeClock } from "@graffiti/ui/TimeProvider";
 import { Button, Stack, Text, Textarea, TextInput } from "@mantine/core";
 import { useState } from "react";
@@ -144,9 +143,9 @@ export const NewTenderPanel = ({ vendorChoices, onClose, onCreated }: NewTenderP
             >
               {review ? "Back to edit" : "Cancel"}
             </Button>
-            <LoadingButton type="submit" loading={create.pending} loadingLabel="Opening…">
+            <SidePanelSubmit loading={create.pending} loadingLabel="Opening…">
               {review ? "Open tender" : "Review tender"}
-            </LoadingButton>
+            </SidePanelSubmit>
           </OverlayFooter>
         }
       >

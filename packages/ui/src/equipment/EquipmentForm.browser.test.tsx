@@ -58,6 +58,46 @@ describe("EquipmentForm", () => {
     await vi.waitFor(() => expect(onClose).toHaveBeenCalledOnce());
   });
 
+  it.each(["Control", "Meta"])("submits from Notes with %s+Enter", async (modifier) => {
+    const create = vi.fn(async () => "Couldn’t save it.");
+
+    await renderInBrowser(
+      <EquipmentForm
+        vendors={[]}
+        actions={{ create, update: async () => {} }}
+        onClose={() => {}}
+      />,
+    );
+
+    const submit = page.getByRole("button", { name: "Add equipment", exact: true });
+    expect(submit.element().textContent).toBe("Add equipment");
+    const hint = page.getByRole("tooltip").getByText("Enter", { exact: true });
+    await expect.element(hint).not.toBeInTheDocument();
+    await submit.hover();
+    await expect.element(hint).toBeVisible();
+
+    const notes = page.getByRole("textbox", { name: "Notes" });
+    const shortcut = `{${modifier}>}{Enter}{/${modifier}}`;
+
+    await notes.click();
+    await expect.element(hint).not.toBeInTheDocument();
+    await userEvent.keyboard(shortcut);
+    await expect.element(page.getByText("Give it a name")).toBeVisible();
+    expect(create).not.toHaveBeenCalled();
+
+    await page.getByRole("textbox", { name: "Name" }).fill("Pump");
+    await notes.click();
+    await userEvent.keyboard("First{Enter}Second");
+    await expect.element(notes).toHaveValue("First\nSecond");
+    expect(create).not.toHaveBeenCalled();
+
+    await userEvent.keyboard(shortcut);
+    await expect.element(page.getByText("Couldn’t save it.")).toBeVisible();
+    expect(create).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ name: "Pump", notes: "First\nSecond" }),
+    );
+  });
+
   it("says what's wrong on the field, and saves nothing", async () => {
     await renderInBrowser(
       <EquipmentForm

@@ -5,8 +5,15 @@ import { FileCategoriesDialog } from "@graffiti/ui/files/FileCategoriesDialog";
 import { FileDetailsWaiting } from "@graffiti/ui/files/FileDetailsWaiting";
 import { FileTile, FileTiles } from "@graffiti/ui/files/FileTile";
 import { UploadFilesButton } from "@graffiti/ui/files/UploadFilesButton";
-import { SidePanel, SidePanelContent } from "@graffiti/ui/SidePanel";
-import { ActionIcon, Avatar, Button, Group, Stack, Text } from "@mantine/core";
+import { FormSection } from "@graffiti/ui/FormSection";
+import { OverlayFooter } from "@graffiti/ui/OverlayFooter";
+import {
+  SidePanel,
+  SidePanelContent,
+  SidePanelForm,
+  SidePanelSubmit,
+} from "@graffiti/ui/SidePanel";
+import { ActionIcon, Avatar, Button, Group, Stack, Text, TextInput } from "@mantine/core";
 import { CheckIcon, DotsThreeVerticalIcon, LockSimpleIcon, UsersIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
@@ -75,7 +82,7 @@ export function Files() {
       <Entry
         name="SidePanel"
         from="@graffiti/ui/SidePanel"
-        purpose="What’s open from a page of tiles, beside them or over the whole window. A click outside or Esc closes it unless a dialog or feedback panel is open above it. For a form it dims the page, and once something is typed a click outside no longer closes it, nor does Esc unless closesOnEscape is set, for a form that keeps what was typed: `SidePanelForm` scrolls the fields over an `OverlayFooter`."
+        purpose="What’s open from a page of tiles, beside them or over the whole window. A click outside or Esc closes it unless a dialog or feedback panel is open above it. For a form it dims the page, and once something is typed a click outside no longer closes it, nor does Esc unless closesOnEscape is set, for a form that keeps what was typed: `SidePanelForm` scrolls the fields over an `OverlayFooter`. Press Ctrl+Enter or ⌘+Enter in a field to submit."
       >
         <PanelDemo />
       </Entry>
@@ -165,9 +172,27 @@ function PanelDemo() {
           isModal={opened === "form"}
           onClose={onClose}
         >
-          <SidePanelContent>
-            <Text size="sm">What it’s about goes here, and scrolls when it’s long.</Text>
-          </SidePanelContent>
+          {opened === "form" ? (
+            <SidePanelForm
+              onSubmit={onClose}
+              footer={
+                <OverlayFooter>
+                  <Button variant="default" onClick={onClose}>
+                    Cancel
+                  </Button>
+                  <SidePanelSubmit>Review tender</SidePanelSubmit>
+                </OverlayFooter>
+              }
+            >
+              <FormSection>
+                <TextInput label="Title" required />
+              </FormSection>
+            </SidePanelForm>
+          ) : (
+            <SidePanelContent>
+              <Text size="sm">What it’s about goes here, and scrolls when it’s long.</Text>
+            </SidePanelContent>
+          )}
         </SidePanel>
       )}
     </Group>

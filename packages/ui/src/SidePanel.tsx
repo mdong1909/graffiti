@@ -11,6 +11,10 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 
 import { hasFloatingPanelOverDialogs } from "./FloatingPanel.tsx";
+import { KeyCaps } from "./KeyCaps.tsx";
+import { LoadingButton } from "./LoadingButton.tsx";
+import type { LoadingButtonProps } from "./LoadingButton.tsx";
+import { useHasKeyboard } from "./shortcuts/index.ts";
 
 import classes from "./SidePanel.module.css";
 
@@ -174,6 +178,25 @@ export const SidePanelForm = ({
 }: SidePanelFormProps) => (
   <form
     className={classes.form}
+    onKeyDown={(event) => {
+      if (
+        event.key !== "Enter" ||
+        !(event.ctrlKey || event.metaKey) ||
+        event.shiftKey ||
+        event.altKey ||
+        event.defaultPrevented ||
+        event.nativeEvent.isComposing ||
+        !(event.target instanceof Node) ||
+        !event.currentTarget.contains(event.target)
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+      if (!isSaving && !event.repeat) {
+        event.currentTarget.querySelector<HTMLButtonElement>('button[type="submit"]')?.click();
+      }
+    }}
     onSubmit={(event) => {
       event.preventDefault();
       onSubmit();
@@ -187,6 +210,29 @@ export const SidePanelForm = ({
     {footer}
   </form>
 );
+
+type SidePanelSubmitProps = Pick<LoadingButtonProps, "children" | "loading" | "disabled"> & {
+  loadingLabel?: string;
+};
+
+export const SidePanelSubmit = ({ loadingLabel, ...props }: SidePanelSubmitProps) => {
+  const hasKeyboard = useHasKeyboard();
+
+  return (
+    <Tooltip
+      label={<KeyCaps keys={["mod", "Enter"]} />}
+      disabled={!hasKeyboard || !!props.loading || !!props.disabled}
+      events={{ hover: true, focus: true, touch: false }}
+    >
+      <LoadingButton
+        {...props}
+        type="submit"
+        loadingLabel={loadingLabel}
+        aria-keyshortcuts="Control+Enter Meta+Enter"
+      />
+    </Tooltip>
+  );
+};
 
 const MENUS_AND_POPOVERS = "[role='menu'], .mantine-Popover-dropdown";
 
