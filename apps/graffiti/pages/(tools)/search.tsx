@@ -19,6 +19,8 @@ import { useSearchParams } from "../../src/client/url/use-search-params";
 import { pageSize, tools } from "../../src/shared/estate-search";
 import type { Props } from "./search.server";
 
+import classes from "../../src/client/navigation/search-page.module.css";
+
 export default function SearchPage(props: Props) {
   useHead({ title: "Search results" });
   const [params] = useSearchParams();
@@ -56,7 +58,7 @@ const Results = ({ mode, query }: { mode: FatePageMode; query: string }) => {
         <Title order={1} size="h3">
           {data.total} {data.total === 1 ? "result" : "results"} for “{describeSearch(query)}”
         </Title>
-        <Box ref={showPicked} style={{ overflowX: "auto", scrollbarWidth: "none" }}>
+        <Box ref={showPicked} className={classes.switch}>
           <SegmentedControl
             aria-label="Show results from"
             w="max-content"
