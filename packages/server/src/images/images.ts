@@ -7,6 +7,8 @@ type ImagesTransform = {
   width?: number;
   height?: number;
   fit?: ImagesFit;
+  /** What's behind a picture that's see-through or doesn't fill its size, as a CSS color. */
+  background?: string;
   /** Which edge is kept when `cover` or `crop` cuts some off. The middle when left out. */
   gravity?: "top";
 };

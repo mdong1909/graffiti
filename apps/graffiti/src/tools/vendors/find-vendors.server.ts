@@ -82,6 +82,7 @@ export const findVendorDetails = async (
       id: vendor.id,
       name: vendor.name,
       uen: vendor.uen,
+      logoImageId: vendor.logoImageId,
       aliases: (aliasesOf[vendor.id] ?? []).map(({ name }) => name),
       archivedOn: vendor.archivedAt && getDay(vendor.archivedAt, timeZone),
       categories: (categoriesOf[vendor.id] ?? []).map(({ id, name }) => ({ id, name })),

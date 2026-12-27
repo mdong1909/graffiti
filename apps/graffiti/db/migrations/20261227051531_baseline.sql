@@ -668,6 +668,9 @@ CREATE TABLE "Vendor" (
 	"name" text NOT NULL,
 	"uen" text,
 	"status" "SuggestionStatus" NOT NULL,
+	"logoImageId" text,
+	"logoWebsite" text,
+	"isLogoChosen" boolean DEFAULT false NOT NULL,
 	"archivedAt" timestamp (3),
 	"archivedById" integer,
 	"createdAt" timestamp (3) DEFAULT now() NOT NULL,
@@ -873,6 +876,7 @@ ALTER TABLE "VendorAlias" ADD CONSTRAINT "VendorAlias_estateId_Estate_id_fk" FOR
 ALTER TABLE "VendorAlias" ADD CONSTRAINT "VendorAlias_vendorId_Vendor_id_fk" FOREIGN KEY ("vendorId") REFERENCES "public"."Vendor"("id") ON DELETE cascade ON UPDATE cascade;--> statement-breakpoint
 ALTER TABLE "VendorContact" ADD CONSTRAINT "VendorContact_vendorId_Vendor_id_fk" FOREIGN KEY ("vendorId") REFERENCES "public"."Vendor"("id") ON DELETE cascade ON UPDATE cascade;--> statement-breakpoint
 ALTER TABLE "Vendor" ADD CONSTRAINT "Vendor_estateId_Estate_id_fk" FOREIGN KEY ("estateId") REFERENCES "public"."Estate"("id") ON DELETE cascade ON UPDATE cascade;--> statement-breakpoint
+ALTER TABLE "Vendor" ADD CONSTRAINT "Vendor_logoImageId_AvatarImage_id_fk" FOREIGN KEY ("logoImageId") REFERENCES "public"."AvatarImage"("id") ON DELETE set null ON UPDATE cascade;--> statement-breakpoint
 ALTER TABLE "Vendor" ADD CONSTRAINT "Vendor_archivedById_user_id_fk" FOREIGN KEY ("archivedById") REFERENCES "public"."user"("id") ON DELETE restrict ON UPDATE cascade;--> statement-breakpoint
 ALTER TABLE "account" ADD CONSTRAINT "account_userId_user_id_fk" FOREIGN KEY ("userId") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "passkey" ADD CONSTRAINT "passkey_userId_user_id_fk" FOREIGN KEY ("userId") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint

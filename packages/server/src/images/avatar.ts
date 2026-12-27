@@ -16,6 +16,21 @@ export const optimiseAvatar = async (bytes: string): Promise<Buffer> => {
   return Buffer.from(optimised);
 };
 
+/** A company's logo as a square, all of it on white. */
+export const optimiseLogo = async (bytes: Uint8Array): Promise<Uint8Array> =>
+  await transformImage(bytes, {
+    transform: {
+      width: 256,
+      height: 256,
+      fit: "pad",
+      background: "#ffffff",
+    },
+    output: {
+      format: "image/jpeg",
+      quality: 90,
+    },
+  });
+
 export const loadAvatar = async (bytes: Uint8Array) => {
   const content = await transformImage(bytes, {
     output: {

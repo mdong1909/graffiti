@@ -1,17 +1,11 @@
-import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
 import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
 import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
 import { ControlNote } from "@graffiti/ui/ControlNote";
-import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { SettingsRow } from "@graffiti/ui/SettingsRow";
-import { Button } from "@mantine/core";
-import { useState } from "react";
-import { ErrorCode, useDropzone } from "react-dropzone";
-import { match } from "ts-pattern";
 import { z } from "zod";
 
 import { useSession } from "~/client/auth/session";
-import { AVATAR_MAX_BYTES } from "~/shared/avatar";
+import { PictureButtons, usePictureUpload } from "~/client/ui/picture-upload";
 
 import { postAccountRoute } from "./account-route";
 
@@ -31,12 +25,10 @@ type AvatarRowProps = {
 /** A person's or a team's picture, uploaded or removed at once. */
 export const AvatarRow = ({ team }: AvatarRowProps) => {
   const { user, refreshSession } = useSession();
-  const [fileError, setFileError] = useState<string | null>(null);
-
   const avatarImageId = team ? team.avatarImageId : user.avatarImageId;
 
-  const save = usePendingAction(
-    async (file: File | null) => {
+  const upload = usePictureUpload({
+    onSave: async (file) => {
       const body = new FormData();
 
       if (file) {
@@ -51,36 +43,8 @@ export const AvatarRow = ({ team }: AvatarRowProps) => {
 
       await refreshSession();
     },
-    { failure: "The picture wasn’t saved. Try again." },
-  );
-
-  const { getInputProps, open } = useDropzone({
-    // It only picks files here. Left on, it takes every drop on the page from the app's own drop zone.
-    preventDropOnDocument: false,
-    maxSize: AVATAR_MAX_BYTES,
-    accept: {
-      "image/*": [".png", ".jpg", ".jpeg"],
-    },
-    multiple: false,
-    noClick: true,
-    noDrag: true,
-    noKeyboard: true,
-    onDropAccepted: ([file]) => {
-      setFileError(null);
-      save.run(file);
-    },
-    onDropRejected: ([file]) => {
-      setFileError(
-        match(file.errors[0].code)
-          .with(ErrorCode.FileTooLarge, () => "Uploaded file is too large")
-          .with(ErrorCode.FileTooSmall, () => "Uploaded file is too small")
-          .with(ErrorCode.FileInvalidType, () => "Uploaded file not an allowed file type")
-          .otherwise(() => "An unknown error occurred"),
-      );
-    },
+    failure: "The picture wasn’t saved. Try again.",
   });
-
-  const error = fileError ?? save.error;
 
   return (
     <SettingsRow
@@ -92,35 +56,8 @@ export const AvatarRow = ({ team }: AvatarRowProps) => {
           size={32}
         />
       }
-      actions={
-        <>
-          {avatarImageId !== null && (
-            <Button
-              variant="subtle"
-              color="gray"
-              size="xs"
-              disabled={save.pending}
-              onClick={() => {
-                setFileError(null);
-                save.run(null);
-              }}
-            >
-              Remove
-            </Button>
-          )}
-          <LoadingButton
-            variant="default"
-            size="xs"
-            loading={save.pending}
-            loadingLabel="Saving…"
-            onClick={open}
-          >
-            Upload
-          </LoadingButton>
-          <input {...getInputProps()} />
-        </>
-      }
-      detail={error && <ControlNote>{error}</ControlNote>}
+      actions={<PictureButtons upload={upload} hasPicture={avatarImageId !== null} />}
+      detail={upload.error && <ControlNote>{upload.error}</ControlNote>}
     />
   );
 };

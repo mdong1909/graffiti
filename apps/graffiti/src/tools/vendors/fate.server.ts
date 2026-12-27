@@ -12,6 +12,7 @@ export const vendorDataView = dataView<VendorDetails>("Vendor")({
   id: true,
   name: true,
   uen: true,
+  logoImageId: true,
   aliases: true,
   archivedOn: true,
   categories: true,

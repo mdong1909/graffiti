@@ -1,5 +1,5 @@
 {
-  "id": "0f5809eb-e4bf-4902-8cf8-d516b5a026a4",
+  "id": "9269df76-9954-4660-a711-0793a5d9b028",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -6637,6 +6637,25 @@
           "primaryKey": false,
           "notNull": true
         },
+        "logoImageId": {
+          "name": "logoImageId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "logoWebsite": {
+          "name": "logoWebsite",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "isLogoChosen": {
+          "name": "isLogoChosen",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
         "archivedAt": {
           "name": "archivedAt",
           "type": "timestamp (3)",
@@ -6713,6 +6732,19 @@
             "id"
           ],
           "onDelete": "cascade",
+          "onUpdate": "cascade"
+        },
+        "Vendor_logoImageId_AvatarImage_id_fk": {
+          "name": "Vendor_logoImageId_AvatarImage_id_fk",
+          "tableFrom": "Vendor",
+          "tableTo": "AvatarImage",
+          "columnsFrom": [
+            "logoImageId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
           "onUpdate": "cascade"
         },
         "Vendor_archivedById_user_id_fk": {
