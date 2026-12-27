@@ -33,14 +33,20 @@ dismiss in Estate settings. Recheck eligibility on write. Never activate a sugge
 upload. Manual rules and changes to rule state also require estate.manage. No backfill
 of historical predictions when approving a suggestion.
 
-## 3. Measure
+## Maybe — phases 3 and 4
+
+Phases 1 and 2 are live. Both ideas below are unscheduled. Revisit them only if
+real-world corrections show recurring accuracy problems. If tags are accurate enough
+in daily use, stop at phase 2.
+
+### 3. Measure
 
 Compare baseline and adjusted decisions against subsequent corrections per estate and tag.
 Track added tag removals and accepted and dismissed suggestions separately. Ignoring a
 suggestion is neutral. Show sample size and avoid claiming accuracy from unreviewed files.
 Calibrate on held-out data before relaxing any threshold.
 
-## 4. Expand administration
+### 4. Expand administration
 
 Add historical dry runs for arbitrary rule wording, full version rollback and explicit
 reprocessing. Evaluate more sophisticated retrieval only if measured results justify it.
