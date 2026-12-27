@@ -7,6 +7,11 @@ export const FileView = view<FileRecord>()({
   id: true,
   name: true,
   description: true,
+  broker: true,
+  brokerId: true,
+  filingPattern: true,
+  filingNotes: true,
+  example: true,
   vendor: true,
   vendorId: true,
   categories: true,
@@ -20,6 +25,7 @@ export const FileView = view<FileRecord>()({
   goneOn: true,
   canDelete: true,
   pdfId: true,
+  isPdf: true,
   isPhoto: true,
   hasPreview: true,
   envelopeId: true,
@@ -46,6 +52,7 @@ export const BriefFileView = view<FileRecord>()({
   signedOn: true,
   deletedOn: true,
   pdfId: true,
+  isPdf: true,
   isPhoto: true,
   hasPreview: true,
   envelopeId: true,
@@ -65,6 +72,8 @@ export const CategoryView = view<CategoryRecord>()({
   id: true,
   name: true,
   description: true,
+  filingRules: true,
+  rulesEnabled: true,
 });
 
 export const CategoryListView = {
@@ -179,6 +188,7 @@ export type BriefFileRow = Pick<
   | "signedOn"
   | "deletedOn"
   | "pdfId"
+  | "isPdf"
   | "isPhoto"
   | "hasPreview"
   | "envelopeId"

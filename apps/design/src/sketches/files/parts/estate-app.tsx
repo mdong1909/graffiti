@@ -281,17 +281,32 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
 
       {first && dialog?.kind === "file-categories" && (
         <FileCategoriesDialog
+          learning={
+            first.photo || first.opensOn
+              ? undefined
+              : { pattern: first.filingPattern ?? null, example: first.example ?? null }
+          }
           fileName={first.name}
           categories={categories}
           current={first.categories}
           unsure={first.unsureCategories}
-          onSave={async ({ add, remove }) => {
+          onSave={async ({ add, remove, example, ruleCategoryId }) => {
+            if (ruleCategoryId && example) {
+              setCategories((items) =>
+                items.map((item) =>
+                  item.id === ruleCategoryId
+                    ? { ...item, filingRules: [...new Set([...(item.filingRules ?? []), example])] }
+                    : item,
+                ),
+              );
+            }
             const kept = categories.filter(
               ({ id, name }) =>
                 add.includes(id) || (first.categories.includes(name) && !remove.includes(id)),
             );
 
             onChange([first.id], {
+              example,
               categories: kept.map(({ name }) => name),
               unsureCategories: [],
             });

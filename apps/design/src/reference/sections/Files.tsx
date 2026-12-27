@@ -110,7 +110,7 @@ export function Files() {
       <Entry
         name="CategoriesSection"
         from="@graffiti/ui/files/CategoriesSection"
-        purpose="Every category, to add to or change, as a section of a settings page. Each saves on its own, apart from the page’s bar."
+        purpose="Estate filing rules and categories, to add to or change, as a section of a settings page. Each saves on its own, apart from the page’s bar."
       >
         <CategoriesSection
           categories={ESTATE_CATEGORIES.slice(0, 3)}
@@ -213,6 +213,10 @@ function CategoriesDemo() {
       </Button>
       {opened === "file" && (
         <FileCategoriesDialog
+          learning={{
+            pattern: "Monthly supplier invoice summary with supporting bills",
+            example: null,
+          }}
           fileName="Lift maintenance"
           categories={ESTATE_CATEGORIES}
           current={["Lifts"]}

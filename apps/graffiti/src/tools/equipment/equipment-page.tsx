@@ -12,10 +12,11 @@ import { useFateClient } from "react-fate";
 import { unwrapMutation } from "../../client/fate/unwrap-mutation";
 import { useCurrentTeam } from "../../client/team/team-provider";
 import { useLinkedId } from "../../client/url/use-linked-id";
+import { usePickedParam } from "../../client/url/use-picked-param";
 import { formatFilePath } from "../files/paths";
 import { formatMapPath } from "../map/paths";
 import { formatVendorPath } from "../vendors/paths";
-import { OPEN_EQUIPMENT_PARAM } from "./paths";
+import { CATEGORY_PARAM, OPEN_EQUIPMENT_PARAM } from "./paths";
 import { EquipmentView } from "./views";
 
 type BrowserProps = ComponentProps<typeof EquipmentBrowser>;
@@ -26,6 +27,8 @@ type EquipmentPageProps = {
   files: BrowserProps["files"];
   /** The names of the vendors there are to pick from. */
   vendors: ReadonlyArray<string>;
+  /** The estate's own list. */
+  categories: BrowserProps["categories"];
   /** The ids of the items and tiles that are on the map. */
   mapped: ReadonlyArray<string>;
   /** Today in the estate, as `YYYY-MM-DD`. */
@@ -38,6 +41,7 @@ export const EquipmentPage = ({
   equipment,
   files,
   vendors,
+  categories,
   mapped,
   today,
   onAdded,
@@ -46,6 +50,7 @@ export const EquipmentPage = ({
   const canUpdate = hasPermission(access, "equipment.update");
   const canMap = hasPermission(access, "map.annotate");
   const [openId, setOpenId] = useLinkedId(OPEN_EQUIPMENT_PARAM);
+  const [pickedIds, setPickedIds] = usePickedParam(CATEGORY_PARAM);
   const actions = useEquipmentActions(async (id) => {
     await onAdded();
     setOpenId(id);
@@ -58,6 +63,9 @@ export const EquipmentPage = ({
         equipment={equipment}
         files={files}
         vendors={vendors}
+        categories={categories}
+        pickedCategoryIds={pickedIds}
+        onPickCategories={(ids) => void setPickedIds(ids)}
         today={today}
         openId={openId}
         onOpenChange={setOpenId}

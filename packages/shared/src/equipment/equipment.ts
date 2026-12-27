@@ -27,12 +27,16 @@ export type EquipmentFile = {
   unitId: string | null;
 };
 
+export type EquipmentCategory = { id: string; name: string };
+
 /** One tile: a single thing, or several of the same. */
 export type Equipment = {
   id: string;
   name: string;
   icon: string;
   location: string;
+  /** From the estate's own list, by name. */
+  categories: ReadonlyArray<EquipmentCategory>;
   vendor: string | null;
   vendorId: string | null;
   model: string;
@@ -121,30 +125,14 @@ export const findOnMap = ({ equipment, item }: FoundEquipment, mapped: ReadonlyA
 export const listFiles = ({ equipment, item }: FoundEquipment) =>
   equipment.files.filter(({ itemId }) => !item || itemId === null || itemId === item.id);
 
-/** Whether every one of `words` is in its name, place, vendor or model, or in an item's name, place or serial number. */
-export const matchesWords = (
-  { name, location, vendor, model, items }: Equipment,
-  words: string,
-) => {
-  const text = [
-    name,
-    location,
-    vendor,
-    model,
-    ...items.flatMap((item) => [
-      item.name,
-      item.location,
-      ...item.units.map(({ serialNumber }) => serialNumber),
-    ]),
-  ]
-    .join("\n")
-    .toLowerCase();
-
-  return words
-    .toLowerCase()
-    .split(/\s+/)
-    .every((word) => text.includes(word));
-};
+/** The ones in any of the picked categories, or every one when none is picked. */
+export const filterByCategories = (
+  everything: ReadonlyArray<Equipment>,
+  pickedIds: ReadonlyArray<string>,
+) =>
+  pickedIds.length > 0
+    ? everything.filter(({ categories }) => categories.some(({ id }) => pickedIds.includes(id)))
+    : everything;
 
 /** "Treadmill 4" for the fourth of the treadmills. */
 export const suggestItemName = (name: string, number: number) => {

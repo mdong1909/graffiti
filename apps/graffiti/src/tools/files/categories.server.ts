@@ -1,6 +1,6 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { FileCategoryStatus, FiledValueSetBy } from "@graffiti/shared/records/enums.ts";
-import { and, asc, eq, inArray, isNull, ne } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import type { SQLWrapper } from "drizzle-orm";
 
 import { db } from "../../../db/client";
@@ -17,6 +17,8 @@ export const findCategories = async (estateId: number, ids?: ReadonlyArray<strin
       id: categories.id,
       name: categories.name,
       description: categories.description,
+      filingRules: categories.filingRules,
+      rulesEnabled: categories.rulesEnabled,
     })
     .from(categories)
     .where(and(eq(categories.estateId, estateId), ids && inArray(categories.id, [...ids])))
@@ -27,6 +29,7 @@ export type CategoryDetails = Awaited<ReturnType<typeof findCategories>>[number]
 export type FileCategoryNames = {
   /** The ones it is in. */
   applied: Array<string>;
+  example?: string;
   /** The ones the AI isn't sure of. */
   unsure: Array<string>;
 };
@@ -38,23 +41,24 @@ export const findFileCategoryNames = async (fileIds: ReadonlyArray<string> | SQL
       fileId: fileCategories.fileId,
       name: categories.name,
       status: fileCategories.status,
+      example: fileCategories.example,
     })
     .from(fileCategories)
     .innerJoin(categories, eq(categories.id, fileCategories.categoryId))
-    .where(
-      and(
-        inArray(fileCategories.fileId, fileIds),
-        ne(fileCategories.status, FileCategoryStatus.REMOVED),
-      ),
-    )
+    .where(inArray(fileCategories.fileId, fileIds))
     .orderBy(asc(categories.name));
 
   const names = new Map<string, FileCategoryNames>();
 
-  for (const { fileId, name, status } of rows) {
-    const found = names.get(fileId) ?? { applied: [], unsure: [] };
+  for (const { fileId, name, status, example } of rows) {
+    const found: FileCategoryNames = names.get(fileId) ?? { applied: [], unsure: [] };
 
-    found[status === FileCategoryStatus.APPLIED ? "applied" : "unsure"].push(name);
+    if (example) {
+      found.example = example;
+    }
+    if (status !== FileCategoryStatus.REMOVED) {
+      found[status === FileCategoryStatus.APPLIED ? "applied" : "unsure"].push(name);
+    }
     names.set(fileId, found);
   }
 
@@ -84,7 +88,7 @@ export const createCategory = async (userId: number, input: CreateCategoryInput)
 
 export const updateCategory = async (
   userId: number,
-  { id, name, description }: UpdateCategoryInput,
+  { id, name, description, filingRules, rulesEnabled }: UpdateCategoryInput,
 ) => {
   const estateId = await requireFilesTeam(userId, "files.manage");
 
@@ -95,6 +99,8 @@ export const updateCategory = async (
         .set({
           name,
           description,
+          filingRules,
+          rulesEnabled,
         })
         .where(and(eq(categories.id, id), eq(categories.estateId, estateId)))
         .returning({
@@ -112,7 +118,7 @@ export const updateCategory = async (
 /** Puts a file in some categories and takes it out of others. The rest stay as they are, and as whoever set them left them. */
 export const setFileCategories = async (
   userId: number,
-  { id, add, remove }: SetFileCategoriesInput,
+  { id, add, remove, example, ruleCategoryId }: SetFileCategoriesInput,
 ) => {
   const estateId = await requireFilesTeam(userId, "files.manage");
   const changes = [
@@ -124,12 +130,13 @@ export const setFileCategories = async (
     const [file] = await tx
       .select({
         id: files.id,
+        bidId: files.bidId,
       })
       .from(files)
       .where(and(eq(files.id, id), eq(files.estateId, estateId), isNull(files.deletedAt)))
       .for("no key update");
 
-    if (!file) {
+    if (!file || (example && file.bidId !== null)) {
       throw notFound("File not found");
     }
 
@@ -152,10 +159,47 @@ export const setFileCategories = async (
       throw notFound("Category not found");
     }
 
+    if (ruleCategoryId && example) {
+      const [target] = await tx
+        .select()
+        .from(categories)
+        .where(and(eq(categories.id, ruleCategoryId), eq(categories.estateId, estateId)))
+        .for("update");
+      if (!target?.rulesEnabled || !add.includes(ruleCategoryId)) {
+        throw notFound("No enabled category for this rule");
+      }
+      const rules = [...new Set([...target.filingRules, example])];
+      if (rules.length > 8) {
+        throw new AppError(AppErrorCode.ALREADY_EXISTS, {
+          message: "Filing rule limit",
+          userMessage:
+            "This category already has eight rules. Remove one in Estate settings first.",
+        });
+      }
+      await tx
+        .update(categories)
+        .set({
+          filingRules: rules,
+        })
+        .where(eq(categories.id, ruleCategoryId));
+    }
+    if (example !== undefined) {
+      await tx
+        .update(fileCategories)
+        .set({
+          example,
+          decidedAt: new Date(),
+        })
+        .where(
+          and(eq(fileCategories.fileId, id), eq(fileCategories.setBy, FiledValueSetBy.PERSON)),
+        );
+    }
     for (const { categoryId, status } of changes) {
       const decision = {
         status,
         setBy: FiledValueSetBy.PERSON,
+        example: example ?? null,
+        decidedAt: new Date(),
       };
 
       await tx

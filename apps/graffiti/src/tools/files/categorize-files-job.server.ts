@@ -18,12 +18,13 @@ export const CATEGORIZE_FILE_JOB_DEFINITION = {
   },
   handler: async ({ payload: { fileId }, io }) => {
     const { askClefFlash } = await import("@graffiti/server/ai/clef-flash.ts");
+    const { extractEvidence } = await import("./filing-evidence.server");
     const { categorizeFile, recordCategorizingFailed } = await import("./categorize-files.server");
 
     try {
       await io.runTask(
         "categorize",
-        async () => await categorizeFile({ fileId, ask: askClefFlash }),
+        async () => await categorizeFile({ fileId, ask: askClefFlash, extract: extractEvidence }),
       );
     } catch (error) {
       // After its last retry, so the log says it once.

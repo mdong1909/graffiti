@@ -173,6 +173,36 @@ describe("the panel of an open file", () => {
     await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
   });
 
+  it("lets a reviewer teach a reusable pattern or keep the correction on this file", async () => {
+    const pattern = "Monthly totals by supplier with supporting invoices";
+    await drawFilesPage({
+      files: [{ ...LIFT, filingPattern: pattern, unsureCategories: ["Finance"] }],
+      categories: [
+        {
+          id: "finance",
+          name: "Finance",
+          description: "Estate accounts",
+          rulesEnabled: true,
+          filingRules: [],
+        },
+      ],
+    });
+    const panel = await openDetails(LIFT.name);
+    await panel.getByRole("button", { name: "Edit categories" }).click();
+    const editor = page.getByRole("dialog", { name: "Edit categories" });
+    const remember = editor.getByText("Remember this type of document");
+    const rule = editor.getByText("Always file matches under Finance");
+    await editor.getByRole("checkbox", { name: /Finance/ }).click();
+    await expect.element(rule).not.toBeInTheDocument();
+    await remember.click();
+    await expect
+      .element(editor.getByRole("textbox", { name: /How to recognize similar documents/ }))
+      .toHaveValue(pattern);
+    await expect.element(rule).toBeVisible();
+    await remember.click();
+    await expect.element(rule).not.toBeInTheDocument();
+  });
+
   it("offers download and category editing to council", async () => {
     await drawFilesPage({
       files: [LIFT],
@@ -493,8 +523,8 @@ const CATEGORIZED = {
     { id: "minutes", name: "Minutes" },
   ],
   categories: [
-    { id: "lifts", name: "Lifts", description: "" },
-    { id: "gardens", name: "Gardens", description: "" },
+    { id: "lifts", name: "Lifts", description: "", filingRules: [], rulesEnabled: true },
+    { id: "gardens", name: "Gardens", description: "", filingRules: [], rulesEnabled: true },
   ],
 };
 
@@ -588,6 +618,16 @@ describe("searching on the page", () => {
     await expect.element(tileOf("Lease")).toBeVisible();
     await expect.element(tileOf("Minutes")).not.toBeInTheDocument();
   });
+});
+
+it("hides Request signatures for a non-PDF even when it isn't a photo", async () => {
+  await drawFilesPage({ files: [{ id: "notes", name: "Notes", isPdf: false }] });
+
+  const panel = await openPanel("Notes");
+
+  await expect
+    .element(panel.getByRole("button", { name: "Request signatures" }))
+    .not.toBeInTheDocument();
 });
 
 describe("a photo", () => {

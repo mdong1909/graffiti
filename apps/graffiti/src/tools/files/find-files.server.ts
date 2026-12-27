@@ -1,5 +1,5 @@
 import { DEFAULT_DOCUMENT_TIME_ZONE } from "@graffiti/shared/constants/time-zones.ts";
-import { isPhotoType } from "@graffiti/shared/files/file-types.ts";
+import { isPhotoType, PDF_TYPE } from "@graffiti/shared/files/file-types.ts";
 import { FileVersionKind } from "@graffiti/shared/records/enums.ts";
 import { and, asc, desc, eq, gt, inArray, isNull, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
@@ -25,6 +25,8 @@ import { isClosed } from "../tenders/is-closed.server";
 import { findFileCategoryNames } from "./categories.server";
 import { getDay } from "./file-status";
 import { getTrashCutoff, getTrashEnd } from "./trash";
+
+const brokers = alias(vendors, "fileBrokers");
 
 type FindRowsOptions = {
   estateId: number;
@@ -55,6 +57,7 @@ const findRows = async ({ estateId, viewer, ids, now }: FindRowsOptions) => {
       pdfId: shownVersions.id,
       previewKey: shownVersions.previewKey,
       vendor: vendors.name,
+      broker: brokers.name,
       addedBy: ADDED_BY,
       deletedBy: deleters.name,
       tenderId: tenders.id,
@@ -68,6 +71,7 @@ const findRows = async ({ estateId, viewer, ids, now }: FindRowsOptions) => {
     .innerJoin(estateGlobalSettings, eq(estateGlobalSettings.id, estates.estateGlobalSettingsId))
     .innerJoin(shownVersions, eq(shownVersions.fileId, files.id))
     .innerJoin(uploaders, eq(uploaders.id, files.uploadedById))
+    .leftJoin(brokers, eq(brokers.id, files.brokerId))
     .leftJoin(vendors, eq(vendors.id, files.vendorId))
     .leftJoin(tenderBids, eq(tenderBids.id, files.bidId))
     .leftJoin(tenderInvites, eq(tenderInvites.id, tenderBids.inviteId))
@@ -108,12 +112,14 @@ const describeBriefly = (row: FileRow, request: FileEnvelopes | undefined) => {
     name: file.name,
     vendor: row.vendor,
     vendorId: file.vendorId,
+    brokerId: file.brokerId,
     addedBy: row.addedBy,
     addedOn: getDay(file.createdAt, timeZone),
     signedOn: file.signedAt && getDay(file.signedAt, timeZone),
     deletedOn: file.deletedAt && getDay(file.deletedAt, timeZone),
     /** The version to show, a photo's too. */
     pdfId: row.pdfId,
+    isPdf: file.contentType === PDF_TYPE,
     isPhoto: isPhotoType(file.contentType),
     /** There is a picture of its first page, at `formatPreviewPath(pdfId)`. */
     hasPreview: row.previewKey !== null,
@@ -155,6 +161,10 @@ export const findFiles = async ({ estateId, viewer, ids, now }: FindFilesOptions
     return {
       ...describeBriefly(row, request),
       description: file.description,
+      broker: row.broker,
+      filingPattern: viewer.canManage ? file.filingPattern : null,
+      filingNotes: file.filingNotes,
+      example: viewer.canManage ? (categoryNames.get(file.id)?.example ?? null) : null,
       /** The names of the ones it is in. */
       categories: categoryNames.get(file.id)?.applied ?? [],
       /** The ones the AI isn't sure of, for whoever can say. */

@@ -8,11 +8,17 @@ import type {
   UpdateItemInput,
 } from "@graffiti/shared/equipment/inputs.ts";
 import { generateDatabaseId } from "@graffiti/shared/id.ts";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import type { Tx } from "../../../db/client";
-import { equipment, equipmentItems, equipmentUnits } from "../../../db/schema/index";
+import {
+  categories,
+  equipment,
+  equipmentCategories,
+  equipmentItems,
+  equipmentUnits,
+} from "../../../db/schema/index";
 import { recordEvent } from "../../server/events/record-event";
 import { getEstateTimeZone } from "../../server/team/get-estate-time-zone";
 import { getDay } from "../files/file-status";
@@ -22,7 +28,7 @@ import { requireEquipmentTeam } from "./require-equipment-team.server";
 
 export const createEquipment = async (
   userId: number,
-  { vendor, items, ...details }: CreateEquipmentInput,
+  { vendor, items, categoryIds, ...details }: CreateEquipmentInput,
 ) => {
   const estateId = await requireEquipmentTeam(userId);
   const id = generateDatabaseId("equipment");
@@ -36,6 +42,7 @@ export const createEquipment = async (
       createdById: userId,
     });
 
+    await setCategories(tx, { estateId, id, categoryIds });
     await insertItems(tx, id, items);
     await recordEvent(tx, {
       kind: "equipment.added",
@@ -55,7 +62,7 @@ export const createEquipment = async (
 
 export const updateEquipment = async (
   userId: number,
-  { id, vendor, count, serialNumber, ...details }: UpdateEquipmentInput,
+  { id, vendor, count, serialNumber, categoryIds, ...details }: UpdateEquipmentInput,
 ) => {
   const estateId = await requireEquipmentTeam(userId);
 
@@ -84,6 +91,7 @@ export const updateEquipment = async (
         vendorId,
       })
       .where(eq(equipment.id, id));
+    await setCategories(tx, { estateId, id, categoryIds });
   });
 };
 
@@ -254,6 +262,34 @@ export const setRetired = async (userId: number, { id, itemId, isRetired }: SetR
       },
     });
   });
+};
+
+type SetCategoriesOptions = {
+  estateId: number;
+  id: string;
+  categoryIds: ReadonlyArray<string>;
+};
+
+const setCategories = async (tx: Tx, { estateId, id, categoryIds }: SetCategoriesOptions) => {
+  await tx.delete(equipmentCategories).where(eq(equipmentCategories.equipmentId, id));
+
+  // Another estate's are left out, and so is one deleted while the form was open.
+  const found = await tx
+    .select({
+      categoryId: categories.id,
+    })
+    .from(categories)
+    .where(and(eq(categories.estateId, estateId), inArray(categories.id, [...categoryIds])))
+    .for("key share");
+
+  if (found.length > 0) {
+    await tx.insert(equipmentCategories).values(
+      found.map(({ categoryId }) => ({
+        equipmentId: id,
+        categoryId,
+      })),
+    );
+  }
 };
 
 const insertItems = async (tx: Tx, equipmentId: string, added: ReadonlyArray<ItemInput>) => {

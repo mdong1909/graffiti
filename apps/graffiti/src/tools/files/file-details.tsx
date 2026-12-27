@@ -1,4 +1,6 @@
+import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
+import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import { formatDay } from "@graffiti/shared/utils/format-day.ts";
 import { Badge } from "@graffiti/ui/Badge";
 import { FactGrid } from "@graffiti/ui/FactGrid";
@@ -6,7 +8,10 @@ import { NoValue } from "@graffiti/ui/tables/NoValue";
 import { Anchor, Button, Group, Stack, Text } from "@mantine/core";
 import { DownloadSimpleIcon, TagIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
+import { useState } from "react";
+import { useFateClient } from "react-fate";
 
+import { unwrapMutation } from "../../client/fate/unwrap-mutation";
 import { useCurrentTeam } from "../../client/team/team-provider";
 import { toHref } from "../../client/url/href";
 import { formatIssuePath } from "../issues/paths";
@@ -31,6 +36,12 @@ export const FileDetails = ({ file, onEditCategories, onEditVendor }: FileDetail
     <Stack gap="lg">
       {file.description !== "" && <Text size="sm">{file.description}</Text>}
       <FactGrid groups={getFacts(file, canTag ? onEditVendor : undefined)} />
+      {file.filingNotes && (
+        <Text size="sm" c="dimmed">
+          AI review · {file.filingNotes}
+        </Text>
+      )}
+      {file.example && <Text size="sm">Remembered for this estate · {file.example}</Text>}
       <Group grow gap="sm">
         {file.lockedUntil === null && file.envelopeStatus !== "COMPLETED" && (
           <Button
@@ -49,6 +60,41 @@ export const FileDetails = ({ file, onEditCategories, onEditVendor }: FileDetail
           </Button>
         )}
       </Group>
+      {canManage && !file.isPhoto && !file.tenderId && !file.deletedOn && (
+        <CheckFiling key={file.id} id={file.id} />
+      )}
+    </Stack>
+  );
+};
+
+const CheckFiling = ({ id }: { id: string }) => {
+  const [queued, setQueued] = useState(false);
+  const fate = useFateClient();
+  const check = usePendingAction(async () => {
+    try {
+      await unwrapMutation(fate.mutations.file.recheck({ input: { id }, view: { id: true } }));
+      setQueued(true);
+    } catch (error) {
+      return AppError.parseError(error).userMessage ?? "Couldn’t start the review.";
+    }
+  });
+  return (
+    <Stack gap={4}>
+      <Button
+        variant="subtle"
+        size="compact-sm"
+        loading={check.pending}
+        disabled={queued}
+        onClick={() => check.run()}
+      >
+        Check filing again
+      </Button>
+      <Text size="xs" c={check.error ? "red" : "dimmed"}>
+        {check.error ??
+          (queued
+            ? "Review queued. Refresh Files in a moment to see the results."
+            : "Checks categories and insurance vendors. Keeps your edits.")}
+      </Text>
     </Stack>
   );
 };
@@ -79,6 +125,14 @@ const getFacts = (file: FileRow, onEditVendor: (() => void) | undefined) => [
             </Button>
           )}
         </Group>
+      ),
+    },
+    {
+      label: "Broker",
+      value: file.brokerId && (
+        <Anchor component={Link} href={toHref(formatVendorPath(file.brokerId))} inherit>
+          {file.broker}
+        </Anchor>
       ),
     },
     {

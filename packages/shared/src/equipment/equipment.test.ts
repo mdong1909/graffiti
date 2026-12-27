@@ -3,9 +3,9 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   countEquipment,
   describeEquipment,
+  filterByCategories,
   findEquipment,
   listItems,
-  matchesWords,
   suggestItemName,
 } from "./equipment.ts";
 import type { Equipment, EquipmentItem } from "./equipment.ts";
@@ -24,6 +24,7 @@ const makeEquipment = (changes: Partial<Equipment> = {}): Equipment => ({
   name: "Treadmills",
   icon: "treadmill",
   location: "Gym",
+  categories: [],
   vendor: "Runwell Example",
   vendorId: "runwell",
   model: "",
@@ -72,11 +73,15 @@ describe("findEquipment", () => {
   });
 });
 
-describe("matchesWords", () => {
-  it("finds every word in any of its names, places, vendor and serial numbers", () => {
-    expect(matchesWords(makeEquipment(), "gym runwell ")).toBe(true);
-    expect(matchesWords(makeEquipment(), "sn-two")).toBe(true);
-    expect(matchesWords(makeEquipment(), "gym lift")).toBe(false);
+describe("filterByCategories", () => {
+  it("keeps the ones in any picked category, and every one when none is picked", () => {
+    const gym = makeEquipment({ id: "gym", categories: [{ id: "g", name: "Gym" }] });
+    const lifts = makeEquipment({ id: "lifts", categories: [{ id: "l", name: "Lifts" }] });
+    const none = makeEquipment({ id: "none" });
+    const everything = [gym, lifts, none];
+
+    expect(filterByCategories(everything, ["g", "l"])).toEqual([gym, lifts]);
+    expect(filterByCategories(everything, [])).toEqual(everything);
   });
 });
 

@@ -11,6 +11,7 @@ import {
   findCategoryRecords,
   findFileRecords,
 } from "./fate.server";
+import { requireFilesTeam } from "./require-files-team.server";
 import {
   ZCreateCategoryInputSchema,
   ZFileIdSchema,
@@ -18,9 +19,23 @@ import {
   ZUpdateCategoryInputSchema,
   ZUpdateFileSchema,
 } from "./schema";
+import { startCategorizingFile } from "./start-categorizing.server";
 import { restoreFile, trashFile } from "./trash.server";
 
 export const filesMutations = {
+  "file.recheck": viewerMutation({
+    type: "File",
+    input: ZFileIdSchema,
+    resolve: async ({ ctx, viewer, input, selection }) => {
+      await requireFilesTeam(viewer.id, "files.manage");
+      const [file] = await findFileRecords(ctx, [input.id]);
+      if (!file || file.tenderId || file.isPhoto || file.deletedOn) {
+        throw new AppError(AppErrorCode.NOT_FOUND, { message: "No PDF to check" });
+      }
+      await startCategorizingFile(input.id, true);
+      return await readFileRecord(ctx, input.id, selection);
+    },
+  }),
   "file.update": viewerMutation({
     type: "File",
     input: ZUpdateFileSchema,

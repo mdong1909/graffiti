@@ -73,6 +73,7 @@ export const readEquipmentForm = (equipment: Equipment | undefined): EquipmentFo
     name: equipment?.name ?? "",
     icon: equipment && isEquipmentIcon(equipment.icon) ? equipment.icon : "toolbox",
     location: equipment?.location ?? "",
+    categoryIds: equipment?.categories.map(({ id }) => id) ?? [],
     vendor: equipment?.vendor ?? "",
     model: equipment?.model ?? "",
     notes: equipment?.notes ?? "",
@@ -158,10 +159,19 @@ export const toUpdateInput = (
   ...(getOnlyItem(equipment) && { serialNumber: values.items[0]?.serialNumber ?? "" }),
 });
 
-const toDetails = ({ name, icon, location, vendor, model, notes }: EquipmentFormValues) => ({
+const toDetails = ({
   name,
   icon,
   location,
+  categoryIds,
+  vendor,
+  model,
+  notes,
+}: EquipmentFormValues) => ({
+  name,
+  icon,
+  location,
+  categoryIds,
   vendor: vendor || null,
   model,
   notes,

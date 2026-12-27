@@ -5,8 +5,9 @@ import type { EquipmentBrowser } from "@graffiti/ui/equipment/EquipmentBrowser";
 import { useState } from "react";
 import type { ComponentProps } from "react";
 
+import { ESTATE_CATEGORIES } from "../../files/parts/estate-categories";
 import { TODAY } from "../../files/parts/filed-contracts";
-import { EQUIPMENT, LINKABLE_FILES } from "./estate-equipment";
+import { EQUIPMENT, LINKABLE_FILES, pickCategories } from "./estate-equipment";
 
 type BrowserProps = ComponentProps<typeof EquipmentBrowser>;
 
@@ -15,6 +16,7 @@ export const useEquipment = (
   startsAt: string | null = null,
 ): Omit<BrowserProps, "extras" | "actions"> & Required<Pick<BrowserProps, "actions">> => {
   const [equipment, setEquipment] = useState(EQUIPMENT);
+  const [pickedCategoryIds, setPickedCategoryIds] = useState<ReadonlyArray<string>>([]);
   const [openId, setOpenId] = useState(startsAt);
 
   const change = (id: string, update: (tile: Equipment) => Equipment) =>
@@ -30,13 +32,16 @@ export const useEquipment = (
     equipment,
     files: LINKABLE_FILES,
     vendors: [...new Set(equipment.flatMap(({ vendor }) => vendor ?? []))].sort(),
+    categories: ESTATE_CATEGORIES,
+    pickedCategoryIds,
+    onPickCategories: setPickedCategoryIds,
     today: TODAY,
     openId,
     onOpenChange: setOpenId,
     getFileHref: () => "/tools/files",
     getVendorHref: () => "/tools/vendors/page",
     actions: {
-      create: async ({ items, ...details }) => {
+      create: async ({ items, categoryIds, ...details }) => {
         const id = crypto.randomUUID();
 
         setEquipment(
@@ -45,6 +50,7 @@ export const useEquipment = (
             {
               ...details,
               id,
+              categories: pickCategories(categoryIds),
               vendorId: details.vendor,
               retiredOn: null,
               files: [],
@@ -54,10 +60,11 @@ export const useEquipment = (
         );
         setOpenId(id);
       },
-      update: async ({ id, count, serialNumber, ...details }) =>
+      update: async ({ id, count, serialNumber, categoryIds, ...details }) =>
         change(id, (tile) => ({
           ...tile,
           ...details,
+          categories: pickCategories(categoryIds),
           vendorId: details.vendor,
           count: count ?? tile.count,
           items:

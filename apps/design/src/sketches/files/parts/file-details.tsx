@@ -1,7 +1,7 @@
 import { Badge } from "@graffiti/ui/Badge";
 import { FactGrid } from "@graffiti/ui/FactGrid";
 import { NoValue } from "@graffiti/ui/tables/NoValue";
-import { Button, Group, Stack, Text } from "@mantine/core";
+import { Anchor, Button, Group, Stack, Text } from "@mantine/core";
 import { DownloadSimpleIcon, TagIcon } from "@phosphor-icons/react";
 
 import type { EstateFile } from "./estate-files";
@@ -17,6 +17,12 @@ export const FileDetails = ({ file, onEditCategories }: FileDetailsProps) => (
   <Stack gap="lg">
     {file.description !== "" && <Text size="sm">{file.description}</Text>}
     <FactGrid groups={getFacts(file)} />
+    {file.filingNotes && (
+      <Text size="sm" c="dimmed">
+        AI review · {file.filingNotes}
+      </Text>
+    )}
+    {file.example && <Text size="sm">Remembered for this estate · {file.example}</Text>}
     <Group grow gap="sm">
       {file.opensOn === undefined && (
         <Button variant="default" leftSection={<DownloadSimpleIcon size={16} />}>
@@ -27,6 +33,16 @@ export const FileDetails = ({ file, onEditCategories }: FileDetailsProps) => (
         Edit categories
       </Button>
     </Group>
+    {!file.photo && !file.opensOn && (
+      <Stack gap={4}>
+        <Button variant="subtle" size="compact-sm">
+          Check filing again
+        </Button>
+        <Text size="xs" c="dimmed">
+          Checks categories and insurance vendors. Keeps your edits.
+        </Text>
+      </Stack>
+    )}
   </Stack>
 );
 
@@ -43,6 +59,14 @@ const getFacts = (file: EstateFile) => [
             </Button>
           )}
         </Group>
+      ),
+    },
+    {
+      label: "Broker",
+      value: file.broker && (
+        <Anchor component="span" inherit>
+          {file.broker}
+        </Anchor>
       ),
     },
     {

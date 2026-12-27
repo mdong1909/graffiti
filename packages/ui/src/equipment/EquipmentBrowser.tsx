@@ -1,24 +1,19 @@
 import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
 import {
   describeEquipment,
+  filterByCategories,
   findEquipment,
   getOnlyItem,
   listItems,
-  matchesWords,
 } from "@graffiti/shared/equipment/equipment.ts";
-import type { Equipment } from "@graffiti/shared/equipment/equipment.ts";
-import { Button, Group, Stack, TextInput } from "@mantine/core";
-import {
-  ArchiveIcon,
-  ArrowLeftIcon,
-  MagnifyingGlassIcon,
-  PlusIcon,
-  ToolboxIcon,
-} from "@phosphor-icons/react";
+import type { Equipment, EquipmentCategory } from "@graffiti/shared/equipment/equipment.ts";
+import { Button, Group, Stack } from "@mantine/core";
+import { ArchiveIcon, ArrowLeftIcon, PlusIcon, TagIcon, ToolboxIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
 import { ConfirmModal } from "../ConfirmModal.tsx";
 import { EmptyNote } from "../EmptyNote.tsx";
+import { FilterButtons } from "../FilterButtons.tsx";
 import { Mark } from "../Mark.tsx";
 import { PageActionButton } from "../PageActionButton.tsx";
 import { Tile } from "../Tile.tsx";
@@ -40,6 +35,11 @@ type EquipmentBrowserProps = {
   files: ReadonlyArray<LinkableFile>;
   /** The names of the vendors there are to pick from. */
   vendors: ReadonlyArray<string>;
+  /** The estate's own list. Without any there is nothing to narrow by. */
+  categories: ReadonlyArray<EquipmentCategory>;
+  /** The ones it shows the equipment of; empty for all. */
+  pickedCategoryIds: ReadonlyArray<string>;
+  onPickCategories: (ids: ReadonlyArray<string>) => void;
   /** Today in the estate, as `YYYY-MM-DD`. */
   today: string;
   /** The tile or item that's open. */
@@ -59,6 +59,9 @@ export const EquipmentBrowser = ({
   equipment: everything,
   files,
   vendors,
+  categories,
+  pickedCategoryIds,
+  onPickCategories,
   today,
   openId,
   onOpenChange,
@@ -67,7 +70,6 @@ export const EquipmentBrowser = ({
   actions,
   extras,
 }: EquipmentBrowserProps) => {
-  const [words, setWords] = useState("");
   const [showsRetired, setShowsRetired] = useState(false);
   const [task, setTask] = useState<PanelTask | "add" | null>(null);
 
@@ -75,7 +77,7 @@ export const EquipmentBrowser = ({
   // Putting the last one back in use leaves the list of retired ones.
   const isRetiredList = showsRetired && retired.length > 0;
   const listed = isRetiredList ? retired : everything.filter(({ retiredOn }) => retiredOn === null);
-  const shown = listed.filter((equipment) => matchesWords(equipment, words));
+  const shown = filterByCategories(listed, pickedCategoryIds);
 
   const open = findEquipment(everything, openId);
   const about = open && (open.item ?? getOnlyItem(open.equipment));
@@ -106,16 +108,25 @@ export const EquipmentBrowser = ({
   return (
     <>
       <Stack gap="lg">
-        <Group gap="xs" wrap="nowrap">
-          <TextInput
-            type="search"
-            aria-label="Find equipment"
-            placeholder="Name, place or vendor"
-            leftSection={<MagnifyingGlassIcon size={16} />}
-            flex={1}
-            value={words}
-            onChange={(event) => setWords(event.currentTarget.value)}
-          />
+        <Group gap="xs">
+          {categories.length > 0 && (
+            <FilterButtons
+              filters={[
+                {
+                  label: "Category",
+                  icon: TagIcon,
+                  options: categories.map(({ id, name }) => ({
+                    value: id,
+                    label: name,
+                    count: filterByCategories(listed, [id]).length,
+                  })),
+                  value: pickedCategoryIds,
+                  onChange: onPickCategories,
+                  isMultiple: true,
+                },
+              ]}
+            />
+          )}
           {retired.length > 0 && (
             <Button
               variant="subtle"
@@ -152,8 +163,8 @@ export const EquipmentBrowser = ({
             ))}
           </Tiles>
         ) : (
-          <EmptyNote icon={listed.length > 0 ? MagnifyingGlassIcon : ToolboxIcon} bordered>
-            {listed.length > 0 ? "Nothing matches" : "No equipment yet"}
+          <EmptyNote icon={listed.length > 0 ? TagIcon : ToolboxIcon} bordered>
+            {listed.length > 0 ? "No equipment in this category" : "No equipment yet"}
           </EmptyNote>
         )}
       </Stack>
@@ -194,6 +205,7 @@ export const EquipmentBrowser = ({
         <EquipmentForm
           equipment={task === "edit" ? open?.equipment : undefined}
           vendors={vendors}
+          categories={categories}
           actions={actions}
           onClose={close}
         />

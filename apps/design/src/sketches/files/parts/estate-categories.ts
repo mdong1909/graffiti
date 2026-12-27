@@ -14,12 +14,18 @@ export const ESTATE_CATEGORIES: ReadonlyArray<Category> = [
   {
     id: "finance",
     name: "Finance",
+    filingRules: ["Monthly consolidated supplier invoices with supporting bills"],
     description: "Monthly financial statements, payment listings, budgets and audits",
   },
   {
     id: "fire-safety",
     name: "Fire safety",
     description: "Fire alarms, extinguishers and fire safety",
+  },
+  {
+    id: "insurance",
+    name: "Insurance",
+    description: "The estate’s insurance policies, certificates and claims",
   },
   {
     id: "landscaping",
