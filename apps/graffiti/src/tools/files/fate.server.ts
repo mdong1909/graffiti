@@ -11,6 +11,7 @@ import type { CategoryDetails } from "./categories.server";
 import { filesEvents } from "./events";
 import { findBriefFiles, findFiles } from "./find-files.server";
 import type { BriefFile } from "./find-files.server";
+import { tagOverview } from "./tag-overview.server";
 
 /** Days are `YYYY-MM-DD`, in the estate's time zone. */
 export const fileDataView = dataView<FileDetailsRecord>("File")({
@@ -231,4 +232,35 @@ export const filesPageType = fateType<FilesPageRecord>({
   },
 });
 
-export default [fileType, categoryType, filesPageType];
+type Overview = Awaited<ReturnType<typeof tagOverview>>;
+const overviewView = dataView<Overview>("TagOverview")({
+  id: true,
+  usage: true,
+  canMerge: true,
+  reviewed: true,
+  compared: true,
+  agreed: true,
+});
+export type TagOverview = Entity<typeof overviewView, "TagOverview">;
+const overviewType = fateType<Overview>({
+  view: overviewView,
+  byIds: async ({ ctx, ids }) => {
+    const reader = await ctx.getMembership();
+    if (
+      !reader ||
+      !hasPermission(reader, "files.manage") ||
+      !ids.includes(String(reader.estateId))
+    ) {
+      return [];
+    }
+    return [await tagOverview(reader)];
+  },
+  root: {
+    name: "tagOverview",
+    id: async (ctx) => {
+      const membership = await ctx.getMembership();
+      return membership ? String(membership.estateId) : null;
+    },
+  },
+});
+export default [fileType, categoryType, filesPageType, overviewType];

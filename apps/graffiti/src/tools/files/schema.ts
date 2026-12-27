@@ -49,3 +49,17 @@ export type CreateCategoryInput = z.infer<typeof ZCreateCategoryInputSchema>;
 export type UpdateCategoryInput = z.infer<typeof ZUpdateCategoryInputSchema>;
 export type SetFileCategoriesInput = z.infer<typeof ZSetFileCategoriesInputSchema>;
 export type UpdateFileInput = z.infer<typeof ZUpdateFileSchema>;
+
+export const ZMergeTagsInputSchema = z.object({
+  from: z.string().min(1).max(100),
+  to: z.string().min(1).max(100),
+  sourceVersion: z.string().max(20_000),
+  targetVersion: z.string().max(20_000),
+});
+export type MergeTagsInput = z.infer<typeof ZMergeTagsInputSchema>;
+export const ZRestoreAliasesInputSchema = z.object({
+  id: z.string().min(1),
+  expected: z.array(z.string().max(60)).max(12),
+  aliases: z.array(z.string().trim().min(1).max(60)).max(12),
+});
+export type RestoreAliasesInput = z.infer<typeof ZRestoreAliasesInputSchema>;

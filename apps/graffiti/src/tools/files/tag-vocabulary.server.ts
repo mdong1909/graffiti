@@ -1,3 +1,4 @@
+import { aliasConflict } from "@graffiti/shared/tags/administration.ts";
 import { resolveTag, starterTags, tagKey, tagTerms } from "@graffiti/shared/tags/vocabulary.ts";
 import { and, eq, sql } from "drizzle-orm";
 
@@ -37,10 +38,7 @@ export const ensureSuggestedTags = async (
       continue;
     }
     const starter = resolveTag(starterTags, value);
-    if (
-      !starter ||
-      known.some((tag) => tagTerms(tag).some((term) => tagKey(term) === tagKey(starter.name)))
-    ) {
+    if (!starter || aliasConflict(starter, known)) {
       continue;
     }
     await tx

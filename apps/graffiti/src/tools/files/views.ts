@@ -1,7 +1,13 @@
 import { definePageRequests } from "@graffiti/shared/fate/pageRequests.ts";
 import { view } from "react-fate";
 
-import type { CategoryRecord, FileRecord, FileSearch, FilesPage } from "../../server/fate/server";
+import type {
+  TagOverview,
+  CategoryRecord,
+  FileRecord,
+  FileSearch,
+  FilesPage,
+} from "../../server/fate/server";
 
 export const FileView = view<FileRecord>()({
   id: true,
@@ -107,7 +113,7 @@ export const CategoriesPageView = view<FilesPage>()({
 });
 
 /** Only the categories, for a page without the files. */
-export const categoriesRequest = () =>
+const categoriesRequest = () =>
   ({
     files: {
       view: CategoriesPageView,
@@ -199,3 +205,14 @@ export type BriefFileRow = Pick<
   | "tenderId"
   | "lockedUntil"
 >;
+
+export const TagOverviewView = view<TagOverview>()({
+  id: true,
+  usage: true,
+  canMerge: true,
+  reviewed: true,
+  compared: true,
+  agreed: true,
+});
+export const tagSettingsRequest = () =>
+  ({ ...categoriesRequest(), tagOverview: { view: TagOverviewView } }) as const;

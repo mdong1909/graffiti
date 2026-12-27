@@ -6,6 +6,7 @@ import type { SQLWrapper } from "drizzle-orm";
 import { db } from "../../../db/client";
 import { isUniqueViolation } from "../../../db/errors";
 import { categories, fileCategories, files } from "../../../db/schema/index";
+import { lockedTags, checkTerms } from "./administer-tags.server";
 import { requireFilesTeam } from "./require-files-team.server";
 import type { CreateCategoryInput, SetFileCategoriesInput, UpdateCategoryInput } from "./schema";
 import { startCheckingUncategorized } from "./start-categorizing.server";
@@ -76,15 +77,18 @@ export const createCategory = async (userId: number, input: CreateCategoryInput)
 
   const [category] = await refuseTakenName(
     async () =>
-      await db
-        .insert(categories)
-        .values({
-          estateId,
-          ...input,
-        })
-        .returning({
-          id: categories.id,
-        }),
+      await db.transaction(async (tx) => {
+        checkTerms(input, await lockedTags(tx, estateId));
+        return await tx
+          .insert(categories)
+          .values({
+            estateId,
+            ...input,
+          })
+          .returning({
+            id: categories.id,
+          });
+      }),
   );
 
   await startCheckingUncategorized(estateId, category.id);
@@ -100,19 +104,30 @@ export const updateCategory = async (
 
   const [updated] = await refuseTakenName(
     async () =>
-      await db
-        .update(categories)
-        .set({
-          name,
-          aliases,
-          description,
-          filingRules,
-          rulesEnabled,
-        })
-        .where(and(eq(categories.id, id), eq(categories.estateId, estateId)))
-        .returning({
-          id: categories.id,
-        }),
+      await db.transaction(async (tx) => {
+        const tags = await lockedTags(tx, estateId);
+        const old = tags.find((tag) => tag.id === id);
+        if (!old) {
+          throw notFound("Category not found");
+        }
+        checkTerms(
+          { name, aliases: aliases ?? old.aliases },
+          tags.filter((tag) => tag.id !== id),
+        );
+        return await tx
+          .update(categories)
+          .set({
+            name,
+            aliases,
+            description,
+            filingRules,
+            rulesEnabled,
+          })
+          .where(and(eq(categories.id, id), eq(categories.estateId, estateId)))
+          .returning({
+            id: categories.id,
+          });
+      }),
   );
 
   if (!updated) {

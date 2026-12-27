@@ -5,6 +5,7 @@ import {
   FiledValueSetBy,
   FileVersionKind,
 } from "@graffiti/shared/records/enums.ts";
+import { resolveTag } from "@graffiti/shared/tags/vocabulary.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { and, asc, desc, eq, gt, inArray, isNull, ne, notExists } from "drizzle-orm";
 
@@ -164,7 +165,7 @@ export const categorizeFile = async ({
       valid,
       evidence?.tags ? (monthly ? ["Finance", "Invoice"] : evidence.tags) : [],
     );
-    const finance = valid.find((category) => category.name.toLowerCase() === "finance");
+    const finance = resolveTag(valid, "Finance");
     const useDefault = monthly && matches.length === 0 && finance?.rulesEnabled;
     const decisions = await tx
       .select({

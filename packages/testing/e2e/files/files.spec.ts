@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { db } from "@db/client";
-import { envelopeItems, files } from "@db/schema/index";
+import { categories, envelopeItems, files } from "@db/schema/index";
 import { seedDraftDocument } from "@db/seed/documents";
 import { seedFile } from "@db/seed/files";
 import { seedTeamMember } from "@db/seed/teams";
@@ -387,4 +387,36 @@ test("[FILES]: opens with its pictures already loaded, and keeps them for the ne
   }
 
   expect(asked).toEqual([]);
+});
+
+test("[FILES]: an admin previews a tag merge and can undo an alias edit", async ({ page }) => {
+  const { user, team } = await seedUser();
+  await db.insert(categories).values({
+    estateId: team.id,
+    name: "Cabins",
+    description: "Cabin equipment",
+  });
+  await apiSignin({ page, email: user.email, redirectPath: "/settings/estate" });
+  await waitForHydration(page, "main h1");
+  await page.getByRole("button", { name: "Edit Cabins" }).click();
+  const editor = page.getByRole("dialog", { name: "Edit tag" });
+  await editor.getByLabel("Search aliases").fill("Carriages");
+  await editor.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("button", { name: "Undo alias change" }).click();
+  await expect(page.getByRole("button", { name: "Undo alias change" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Merge Cabins" }).click();
+  const dialog = page.getByRole("dialog", { name: "Merge Cabins" });
+  await dialog.getByRole("combobox", { name: "Tag to keep" }).click();
+  await dialog.getByRole("option", { name: "Lifts" }).click();
+  const submit = dialog.getByRole("button", { name: "Merge tags" });
+  await expect(submit).toBeDisabled();
+  await dialog.getByRole("checkbox").check();
+  await submit.click();
+  await expect(dialog).toHaveCount(0);
+  await page.reload();
+  await waitForHydration(page, "main h1");
+  await expect(page.getByRole("button", { name: "Edit Lifts" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Edit Cabins" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Edit Lifts" }).click();
+  await expect(editor.getByLabel("Search aliases")).toHaveValue("Cabins");
 });

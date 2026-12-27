@@ -18,7 +18,7 @@ import { loadFatePage } from "../../../../src/server/fate/page-reads";
 import { requirePermission } from "../../../../src/server/require-permission";
 import { ESTATE_SETTINGS_PERMISSIONS } from "../../../../src/shared/estate-settings";
 import { parseTeamTableSearchParams } from "../../../../src/shared/team-table-search-params";
-import { categoriesRequest } from "../../../../src/tools/files/views";
+import { tagSettingsRequest } from "../../../../src/tools/files/views";
 import { mapRequest } from "../../../../src/tools/map/views";
 
 export type Props = InferProps<typeof loader>;
@@ -35,7 +35,7 @@ export const loader = defineHandler(async (c) => {
   // An agent who isn't an admin gets the categories and nothing else of the estate's.
   if (!hasPermission(team.access, "estate.manage")) {
     return {
-      ...(await loadFatePage(c, (fate) => fate.request(categoriesRequest()))),
+      ...(await loadFatePage(c, (fate) => fate.request(tagSettingsRequest()))),
       estateId: team.id,
       canManageEstate: false,
       canManageCategories,
@@ -48,7 +48,7 @@ export const loader = defineHandler(async (c) => {
     loadFatePage(c, (fate) =>
       Promise.all([
         fate.request(teamSettingsRequest()),
-        canManageCategories ? fate.request(categoriesRequest()) : null,
+        canManageCategories ? fate.request(tagSettingsRequest()) : null,
         hasPermission(team.access, "map.manage") ? fate.request(mapRequest()) : null,
         fate.request(teamWithMembersRequest()),
         fate.request(adminUsersRequest(INITIAL_PEOPLE_FILTERS)),

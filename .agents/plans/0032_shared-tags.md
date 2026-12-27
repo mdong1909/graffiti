@@ -93,6 +93,13 @@ Add merge previews, collision resolution, usage counts and reversible alias mana
 Evaluate estate corrections on held-out examples before changing prompts. Consider semantic
 search only if ordinary search misses meaningful queries.
 
+Estate admins preview and confirm permanent merges. Manual choices win over AI,
+and the retained tag wins when two people disagree. Editors can undo their last
+alias change while settings stays open, provided the aliases have not changed since.
+Count only records the viewer can access. Compare the last 100 usable human decisions
+against other files in this estate, skipping ties with conflicting decisions.
+This is a consistency baseline. Keep prompts unchanged pending a separate model evaluation.
+
 ## Isolation and release
 
 Each Void project uses its own database, storage and jobs. No central examples or training.
