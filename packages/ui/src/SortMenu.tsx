@@ -2,12 +2,11 @@ import { Button, Menu } from "@mantine/core";
 import { CaretDownIcon, CheckIcon, SortAscendingIcon } from "@phosphor-icons/react";
 import { fbs } from "fbtee";
 
-import classes from "./SortMenu.module.css";
-
 /**
- * How a list is sorted, at the end of its heading (a `Section`'s `action`): what it's sorted by now,
- * and a menu of the rest. It hides nothing, so it's no filter: it has no chip, and Clear leaves it. A
- * table sorts by its column headings instead.
+ * How a list is sorted: what it's sorted by now, and a menu of the rest. It goes at the end of a list's
+ * heading (a `Section`'s `action`), or at the start of the row over a page of tiles, with
+ * `align="start"`. It hides nothing, so it's no filter: it has no chip, and Clear leaves it. A table
+ * sorts by its column headings instead.
  *
  * ```tsx
  * <Section title="Your tickets" action={<SortMenu value={order} options={ORDERS} onChange={setOrder} />}>
@@ -17,14 +16,17 @@ export function SortMenu<Order extends string>({
   value,
   options,
   onChange,
+  align = "end",
 }: {
   value: Order;
   options: ReadonlyArray<{ value: Order; label: string }>;
   onChange: (value: Order) => void;
+  /** The end of its row it's at, which its menu lines up with. */
+  align?: "start" | "end";
 }) {
   const current = options.find((option) => option.value === value)?.label;
   return (
-    <Menu position="bottom-end">
+    <Menu position={`bottom-${align}`}>
       <Menu.Target>
         <Button
           variant="subtle"
@@ -42,17 +44,16 @@ export function SortMenu<Order extends string>({
       </Menu.Target>
       <Menu.Dropdown>
         {options.map((option) => (
-          <Menu.Item
+          <Menu.RadioItem
             key={option.value}
-            role="menuitemradio"
-            aria-checked={option.value === value}
-            leftSection={
-              option.value === value ? <CheckIcon size={14} /> : <span className={classes.check} />
-            }
-            onClick={() => onChange(option.value)}
+            value={option.value}
+            checked={option.value === value}
+            checkIcon={<CheckIcon size={14} />}
+            closeMenuOnClick
+            onChange={() => onChange(option.value)}
           >
             {option.label}
-          </Menu.Item>
+          </Menu.RadioItem>
         ))}
       </Menu.Dropdown>
     </Menu>

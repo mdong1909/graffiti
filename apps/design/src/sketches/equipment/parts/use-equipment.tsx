@@ -1,7 +1,16 @@
-import { getCurrentUnit } from "@graffiti/shared/equipment/equipment.ts";
-import type { Equipment, EquipmentItem } from "@graffiti/shared/equipment/equipment.ts";
+import {
+  EQUIPMENT_ORDERS,
+  getCurrentUnit,
+  sortEquipment,
+} from "@graffiti/shared/equipment/equipment.ts";
+import type {
+  Equipment,
+  EquipmentItem,
+  EquipmentOrder,
+} from "@graffiti/shared/equipment/equipment.ts";
 import type { ItemInput } from "@graffiti/shared/equipment/inputs.ts";
 import type { EquipmentBrowser } from "@graffiti/ui/equipment/EquipmentBrowser";
+import { SortMenu } from "@graffiti/ui/SortMenu";
 import { useState } from "react";
 import type { ComponentProps } from "react";
 
@@ -16,7 +25,7 @@ export const useEquipment = (
   startsAt: string | null = null,
 ): Omit<BrowserProps, "extras" | "actions"> & Required<Pick<BrowserProps, "actions">> => {
   const [equipment, setEquipment] = useState(EQUIPMENT);
-  const [pickedCategoryIds, setPickedCategoryIds] = useState<ReadonlyArray<string>>([]);
+  const [order, setOrder] = useState<EquipmentOrder>("name");
   const [openId, setOpenId] = useState(startsAt);
 
   const change = (id: string, update: (tile: Equipment) => Equipment) =>
@@ -29,12 +38,11 @@ export const useEquipment = (
     }));
 
   return {
-    equipment,
+    equipment: sortEquipment(equipment, order),
     files: LINKABLE_FILES,
     vendors: [...new Set(equipment.flatMap(({ vendor }) => vendor ?? []))].sort(),
     categories: ESTATE_CATEGORIES,
-    pickedCategoryIds,
-    onPickCategories: setPickedCategoryIds,
+    sort: <SortMenu value={order} options={EQUIPMENT_ORDERS} onChange={setOrder} align="start" />,
     today: TODAY,
     openId,
     onOpenChange: setOpenId,

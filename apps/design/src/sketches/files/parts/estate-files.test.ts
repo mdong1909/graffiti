@@ -16,9 +16,9 @@ describe("a file's status and next action", () => {
   it.each([
     ["minutes", undefined, "request"],
     ["gate", "Draft", "continue"],
-    ["pool", "Waiting for you", "sign"],
+    ["pool", "To sign", "sign"],
     ["water", "0 of 2 signed", "resend"],
-    ["paint", "Refused", "request"],
+    ["paint", "Rejected", "request"],
     ["lifts", "Signed", null],
   ])("reads %s as %s", (id, label, action) => {
     expect(getFileStatus(getFile(id))?.label).toBe(label);
@@ -30,8 +30,8 @@ const find = (words: string) =>
   ESTATE_FILES.filter((file) => matchesFile(file, "", words)).map(({ id }) => id);
 
 describe("matchesFile", () => {
-  it("finds what waits for you by its status, and a file by its signer", () => {
-    expect(find("waiting for you")).toEqual(["pool", "cctv"]);
+  it("finds a file by its status, and by its signer", () => {
+    expect(find("rejected")).toEqual(["paint"]);
     expect(find("drippy mockman")).toEqual(["paint"]);
   });
 });

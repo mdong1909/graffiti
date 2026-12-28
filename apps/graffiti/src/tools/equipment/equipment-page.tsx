@@ -1,10 +1,15 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
-import { findOnMap } from "@graffiti/shared/equipment/equipment.ts";
+import {
+  EQUIPMENT_ORDERS,
+  findOnMap,
+  sortEquipment,
+} from "@graffiti/shared/equipment/equipment.ts";
 import type { Equipment } from "@graffiti/shared/equipment/equipment.ts";
 import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import { TilesPage } from "@graffiti/shell/layouts/TilesPage.tsx";
 import { EquipmentBrowser } from "@graffiti/ui/equipment/EquipmentBrowser";
 import { MapButton } from "@graffiti/ui/equipment/MapButton";
+import { SortMenu } from "@graffiti/ui/SortMenu";
 import { VisuallyHidden } from "@mantine/core";
 import type { ComponentProps } from "react";
 import { useFateClient } from "react-fate";
@@ -12,11 +17,11 @@ import { useFateClient } from "react-fate";
 import { unwrapMutation } from "../../client/fate/unwrap-mutation";
 import { useCurrentTeam } from "../../client/team/team-provider";
 import { useLinkedId } from "../../client/url/use-linked-id";
-import { usePickedParam } from "../../client/url/use-picked-param";
+import { useSortParam } from "../../client/url/use-sort-param";
 import { formatFilePath } from "../files/paths";
 import { formatMapPath } from "../map/paths";
 import { formatVendorPath } from "../vendors/paths";
-import { CATEGORY_PARAM, OPEN_EQUIPMENT_PARAM } from "./paths";
+import { OPEN_EQUIPMENT_PARAM } from "./paths";
 import { EquipmentView } from "./views";
 
 type BrowserProps = ComponentProps<typeof EquipmentBrowser>;
@@ -50,7 +55,7 @@ export const EquipmentPage = ({
   const canUpdate = hasPermission(access, "equipment.update");
   const canMap = hasPermission(access, "map.annotate");
   const [openId, setOpenId] = useLinkedId(OPEN_EQUIPMENT_PARAM);
-  const [pickedIds, setPickedIds] = usePickedParam(CATEGORY_PARAM);
+  const [order, setOrder] = useSortParam(EQUIPMENT_ORDERS, "name");
   const actions = useEquipmentActions(async (id) => {
     await onAdded();
     setOpenId(id);
@@ -60,12 +65,13 @@ export const EquipmentPage = ({
     <TilesPage>
       <VisuallyHidden component="h1">Equipment</VisuallyHidden>
       <EquipmentBrowser
-        equipment={equipment}
+        equipment={sortEquipment(equipment, order)}
         files={files}
         vendors={vendors}
         categories={categories}
-        pickedCategoryIds={pickedIds}
-        onPickCategories={(ids) => void setPickedIds(ids)}
+        sort={
+          <SortMenu value={order} options={EQUIPMENT_ORDERS} onChange={setOrder} align="start" />
+        }
         today={today}
         openId={openId}
         onOpenChange={setOpenId}

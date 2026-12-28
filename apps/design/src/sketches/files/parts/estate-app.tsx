@@ -14,8 +14,8 @@ import { useState } from "react";
 
 import { AppSigning, AppSigningActions } from "./app-signing";
 import { ESTATE_CATEGORIES } from "./estate-categories";
-import { ESTATE_FILES, makeUpload, matchesFile, signAsYou } from "./estate-files";
-import type { EstateFile } from "./estate-files";
+import { ESTATE_FILES, makeUpload, matchesFile, signAsYou, sortFiles } from "./estate-files";
+import type { EstateFile, FileOrder } from "./estate-files";
 import { EstateShell } from "./estate-shell";
 import type { FileAction } from "./file-actions";
 import { FileActivity } from "./file-activity";
@@ -53,6 +53,7 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
   const [words, setWords] = useState("");
   /** The search whose results are shown, which is the address's `?q=` in the app. */
   const [searched, setSearched] = useState("");
+  const [order, setOrder] = useState<FileOrder>("newest");
   const [dialog, setDialog] = useState<Dialog | null>(null);
 
   const open = files.find(({ id }) => id === openId);
@@ -61,7 +62,7 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
   const find = (typed: string) =>
     files.filter((file) => matchesFile(file, pdfText.get(file.sample) ?? "", typed.trim()));
 
-  const found = searched === "" ? files : find(searched);
+  const found = searched === "" ? sortFiles(files, order) : find(searched);
   const shown = place === "home" ? [] : found;
   const openIndex = shown.findIndex(({ id }) => id === openId);
   // Not behind a dialog, where the arrow keys would change which file it is about.
@@ -203,6 +204,7 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
 
       <FilesView
         key={`${place} ${searched}`}
+        sort={{ order, onChange: setOrder }}
         place={place}
         files={found}
         searched={searched}

@@ -82,17 +82,36 @@ export const getFileStatus = (file: EstateFile): { label: string; tone: BadgeTon
       const signed = signing.signers.filter(({ state }) => state === "signed").length;
 
       return isWaitingForYou(file)
-        ? { label: "Waiting for you", tone: "warning" }
+        ? { label: "To sign", tone: "warning" }
         : { label: `${signed} of ${signing.signers.length} signed`, tone: "info" };
     }
     case "refused":
-      return { label: "Refused", tone: "danger" };
+      return { label: "Rejected", tone: "danger" };
     case "cancelled":
       return { label: "Cancelled", tone: "neutral" };
     default:
       return signedOn === "" ? null : { label: "Signed", tone: "positive" };
   }
 };
+
+export type FileOrder = "newest" | "oldest" | "name";
+
+export const FILE_ORDERS: ReadonlyArray<{ value: FileOrder; label: string }> = [
+  { value: "newest", label: "Newest first" },
+  { value: "oldest", label: "Oldest first" },
+  { value: "name", label: "Name" },
+];
+
+export const sortFiles = (files: ReadonlyArray<EstateFile>, order: FileOrder) =>
+  files.toSorted((a, b) => {
+    if (order === "name") {
+      return a.name.localeCompare(b.name);
+    }
+
+    return order === "newest"
+      ? b.addedOn.localeCompare(a.addedOn)
+      : a.addedOn.localeCompare(b.addedOn);
+  });
 
 /** The one thing to do next with a file's signatures, for the admin. Null once it's signed. */
 export const getMainAction = (file: EstateFile): MainAction | null => {

@@ -3,6 +3,7 @@ import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { EstateWordmark } from "@graffiti/ui/EstateWordmark";
 import { FileTile, FileTiles } from "@graffiti/ui/files/FileTile";
 import { UploadFilesButton } from "@graffiti/ui/files/UploadFilesButton";
+import { SortMenu } from "@graffiti/ui/SortMenu";
 import { Box, Button, Group, Stack, Text, VisuallyHidden } from "@mantine/core";
 import {
   FolderIcon,
@@ -13,7 +14,8 @@ import {
 } from "@phosphor-icons/react";
 
 import { EstateFeed } from "../../feed/parts/estate-feed";
-import type { EstateFile } from "./estate-files";
+import { FILE_ORDERS } from "./estate-files";
+import type { EstateFile, FileOrder } from "./estate-files";
 import { FileMenu } from "./file-actions";
 import type { FileAction } from "./file-actions";
 import { FileState, getPicture } from "./file-tile";
@@ -21,7 +23,14 @@ import { TrashButton } from "./trash";
 
 export type Place = "home" | "files";
 
+type FileSort = {
+  order: FileOrder;
+  onChange: (order: FileOrder) => void;
+};
+
 type FilesViewProps = {
+  /** For the sort menu, on the page of every file. */
+  sort?: FileSort;
   /** Home shows only what happened. */
   place: Place;
   /** The newest first, or only what the search found. */
@@ -38,6 +47,7 @@ type FilesViewProps = {
 
 /** Home: the wordmark, then what happened. Or every file, or the ones a search found. */
 export const FilesView = ({
+  sort,
   place,
   files,
   searched,
@@ -101,7 +111,17 @@ export const FilesView = ({
                   {`${files.length} ${files.length === 1 ? "file" : "files"} for “${searched}”`}
                 </Text>
               ) : (
-                <VisuallyHidden component="h1">Files</VisuallyHidden>
+                <>
+                  <VisuallyHidden component="h1">Files</VisuallyHidden>
+                  {sort && files.length > 0 && (
+                    <SortMenu
+                      value={sort.order}
+                      options={FILE_ORDERS}
+                      onChange={sort.onChange}
+                      align="start"
+                    />
+                  )}
+                </>
               )}
 
               {actions}

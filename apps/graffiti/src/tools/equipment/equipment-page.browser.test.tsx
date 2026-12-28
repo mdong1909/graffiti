@@ -93,20 +93,24 @@ const drawEquipment = async (answers: Answers = {}, address = "/equipment") =>
   );
 
 const tileOf = (name: RegExp) => page.getByRole("button", { name });
+const readTiles = () =>
+  tileOf(/^(Lounge chairs|Treadmills)/)
+    .elements()
+    .map((tile) => (tile.textContent.includes("Treadmills") ? "Treadmills" : "Lounge chairs"));
 const panelOf = (name: string) => page.getByRole("dialog", { name });
 
 describe("EquipmentPage", () => {
-  it("narrows to the picked categories, and keeps retired ones apart", async () => {
+  it("sorts by place, and keeps retired ones apart", async () => {
     await drawEquipment();
 
     expect(page.getByRole("searchbox").query()).toBeNull();
     expect(tileOf(/Old pump/).query()).toBeNull();
-    await page.getByRole("button", { name: "Tag" }).click();
-    await page.getByRole("menuitemcheckbox", { name: /^Gym/ }).click();
-    await expect.element(tileOf(/Lounge chairs/)).not.toBeInTheDocument();
-    await expect.element(tileOf(/Treadmills/)).toBeVisible();
+    expect(readTiles()).toEqual(["Lounge chairs", "Treadmills"]);
 
-    await page.getByRole("menuitem", { name: "Clear" }).click();
+    await page.getByRole("button", { name: "Sorted by A to Z" }).click();
+    await page.getByRole("menuitemradio", { name: "Location" }).click();
+    await expect.poll(readTiles).toEqual(["Treadmills", "Lounge chairs"]);
+
     await page.getByRole("button", { name: "Retired" }).click();
     await tileOf(/Old pump/).click();
     await expect

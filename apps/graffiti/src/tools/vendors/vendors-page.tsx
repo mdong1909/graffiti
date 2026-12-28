@@ -52,7 +52,6 @@ export const VendorsPage = ({ vendors, categories, onChanged }: VendorsPageProps
       ) : (
         <VendorList
           vendors={vendors}
-          categories={categories}
           isMissing={openId !== null}
           onAdd={canUpdate ? () => setTask({ kind: "add" }) : undefined}
         />

@@ -3,9 +3,9 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   countEquipment,
   describeEquipment,
-  filterByCategories,
   findEquipment,
   listItems,
+  sortEquipment,
   suggestItemName,
 } from "./equipment.ts";
 import type { Equipment, EquipmentItem } from "./equipment.ts";
@@ -73,15 +73,23 @@ describe("findEquipment", () => {
   });
 });
 
-describe("filterByCategories", () => {
-  it("keeps the ones in any picked category, and every one when none is picked", () => {
-    const gym = makeEquipment({ id: "gym", categories: [{ id: "g", name: "Gym" }] });
-    const lifts = makeEquipment({ id: "lifts", categories: [{ id: "l", name: "Lifts" }] });
-    const none = makeEquipment({ id: "none" });
-    const everything = [gym, lifts, none];
+describe("sortEquipment", () => {
+  it("goes by place, from A to Z within one, with the ones without a place last", () => {
+    const everything = [
+      makeEquipment({ id: "bench", location: "Gym" }),
+      makeEquipment({ id: "chairs", location: "" }),
+      makeEquipment({ id: "pumps", location: "Basement 10" }),
+      makeEquipment({ id: "tanks", location: "Basement 2" }),
+      makeEquipment({ id: "treadmills", location: "gym" }),
+    ];
 
-    expect(filterByCategories(everything, ["g", "l"])).toEqual([gym, lifts]);
-    expect(filterByCategories(everything, [])).toEqual(everything);
+    expect(sortEquipment(everything, "location").map(({ id }) => id)).toEqual([
+      "tanks",
+      "pumps",
+      "bench",
+      "treadmills",
+      "chairs",
+    ]);
   });
 });
 

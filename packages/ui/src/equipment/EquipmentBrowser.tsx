@@ -1,19 +1,18 @@
 import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
 import {
   describeEquipment,
-  filterByCategories,
   findEquipment,
   getOnlyItem,
   listItems,
 } from "@graffiti/shared/equipment/equipment.ts";
 import type { Equipment, EquipmentCategory } from "@graffiti/shared/equipment/equipment.ts";
 import { Button, Group, Stack } from "@mantine/core";
-import { ArchiveIcon, ArrowLeftIcon, PlusIcon, TagIcon, ToolboxIcon } from "@phosphor-icons/react";
+import { ArchiveIcon, ArrowLeftIcon, PlusIcon, ToolboxIcon } from "@phosphor-icons/react";
 import { useState } from "react";
+import type { ReactNode } from "react";
 
 import { ConfirmModal } from "../ConfirmModal.tsx";
 import { EmptyNote } from "../EmptyNote.tsx";
-import { FilterButtons } from "../FilterButtons.tsx";
 import { Mark } from "../Mark.tsx";
 import { PageActionButton } from "../PageActionButton.tsx";
 import { Tile } from "../Tile.tsx";
@@ -29,17 +28,16 @@ import type { EquipmentExtras, PanelTask } from "./EquipmentPanel.tsx";
 import { ADD_EQUIPMENT } from "./shortcuts.ts";
 
 type EquipmentBrowserProps = {
-  /** From A to Z, retired ones too. */
+  /** In the order they show, retired ones too. */
   equipment: ReadonlyArray<Equipment>;
   /** The files there are to link. */
   files: ReadonlyArray<LinkableFile>;
   /** The names of the vendors there are to pick from. */
   vendors: ReadonlyArray<string>;
-  /** The estate's own list. Without any there is nothing to narrow by. */
+  /** The estate's own list, to pick tags from. */
   categories: ReadonlyArray<EquipmentCategory>;
-  /** The ones it shows the equipment of; empty for all. */
-  pickedCategoryIds: ReadonlyArray<string>;
-  onPickCategories: (ids: ReadonlyArray<string>) => void;
+  /** Starts the row over the tiles: the `SortMenu` for their order. */
+  sort?: ReactNode;
   /** Today in the estate, as `YYYY-MM-DD`. */
   today: string;
   /** The tile or item that's open. */
@@ -60,8 +58,7 @@ export const EquipmentBrowser = ({
   files,
   vendors,
   categories,
-  pickedCategoryIds,
-  onPickCategories,
+  sort,
   today,
   openId,
   onOpenChange,
@@ -76,8 +73,7 @@ export const EquipmentBrowser = ({
   const retired = everything.filter(({ retiredOn }) => retiredOn !== null);
   // Putting the last one back in use leaves the list of retired ones.
   const isRetiredList = showsRetired && retired.length > 0;
-  const listed = isRetiredList ? retired : everything.filter(({ retiredOn }) => retiredOn === null);
-  const shown = filterByCategories(listed, pickedCategoryIds);
+  const shown = isRetiredList ? retired : everything.filter(({ retiredOn }) => retiredOn === null);
 
   const open = findEquipment(everything, openId);
   const about = open && (open.item ?? getOnlyItem(open.equipment));
@@ -109,43 +105,30 @@ export const EquipmentBrowser = ({
     <>
       <Stack gap="lg">
         <Group gap="xs">
-          {categories.length > 0 && (
-            <FilterButtons
-              filters={[
-                {
-                  label: "Tag",
-                  icon: TagIcon,
-                  options: categories.map(({ id, name }) => ({
-                    value: id,
-                    label: name,
-                    count: filterByCategories(listed, [id]).length,
-                  })),
-                  value: pickedCategoryIds,
-                  onChange: onPickCategories,
-                  isMultiple: true,
-                },
-              ]}
-            />
-          )}
-          {retired.length > 0 && (
-            <Button
-              variant="subtle"
-              color="gray"
-              leftSection={isRetiredList ? <ArrowLeftIcon size={16} /> : <ArchiveIcon size={16} />}
-              onClick={() => setShowsRetired(!isRetiredList)}
-            >
-              {isRetiredList ? "In use" : "Retired"}
-            </Button>
-          )}
-          {actions && (
-            <PageActionButton
-              shortcut={ADD_EQUIPMENT}
-              icon={PlusIcon}
-              label="Add"
-              name="Add equipment"
-              onClick={() => setTask("add")}
-            />
-          )}
+          {shown.length > 0 && sort}
+          <Group gap="xs" ml="auto">
+            {retired.length > 0 && (
+              <Button
+                variant="subtle"
+                color="gray"
+                leftSection={
+                  isRetiredList ? <ArrowLeftIcon size={16} /> : <ArchiveIcon size={16} />
+                }
+                onClick={() => setShowsRetired(!isRetiredList)}
+              >
+                {isRetiredList ? "In use" : "Retired"}
+              </Button>
+            )}
+            {actions && (
+              <PageActionButton
+                shortcut={ADD_EQUIPMENT}
+                icon={PlusIcon}
+                label="Add"
+                name="Add equipment"
+                onClick={() => setTask("add")}
+              />
+            )}
+          </Group>
         </Group>
 
         {shown.length > 0 ? (
@@ -163,8 +146,8 @@ export const EquipmentBrowser = ({
             ))}
           </Tiles>
         ) : (
-          <EmptyNote icon={listed.length > 0 ? TagIcon : ToolboxIcon} bordered>
-            {listed.length > 0 ? "No equipment with this tag" : "No equipment yet"}
+          <EmptyNote icon={ToolboxIcon} bordered>
+            No equipment yet
           </EmptyNote>
         )}
       </Stack>
