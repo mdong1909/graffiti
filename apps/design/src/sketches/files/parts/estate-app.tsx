@@ -206,6 +206,7 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
                 Already in Files as{" "}
                 <Anchor
                   component="button"
+                  ta="left"
                   type="button"
                   inherit
                   underline="always"

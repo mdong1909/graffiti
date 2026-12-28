@@ -327,7 +327,7 @@ export function Uploads() {
             describeCopy={({ name }) => (
               <>
                 Already in Files as{" "}
-                <Anchor component="button" type="button" inherit underline="always">
+                <Anchor href="/tools/files/list" inherit underline="always">
                   {name}
                 </Anchor>
               </>
