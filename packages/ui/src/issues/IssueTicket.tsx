@@ -1,8 +1,8 @@
+import { useEditInPlace } from "@graffiti/client/hooks/use-edit-in-place.ts";
 import { TextInput, Title, Stack, UnstyledButton } from "@mantine/core";
 import type { ReactNode } from "react";
 
 import { EditableDescription } from "../editing/EditableDescription.tsx";
-import { useEditInPlace } from "../editing/useEditInPlace.ts";
 import { ShortcutPress } from "../ShortcutPress.tsx";
 import { EDIT_ISSUE } from "./shortcuts.ts";
 

@@ -81,6 +81,22 @@ describe("a file's details", () => {
       .toHaveTextContent("Two lifts, for a year");
   });
 
+  it("keep a description that's being typed when a click beside the panel closes it", async () => {
+    await drawFilesPage({ files: [LIFT] });
+
+    const panel = await openDetails(LIFT.name);
+
+    await panel.getByRole("button", { name: "Add description" }).click();
+    await panel.getByRole("textbox", { name: "Description" }).fill("Two lifts, for a year");
+    await page.getByRole("main").click({ position: { x: 8, y: 8 } });
+    await expect.element(panel).not.toBeInTheDocument();
+
+    await openDetails(LIFT.name);
+    await expect
+      .element(panel.getByRole("button", { name: "Edit description" }))
+      .toHaveTextContent("Two lifts, for a year");
+  });
+
   it("have a vendor only once one is known, and the menu sets it", async () => {
     await drawFilesPage({ files: [LIFT], vendorNames: ["Up Example", "Dry Example"] });
 

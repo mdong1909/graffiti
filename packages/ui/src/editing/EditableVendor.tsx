@@ -1,8 +1,8 @@
+import { useEditInPlace } from "@graffiti/client/hooks/use-edit-in-place.ts";
 import { UnstyledButton } from "@mantine/core";
 import type { ReactNode } from "react";
 
 import { VendorField } from "../vendors/VendorField.tsx";
-import { useEditInPlace } from "./useEditInPlace.ts";
 
 import classes from "./EditableText.module.css";
 

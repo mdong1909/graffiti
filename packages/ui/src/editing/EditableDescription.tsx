@@ -1,6 +1,5 @@
+import { useEditInPlace } from "@graffiti/client/hooks/use-edit-in-place.ts";
 import { Textarea, UnstyledButton } from "@mantine/core";
-
-import { useEditInPlace } from "./useEditInPlace.ts";
 
 import classes from "./EditableText.module.css";
 
