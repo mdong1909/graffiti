@@ -1,3 +1,4 @@
+import { TAG_COLORS } from "@graffiti/shared/tags/colors.ts";
 import { z } from "zod";
 
 /** Only what the person changed, since each value sent counts as theirs and the AI then leaves it alone. */
@@ -20,6 +21,8 @@ export const ZCreateCategoryInputSchema = z.object({
   aliases: z.array(z.string().trim().min(1).max(60)).max(12).optional(),
   filingRules: z.array(z.string().trim().min(1).max(240)).max(8).optional(),
   rulesEnabled: z.boolean().optional(),
+  /** Left out for a new tag, it gets the one the fewest tags have. */
+  color: z.enum(TAG_COLORS).optional(),
   name: z.string().trim().min(1).max(60),
   description: z.string().trim().min(1).max(500),
 });

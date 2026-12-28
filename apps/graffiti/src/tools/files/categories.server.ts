@@ -2,6 +2,7 @@ import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { FileCategoryStatus, FiledValueSetBy } from "@graffiti/shared/records/enums.ts";
 import { aliasesAfterRename } from "@graffiti/shared/tags/administration.ts";
+import { pickTagColor } from "@graffiti/shared/tags/colors.ts";
 import { and, asc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import type { SQLWrapper } from "drizzle-orm";
 
@@ -25,6 +26,7 @@ export const findCategories = async (estateId: number, ids?: ReadonlyArray<strin
       description: categories.description,
       filingRules: categories.filingRules,
       rulesEnabled: categories.rulesEnabled,
+      color: categories.color,
     })
     .from(categories)
     .where(and(eq(categories.estateId, estateId), ids && inArray(categories.id, [...ids])))
@@ -85,12 +87,14 @@ export const createCategory = async (userId: number, input: CreateCategoryInput)
   const [category] = await refuseTakenName(
     async () =>
       await db.transaction(async (tx) => {
-        checkTerms(input, await lockedTags(tx, estateId));
+        const tags = await lockedTags(tx, estateId);
+        checkTerms(input, tags);
         return await tx
           .insert(categories)
           .values({
             estateId,
             ...input,
+            color: input.color ?? pickTagColor(tags.map(({ color }) => color)),
           })
           .returning({
             id: categories.id,
@@ -105,7 +109,7 @@ export const createCategory = async (userId: number, input: CreateCategoryInput)
 
 export const updateCategory = async (
   userId: number,
-  { id, name, aliases, description, filingRules, rulesEnabled }: UpdateCategoryInput,
+  { id, name, aliases, description, filingRules, rulesEnabled, color }: UpdateCategoryInput,
 ) => {
   const estateId = await requireFilesTeam(userId, "files.manage");
 
@@ -136,6 +140,7 @@ export const updateCategory = async (
             description,
             filingRules,
             rulesEnabled,
+            color,
           })
           .where(and(eq(categories.id, id), eq(categories.estateId, estateId)))
           .returning();

@@ -62,6 +62,7 @@ export const categoryDataView = dataView<CategoryDetails>("Category")({
   aliases: true,
   filingRules: true,
   rulesEnabled: true,
+  color: true,
 });
 
 export type CategoryRecord = Entity<typeof categoryDataView, "Category">;

@@ -43,8 +43,6 @@ import type { TDocumentPageEnvelope } from "./records";
 import { ReplaceSignerDialog } from "./replace-signer-dialog";
 import { EnvelopeIdView } from "./views";
 
-import classes from "./document-page-view-recipients.module.css";
-
 type DocumentPageViewRecipientsProps = {
   envelope: TDocumentPageEnvelope;
 };
@@ -163,6 +161,7 @@ const Recipient = ({ envelope, recipient }: RecipientProps) => {
           <RecipientStatusBadge envelopeStatus={envelope.status} recipient={recipient} />
         )
       }
+      reason={recipient.rejectionReason}
       action={match(action)
         .with("replace", () => (
           <ReplaceSignerDialog envelopeId={envelope.id} recipient={recipient} />
@@ -221,15 +220,7 @@ const RecipientStatusBadge = ({ envelopeStatus, recipient }: RecipientStatusBadg
 
   if (recipient.signingStatus === SigningStatus.REJECTED) {
     return (
-      <Badge
-        tone="danger"
-        icon={<WarningIcon size={12} weight="bold" />}
-        details={{
-          label: "Why it was rejected",
-          title: "Reason for rejection",
-          content: <p className={classes.rejectionReason}>{recipient.rejectionReason}</p>,
-        }}
-      >
+      <Badge tone="danger" icon={<WarningIcon size={12} weight="bold" />}>
         Rejected
       </Badge>
     );

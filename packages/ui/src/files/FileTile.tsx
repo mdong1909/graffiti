@@ -16,7 +16,11 @@ interface FileTileProps {
   picture?: ReactNode;
   /** In place of its first page, in the middle: what stands for something that isn't a file, like a tender's vendors. */
   preview?: ReactNode;
-  /** Under its name, on one line: a badge, small text that truncates, or both. */
+  /** A badge on the corner of that: how its request for signatures stands. In a phone's row it's at the end. */
+  status?: ReactNode;
+  /** What's in `preview` only stands behind the status, which takes its place in the middle where there's room. */
+  isStatusOnly?: boolean;
+  /** Under it, on one line: its `TileTags`, a badge, small text that truncates, or both of those. */
   about: ReactNode;
   /** What it's filed under, on a line of its own that is cut short. */
   category?: string | undefined;
@@ -37,6 +41,8 @@ export function FileTile({
   name,
   picture,
   preview,
+  status,
+  isStatusOnly = false,
   about,
   category,
   categoryIcon: CategoryIcon = TagIcon,
@@ -48,7 +54,13 @@ export function FileTile({
   const { ref, isNear } = useNearScreen<HTMLElement>(use(IsDrawnAtOnce));
 
   return (
-    <article ref={ref} aria-label={name} data-opens-file className={classes.tile}>
+    <article
+      ref={ref}
+      aria-label={name}
+      data-opens-file
+      className={classes.tile}
+      data-status-only={isStatusOnly || undefined}
+    >
       <div className={classes.head}>
         <UnstyledButton className={classes.open} title={name} onClick={onOpen} {...rest}>
           <span className={classes.name}>{name}</span>
@@ -64,6 +76,8 @@ export function FileTile({
             <FirstPage picture={picture} />
           ))}
       </div>
+
+      {status && isNear && <div className={classes.status}>{status}</div>}
 
       {category !== undefined && (
         <div className={classes.category}>
@@ -88,9 +102,16 @@ const DRAWN_AT_ONCE = 60;
 const IsDrawnAtOnce = createContext(true);
 
 /** As many tiles in a row as fit. A long list is drawn as it's scrolled to. */
-export function FileTiles({ children }: { children: ReactNode }) {
+export function FileTiles({
+  isRowOnPhone = false,
+  children,
+}: {
+  /** On a phone, one tile across with its picture small beside its name, rather than two. */
+  isRowOnPhone?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <div className={classes.tiles}>
+    <div className={classes.tiles} data-row-on-phone={isRowOnPhone || undefined}>
       {Children.map(children, (tile, index) => (
         <IsDrawnAtOnce value={index < DRAWN_AT_ONCE}>{tile}</IsDrawnAtOnce>
       ))}

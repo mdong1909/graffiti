@@ -131,8 +131,8 @@ describe("home", () => {
     await expect.element(panel).toBeVisible();
     await panel.getByText("Details", { exact: true }).click();
     await expect.element(panel.getByText("Every lift, twice a year")).toBeVisible();
-    await panel.getByRole("button", { name: "Edit tags" }).click();
-    await expect.element(page.getByText("Lifts", { exact: true })).toBeVisible();
+    await panel.getByRole("button", { name: "Add tag" }).click();
+    await expect.element(page.getByRole("button", { name: "Lifts", exact: true })).toBeVisible();
   });
 
   it("opens a linked file that's on none of its posts", async () => {
@@ -222,9 +222,9 @@ describe("home", () => {
     await expect
       .poll(() => picture.element().querySelector("img")?.getAttribute("src"))
       .toBe("/api/files/preview/pdf_newer");
-    await page.getByText("Details", { exact: true }).click();
+    await page.getByRole("button", { name: "More actions" }).click();
     await expect
-      .element(page.getByRole("link", { name: "Download" }))
+      .element(page.getByRole("menuitem", { name: "Download" }))
       .toHaveAttribute("href", "/api/files/pdf/pdf_newer?download=1");
   });
 
@@ -238,11 +238,10 @@ describe("home", () => {
     const reads = await drawHome({ posted: [LIFT], readFile: () => LIFT });
 
     await page.getByRole("button", { name: "Open Lift contract" }).first().click();
-    await page.getByText("Details", { exact: true }).click();
-    await page.getByRole("button", { name: "Edit tags" }).click();
-    await page.getByRole("checkbox", { name: "Lifts" }).click();
+    await page.getByRole("button", { name: "Add tag" }).click();
+    await expect.element(page.getByRole("button", { name: "Lifts", exact: true })).toBeVisible();
     reads.length = 0;
-    await page.getByRole("button", { name: "Save" }).click();
+    await page.getByRole("button", { name: "Lifts", exact: true }).click();
 
     await expect.poll(() => reads.toSorted()).toEqual(["feed", "file lift"]);
   });

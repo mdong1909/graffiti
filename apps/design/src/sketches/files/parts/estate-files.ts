@@ -32,22 +32,14 @@ export type EarlierRequest = {
 
 /** One PDF, from the day it's uploaded. A plain upload has no signing, and empty days. */
 export type EstateFile = FiledContract & {
-  broker?: string;
-  hasAiDescription?: boolean;
-  filingPattern?: string;
-  example?: string | null;
   /** The ones the AI isn't sure of. */
   unsureCategories: ReadonlyArray<string>;
-  /** The AI has read it, so having no category means that none fit. */
-  areCategoriesChecked: boolean;
   /** Which sample PDF is drawn for it. */
   sample: string;
   /** Where the photo it is can be loaded from, in place of a PDF. */
   photo?: string;
   addedOn: string;
   addedBy: string;
-  /** What has happened to it, the latest last. */
-  activity: ReadonlyArray<FileEvent>;
   signing: Signing | null;
   /** It needs a password, so nothing can draw its first page. */
   isLocked?: boolean;
@@ -57,12 +49,6 @@ export type EstateFile = FiledContract & {
   failsAtFirst?: boolean;
   /** The day it went to the trash, or empty. */
   deletedOn: string;
-};
-
-export type FileEvent = {
-  kind: "uploaded" | "compressed" | "categorized";
-  text: string;
-  on: string;
 };
 
 export type MainAction = "request" | "continue" | "sign" | "resend";
@@ -193,12 +179,10 @@ export const makeUpload = (id: string, name: string, sample = "scan"): EstateFil
   vendor: null,
   categories: [],
   unsureCategories: [],
-  areCategoriesChecked: true,
   signedOn: "",
   files: ["PDF"],
   addedOn: TODAY,
   addedBy: "You",
-  activity: [{ kind: "uploaded", text: "You uploaded it", on: TODAY }],
   signing: null,
   deletedOn: "",
 });
@@ -206,12 +190,10 @@ export const makeUpload = (id: string, name: string, sample = "scan"): EstateFil
 const SIGNED_FILES = FILED_CONTRACTS.map((contract): EstateFile => ({
   ...contract,
   unsureCategories: [],
-  areCategoriesChecked: true,
   sample: contract.id,
   files: ["PDF"],
   addedOn: contract.signedOn,
   addedBy: AGENT,
-  activity: [],
   deletedOn: "",
   signing: {
     status: "signed",
@@ -230,11 +212,10 @@ const SIGNED_FILES = FILED_CONTRACTS.map((contract): EstateFile => ({
   },
 }));
 
-const FILES: ReadonlyArray<EstateFile> = [
+export const ESTATE_FILES: ReadonlyArray<EstateFile> = [
   {
     ...makeUpload("bid", "Uppity Example Lifts - Lift modernisation", "lifts"),
     vendor: "Uppity Example Lifts",
-    areCategoriesChecked: false,
     addedOn: "2027-01-09",
     addedBy: "Uppity Example Lifts",
     opensOn: "2027-01-09",
@@ -242,8 +223,9 @@ const FILES: ReadonlyArray<EstateFile> = [
   {
     ...makeUpload("pool", "Pool maintenance contract", "scan"),
     description: "Weekly cleaning of the pool and a monthly check of the pumps.",
+    unsureCategories: ["Plumbing and electrical"],
     vendor: "Splash Sample Services",
-    categories: [],
+    categories: ["Cleaning", "Building repairs"],
     addedOn: "2026-12-22",
     addedBy: AGENT,
     signing: {
@@ -262,7 +244,7 @@ const FILES: ReadonlyArray<EstateFile> = [
   {
     ...makeUpload("cctv", "Camera upgrade, Block A", "guards"),
     vendor: "Watchful Placeholder Security",
-    categories: ["Security"],
+    categories: ["Building repairs", "Security"],
     addedOn: "2026-12-20",
     addedBy: AGENT,
     signing: {
@@ -319,13 +301,9 @@ const FILES: ReadonlyArray<EstateFile> = [
   },
   {
     ...makeUpload("policy", "Public liability schedule 2027"),
-    categories: ["Insurance"],
+    categories: ["Finance", "Insurance"],
     vendor: "Example Insurance Pte Ltd",
-    broker: "Example Risk Advisors Pte Ltd",
-    hasAiDescription: true,
-    description: "Public liability cover for 2027, including the insurer and broker.",
-    filingPattern:
-      "Public liability insurance schedule showing an insurer, broker and coverage period",
+    description: "Public liability cover for 2027, with the insurer and the coverage period.",
     addedBy: AGENT,
   },
   {
@@ -404,32 +382,3 @@ const FILES: ReadonlyArray<EstateFile> = [
     },
   },
 ];
-
-const describeCategories = ({ categories, unsureCategories }: EstateFile) => {
-  if (categories.length > 0) {
-    return `Added tags: ${categories.join(", ")}`;
-  }
-
-  return unsureCategories.length > 0
-    ? "The AI wasn’t sure of its tag"
-    : "The AI found no matching tags";
-};
-
-const makeActivity = (file: EstateFile): Array<FileEvent> => [
-  { kind: "uploaded", text: `${file.addedBy} uploaded it`, on: file.addedOn },
-  ...(file.id === "pool"
-    ? [
-        {
-          kind: "compressed" as const,
-          text: "Made smaller to upload, from 61.4 MB to 22 MB",
-          on: file.addedOn,
-        },
-      ]
-    : []),
-  { kind: "categorized", text: describeCategories(file), on: file.addedOn },
-];
-
-export const ESTATE_FILES: ReadonlyArray<EstateFile> = FILES.map((file) => ({
-  ...file,
-  activity: file.opensOn === undefined ? makeActivity(file) : [],
-}));

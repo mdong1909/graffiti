@@ -6,7 +6,7 @@ import { showFileDetails } from "../fixtures/documents";
 import { findFilePath } from "../fixtures/file-paths";
 import { expect, test } from "../fixtures/test";
 
-test("[DOCUMENTS]: resending from a signer's row shows the new email in the audit logs without a reload", async ({
+test("[DOCUMENTS]: resending from a signer's row shows the new email in the audit log without a reload", async ({
   page,
 }) => {
   const { user, team } = await seedUser();
@@ -24,7 +24,7 @@ test("[DOCUMENTS]: resending from a signer's row shows the new email in the audi
 
   const resentEntry = page.getByText(`You resent an email to ${recipientEmail}`);
 
-  await expect(page.getByRole("heading", { name: "Audit Logs" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Audit log" })).toBeVisible();
   await expect(resentEntry).toHaveCount(0);
 
   await page.getByRole("button", { name: "Resend" }).click();

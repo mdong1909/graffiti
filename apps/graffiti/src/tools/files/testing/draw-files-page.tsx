@@ -46,6 +46,8 @@ type SignatureRequest = {
 type FilesPageOptions = {
   files: ReadonlyArray<NamedFile>;
   categories?: ReadonlyArray<CategoryRow>;
+  /** The vendors there are to pick from. */
+  vendorNames?: Array<string>;
   /** The files' requests for signatures, a file's last one last. */
   requests?: ReadonlyArray<SignatureRequest>;
   /** The words inside each file, by its id. */
@@ -63,6 +65,7 @@ type FilesPageOptions = {
 export const drawFilesPage = async ({
   files,
   categories = [],
+  vendorNames = [],
   requests = [],
   words = {},
   copies = {},
@@ -86,6 +89,15 @@ export const drawFilesPage = async ({
       };
     });
 
+  let beforeTagging: Pick<FileRow, "categories" | "unsureCategories"> = {
+    categories: [],
+    unsureCategories: [],
+  };
+  const namesOf = (ids: unknown) =>
+    Array.isArray(ids)
+      ? categories.filter(({ id }) => ids.includes(id)).map(({ name }) => name)
+      : [];
+
   const readRequest = (id: unknown) => {
     const request = savedRequests.find((candidate) => candidate.id === id);
 
@@ -103,7 +115,7 @@ export const drawFilesPage = async ({
       id: "files",
       files: listOf(readFiles()),
       categories: listOf([...categories]),
-      vendorNames: [],
+      vendorNames,
     }),
     file: ({ id }) => readFiles().find((file) => file.id === id) ?? null,
     fileSearch: ({ query }) => ({
@@ -121,6 +133,32 @@ export const drawFilesPage = async ({
       resentIn.add(String(envelopeId));
 
       return readRequest(envelopeId);
+    },
+    "file.update": ({ id, description, vendor }) =>
+      changeFile(id, {
+        ...(typeof description === "string" && { description }),
+        ...(typeof vendor === "string" && { vendor, vendorId: `vendor_${vendor}` }),
+      }),
+    "file.setCategories": ({ id, add, remove, undoToken }) => {
+      const file = savedFiles.find((each) => each.id === id);
+
+      if (undoToken) {
+        return changeFile(id, beforeTagging);
+      }
+
+      beforeTagging = {
+        categories: file?.categories ?? [],
+        unsureCategories: file?.unsureCategories ?? [],
+      };
+
+      const added = namesOf(add);
+      const changed = new Set([...added, ...namesOf(remove)]);
+      const keepRest = (names: ReadonlyArray<string>) => names.filter((name) => !changed.has(name));
+
+      return changeFile(id, {
+        categories: [...keepRest(beforeTagging.categories), ...added],
+        unsureCategories: keepRest(beforeTagging.unsureCategories),
+      });
     },
     "file.trash": ({ id }) =>
       changeFile(id, { deletedOn: TODAY, deletedBy: SESSION.user.name, goneOn: "2026-02-01" }),

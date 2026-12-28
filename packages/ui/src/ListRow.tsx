@@ -86,6 +86,7 @@ export function ListRow({
   actions,
   label,
   detail,
+  isInFull = false,
   permalink,
 }: {
   href?: string | undefined;
@@ -142,6 +143,8 @@ export function ListRow({
   label?: string | undefined;
   /** Content under the row, inside its `li` and above the next row's hairline; render it only while open. */
   detail?: ReactNode | undefined;
+  /** Never cuts its words short, for a record that has to be read whole. */
+  isInFull?: boolean | undefined;
   /** Its link, from `usePermalink`. */
   permalink?: Permalink | null | undefined;
 }) {
@@ -248,6 +251,7 @@ export function ListRow({
       data-start={start ? (mark ? "mark" : "") : undefined}
       data-end={end ? "" : undefined}
       data-under={under ? "" : undefined}
+      data-in-full={isInFull ? "" : undefined}
       data-one-line={oneLine ? "" : undefined}
       data-detail={detail ? (mark ? "mark" : "") : undefined}
       data-actions-host={menu ? "" : undefined}

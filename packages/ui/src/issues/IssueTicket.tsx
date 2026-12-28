@@ -1,7 +1,8 @@
-import { TextInput, Textarea, Title, Stack, UnstyledButton } from "@mantine/core";
-import { useState } from "react";
-import type { ReactNode, ChangeEvent, KeyboardEvent } from "react";
+import { useEditInPlace } from "@graffiti/client/hooks/use-edit-in-place.ts";
+import { TextInput, Title, Stack, UnstyledButton } from "@mantine/core";
+import type { ReactNode } from "react";
 
+import { EditableDescription } from "../editing/EditableDescription.tsx";
 import { ShortcutPress } from "../ShortcutPress.tsx";
 import { EDIT_ISSUE } from "./shortcuts.ts";
 
@@ -45,7 +46,7 @@ export const IssueTicket = ({ title, edit, header, facts, foot, children }: Issu
         {title !== undefined && (
           <div className={classes.title}>
             {edit ? (
-              <IssueField field="title" value={title} edit={edit} />
+              <IssueTitle value={title} edit={edit} />
             ) : (
               <Title order={2} size="h2">
                 {title}
@@ -67,7 +68,13 @@ export const IssueTicket = ({ title, edit, header, facts, foot, children }: Issu
         </dl>
 
         <Stack gap="lg" className={classes.main}>
-          {edit && <IssueField field="description" value={edit.description} edit={edit} />}
+          {edit && (
+            <EditableDescription
+              value={edit.description}
+              maxLength={5000}
+              onSave={async (description) => await edit.onSave({ description })}
+            />
+          )}
           {children}
         </Stack>
       </div>
@@ -77,93 +84,43 @@ export const IssueTicket = ({ title, edit, header, facts, foot, children }: Issu
   </article>
 );
 
-const IssueField = ({
-  field,
+const IssueTitle = ({
   value,
   edit,
 }: {
-  field: "title" | "description";
   value: string;
   edit: NonNullable<IssueTicketProps["edit"]>;
 }) => {
-  const isTitle = field === "title";
-  const [draft, setDraft] = useState<string | null>(null);
-  const [isSaving, setIsSaving] = useState(false);
-  const start = () => setDraft(value);
+  const { draft, setDraft, start, fieldProps } = useEditInPlace({
+    value,
+    isRequired: true,
+    onSave: async (title) => await edit.onSave({ title }),
+  });
 
   if (draft === null) {
-    if (isTitle) {
-      return (
-        <Title order={2} size="h2">
-          <ShortcutPress shortcut={EDIT_ISSUE} position="bottom">
-            <UnstyledButton
-              className={classes.rename}
-              aria-label={`Edit title: ${value}`}
-              onClick={start}
-            >
-              {value}
-            </UnstyledButton>
-          </ShortcutPress>
-        </Title>
-      );
-    }
     return (
-      <UnstyledButton
-        className={classes.description}
-        data-empty={!value || undefined}
-        aria-label={value ? "Edit description" : "Add description"}
-        onClick={start}
-      >
-        {value || "Add description…"}
-      </UnstyledButton>
+      <Title order={2} size="h2">
+        <ShortcutPress shortcut={EDIT_ISSUE} position="bottom">
+          <UnstyledButton
+            className={classes.rename}
+            aria-label={`Edit title: ${value}`}
+            onClick={start}
+          >
+            {value}
+          </UnstyledButton>
+        </ShortcutPress>
+      </Title>
     );
   }
 
-  const save = async () => {
-    const next = draft.trim();
-    if (next === value || (isTitle && !next)) {
-      setDraft(null);
-      return;
-    }
-    setIsSaving(true);
-    try {
-      if (await edit.onSave(isTitle ? { title: next } : { description: next })) {
-        setDraft(null);
-      }
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  const props = {
-    value: draft,
-    autoFocus: true,
-    disabled: isSaving,
-    onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-      setDraft(event.currentTarget.value),
-    onBlur: () => {
-      if (document.hasFocus() && !isSaving) {
-        void save();
-      }
-    },
-    onKeyDown: (event: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-      if (event.nativeEvent.isComposing) {
-        return;
-      }
-      if (event.key === "Escape") {
-        event.stopPropagation();
-        event.preventDefault();
-        setDraft(null);
-      }
-      if (event.key === "Enter" && (isTitle || event.metaKey || event.ctrlKey)) {
-        event.preventDefault();
-        event.currentTarget.blur();
-      }
-    },
-  };
-  return isTitle ? (
-    <TextInput {...props} aria-label="Title" size="md" maxLength={edit.maxTitle} />
-  ) : (
-    <Textarea {...props} aria-label="Description" autosize minRows={2} maxLength={5000} />
+  return (
+    <TextInput
+      {...fieldProps}
+      aria-label="Title"
+      size="md"
+      maxLength={edit.maxTitle}
+      value={draft}
+      onChange={(event) => setDraft(event.currentTarget.value)}
+    />
   );
 };

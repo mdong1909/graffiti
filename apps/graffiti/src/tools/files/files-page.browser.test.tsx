@@ -50,22 +50,78 @@ const confirm = async (title: string, action: string) => {
 const LIFT = { id: "lift", name: "Lift contract" };
 const GARDEN = { id: "garden", name: "Garden contract" };
 
-describe("file descriptions", () => {
-  it("marks only AI descriptions in details", async () => {
+const FINANCE = {
+  id: "finance",
+  name: "Finance",
+  description: "Estate accounts",
+  aliases: ["Accounts"],
+  filingRules: [],
+  rulesEnabled: true,
+  color: "green" as const,
+};
+
+describe("a file's details", () => {
+  it("change where they are: a click opens the description, leaving saves it and Esc doesn't", async () => {
     await drawFilesPage({
-      files: [
-        { ...LIFT, description: "Lift maintenance", hasAiDescription: true },
-        { ...GARDEN, description: "Garden maintenance" },
-      ],
+      files: [{ ...LIFT, description: "Lift maintenance", hasAiDescription: true }],
     });
-    const lift = await openDetails(LIFT.name);
-    await expect.element(lift.getByRole("img", { name: "AI-generated description" })).toBeVisible();
+
+    const panel = await openDetails(LIFT.name);
+
+    await panel.getByRole("button", { name: "Edit description" }).click();
+    await panel.getByRole("textbox", { name: "Description" }).fill("Something else");
     await userEvent.keyboard("{Escape}");
-    const garden = await openDetails(GARDEN.name);
-    await expect.element(garden.getByText("Garden maintenance")).toBeVisible();
+    await expect.element(panel.getByText("Lift maintenance")).toBeVisible();
+
+    await panel.getByRole("button", { name: "Edit description" }).click();
+    await panel.getByRole("textbox", { name: "Description" }).fill("Two lifts, for a year");
+    await panel.getByText("Added", { exact: true }).click();
     await expect
-      .element(garden.getByRole("img", { name: "AI-generated description" }))
-      .not.toBeInTheDocument();
+      .element(panel.getByRole("button", { name: "Edit description" }))
+      .toHaveTextContent("Two lifts, for a year");
+  });
+
+  it("keep a description that's being typed when a click beside the panel closes it", async () => {
+    await drawFilesPage({ files: [LIFT] });
+
+    const panel = await openDetails(LIFT.name);
+
+    await panel.getByRole("button", { name: "Add description" }).click();
+    await panel.getByRole("textbox", { name: "Description" }).fill("Two lifts, for a year");
+    await page.getByRole("main").click({ position: { x: 8, y: 8 } });
+    await expect.element(panel).not.toBeInTheDocument();
+
+    await openDetails(LIFT.name);
+    await expect
+      .element(panel.getByRole("button", { name: "Edit description" }))
+      .toHaveTextContent("Two lifts, for a year");
+  });
+
+  it("have a vendor only once one is known, and the menu sets it", async () => {
+    await drawFilesPage({ files: [LIFT], vendorNames: ["Up Example", "Dry Example"] });
+
+    const panel = await openDetails(LIFT.name);
+
+    expect(panel.getByText("Vendor", { exact: true }).query()).toBeNull();
+
+    await panel.getByRole("button", { name: "More actions" }).click();
+    await expect.element(page.getByRole("menuitem", { name: "Set vendor" })).toBeVisible();
+    expect(readMenu()).toEqual(["Download", "Set vendor"]);
+    await page.getByRole("menuitem", { name: "Set vendor" }).click();
+
+    const dialog = page.getByRole("dialog", { name: "Vendor" });
+
+    await dialog.getByLabelText("Who it’s from or about").fill("Up Example");
+    await dialog.getByRole("button", { name: "Save" }).click();
+    await expect.element(dialog).not.toBeInTheDocument();
+
+    await panel.getByRole("button", { name: "Edit vendor: Up Example" }).click();
+    await panel.getByRole("combobox", { name: "Vendor" }).fill("Dry");
+    await page.getByRole("option", { name: "Dry Example" }).click();
+    await expect
+      .element(panel.getByRole("button", { name: "Edit vendor: Dry Example" }))
+      .toBeVisible();
+    await expect.element(panel.getByRole("link", { name: "Open Dry Example" })).toBeVisible();
   });
 });
 
@@ -145,7 +201,7 @@ describe("a vendor's bid", () => {
     await drawFilesPage({
       files: [{ ...BID, canDelete: false, lockedUntil: "2027-01-09T04:00:00.000Z" }],
     });
-    await expect.element(tileOf(BID.name)).toMatchTextContent(/Locked.*Opens Jan 9, 2027/);
+    await expect.element(tileOf(BID.name)).toMatchTextContent(/Opens Jan 9/);
     expect(page.getByRole("button", { name: `More for ${BID.name}` }).query()).toBeNull();
 
     const panel = await openPanel(BID.name);
@@ -156,16 +212,20 @@ describe("a vendor's bid", () => {
 
     await panel.getByText("Details", { exact: true }).click();
     await expect.element(panel.getByText("Opens", { exact: true })).toBeVisible();
-    expect(panel.getByRole("link", { name: "Download" }).query()).toBeNull();
+    expect(panel.getByRole("button", { name: /More actions|Add tag/ }).query()).toBeNull();
   });
 
   it("opens as any PDF does after that", async () => {
     await drawFilesPage({ files: [{ ...BID, canDelete: false }] });
-    expect(tileOf(BID.name).getByText("Locked").query()).toBeNull();
+    expect(tileOf(BID.name).getByText(/Opens/).query()).toBeNull();
 
     const panel = await openDetails(BID.name);
 
-    await expect.element(panel.getByRole("link", { name: "Download" })).toBeVisible();
+    await panel.getByRole("button", { name: "More actions" }).click();
+    await expect.element(page.getByRole("menuitem", { name: "Download" })).toBeVisible();
+    // It stays its vendor's.
+    expect(readMenu()).toEqual(["Download"]);
+    expect(panel.getByRole("button", { name: /description|Edit vendor/ }).query()).toBeNull();
   });
 });
 
@@ -194,9 +254,9 @@ describe("the panel of an open file", () => {
 
   it("closes only the inline tag picker on the first Escape", async () => {
     await drawFilesPage({ files: [LIFT] });
-    const panel = await openDetails(LIFT.name);
+    const panel = await openPanel(LIFT.name);
     await panel.getByRole("button", { name: "Add tag" }).click();
-    const input = panel.getByPlaceholder("Type a tag or alias");
+    const input = page.getByPlaceholder("Find a tag");
     await input.fill("Lift");
     await userEvent.keyboard("{Escape}");
     await expect.element(input).not.toBeInTheDocument();
@@ -205,42 +265,43 @@ describe("the panel of an open file", () => {
     await expect.element(panel).not.toBeInTheDocument();
   });
 
-  it("offers inline acceptance and dismissal without training controls", async () => {
-    const pattern = "Monthly totals by supplier with supporting invoices";
+  it.each([
+    { answer: "Accept Finance", says: "Remove Finance" },
+    { answer: "Dismiss Finance", says: null },
+  ])("takes $answer for a suggested tag over the PDF, and undoes it", async ({ answer, says }) => {
     await drawFilesPage({
-      files: [{ ...LIFT, filingPattern: pattern, unsureCategories: ["Finance"] }],
-      categories: [
-        {
-          id: "finance",
-          name: "Finance",
-          description: "Estate accounts",
-          rulesEnabled: true,
-          aliases: [],
-          filingRules: [],
-        },
-      ],
-    });
-    const panel = await openDetails(LIFT.name);
-    await panel.getByRole("button", { name: "Edit tags" }).click();
-    const editor = page.getByRole("dialog", { name: "Edit tags" });
-    await expect
-      .element(editor.getByText("Remember this type of document"))
-      .not.toBeInTheDocument();
-    await editor.getByRole("button", { name: "Cancel" }).click();
-    await expect.element(panel.getByRole("button", { name: "Accept Finance" })).toBeVisible();
-    await expect.element(panel.getByRole("button", { name: "Dismiss Finance" })).toBeVisible();
-  });
-
-  it("offers download and category editing to council", async () => {
-    await drawFilesPage({
-      files: [LIFT],
+      files: [{ ...LIFT, unsureCategories: ["Finance"] }],
+      categories: [FINANCE],
+      // Council can tag files too.
       role: EstateMemberRole.COUNCIL,
     });
 
-    const panel = await openDetails(LIFT.name);
+    const panel = await openPanel(LIFT.name);
 
-    await expect.element(panel.getByRole("link", { name: "Download" })).toBeVisible();
-    await expect.element(panel.getByRole("button", { name: "Edit tags" })).toBeVisible();
+    await expect.element(tileOf(LIFT.name).getByText("Finance?")).toBeVisible();
+    await panel.getByRole("button", { name: answer }).click();
+    await expect.element(panel.getByText("Finance?")).not.toBeInTheDocument();
+
+    if (says) {
+      await expect.element(panel.getByRole("button", { name: says })).toBeVisible();
+    }
+
+    await panel.getByRole("button", { name: "Undo" }).click();
+    await expect.element(panel.getByRole("button", { name: answer })).toBeVisible();
+  });
+
+  it("adds a tag by another name for it, and its × takes it off", async () => {
+    await drawFilesPage({ files: [LIFT], categories: [FINANCE] });
+
+    const panel = await openPanel(LIFT.name);
+
+    await panel.getByRole("button", { name: "Add tag" }).click();
+    await page.getByPlaceholder("Find a tag").fill("accounts");
+    await userEvent.keyboard("{Enter}");
+    await expect.element(tileOf(LIFT.name).getByText("Finance")).toBeVisible();
+
+    await panel.getByRole("button", { name: "Remove Finance" }).click();
+    await expect.element(tileOf(LIFT.name).getByText("No tags")).toBeVisible();
   });
 
   it("takes a PDF dropped on it, and stays open when the notice about it is dismissed", async () => {
@@ -407,8 +468,8 @@ describe("a file's request for signatures", () => {
   };
 
   it.each([
-    { role: EstateMemberRole.AGENT, actions: ["Download", "Cancel"] },
-    { role: EstateMemberRole.COUNCIL, actions: ["Download", "Cancel"] },
+    { role: EstateMemberRole.AGENT, actions: ["Download", "Set vendor", "Cancel request"] },
+    { role: EstateMemberRole.COUNCIL, actions: ["Download", "Set vendor", "Cancel request"] },
   ])("has a menu while it's out, for a $role", async ({ role, actions }) => {
     await drawFilesPage({ files: [LIFT], requests: [pending], role });
 
@@ -420,24 +481,45 @@ describe("a file's request for signatures", () => {
   });
 
   it.each([
-    DocumentStatus.DRAFT,
-    DocumentStatus.COMPLETED,
-    DocumentStatus.REJECTED,
-    DocumentStatus.CANCELLED,
-  ])("has no menu when it's %s, where every action is a button", async (status) => {
+    { status: DocumentStatus.DRAFT, actions: ["Download", "Set vendor"] },
+    { status: DocumentStatus.COMPLETED, actions: ["Audit certificate", "Set vendor"] },
+    { status: DocumentStatus.REJECTED, actions: ["Download", "Set vendor"] },
+    { status: DocumentStatus.CANCELLED, actions: ["Download", "Set vendor"] },
+  ])("has $actions in its menu when it's $status", async ({ status, actions }) => {
     await drawFilesPage({ files: [LIFT], requests: [{ ...pending, status }] });
 
     const panel = await openDetails(LIFT.name);
 
-    await expect.element(panel.getByText("ann@example.com")).toBeVisible();
-    expect(panel.getByRole("button", { name: "More actions" }).query()).toBeNull();
+    await panel.getByRole("button", { name: "More actions" }).click();
+    await expect.element(page.getByRole("menuitem", { name: "Set vendor" })).toBeVisible();
+    expect(readMenu()).toEqual(actions);
   });
 
-  it("is emailed again from its signer's row, which the audit logs then say", async () => {
+  it("has an audit log only once it's sent", async () => {
+    await drawFilesPage({
+      files: [LIFT, GARDEN],
+      requests: [
+        { ...pending, status: DocumentStatus.DRAFT },
+        { ...pending, id: "envelope_2", fileId: GARDEN.id },
+      ],
+    });
+
+    const draft = await openDetails(LIFT.name);
+
+    await expect.element(draft.getByText("ann@example.com")).toBeVisible();
+    expect(draft.getByRole("region", { name: "Audit log" }).query()).toBeNull();
+    await userEvent.keyboard("{Escape}");
+
+    const sent = await openDetails(GARDEN.name);
+
+    await expect.element(sent.getByRole("region", { name: "Audit log" })).toBeVisible();
+  });
+
+  it("is emailed again from its signer's row, which the audit log then says", async () => {
     await drawFilesPage({ files: [LIFT], requests: [pending] });
 
     const panel = await openDetails(LIFT.name);
-    const logs = panel.getByRole("region", { name: "Audit Logs" });
+    const logs = panel.getByRole("region", { name: "Audit log" });
 
     await expect.element(logs.getByText("Nothing has happened yet")).toBeVisible();
     expect(panel.getByRole("button", { name: "Copy link" }).query()).toBeNull();
@@ -498,7 +580,7 @@ describe("a file's request for signatures", () => {
     const question = page.getByRole("dialog", { name: "Are you sure?" });
     const openCancel = async () => {
       await panel.getByRole("button", { name: "More actions" }).click();
-      await page.getByRole("menuitem", { name: "Cancel" }).click();
+      await page.getByRole("menuitem", { name: "Cancel request" }).click();
       await expect.element(question).toBeVisible();
     };
 
@@ -529,19 +611,17 @@ describe("a file's request for signatures", () => {
 
     await tileOf(LIFT.name).click();
     await expect.element(panel.getByRole("button", { name: "Request signatures" })).toBeVisible();
-    await expect.element(menu).not.toBeInTheDocument();
+    await menu.click();
+    await expect.element(page.getByRole("menuitem", { name: "Download" })).toBeVisible();
+    expect(readMenu()).toEqual(["Download", "Set vendor"]);
   });
 
-  it("says why a signer refused, without closing the panel", async () => {
+  it("says why a signer refused", async () => {
     await drawFilesPage({ files: [LIFT], requests: [refused] });
 
     const panel = await openDetails(LIFT.name);
-    const reason = page.getByText("The price is wrong");
 
-    await panel.getByRole("button", { name: "Why it was rejected" }).click();
-    await reason.click();
-    await expect.element(reason).toBeVisible();
-    await expect.element(panel).toBeVisible();
+    await expect.element(panel.getByText("“The price is wrong”")).toBeVisible();
   });
 
   it("shows an earlier one under the one sent after it", async () => {
@@ -557,9 +637,7 @@ describe("a file's request for signatures", () => {
     const earlier = panel.getByRole("region", { name: "Earlier requests" });
 
     await expect.element(panel.getByText("second@example.com")).toBeVisible();
-    await earlier.getByRole("button", { name: "Why it was rejected" }).click();
-    await expect.element(page.getByText("The price is wrong")).toBeVisible();
-    await userEvent.keyboard("{Escape}");
+    await expect.element(earlier.getByText("“The price is wrong”")).toBeVisible();
 
     await earlier.getByRole("button", { name: "Audit logs of this request" }).click();
     await expect
@@ -582,6 +660,7 @@ const CATEGORIZED = {
       aliases: [],
       filingRules: [],
       rulesEnabled: true,
+      color: "plum" as const,
     },
     {
       id: "gardens",
@@ -590,6 +669,7 @@ const CATEGORIZED = {
       aliases: [],
       filingRules: [],
       rulesEnabled: true,
+      color: "plum" as const,
     },
   ],
 };
@@ -619,13 +699,13 @@ describe("tag results from shell search", () => {
     await page.getByRole("button", { name: "Clear search" }).click();
     await expect.element(tileOf("Minutes")).toBeVisible();
   });
-  it("shows the description for an exact alias match without a local filter", async () => {
+  it("shows the tags of an exact alias match without a local filter", async () => {
     await drawFilesPage(CATEGORIZED);
     await page.getByLabelText("Search files").fill("#elevator");
     await expect
       .element(page.getByRole("heading", { name: "1 file for “#elevator”" }))
       .toBeVisible();
-    await expect.element(tileOf(LIFT.name)).toMatchTextContent(/Lift flooring repairs/);
+    await expect.element(tileOf(LIFT.name)).toMatchTextContent(/Lifts/);
     await expect.element(tileOf(GARDEN.name)).not.toBeInTheDocument();
     await expect.element(page.getByRole("button", { name: "Category" })).not.toBeInTheDocument();
   });

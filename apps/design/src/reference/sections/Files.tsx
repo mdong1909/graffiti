@@ -1,10 +1,15 @@
+import { TAG_COLORS } from "@graffiti/shared/tags/colors.ts";
 import { Badge } from "@graffiti/ui/Badge";
+import { EditableDescription } from "@graffiti/ui/editing/EditableDescription";
+import { EditableVendor } from "@graffiti/ui/editing/EditableVendor";
 import { CategoriesSection } from "@graffiti/ui/files/CategoriesSection";
 import { CategoryDialog } from "@graffiti/ui/files/CategoryDialog";
-import { FileCategoriesDialog } from "@graffiti/ui/files/FileCategoriesDialog";
 import { FileDetailsWaiting } from "@graffiti/ui/files/FileDetailsWaiting";
+import { FileTagRow } from "@graffiti/ui/files/FileTagRow";
 import { FileTile, FileTileImage, FileTiles } from "@graffiti/ui/files/FileTile";
-import { InlineFileTags } from "@graffiti/ui/files/InlineFileTags";
+import { MoreTags, SuggestedTag, TagChip } from "@graffiti/ui/files/TagChip";
+import type { NamedTag } from "@graffiti/ui/files/TagChip";
+import { TileTags } from "@graffiti/ui/files/TileTags";
 import { UploadFilesButton } from "@graffiti/ui/files/UploadFilesButton";
 import { FormSection } from "@graffiti/ui/FormSection";
 import { OverlayFooter } from "@graffiti/ui/OverlayFooter";
@@ -17,6 +22,7 @@ import {
 import { ActionIcon, Avatar, Button, Group, Stack, Text, TextInput } from "@mantine/core";
 import { CheckIcon, DotsThreeVerticalIcon, LockSimpleIcon, UsersIcon } from "@phosphor-icons/react";
 import { useState } from "react";
+import type { ReactNode } from "react";
 
 import { changeCategory, ESTATE_CATEGORIES } from "../../sketches/files/parts/estate-categories";
 import { getPdfPath } from "../../sketches/files/parts/filed-contracts";
@@ -41,10 +47,10 @@ export function Files() {
       <Entry
         name="FileTile"
         from="@graffiti/ui/files/FileTile"
-        purpose="A file as its name, its first page and one thing about it. All of it opens the file, and its menu shows when it’s pointed at. It can also say its tag. Rest the pointer on one or press it, and it says so, for what it opens to start loading. Lay them out in FileTiles, which draws a long list as it’s scrolled to: a tile further down is only its name until then."
+        purpose="A file as its name, its first page and one thing about it, with how its signatures stand on the corner of the page. On a phone, `isRowOnPhone` puts one in a row, its page beside its name. All of it opens the file, and its menu shows when it’s pointed at. It can also say its tag. Rest the pointer on one or press it, and it says so, for what it opens to start loading. Lay them out in FileTiles, which draws a long list as it’s scrolled to: a tile further down is only its name until then."
       >
         <Stack gap="lg">
-          <Variant label="For a page of files, with their descriptions">
+          <Variant label="For a page of files, with their tags">
             <TilesDemo />
           </Variant>
           <Variant label="FileTileImage shows a skeleton while the photo loads">
@@ -102,11 +108,53 @@ export function Files() {
         </Stack>
       </Entry>
       <Entry
-        name="FileCategoriesDialog"
-        from="@graffiti/ui/files/FileCategoriesDialog"
-        purpose="Picks what one file is about, and adds a tag when none fits. Only explicit corrections become feedback. Escape dismisses the picker before the file panel. Both it and CategoriesSection open CategoryDialog for one."
+        name="TagChip"
+        from="@graffiti/ui/files/TagChip"
+        purpose="A tag in its own color, never orange or red, which say something about a file’s signatures. SuggestedTag is one the AI isn’t sure of, and MoreTags counts the ones that don’t fit. A name with no color is gray."
       >
-        <CategoriesDemo />
+        <Stack gap="lg">
+          <Variant label="Every color a tag can have">
+            <Group gap={6}>
+              {TAG_COLORS.map((color) => (
+                <TagChip key={color} name={color} color={color} />
+              ))}
+            </Group>
+          </Variant>
+          <Variant label="To take off, suggested, and small for a tile">
+            <Group gap={6}>
+              <TagChip name="Lifts" color="blue" onRemove={() => {}} />
+              <SuggestedTag
+                name="Insurance"
+                color="teal"
+                answer={{ onAccept: () => {}, onDismiss: () => {} }}
+              />
+              <TagChip name="Lifts" color="blue" size="xs" />
+              <SuggestedTag name="Insurance" color="teal" size="xs" />
+              <MoreTags names={["Finance", "Meeting"]} />
+            </Group>
+          </Variant>
+        </Stack>
+      </Entry>
+      <Entry
+        name="FileTagRow"
+        from="@graffiti/ui/files/FileTagRow"
+        purpose="An open file’s tags, to take off, add and undo, and to accept or dismiss what the AI suggests. Without `edit` they’re only read. FileTagRowWaiting holds its place while they load."
+      >
+        <TagRowDemo />
+      </Entry>
+      <Entry
+        name="CategoryDialog"
+        from="@graffiti/ui/files/CategoryDialog"
+        purpose="One tag, with its color. A new one starts with the color the fewest others have."
+      >
+        <CategoryDemo />
+      </Entry>
+      <Entry
+        name="EditableDescription"
+        from="@graffiti/ui/editing/EditableDescription"
+        purpose="Text that opens for typing where it is, with a click. Leaving it saves, and Esc puts it back. EditableVendor is the same for a vendor’s name, and is given the names to pick from once it’s open."
+      >
+        <EditingDemo />
       </Entry>
       <Entry
         name="CategoriesSection"
@@ -124,14 +172,16 @@ function TilesDemo() {
 
   return (
     <Stack gap="xs">
-      <FileTiles>
-        {FILES.map(({ name, sample, category, about }) => (
+      <FileTiles isRowOnPhone>
+        {FILES.map(({ name, sample, status, isLocked, tags, suggested }) => (
           <FileTile
             key={name}
             name={name}
             picture={sample && drawPage(sample)}
-            about={about}
-            category={category}
+            preview={isLocked && <LockSimpleIcon size={24} color="var(--mantine-color-dimmed)" />}
+            status={status}
+            isStatusOnly={isLocked}
+            about={<TileTags tags={tags} suggested={suggested} />}
             onAboutToOpen={() => setLoading(name)}
             onOpen={() => {}}
             menu={
@@ -196,79 +246,100 @@ function PanelDemo() {
   );
 }
 
-function CategoriesDemo() {
+function TagRowDemo() {
   const [tags, setTags] = useState(ESTATE_CATEGORIES);
   const [state, setState] = useState({ current: ["Finance"], suggested: ["Insurance"] });
   const [previous, setPrevious] = useState(state);
 
-  const [opened, setOpened] = useState<"file" | "several" | "one" | null>(null);
-  const onClose = () => setOpened(null);
+  const namesOf = (ids: ReadonlyArray<string>) =>
+    tags.filter(({ id }) => ids.includes(id)).map(({ name }) => name);
 
   return (
-    <Group>
-      <InlineFileTags
-        categories={tags}
-        current={state.current}
-        suggested={state.suggested}
-        onCreate={async (draft) => {
-          setTags([...tags, { ...draft, id: crypto.randomUUID() }]);
-        }}
-        onSave={async ({ add, remove, undoToken }) => {
-          setPrevious(state);
-          setState(
-            undoToken
-              ? previous
-              : {
-                  current: tags
-                    .filter(
-                      (t) =>
-                        add.includes(t.id) ||
-                        (state.current.includes(t.name) && !remove.includes(t.id)),
-                    )
-                    .map((t) => t.name),
-                  suggested: tags
-                    .filter(
-                      (t) =>
-                        state.suggested.includes(t.name) &&
-                        !add.includes(t.id) &&
-                        !remove.includes(t.id),
-                    )
-                    .map((t) => t.name),
-                },
-          );
-        }}
-      />
-      <Button variant="default" onClick={() => setOpened("file")}>
-        A file’s tags
-      </Button>
-      <Button variant="default" onClick={() => setOpened("several")}>
-        Several tags, one with paused rules
-      </Button>
-      <Button variant="default" onClick={() => setOpened("one")}>
+    <Stack gap="lg">
+      <Variant label="For someone who can change them">
+        <FileTagRow
+          categories={tags}
+          current={state.current}
+          suggested={state.suggested}
+          edit={{
+            onCreate: async (draft) => {
+              setTags([...tags, { ...draft, id: crypto.randomUUID() }]);
+            },
+            onSave: async ({ add, remove, undoToken }) => {
+              const added = namesOf(add);
+              const changed = [...added, ...namesOf(remove)];
+
+              setPrevious(state);
+              setState(
+                undoToken
+                  ? previous
+                  : {
+                      current: [
+                        ...state.current.filter((name) => !changed.includes(name)),
+                        ...added,
+                      ],
+                      suggested: state.suggested.filter((name) => !changed.includes(name)),
+                    },
+              );
+            },
+          }}
+        />
+      </Variant>
+      <Variant label="To read only, and with none">
+        <Stack gap="xs">
+          <FileTagRow categories={tags} current={["Lifts"]} suggested={["Finance"]} />
+          <FileTagRow categories={tags} current={[]} suggested={[]} />
+        </Stack>
+      </Variant>
+    </Stack>
+  );
+}
+
+function CategoryDemo() {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <>
+      <Button variant="default" onClick={() => setIsOpen(true)}>
         One tag
       </Button>
-      {(opened === "file" || opened === "several") && (
-        <FileCategoriesDialog
-          fileName="Lift maintenance"
-          description="Annual lift servicing agreement"
-          categories={
-            opened === "several"
-              ? ESTATE_CATEGORIES.map((tag) =>
-                  tag.name === "Insurance" ? { ...tag, rulesEnabled: false } : tag,
-                )
-              : ESTATE_CATEGORIES
-          }
-          current={opened === "several" ? ["Finance", "Insurance", "Lifts"] : ["Lifts"]}
-          unsure={["Building repairs"]}
+      {isOpen && (
+        <CategoryDialog
+          category={ESTATE_CATEGORIES[0]}
           onSave={saveNothing}
-          onCreate={saveNothing}
-          onClose={onClose}
+          onClose={() => setIsOpen(false)}
         />
       )}
-      {opened === "one" && (
-        <CategoryDialog category={ESTATE_CATEGORIES[0]} onSave={saveNothing} onClose={onClose} />
-      )}
-    </Group>
+    </>
+  );
+}
+
+function EditingDemo() {
+  const [description, setDescription] = useState("Annual lift servicing agreement");
+  const [vendor, setVendor] = useState("Upward Lifts");
+
+  return (
+    <Stack gap="xs" maw={420} align="flex-start">
+      <EditableDescription
+        value={description}
+        maxLength={2000}
+        onSave={async (next) => {
+          setDescription(next);
+
+          return true;
+        }}
+      />
+      <EditableVendor
+        value={vendor}
+        onSave={async (next) => {
+          setVendor(next);
+
+          return true;
+        }}
+      >
+        {(field) => field(["Upward Lifts", "Drippy Demo Painters"])}
+      </EditableVendor>
+    </Stack>
   );
 }
 
@@ -278,60 +349,55 @@ const drawPage = (sample: string) => (
   <PdfPage path={getPdfPath({ id: sample })} pageNumber={1} pixelsPerPoint={1} />
 );
 
-const FILES = [
+type DemoFile = {
+  name: string;
+  sample: string | null;
+  status?: ReactNode;
+  isLocked?: boolean;
+  tags: ReadonlyArray<NamedTag>;
+  suggested?: ReadonlyArray<NamedTag>;
+};
+
+const FILES: ReadonlyArray<DemoFile> = [
   {
     name: "Lift maintenance",
     sample: "lifts",
-    category: "Lifts",
-    about: (
-      <>
-        <Group flex="none">
-          <Badge tone="positive" size="xs" icon={<CheckIcon size={12} weight="bold" />}>
-            Signed
-          </Badge>
-        </Group>
-        <Text size="xs" c="dimmed" truncate>
-          Ends Jan 9, 2027
-        </Text>
-      </>
+    status: (
+      <Badge tone="positive" size="xs" icon={<CheckIcon size={12} weight="bold" />}>
+        Signed
+      </Badge>
     ),
+    tags: [{ name: "Lifts", color: "plum" }],
   },
   {
     name: "Repainting, Blocks A and B",
     sample: "roof",
-    category: "Building repairs, Managing agent",
-    about: (
+    status: (
       <Badge tone="info" size="xs">
         1 of 2 signed
       </Badge>
     ),
+    tags: [
+      { name: "Building repairs", color: "violet" },
+      { name: "Managing agent", color: "indigo" },
+    ],
+    suggested: [{ name: "Finance", color: "green" }],
   },
   {
     name: "Bank statement, November",
     sample: null,
-    category: "Finance",
-    about: (
-      <Text size="xs" c="dimmed">
-        Added Dec 4, 2026
-      </Text>
-    ),
+    tags: [],
   },
   {
-    name: "Minutes of the 14th annual general meeting, with the approved budget",
+    name: "Drippy Demo Painters - Repainting of the lobby and the stairwells",
     sample: null,
-    category: "Meetings, Finance, Managing agent",
-    about: (
-      <>
-        <Group flex="none">
-          <Badge size="xs" icon={<LockSimpleIcon size={12} weight="bold" />}>
-            Locked
-          </Badge>
-        </Group>
-        <Text size="xs" c="dimmed" truncate>
-          Opens Wednesday, Jan 27, 2027
-        </Text>
-      </>
+    isLocked: true,
+    status: (
+      <Badge size="xs" icon={<LockSimpleIcon size={12} weight="bold" />}>
+        Opens Jan 27
+      </Badge>
     ),
+    tags: [],
   },
 ];
 

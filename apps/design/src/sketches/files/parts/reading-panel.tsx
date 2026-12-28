@@ -1,6 +1,6 @@
 import { Notice } from "@graffiti/ui/Notice";
 import { SidePanel, SidePanelContent } from "@graffiti/ui/SidePanel";
-import { Button, Group, SegmentedControl, Stack } from "@mantine/core";
+import { Box, Button, Group, SegmentedControl, Stack } from "@mantine/core";
 import { LockSimpleIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import type { ReactNode } from "react";
@@ -14,6 +14,8 @@ type ReadingPanelProps = {
   /** One of its dialogs is open, so a click or Esc there isn't meant for the panel. */
   isBehindDialog: boolean;
   details: ReactNode;
+  /** Its tags, on both tabs. Left out for a bid nobody can open yet. */
+  tags?: ReactNode;
   /** Beside the tabs: what to do with the file. */
   actions?: ReactNode;
   /** Leave one out at the end of the list. */
@@ -27,6 +29,7 @@ export const ReadingPanel = ({
   file,
   isBehindDialog,
   details,
+  tags,
   actions,
   onPrevious,
   onNext,
@@ -37,7 +40,7 @@ export const ReadingPanel = ({
   return (
     <SidePanel
       title={file.name}
-      description={file.vendor ?? `Added by ${file.addedBy}`}
+      description={file.vendor ?? undefined}
       stepsThrough="file"
       isBehindDialog={isBehindDialog}
       onPrevious={onPrevious}
@@ -58,6 +61,11 @@ export const ReadingPanel = ({
         />
         {actions && <Group gap="xs">{actions}</Group>}
       </Group>
+      {tags && (
+        <Box mx="md" mb="sm">
+          {tags}
+        </Box>
+      )}
       {tab === "file" ? (
         file.opensOn !== undefined ? (
           <SidePanelContent>

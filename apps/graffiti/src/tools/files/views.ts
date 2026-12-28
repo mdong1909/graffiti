@@ -82,6 +82,7 @@ export const CategoryView = view<CategoryRecord>()({
   aliases: true,
   filingRules: true,
   rulesEnabled: true,
+  color: true,
 });
 
 export const CategoryListView = {

@@ -1,4 +1,5 @@
 import { aliasConflict } from "@graffiti/shared/tags/administration.ts";
+import { pickTagColor } from "@graffiti/shared/tags/colors.ts";
 import {
   resolveSuggestedTag,
   resolveTag,
@@ -48,6 +49,7 @@ export const ensureSuggestedTags = async (
         estateId,
         name: starter.name,
         description: "Documents about " + starter.name,
+        color: pickTagColor(known.map(({ color }) => color)),
       })
       .onConflictDoNothing();
     const [tag] = await tx

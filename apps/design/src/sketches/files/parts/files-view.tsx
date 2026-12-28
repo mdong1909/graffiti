@@ -7,19 +7,14 @@ import { FileTile, FileTiles } from "@graffiti/ui/files/FileTile";
 import { UploadFilesButton } from "@graffiti/ui/files/UploadFilesButton";
 import { SortMenu } from "@graffiti/ui/SortMenu";
 import { Box, Button, Group, Stack, Text, VisuallyHidden } from "@mantine/core";
-import {
-  FolderIcon,
-  LockSimpleIcon,
-  MagnifyingGlassIcon,
-  SparkleIcon,
-  TextAlignLeftIcon,
-} from "@phosphor-icons/react";
+import { FolderIcon, LockSimpleIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
 
 import { EstateFeed } from "../../feed/parts/estate-feed";
+import { getFileStatus } from "./estate-files";
 import type { EstateFile } from "./estate-files";
 import { FileMenu } from "./file-actions";
 import type { FileAction } from "./file-actions";
-import { FileState, getPicture } from "./file-tile";
+import { FileState, FileTags, getPicture } from "./file-tile";
 import { TrashButton } from "./trash";
 
 export type Place = "home" | "files";
@@ -72,9 +67,9 @@ export const FilesView = ({
           <LockSimpleIcon size={24} color="var(--mantine-color-dimmed)" />
         )
       }
-      about={<FileState file={file} />}
-      category={file.description || undefined}
-      categoryIcon={file.hasAiDescription ? SparkleIcon : TextAlignLeftIcon}
+      status={(file.opensOn ?? getFileStatus(file)) && <FileState file={file} />}
+      isStatusOnly={file.opensOn !== undefined}
+      about={<FileTags file={file} />}
       onOpen={() => onOpen(file.id)}
       menu={
         file.opensOn === undefined && (
@@ -128,7 +123,7 @@ export const FilesView = ({
               {actions}
             </Group>
             {files.length > 0 ? (
-              <FileTiles>{files.map((file) => renderTile(file))}</FileTiles>
+              <FileTiles isRowOnPhone>{files.map((file) => renderTile(file))}</FileTiles>
             ) : (
               <EmptyNote icon={isSearch ? MagnifyingGlassIcon : FolderIcon} bordered>
                 {isSearch

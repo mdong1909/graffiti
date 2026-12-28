@@ -1,9 +1,12 @@
 import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
 import type { PendingActionOutcome } from "@graffiti/client/loading/usePendingAction.ts";
-import { Button, Stack, TextInput, Textarea, Switch } from "@mantine/core";
+import { TAG_COLORS } from "@graffiti/shared/tags/colors.ts";
+import type { TagColor } from "@graffiti/shared/tags/colors.ts";
+import { Button, Input, Stack, TextInput, Textarea, Switch } from "@mantine/core";
 import { TagIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
+import { ColorSwatchPicker } from "../ColorSwatchPicker.tsx";
 import { Dialog } from "../Dialog.tsx";
 import { CountedTextarea } from "../forms/CountedTextarea.tsx";
 import { FormSection } from "../FormSection.tsx";
@@ -17,12 +20,20 @@ export type Category = {
   aliases?: readonly string[];
   filingRules?: readonly string[];
   rulesEnabled?: boolean;
+  color?: TagColor;
 };
 
 export type CategoryDraft = Omit<Category, "id" | "aliases" | "filingRules"> & {
   aliases?: string[];
   filingRules?: string[];
 };
+
+const getSwatch = (color: TagColor) => `var(--mantine-color-${color}-6)`;
+
+const SWATCHES = TAG_COLORS.map((color) => ({
+  value: getSwatch(color),
+  label: `${color.charAt(0).toUpperCase()}${color.slice(1)}`,
+}));
 
 const MAX_NAME = 60;
 const MAX_DESCRIPTION = 500;
@@ -31,6 +42,8 @@ type CategoryDialogProps = {
   /** The one being changed. Leave it out for a new one. */
   category?: Category;
   initialName?: string;
+  /** What a new one starts in: `pickTagColor` of the colors the others have. */
+  newColor?: TagColor | undefined;
   canManageRules?: boolean;
   /** Resolves to why it wasn't saved, or nothing when it was, and then the dialog closes. */
   onSave: (draft: CategoryDraft) => Promise<PendingActionOutcome>;
@@ -41,12 +54,14 @@ type CategoryDialogProps = {
 export const CategoryDialog = ({
   category,
   initialName = "",
+  newColor,
   canManageRules = false,
   onSave,
   onClose,
 }: CategoryDialogProps) => {
   const [name, setName] = useState(category?.name ?? initialName);
   const [description, setDescription] = useState(category?.description ?? "");
+  const [color, setColor] = useState(category?.color ?? newColor);
   const [synonyms, setSynonyms] = useState(category?.aliases?.join(", ") ?? "");
   const aliases = [
     ...new Set(
@@ -72,6 +87,7 @@ export const CategoryDialog = ({
     aliases,
     name: name.trim(),
     description: description.trim(),
+    ...(color && { color }),
     ...(canManageRules && { filingRules, rulesEnabled }),
   };
 
@@ -128,6 +144,14 @@ export const CategoryDialog = ({
             value={name}
             onChange={(event) => setName(event.currentTarget.value)}
           />
+          <Input.Wrapper label="Color" labelElement="div">
+            <ColorSwatchPicker
+              label="Color"
+              swatches={SWATCHES}
+              value={color ? getSwatch(color) : null}
+              onChange={(picked) => setColor(TAG_COLORS.find((each) => getSwatch(each) === picked))}
+            />
+          </Input.Wrapper>
           <TextInput
             label="Search aliases"
             description="Separate other names for this tag with commas."

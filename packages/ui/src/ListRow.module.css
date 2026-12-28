@@ -304,6 +304,10 @@ button.item {
   -webkit-line-clamp: 2;
 }
 
+li[data-in-full] :is(.title, .summary) {
+  -webkit-line-clamp: none;
+}
+
 .title {
   font-size: var(--mantine-font-size-sm);
   font-weight: 500;

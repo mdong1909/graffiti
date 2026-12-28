@@ -16,25 +16,23 @@ import type { FileRow } from "./views";
 import { FileView, VendorNamesPageView, vendorNamesRequest } from "./views";
 
 type FileVendorDialogProps = {
-  file: Pick<FileRow, "id" | "name" | "vendor" | "broker">;
+  file: Pick<FileRow, "id" | "name">;
   onChanged: () => Promise<void>;
   onClose: () => void;
 };
 
-/** Says which vendor a file is from or about. */
+/** Says who a file is from, when nobody knows it yet. */
 export const FileVendorDialog = ({ file, onChanged, onClose }: FileVendorDialogProps) => {
   const fate = useFateClient();
-  const [vendor, setVendor] = useState(file.vendor ?? "");
+  const [vendor, setVendor] = useState("");
 
-  const [broker, setBroker] = useState(file.broker ?? "");
   const save = usePendingAction(async () => {
     try {
       await unwrapMutation(
         fate.mutations.file.update({
           input: {
             id: file.id,
-            ...(vendor.trim() !== (file.vendor ?? "") && { vendor: vendor.trim() || null }),
-            ...(broker.trim() !== (file.broker ?? "") && { broker: broker.trim() || null }),
+            vendor: vendor.trim(),
           },
           view: FileView,
         }),
@@ -60,7 +58,12 @@ export const FileVendorDialog = ({ file, onChanged, onClose }: FileVendorDialogP
           <Button variant="default" onClick={onClose}>
             Cancel
           </Button>
-          <LoadingButton type="submit" loading={save.pending} loadingLabel="Saving…">
+          <LoadingButton
+            type="submit"
+            loading={save.pending}
+            loadingLabel="Saving…"
+            disabled={vendor.trim() === ""}
+          >
             Save
           </LoadingButton>
         </>
@@ -72,12 +75,7 @@ export const FileVendorDialog = ({ file, onChanged, onClose }: FileVendorDialogP
     >
       <FormSection>
         <Suspense fallback={<SkeletonLines lines={2} />}>
-          <VendorChoice
-            value={vendor}
-            onChange={setVendor}
-            broker={broker}
-            onBrokerChange={setBroker}
-          />
+          <VendorChoice value={vendor} onChange={setVendor} />
         </Suspense>
       </FormSection>
     </Dialog>
@@ -85,35 +83,23 @@ export const FileVendorDialog = ({ file, onChanged, onClose }: FileVendorDialogP
 };
 
 type VendorChoiceProps = {
-  broker: string;
-  onBrokerChange: (value: string) => void;
   value: string;
   onChange: (vendor: string) => void;
 };
 
-const VendorChoice = ({ value, onChange, broker, onBrokerChange }: VendorChoiceProps) => {
+const VendorChoice = ({ value, onChange }: VendorChoiceProps) => {
   const { files } = usePageRequest(vendorNamesRequest(), { mode: "stale-while-revalidate" });
   const page = useView(VendorNamesPageView, files);
 
   return (
-    <>
-      <VendorField
-        label="Who it’s from or about"
-        description="Pick one or type a new one. Leave it empty if there’s none."
-        data-autofocus
-        comboboxProps={{ withinPortal: true }}
-        vendors={page?.vendorNames ?? []}
-        value={value}
-        onChange={onChange}
-      />
-      <VendorField
-        label="Insurance broker"
-        description="Optional. Keep the insurer as the primary vendor."
-        vendors={page?.vendorNames ?? []}
-        comboboxProps={{ withinPortal: true }}
-        value={broker}
-        onChange={onBrokerChange}
-      />
-    </>
+    <VendorField
+      label="Who it’s from or about"
+      description="Pick one or type a new one."
+      data-autofocus
+      comboboxProps={{ withinPortal: true }}
+      vendors={page?.vendorNames ?? []}
+      value={value}
+      onChange={onChange}
+    />
   );
 };

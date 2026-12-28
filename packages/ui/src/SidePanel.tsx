@@ -69,6 +69,11 @@ export const SidePanel = ({
         return;
       }
 
+      // This comes before the browser takes the focus away, and a field that saves when it's left would be gone by then.
+      if (document.activeElement instanceof HTMLElement) {
+        document.activeElement.blur();
+      }
+
       onClose();
     },
     null,
