@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { findSameVendors, matchesVendor, toPlainName } from "./vendor.ts";
+import { findSameVendors, matchesVendor, sortVendors, toPlainName } from "./vendor.ts";
 import type { Vendor } from "./vendor.ts";
 
 const makeVendor = (id: string, changes: Partial<Vendor> = {}): Vendor => ({
@@ -77,6 +77,33 @@ describe("findSameVendors", () => {
     expect(
       findIds(makeVendor("a", { name: "Pte Ltd" }), [makeVendor("b", { name: "Co." })]),
     ).toEqual([]);
+  });
+});
+
+describe("sortVendors", () => {
+  it("goes by the last thing each was part of, with the ones that had nothing last", () => {
+    const happenedOn = (id: string, day: string) => ({
+      ...makeVendor(id),
+      history: [
+        {
+          id: day,
+          kind: "contract" as const,
+          title: "",
+          day,
+          href: "",
+          status: null,
+          isOpen: false,
+        },
+      ],
+    });
+    const vendors = [
+      makeVendor("new"),
+      happenedOn("old", "2025-03-01"),
+      happenedOn("busy", "2026-12-01"),
+    ];
+
+    expect(sortVendors(vendors, "latest").map(({ id }) => id)).toEqual(["busy", "old", "new"]);
+    expect(sortVendors(vendors, "name")).toEqual(vendors);
   });
 });
 

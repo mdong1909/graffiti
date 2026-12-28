@@ -62,6 +62,24 @@ export const matchesVendor = (
   return words.every((word) => text.includes(word.toLowerCase()));
 };
 
+export type VendorOrder = "name" | "latest";
+
+export const VENDOR_ORDERS: ReadonlyArray<{ value: VendorOrder; label: string }> = [
+  { value: "name", label: "A to Z" },
+  { value: "latest", label: "Latest activity" },
+];
+
+/** `vendors` come from A to Z, and stay so within a day. Ones that nothing happened with come last. */
+export const sortVendors = <Listed extends Pick<Vendor, "history">>(
+  vendors: ReadonlyArray<Listed>,
+  order: VendorOrder,
+): ReadonlyArray<Listed> =>
+  order === "name"
+    ? vendors
+    : vendors.toSorted((one, other) => getLatestDay(other).localeCompare(getLatestDay(one)));
+
+const getLatestDay = ({ history }: Pick<Vendor, "history">) => history[0]?.day ?? "";
+
 type Comparable = Pick<Vendor, "id" | "name" | "uen" | "aliases" | "contacts" | "bidUen">;
 
 /** The others that may be the same company as `vendor`. Never one known by a different UEN. */

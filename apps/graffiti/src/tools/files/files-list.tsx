@@ -1,13 +1,16 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
+import { FILE_ORDERS, sortFiles } from "@graffiti/shared/files/sort-files.ts";
 import { requestedTags, selectTags } from "@graffiti/shared/tags/vocabulary.ts";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { FileTiles } from "@graffiti/ui/files/FileTile";
+import { SortMenu } from "@graffiti/ui/SortMenu";
 import { Button, Group, Stack, Text, VisuallyHidden } from "@mantine/core";
 import { FolderIcon, MagnifyingGlassIcon, TrashIcon } from "@phosphor-icons/react";
 
 import { useCurrentTeam } from "../../client/team/team-provider";
 import { usePickedParam } from "../../client/url/use-picked-param";
 import { useSearchParams } from "../../client/url/use-search-params";
+import { useSortParam } from "../../client/url/use-sort-param";
 import { FileBrowser } from "./file-browser";
 import { filterByCategories } from "./file-categories";
 import { FileUploadButton } from "./file-upload";
@@ -25,7 +28,7 @@ type FilesListProps = {
   onChanged: () => Promise<void>;
 };
 
-/** Every file as a tile, or the ones in any of the picked categories. With words in the address, only the files that match them, the best match first. */
+/** Every file as a tile, in the picked order, or the ones in any of the picked categories. With words in the address, only the files that match them, the best match first. */
 export const FilesList = ({ files, categories, onChanged }: FilesListProps) => {
   const team = useCurrentTeam();
   const canUpload = hasPermission(team.access, "files.upload");
@@ -35,6 +38,7 @@ export const FilesList = ({ files, categories, onChanged }: FilesListProps) => {
   const isSearch = words !== "";
 
   const hasTrash = files.some(({ deletedOn }) => deletedOn !== null);
+  const [order, setOrder] = useSortParam(FILE_ORDERS, "newest");
   const kept = files.filter(({ deletedOn }) => deletedOn === null);
   const keys = requestedTags(words);
   const matches = selectTags(categories, keys);
@@ -57,7 +61,7 @@ export const FilesList = ({ files, categories, onChanged }: FilesListProps) => {
           ),
           words,
         )
-      : kept;
+      : sortFiles(kept, order);
 
   const [pickedIds] = usePickedParam(CATEGORY_PARAM);
   const picked = categories.filter(({ id }) => pickedIds.includes(id));
@@ -84,7 +88,12 @@ export const FilesList = ({ files, categories, onChanged }: FilesListProps) => {
                 {`${shown.length} ${shown.length === 1 ? "file" : "files"} for “${words}”`}
               </Text>
             ) : (
-              <VisuallyHidden component="h1">Files</VisuallyHidden>
+              <>
+                <VisuallyHidden component="h1">Files</VisuallyHidden>
+                {kept.length > 0 && (
+                  <SortMenu value={order} options={FILE_ORDERS} onChange={setOrder} align="start" />
+                )}
+              </>
             )}
 
             {isSearch || picked.length ? (

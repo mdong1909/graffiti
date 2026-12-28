@@ -125,14 +125,28 @@ export const findOnMap = ({ equipment, item }: FoundEquipment, mapped: ReadonlyA
 export const listFiles = ({ equipment, item }: FoundEquipment) =>
   equipment.files.filter(({ itemId }) => !item || itemId === null || itemId === item.id);
 
-/** The ones in any of the picked categories, or every one when none is picked. */
-export const filterByCategories = (
+export type EquipmentOrder = "name" | "location";
+
+export const EQUIPMENT_ORDERS: ReadonlyArray<{ value: EquipmentOrder; label: string }> = [
+  { value: "name", label: "A to Z" },
+  { value: "location", label: "Location" },
+];
+
+/** `everything` comes from A to Z, and stays so within a place. Tiles without a place come last. */
+export const sortEquipment = (
   everything: ReadonlyArray<Equipment>,
-  pickedIds: ReadonlyArray<string>,
-) =>
-  pickedIds.length > 0
-    ? everything.filter(({ categories }) => categories.some(({ id }) => pickedIds.includes(id)))
-    : everything;
+  order: EquipmentOrder,
+): ReadonlyArray<Equipment> =>
+  order === "name"
+    ? everything
+    : everything.toSorted(
+        (one, other) =>
+          Number(one.location === "") - Number(other.location === "") ||
+          places.compare(one.location, other.location),
+      );
+
+// People type the same place as "Gym" and "gym".
+const places = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
 
 /** "Treadmill 4" for the fourth of the treadmills. */
 export const suggestItemName = (name: string, number: number) => {

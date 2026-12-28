@@ -19,10 +19,11 @@ export function SortMenuEntry() {
     <Entry
       name="SortMenu"
       from="@graffiti/ui/SortMenu"
-      purpose="How a list is sorted, at the end of its heading: what it’s sorted by now, and a menu of the rest. It hides nothing, so it has no chip and Clear leaves it. A table sorts by its column headings."
+      purpose="How a list is sorted, at the end of its heading or the start of the row over a page of tiles: what it’s sorted by now, and a menu of the rest. It hides nothing, so it has no chip and Clear leaves it. A table sorts by its column headings."
       props={[
         ["value, options", "what it’s sorted by, and every way it can be"],
         ["onChange", "sorts it another way"],
+        ["align", "“start” for one at the start of its row, which its menu lines up with"],
       ]}
       insteadOf="a choice in the filter panel, which would read as hiding something"
       wide

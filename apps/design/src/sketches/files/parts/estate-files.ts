@@ -82,11 +82,11 @@ export const getFileStatus = (file: EstateFile): { label: string; tone: BadgeTon
       const signed = signing.signers.filter(({ state }) => state === "signed").length;
 
       return isWaitingForYou(file)
-        ? { label: "Waiting for you", tone: "warning" }
+        ? { label: "To sign", tone: "warning" }
         : { label: `${signed} of ${signing.signers.length} signed`, tone: "info" };
     }
     case "refused":
-      return { label: "Refused", tone: "danger" };
+      return { label: "Rejected", tone: "danger" };
     case "cancelled":
       return { label: "Cancelled", tone: "neutral" };
     default:

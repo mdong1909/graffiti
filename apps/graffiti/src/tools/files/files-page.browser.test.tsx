@@ -570,6 +570,24 @@ const CATEGORIZED = {
   ],
 };
 
+describe("sorting", () => {
+  it("sorts by name, and goes from one file to the next in that order", async () => {
+    await drawFilesPage({ files: [LIFT, GARDEN] });
+
+    expect(readNames()).toEqual([LIFT.name, GARDEN.name]);
+    await page.getByRole("button", { name: "Sorted by Newest first" }).click();
+    await expect
+      .element(page.getByRole("menuitemradio", { name: "Newest first" }))
+      .toHaveAttribute("aria-checked", "true");
+    await page.getByRole("menuitemradio", { name: "Name" }).click();
+    await expect.poll(readNames).toEqual([GARDEN.name, LIFT.name]);
+
+    await openPanel(GARDEN.name);
+    await userEvent.keyboard("{ArrowRight}");
+    await expect.element(panelOf(LIFT.name)).toBeVisible();
+  });
+});
+
 describe("tag results from shell search", () => {
   it("keeps old category links usable and offers a way back to all files", async () => {
     await drawFilesPage({ ...CATEGORIZED, address: "/files?category=lifts,gardens" });
@@ -588,6 +606,12 @@ describe("tag results from shell search", () => {
     await expect.element(page.getByRole("button", { name: "Category" })).not.toBeInTheDocument();
   });
 });
+
+const readNames = () =>
+  page
+    .getByRole("article")
+    .elements()
+    .map((tile) => tile.getAttribute("aria-label"));
 
 const readMenu = () =>
   page
