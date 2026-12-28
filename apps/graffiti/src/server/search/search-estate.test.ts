@@ -92,6 +92,77 @@ describe("estateSearch", () => {
     });
     expect(refusalCodeOf(await search(null, "hoist"))).toBe("UNAUTHORIZED");
   });
+  it("shows the tag and its records while a # search is half typed", async () => {
+    const { user, tag } = await seedTaggedRecords();
+    const whole = { total: 4, counts: [1, 1, 1, 1, 0, 0], tags: [{ name: tag.name, count: 4 }] };
+    expect(await search(user.id, "#vert")).toMatchObject({ data: whole });
+    expect(await search(user.id, "#vertical transport")).toMatchObject({ data: whole });
+    expect(await search(user.id, "#hoist #tes")).toMatchObject({
+      data: { total: 1, hits: [{ href: "/issues?issue=42" }] },
+    });
+    expect(await search(user.id, "#vert #nothing")).toMatchObject({ data: { total: 0 } });
+  });
+
+  it("puts titles with the word above records that only have its tag", async () => {
+    const { user, estateId, tag } = await seedTaggedRecords();
+    for (let index = 0; index < 15; index++) {
+      const { id } = await seedFile({ estateId, name: `Scan ${index}` });
+      await db.insert(fileCategories).values({
+        fileId: id,
+        categoryId: tag.id,
+        status: "APPLIED",
+        setBy: "AI",
+      });
+    }
+    await seedFile({ estateId, name: "Transport claim 2026" });
+    for (const query of ["transport", "transp"]) {
+      const answer = z
+        .object({ data: z.object({ hits: z.array(z.object({ title: z.string() })) }) })
+        .parse(await search(user.id, query));
+      expect(answer.data.hits[0]).toEqual({ title: "Transport claim 2026" });
+    }
+  });
+
+  it("keeps a tender's inherited tag when a duplicate taken off it is merged in", async () => {
+    const { user, estateId } = await seedTaggedRecords();
+    const [duplicate, kept] = await db
+      .insert(categories)
+      .values([
+        { estateId, name: "Hoarding", description: "" },
+        { estateId, name: "Scaffold", description: "" },
+      ])
+      .returning();
+    const addWithoutDuplicate = async (title: string) => {
+      const tender = await addTender(estateId, user.id, title);
+      await db.insert(tagDecisions).values({
+        estateId,
+        kind: "Tenders",
+        tenderId: tender.id,
+        recordId: tender.id,
+        categoryId: duplicate.id,
+        applied: false,
+      });
+    };
+    await addWithoutDuplicate("Hoarding and scaffold");
+    await addWithoutDuplicate("Hoarding only");
+    expect(
+      await callFateAs(user.id, {
+        kind: "mutation",
+        name: "category.merge",
+        input: {
+          from: duplicate.id,
+          to: kept.id,
+          sourceVersion: tagVersion(duplicate),
+          targetVersion: tagVersion(kept),
+        },
+        select: ["id"],
+      }),
+    ).toMatchObject({ ok: true });
+    expect(await search(user.id, "#scaffold")).toMatchObject({
+      data: { total: 1, hits: [{ title: "Hoarding and scaffold" }] },
+    });
+  });
+
   it("goes to the issue a whole search names, and never to another estate's", async () => {
     const { user, other, estateId, issue } = await seedTaggedRecords();
     await db.insert(issues).values({
@@ -257,13 +328,13 @@ const firstHref = async (userId: number, query: string) => {
 const overview = async (userId: number | null) =>
   await callFateAs(userId, { kind: "query", name: "tagOverview", select: ["usage", "reviewed"] });
 
-const addTender = async (estateId: number, createdById: number) => {
+const addTender = async (estateId: number, createdById: number, title = "Service renewal") => {
   const [tender] = await db
     .insert(tenders)
     .values({
       estateId,
       createdById,
-      title: "Service renewal",
+      title,
       description: "",
       closesAt: new Date(Date.now() + 3_600_000),
     })

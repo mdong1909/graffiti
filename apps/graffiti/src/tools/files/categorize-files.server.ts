@@ -2,7 +2,7 @@ import type { AskClefFlash } from "@graffiti/server/ai/clef-flash.ts";
 import { isPhotoType, PDF_TYPE } from "@graffiti/shared/files/file-types.ts";
 import { FileCategoryStatus, FiledValueSetBy } from "@graffiti/shared/records/enums.ts";
 import { tagStatus } from "@graffiti/shared/tags/learning.ts";
-import { resolveTag, starterTags } from "@graffiti/shared/tags/vocabulary.ts";
+import { resolveSuggestedTag, resolveTag, starterTags } from "@graffiti/shared/tags/vocabulary.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { and, asc, eq, gt, inArray, isNotNull, isNull, notExists } from "drizzle-orm";
 
@@ -92,7 +92,7 @@ export const categorizeFile = async ({
   const candidates = new Set<string>();
   const starters = new Map<string, CategoryDetails>();
   for (const name of evidence?.tags ?? []) {
-    const known = resolveTag(asked, name);
+    const known = resolveSuggestedTag(asked, name);
     const starter = resolveTag(starterTags, name);
     if (known) {
       candidates.add(known.id);

@@ -1,6 +1,7 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { FileCategoryStatus, FiledValueSetBy } from "@graffiti/shared/records/enums.ts";
+import { aliasesAfterRename } from "@graffiti/shared/tags/administration.ts";
 import { and, asc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import type { SQLWrapper } from "drizzle-orm";
 
@@ -119,15 +120,19 @@ export const updateCategory = async (
         if (!old) {
           throw notFound("Category not found");
         }
+        const nextAliases = aliasesAfterRename(old.name, {
+          name,
+          aliases: aliases ?? old.aliases,
+        });
         checkTerms(
-          { name, aliases: aliases ?? old.aliases },
+          { name, aliases: nextAliases },
           tags.filter((tag) => tag.id !== id),
         );
         const [updated] = await tx
           .update(categories)
           .set({
             name,
-            aliases,
+            aliases: nextAliases,
             description,
             filingRules,
             rulesEnabled,

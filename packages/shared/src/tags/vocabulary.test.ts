@@ -3,6 +3,8 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   describeSearch,
   formatTagQuery,
+  findRequestedTags,
+  resolveSuggestedTag,
   selectTags,
   requestedTags,
   resolveTag,
@@ -25,6 +27,23 @@ describe("resolveTag", () => {
     ];
     expect(resolveTag(terms, "works")).toBeUndefined();
     expect(resolveTag([...terms, { name: "Works" }], "works")?.name).toBe("Works");
+  });
+});
+
+describe("resolveSuggestedTag", () => {
+  it("finds a renamed starter tag by any name the AI gives it", () => {
+    const tags = [{ name: "Vertical transport", aliases: ["Lifts"] }];
+    expect(resolveSuggestedTag(tags, "Elevator")).toBe(tags[0]);
+    expect(resolveSuggestedTag(tags, "Cleaning")).toBeUndefined();
+  });
+});
+
+describe("findRequestedTags", () => {
+  it("takes every tag a half-typed name could be, and only the named one once it's whole", () => {
+    const tags = [{ name: "Fire" }, { name: "Fire safety" }, { name: "Cleaning" }];
+    expect(findRequestedTags(tags, ["fir", "clean"])).toEqual([[tags[0], tags[1]], [tags[2]]]);
+    expect(findRequestedTags(tags, ["fire"])).toEqual([[tags[0]]]);
+    expect(findRequestedTags(tags, ["roof"])).toEqual([[]]);
   });
 });
 

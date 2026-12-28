@@ -6,6 +6,7 @@ import type { TagTerm } from "@graffiti/shared/tags/vocabulary.ts";
 import { and, eq, sql } from "drizzle-orm";
 
 import { db } from "../../../db/client";
+import type { Tx } from "../../../db/client";
 import {
   categories,
   tagDecisions,
@@ -22,6 +23,7 @@ import { formatMapPath } from "../../tools/map/paths";
 import { formatTenderPath } from "../../tools/tenders/paths";
 
 type Reader = MemberAccess & { estateId: number };
+type Reads = Pick<Tx, "select">;
 type Tag = TagTerm & { id: string };
 type Subject = {
   id: string;
@@ -39,11 +41,12 @@ const canRead = (reader: Reader, kind: Kind) =>
   hasPermission(reader, kind === "Map" ? "map.view" : "tenders.view");
 
 const tenderSubjects = async (
+  reads: Reads,
   estateId: number,
   id?: string,
   word?: string,
 ): Promise<Array<Subject>> => {
-  const rows = await db
+  const rows = await reads
     .select({
       id: tenders.id,
       title: tenders.title,
@@ -63,8 +66,8 @@ const tenderSubjects = async (
   return rows.map((row) => ({ ...row, fields: [row.title, row.detail] }));
 };
 
-const mapSubjects = async (reader: Reader, id?: string): Promise<Array<Subject>> => {
-  const [map] = await db
+const mapSubjects = async (reads: Reads, reader: Reader, id?: string): Promise<Array<Subject>> => {
+  const [map] = await reads
     .select({
       id: estateMaps.id,
       floors: sql<
@@ -107,7 +110,7 @@ const mapSubjects = async (reader: Reader, id?: string): Promise<Array<Subject>>
   ];
   const locations = new Map(shapes.map((s) => [s.id, s.title]));
   const canSeeEquipment = hasPermission(reader, "equipment.view");
-  const pins = await db
+  const pins = await reads
     .select({
       id: mapPins.id,
       kind: mapPins.kind,
@@ -179,6 +182,7 @@ const mapSubjects = async (reader: Reader, id?: string): Promise<Array<Subject>>
 };
 
 const loadSubjects = async (
+  reads: Reads,
   reader: Reader,
   kind: Kind,
   vocabulary: ReadonlyArray<Tag>,
@@ -188,23 +192,25 @@ const loadSubjects = async (
   if (!canRead(reader, kind)) {
     return [];
   }
-  const [subjects, decisions] = await Promise.all([
-    kind === "Map" ? mapSubjects(reader, id) : tenderSubjects(reader.estateId, id, word),
-    db
-      .select({
-        recordId: tagDecisions.recordId,
-        categoryId: tagDecisions.categoryId,
-        applied: tagDecisions.applied,
-      })
-      .from(tagDecisions)
-      .where(
-        and(
-          eq(tagDecisions.estateId, reader.estateId),
-          eq(tagDecisions.kind, kind),
-          id ? eq(tagDecisions.recordId, id) : undefined,
-        ),
+  // One at a time, because a transaction runs one query at once.
+  const subjects =
+    kind === "Map"
+      ? await mapSubjects(reads, reader, id)
+      : await tenderSubjects(reads, reader.estateId, id, word);
+  const decisions = await reads
+    .select({
+      recordId: tagDecisions.recordId,
+      categoryId: tagDecisions.categoryId,
+      applied: tagDecisions.applied,
+    })
+    .from(tagDecisions)
+    .where(
+      and(
+        eq(tagDecisions.estateId, reader.estateId),
+        eq(tagDecisions.kind, kind),
+        id ? eq(tagDecisions.recordId, id) : undefined,
       ),
-  ]);
+    );
   const overrides = new Map<string, Map<string, boolean>>();
   for (const row of decisions) {
     const choices = overrides.get(row.recordId) ?? new Map<string, boolean>();
@@ -229,10 +235,13 @@ export const searchSubjects = async (
   reader: Reader,
   kind: Kind,
   vocabulary: ReadonlyArray<Tag>,
-  selected: Array<string | undefined>,
+  /** For each tag asked for, the ids it can be. */
+  selected: ReadonlyArray<ReadonlyArray<string>>,
   parts: Array<string>,
+  /** The transaction to read in, when what's found decides what it writes. */
+  reads: Reads = db,
 ) => {
-  if (selected.includes(undefined)) {
+  if (selected.some((ids) => ids.length === 0)) {
     return [];
   }
   const word = selected.length
@@ -241,7 +250,7 @@ export const searchSubjects = async (
         (part) =>
           !vocabulary.some((tag) => tagTerms(tag).some((term) => tagKey(term).includes(part))),
       );
-  const subjects = await loadSubjects(reader, kind, vocabulary, undefined, word);
+  const subjects = await loadSubjects(reads, reader, kind, vocabulary, undefined, word);
   const terms = new Map(vocabulary.map((tag) => [tag.id, tagTerms(tag).map(tagKey)]));
   return subjects.flatMap(({ id, title, detail, sources, manual }) => {
     const ids = new Set(sources.keys());
@@ -260,7 +269,7 @@ export const searchSubjects = async (
     ].join(" ");
     if (
       selected.length
-        ? !selected.every((tag) => tag !== undefined && ids.has(tag))
+        ? !selected.every((group) => group.some((tag) => ids.has(tag)))
         : !parts.every((part) => text.includes(part))
     ) {
       return [];
@@ -268,6 +277,7 @@ export const searchSubjects = async (
     return [
       {
         id: kind === "Map" ? "map:" + id : id,
+        recordId: id,
         title: title.slice(0, 120),
         subtitle: detail.slice(0, 120),
         group: kind,
@@ -280,7 +290,7 @@ export const searchSubjects = async (
 
 export const readTags = async (reader: Reader, { kind, recordId }: TagTarget) => {
   const vocabulary = await findCategories(reader.estateId);
-  const [subject] = await loadSubjects(reader, kind, vocabulary, recordId);
+  const [subject] = await loadSubjects(db, reader, kind, vocabulary, recordId);
   if (!subject) {
     return null;
   }

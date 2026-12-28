@@ -21,7 +21,7 @@ display text and links to the original records. A tag rename applies across tool
    omissions). Use prefix matching as users type. Try indexed trigram similarity for
    unmatched words of four or more characters. Suggest ambiguous corrections, never
    silently rewrite short codes, invoice numbers or selected tags.
-3. Rank exact identifiers and titles first, then full tag coverage, descriptions and
+3. Rank exact identifiers and titles first, then titles with every word, then full tag coverage, descriptions and
    weaker fuzzy or body-only matches. Prefer matches covering all query concepts.
    Explicit tag selections require every selected ID. Keep related terms distinct from
    synonyms. A quote and a tender may be related without being interchangeable.
@@ -30,10 +30,11 @@ display text and links to the original records. A tag rename applies across tool
    free text preserves the query and ranking. Both use the same permission checks
    before ranking, snippets, suggestions or counts. Provide tool tabs and pagination
    on the results page, keeping the only search input in the shell.
+   A `#` query that names no tag yet matches every tag containing it, so results show while typing.
 5. Benchmark exact, typo, alias, multi-tag, ambiguous and no-match queries on reviewed
    examples. Target an intended match in the first three for at least 90% of known-item
    queries and p95 server latency under 200 ms at 10k and 100k records per estate.
-   Measure cold and warm runs, query plans, index storage and database cost. Require
+   Not done yet: fuzzy matching, the extra indexes and this benchmark. Measure cold and warm runs, query plans, index storage and database cost. Require
    zero unauthorized disclosures. Compare a dedicated engine only if tuning falls short.
 
 ## Phase 1 — Files
@@ -94,7 +95,8 @@ Evaluate estate corrections on held-out examples before changing prompts. Consid
 search only if ordinary search misses meaningful queries.
 
 Estate admins preview and confirm permanent merges. Manual choices win over AI,
-and the retained tag wins when two people disagree. Editors can undo their last
+and the retained tag wins when two people disagree. Removing the merged tag never takes off a
+retained tag that is applied. Renaming a starter tag keeps its old name as an alias. Editors can undo their last
 alias change while settings stays open, provided the aliases have not changed since.
 Count only records the viewer can access. Compare the last 100 usable human decisions
 against other files in this estate, skipping ties with conflicting decisions.

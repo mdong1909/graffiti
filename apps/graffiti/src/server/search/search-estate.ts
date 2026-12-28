@@ -1,6 +1,13 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import type { MemberAccess } from "@graffiti/shared/constants/permissions.ts";
-import { tagKey, tagTerms, requestedTags, resolveTag } from "@graffiti/shared/tags/vocabulary.ts";
+import { matchTier } from "@graffiti/shared/search/rank.ts";
+import {
+  findRequestedTags,
+  tagKey,
+  tagTerms,
+  requestedTags,
+  resolveTag,
+} from "@graffiti/shared/tags/vocabulary.ts";
 import { and, eq, sql, inArray, or } from "drizzle-orm";
 import type { SQL, SQLWrapper } from "drizzle-orm";
 
@@ -26,17 +33,19 @@ import { searchVendors } from "../../tools/vendors/search-vendors.server";
 import { searchSubjects } from "./record-tags";
 type Membership = MemberAccess & { estateId: number };
 type Tag = { id: string; name: string; aliases: Array<string> };
-type Match = Hit & { tagIds: Array<string>; identifier?: string };
+type Match = Hit & { tagIds: Array<string>; identifier?: string; recordId?: string };
 
 export const searchEstate = async (membership: Membership, { query, tool, page }: SearchArgs) => {
   const { estateId } = membership;
   const vocabulary = await findCategories(estateId);
   const keys = requestedTags(query);
-  const selected = keys.map((key) => resolveTag(vocabulary, key)?.id);
+  const selected = findRequestedTags(vocabulary, keys).map((tags) => tags.map(({ id }) => id));
   const typed = tagKey(query);
   const parts = splitWords(query);
   // A tag can be called "42" too, and `#` is how a tag is asked for.
-  const issueNumber = selected.some(Boolean) ? null : readIssueReference(query);
+  const issueNumber = keys.some((key) => resolveTag(vocabulary, key))
+    ? null
+    : readIssueReference(query);
   const matches = (
     text: SQL,
     assignment: SQLWrapper,
@@ -49,7 +58,7 @@ export const searchEstate = async (membership: Membership, { query, tool, page }
         ? sql`exists (select 1 from ${assignment} where ${owner} = ${id} and ${inArray(tagId, ids)})`
         : sql`false`;
     return selected.length
-      ? and(...selected.map((key) => tagged(key ? [key] : [])))
+      ? and(...selected.map(tagged))
       : and(
           ...parts.map((word) =>
             or(
@@ -179,7 +188,9 @@ export const searchEstate = async (membership: Membership, { query, tool, page }
     })),
   ];
   const counts = tools.map((group) => rows.filter((row) => row.group === group).length);
-  const suggested = vocabulary.filter((tag) => contains(tag, typed.replace(/^#/, "")));
+  const suggested = vocabulary.filter((tag) =>
+    contains(tag, keys.length === 1 ? keys[0] : typed.replace(/^#/, "")),
+  );
   const tags = suggested
     .map(({ id, name }) => ({
       id,
@@ -201,10 +212,13 @@ export const searchEstate = async (membership: Membership, { query, tool, page }
     if (tagKey(row.title) === typed || row.identifier?.toLowerCase() === typed) {
       return 0;
     }
-    if (selected.length || row.tagIds.some((id) => fullTags.has(id))) {
+    if (matchTier(row.title, query) <= STARTS_OF_WORDS) {
       return 1;
     }
-    return tagKey(row.title).includes(typed) ? 2 : 3;
+    if (selected.length || row.tagIds.some((id) => fullTags.has(id))) {
+      return 2;
+    }
+    return tagKey(row.title).includes(typed) ? 3 : 4;
   };
   const positions = new Map<string, number>();
   const found = rows
@@ -228,7 +242,7 @@ export const searchEstate = async (membership: Membership, { query, tool, page }
   const offset = page ? (page - 1) * pageSize : 0;
   const hits: Array<Hit> = found
     .slice(offset, offset + (page ? pageSize : 12 - tags.length))
-    .map(({ row: { tagIds: _, identifier: __, ...hit } }) => hit);
+    .map(({ row: { tagIds: _, identifier: __, recordId: ___, ...hit } }) => hit);
   return { hits, tags, total: found.length, counts, goTo: goTo?.id ?? null };
 };
 
@@ -236,6 +250,9 @@ const itemsOfEquipment = sql`select concat_ws(', ',nullif(${equipmentItems.name}
 
 // Replaced ones too, since a serial number is often looked up from an old report.
 const serialsOfEquipment = sql`select ${equipmentUnits.serialNumber} from ${equipmentUnits} inner join ${equipmentItems} on ${equipmentItems.id}=${equipmentUnits.itemId} where ${equipmentItems.equipmentId}=${equipment.id} and ${equipmentUnits.serialNumber}<>'' order by ${equipmentUnits.replacedOn} desc`;
+
+// The last of `matchTier`'s tiers where each word typed starts a word of the title, so "port" isn't in "Report".
+const STARTS_OF_WORDS = 4;
 
 const has = (text: string, word: string) => text.toLowerCase().includes(word);
 

@@ -1,6 +1,22 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { planTagMerge } from "./administration.ts";
+import { aliasesAfterRename, planTagMerge } from "./administration.ts";
+
+describe("aliasesAfterRename", () => {
+  it("keeps a starter tag's old name once, and no other tag's", () => {
+    const next = { name: "Cover", aliases: ["Policies"] };
+    expect(aliasesAfterRename("Insurance", next)).toEqual(["Policies", "Insurance"]);
+    expect(aliasesAfterRename("Insurance", { ...next, aliases: ["insurance"] })).toEqual([
+      "insurance",
+    ]);
+    expect(aliasesAfterRename("Insurance", { ...next, name: "INSURANCE" })).toEqual(["Policies"]);
+    expect(aliasesAfterRename("Playground", next)).toEqual(["Policies"]);
+  });
+  it("never goes past the most aliases a tag can have", () => {
+    const aliases = Array.from({ length: 12 }, (_, index) => `Alias ${index}`);
+    expect(aliasesAfterRename("Insurance", { name: "Cover", aliases })).toEqual(aliases);
+  });
+});
 
 describe("planTagMerge", () => {
   const source = { id: "s", name: "Payables", description: "Accounts" };

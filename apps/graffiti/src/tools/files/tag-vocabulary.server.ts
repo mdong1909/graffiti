@@ -1,5 +1,11 @@
 import { aliasConflict } from "@graffiti/shared/tags/administration.ts";
-import { resolveTag, starterTags, tagKey, tagTerms } from "@graffiti/shared/tags/vocabulary.ts";
+import {
+  resolveSuggestedTag,
+  resolveTag,
+  starterTags,
+  tagKey,
+  tagTerms,
+} from "@graffiti/shared/tags/vocabulary.ts";
 import { and, eq, sql } from "drizzle-orm";
 
 import type { Tx } from "../../../db/client";
@@ -27,7 +33,7 @@ export const ensureSuggestedTags = async (
 ) => {
   const selected = new Set<string>();
   for (const value of [...suggestions].sort()) {
-    const existing = resolveTag(known, value);
+    const existing = resolveSuggestedTag(known, value);
     if (existing) {
       selected.add(existing.id);
       continue;

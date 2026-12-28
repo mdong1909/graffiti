@@ -1,6 +1,10 @@
 import type { PendingActionOutcome } from "@graffiti/client/loading/usePendingAction.ts";
 import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
-import { planTagMerge, tagVersion } from "@graffiti/shared/tags/administration.ts";
+import {
+  aliasesAfterRename,
+  planTagMerge,
+  tagVersion,
+} from "@graffiti/shared/tags/administration.ts";
 import { tagTerms } from "@graffiti/shared/tags/vocabulary.ts";
 import { Button, Group, Select, Text, Stack, Checkbox } from "@mantine/core";
 import { PlusIcon, TagIcon } from "@phosphor-icons/react";
@@ -240,8 +244,14 @@ export const CategoriesSection = ({
               restore.clearError();
               setUndo({
                 id: editing.id,
-                expected: draft.aliases ?? [],
-                aliases: [...(editing.aliases ?? [])],
+                expected: aliasesAfterRename(editing.name, {
+                  name: draft.name,
+                  aliases: draft.aliases ?? [],
+                }),
+                aliases: aliasesAfterRename(editing.name, {
+                  name: draft.name,
+                  aliases: editing.aliases ?? [],
+                }),
               });
             }
             return result;
@@ -337,8 +347,9 @@ const MergeDialog = ({
             </Text>
             <Text size="sm">
               Keep the description from {target.name} and {plan.filingRules.length} combined filing
-              rules. A manual decision wins over an automatic one. If both are manual, keep the
-              decision for {target.name}.
+              rules. A manual decision wins over an automatic one, except that removing{" "}
+              {source.name} never removes {target.name}. If both are manual, keep the decision for{" "}
+              {target.name}.
             </Text>
             <Text size="sm">
               Search aliases after merging include{" "}

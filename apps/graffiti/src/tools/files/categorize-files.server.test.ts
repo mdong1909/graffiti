@@ -296,6 +296,31 @@ describe("categorizeFile", () => {
     expect(await findTags()).toHaveLength(before.length);
   });
 
+  it("files under a renamed starter tag instead of adding it again", async () => {
+    const { user, team } = await seedUser();
+    const [tag] = await db
+      .select()
+      .from(categories)
+      .where(and(eq(categories.estateId, team.id), eq(categories.name, "Insurance")));
+    await save(user.id, "category.update", {
+      id: tag.id,
+      name: "Cover and risk",
+      description: "Policies",
+      aliases: [],
+    });
+    const fileId = await upload(user.id);
+
+    await categorizeFile({
+      fileId,
+      ask: answerWith({ "Cover and risk": 0.95, Insurance: 0.95 }),
+      extract: async () => ({ ...policy, kind: "other", tags: ["Insurance"] }),
+    });
+
+    expect(await findCategoriesOf(fileId)).toEqual(["Cover and risk APPLIED AI"]);
+    const names = await db.select().from(categories).where(eq(categories.estateId, team.id));
+    expect(names.map(({ name }) => name)).not.toContain("Insurance");
+  });
+
   it("sends the scanned cover through the upload job without exposing the filename and uses the returned pattern", async () => {
     const { user } = await seedUser();
     const image = "data:image/jpeg;base64,AA==";
