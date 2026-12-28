@@ -15,6 +15,7 @@ import { ProhibitIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
 import { AppSigning, AppSigningActions } from "./app-signing";
+import { CopiedFile } from "./copied-file";
 import { ESTATE_CATEGORIES } from "./estate-categories";
 import { ESTATE_FILES, makeUpload, matchesFile, signAsYou } from "./estate-files";
 import type { EstateFile } from "./estate-files";
@@ -87,6 +88,12 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
 
   const uploads = useFileUploads({
     send: async (file, context) => {
+      const copyOf = all.find(({ name }) => name === removeFileExtension(file.name));
+
+      if (copyOf && !context.isCopyAllowed) {
+        return { copyOf };
+      }
+
       await sendNowhere(file, context);
       setAll((every) => [
         {
@@ -95,6 +102,8 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
         },
         ...every,
       ]);
+
+      return null;
     },
   });
 
@@ -193,6 +202,12 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
         <CornerNotice isOverDialogs>
           <UploadNotice
             uploads={uploads}
+            place="in Files"
+            renderCopy={({ id }) =>
+              all
+                .filter((file) => file.id === id)
+                .map((file) => <CopiedFile key={id} file={file} onOpen={() => setOpenId(id)} />)
+            }
             action={
               place !== "files" && (
                 <Button size="compact-xs" variant="default" onClick={() => goTo("files")}>

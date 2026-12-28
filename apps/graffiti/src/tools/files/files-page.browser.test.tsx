@@ -255,6 +255,30 @@ describe("the panel of an open file", () => {
     await expect.element(page.getByText("Lease.pdf")).not.toBeInTheDocument();
     await expect.element(panel).toBeVisible();
   });
+
+  it("doesn't send a PDF that's already in Files, and leads to the one there", async () => {
+    await drawFilesPage({
+      files: [LIFT],
+      copies: {
+        // Of "%PDF-".
+        "38523c087796e5d5dd1cf9bad1fb026781a838dd9dd2cf8af58b9f6502a46778": LIFT.id,
+      },
+    });
+
+    drop(document.body, new File(["%PDF-"], "Lift (1).pdf", { type: "application/pdf" }));
+    await expect.element(page.getByText("This file is already in Files")).toBeVisible();
+    await expect
+      .element(page.getByRole("button", { name: "Upload anyway, Lift (1).pdf" }))
+      .toBeVisible();
+    await expect.element(page.getByText(/^Added .+ by /)).toBeVisible();
+
+    // Another batch doesn't take the question away.
+    drop(document.body, new File(["%PDF-1"], "Lease.pdf", { type: "application/pdf" }));
+    await expect.element(page.getByRole("button", { name: "Retry Lease.pdf" })).toBeVisible();
+    await expect.element(page.getByText("This file is already in Files")).toBeVisible();
+    await page.getByRole("link", { name: LIFT.name }).click();
+    await expect.element(panelOf(LIFT.name)).toBeVisible();
+  });
 });
 
 describe("the PDF of an open file", () => {

@@ -9,6 +9,7 @@ import type {
 import { AttachmentChip } from "@graffiti/ui/AttachmentChip";
 import { CornerNotice } from "@graffiti/ui/CornerNotice";
 import { FileDropZone } from "@graffiti/ui/FileDropZone";
+import { FileSummary } from "@graffiti/ui/files/FileSummary";
 import { PageDropZone } from "@graffiti/ui/PageDropZone";
 import { PhotoUploadOverlay } from "@graffiti/ui/PhotoUploadOverlay";
 import { ProgressLabel } from "@graffiti/ui/ProgressLabel";
@@ -16,7 +17,7 @@ import { useTimeClock } from "@graffiti/ui/TimeProvider";
 import { UploadButton } from "@graffiti/ui/UploadButton";
 import { UploadNotice } from "@graffiti/ui/UploadNotice";
 import { UploadRing } from "@graffiti/ui/UploadRing";
-import { Button, Group, Stack, Switch, Text } from "@mantine/core";
+import { Anchor, Button, Group, Stack, Switch, Text } from "@mantine/core";
 import {
   FileIcon,
   FileTextIcon,
@@ -298,7 +299,7 @@ export function Uploads() {
       <Entry
         name="UploadNotice"
         from="@graffiti/ui/UploadNotice"
-        purpose="Files going on their own while people use the page: how far each is, × to cancel it, and why one failed with Retry. It can be dismissed once none are going."
+        purpose="Files going on their own while people use the page: how far each is, × to cancel it, and why one failed with Retry. It can be dismissed once none are going. Ones that are already there turn it orange until each is skipped or uploaded anyway, with a FileSummary of the file that’s there."
       >
         <Variant label="On their way">
           <UploadNotice
@@ -313,6 +314,28 @@ export function Uploads() {
         <Variant label="One failed">
           <UploadNotice
             uploads={frozen([...LEFT, still("failed", 3 * MB, "You seem to be offline.")])}
+          />
+        </Variant>
+        <Variant label="One that’s already there">
+          <UploadNotice
+            uploads={frozen([
+              ...LEFT,
+              {
+                ...still("failed", 0, "Already uploaded"),
+                copyOf: { id: "lift", name: "Lift contract" },
+              },
+            ])}
+            place="in Files"
+            renderCopy={({ name }) => (
+              <FileSummary
+                name={
+                  <Anchor href="/tools/files/list" inherit c="inherit" underline="always">
+                    {name}
+                  </Anchor>
+                }
+                about="Added Dec 22, 2026 by Namey McFakerson"
+              />
+            )}
           />
         </Variant>
         <Variant label="All in, with where they went">
