@@ -108,7 +108,8 @@ A comment on an issue's post on home is a comment on the issue. Signing and tend
 ### What runs where
 
 - **App**: the URL `vp dev` prints, `http://localhost:5173` by default. The seed creates one estate with `admin@graffiti.test` (its owner and an admin), `example@graffiti.test` and `medium-account@graffiti.test` (agents) and `council@graffiti.test` (a council member); their test password is the default in `apps/graffiti/db/seed/users.ts`.
-- **Seeded files**: the dev server puts the seeded documents' PDFs in its local storage when it starts, which needs `AUTH_TRUSTED_KEY` in `apps/graffiti/.env`.
+- **Demo data**: the seed also plays out two months in the estate (`apps/graffiti/db/seed/demo/story.ts`), so every tool has something in each state it can be in: contracts, tenders with bids, issues, tags, vendors, equipment, map pins, the feed and notifications. It adds `priya@graffiti.test` (a council member and an admin), `marcus@graffiti.test` (an agent) and `daniel@graffiti.test`, who has left. `SKIP_DEMO_SEED=true` leaves it out, and `SKIP_MEDIUM_ACCOUNT_SEED=true` the account with 1,000 documents.
+- **Seeded files**: the dev server puts the seeded files in its local storage when it starts, which needs `AUTH_TRUSTED_KEY` in `apps/graffiti/.env`. Restart it after seeding.
 - **Email inbox**: Void captures every email in development. The dev server prints the inbox URL (`/__void/inbox`, with an access token from `apps/graffiti/.void/dev-trigger-token`) when it starts.
 - **Database**: Postgres on `127.0.0.1:54320`, user `graffiti`, password `password`. `pnpm run db:studio` opens Drizzle Studio on it.
 

@@ -37,9 +37,7 @@ import { findUnsettledIssues } from "./report-progress.server";
  * taking bids that has none: one from before they got issues, or one that was taken off its issue.
  */
 export const followContractsAndTenders = async () => {
-  for (const tender of await findJustClosed()) {
-    await db.transaction(async (tx) => await closeIssues(tx, tender));
-  }
+  await closeIssuesOfEndedTenders();
 
   for (const { estateId, thingId } of await findUnfollowed(db)) {
     await db.transaction(async (tx) => {
@@ -52,6 +50,13 @@ export const followContractsAndTenders = async () => {
         await openIssueFor(tx, thing);
       }
     });
+  }
+};
+
+/** The part of it that closes issues, which the demo seed runs without opening one for each contract it finds. */
+export const closeIssuesOfEndedTenders = async () => {
+  for (const tender of await findJustClosed()) {
+    await db.transaction(async (tx) => await closeIssues(tx, tender));
   }
 };
 

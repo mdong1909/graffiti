@@ -33,7 +33,7 @@ const config: KnipConfig = {
         "db/setup-{estate,worktree}.ts",
         "db/testing/test-db-snapshot.ts",
         "db/*.check.ts",
-        "db/*.test.ts",
+        "db/**/*.test.ts",
         "src/**/*.test.{ts,tsx}",
         // `vitest: false` below turns the vitest plugin off, so nothing else reaches this file.
         "vitest.config.ts",

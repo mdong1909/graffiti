@@ -69,7 +69,7 @@ The layout follows gravity's: a package for each place code runs, and a folder f
 ## Commands
 
 - `pnpm run dx` - Install, start the Docker Postgres (`pnpm run dx:up`, port 54320) and seed it (`pnpm run db:seed`). `pnpm run d` does that and then starts the dev server
-- `pnpm run db:seed` - Reset the local database, apply the migrations and seed it (`void db seed` in `apps/graffiti`)
+- `pnpm run db:seed` - Reset the local database, apply the migrations and seed it (`void db seed` in `apps/graffiti`). When you add a feature, or a state something can be in, add it to the demo data in `apps/graffiti/db/seed/demo/story.ts`, which calls the app's own functions. E2E tests run without the demo data
 - `pnpm run setup:worktree` - Run once in a new git worktree, after `pnpm install`: creates its own local database and writes `apps/graffiti/.env` with it, a free port and test values. Never copy the main checkout's `.env` or point a worktree at its database: `void db seed` wipes whatever `.env` names. `pnpm run db:seed` and the E2E suite refuse to run when it does, but `void db seed` run directly does not check
 - `pnpm run setup:estate` - Create the estate and its first admin in an empty database (`README.md` has the options, and the `/setup` page that does the same). The seed already does it
 - `pnpm run dev` (or `vp dev` inside `apps/graffiti`) - Start the Void dev server

@@ -169,6 +169,8 @@ export default defineConfig({
         OIDC_PROVIDER_LABEL: "Test Provider",
         // No test signs in to the account with 1,000 documents, which is for trying the app by hand.
         SKIP_MEDIUM_ACCOUNT_SEED: "true",
+        // Tests make what they need, and count on finding only a little beside it.
+        SKIP_DEMO_SEED: "true",
       },
       url: E2E_BASE_URL,
       reuseExistingServer: true,
