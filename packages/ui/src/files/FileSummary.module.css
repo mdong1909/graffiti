@@ -1,0 +1,39 @@
+.summary {
+  display: flex;
+  gap: 12px;
+}
+
+.picture {
+  display: grid;
+  flex: none;
+  place-items: start center;
+  width: 56px;
+  height: 72px;
+  overflow: hidden;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+}
+
+.picture img {
+  display: block;
+  width: 100%;
+}
+
+.picture img[data-photo] {
+  height: 100%;
+  object-fit: cover;
+}
+
+.noPicture {
+  place-self: center;
+  color: var(--mantine-color-dimmed);
+}
+
+.words {
+  flex: 1;
+  min-width: 0;
+}
+
+.about {
+  min-height: calc(var(--mantine-font-size-xs) * var(--mantine-line-height-xs));
+}

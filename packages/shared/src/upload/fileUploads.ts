@@ -42,8 +42,6 @@ export interface FileUploadsSummary {
   readonly files: number;
   readonly sentFiles: number;
   readonly failedFiles: number;
-  /** How many of the failed ones are copies of what's already there. */
-  readonly copiedFiles: number;
   readonly sentBytes: number;
   readonly totalBytes: number;
   /** How far across every file, 0 to 100; null when no bytes are counted (fate sends). */
@@ -369,9 +367,6 @@ export function summarize(list: ReadonlyArray<FileUpload>): FileUploadsSummary {
   const sentBytes = list.reduce((sum, upload) => sum + upload.sentBytes, 0);
   const sentFiles = list.filter((upload) => upload.stage === "sent").length;
   const failedFiles = list.filter((upload) => upload.stage === "failed").length;
-  const copiedFiles = list.filter(
-    (upload) => upload.stage === "failed" && upload.copyOf !== undefined,
-  ).length;
   const counted = list.some((upload) => upload.stage === "sending");
   const stage =
     list.length === 0
@@ -388,7 +383,6 @@ export function summarize(list: ReadonlyArray<FileUpload>): FileUploadsSummary {
     files: list.length,
     sentFiles,
     failedFiles,
-    copiedFiles,
     sentBytes,
     totalBytes,
     percent: counted ? toPercent(sentBytes, totalBytes) : null,

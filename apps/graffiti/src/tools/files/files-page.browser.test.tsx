@@ -266,10 +266,16 @@ describe("the panel of an open file", () => {
     });
 
     drop(document.body, new File(["%PDF-"], "Lift (1).pdf", { type: "application/pdf" }));
-    await expect.element(page.getByText("1 file already uploaded")).toBeVisible();
+    await expect.element(page.getByText("This file is already in Files")).toBeVisible();
     await expect
       .element(page.getByRole("button", { name: "Upload anyway, Lift (1).pdf" }))
       .toBeVisible();
+    await expect.element(page.getByText(/^Added .+ by /)).toBeVisible();
+
+    // Another batch doesn't take the question away.
+    drop(document.body, new File(["%PDF-1"], "Lease.pdf", { type: "application/pdf" }));
+    await expect.element(page.getByRole("button", { name: "Retry Lease.pdf" })).toBeVisible();
+    await expect.element(page.getByText("This file is already in Files")).toBeVisible();
     await page.getByRole("link", { name: LIFT.name }).click();
     await expect.element(panelOf(LIFT.name)).toBeVisible();
   });

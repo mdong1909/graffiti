@@ -105,6 +105,7 @@ export const drawFilesPage = async ({
       categories: listOf([...categories]),
       vendorNames: [],
     }),
+    file: ({ id }) => readFiles().find((file) => file.id === id) ?? null,
     fileSearch: ({ query }) => ({
       id: String(query),
       fileIds: Object.keys(words).filter((id) => words[id].includes(String(query))),

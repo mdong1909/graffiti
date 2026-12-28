@@ -1,30 +1,18 @@
 import { summarize } from "@graffiti/shared/upload/fileUploads.ts";
 import type { FileUpload, FileUploads } from "@graffiti/shared/upload/fileUploads.ts";
+import { CornerNotice } from "@graffiti/ui/CornerNotice";
+import { UploadNotice } from "@graffiti/ui/UploadNotice";
 import { Group, SegmentedControl, Stack } from "@mantine/core";
 import { useState } from "react";
-import type { ReactNode } from "react";
 
+import { CopiedFile } from "./copied-file";
 import { ESTATE_FILES } from "./estate-files";
-import type { EstateFile } from "./estate-files";
 import { FilesView } from "./files-view";
 
-/** One that was picked and is in Files already. */
-export type Copy = {
-  upload: FileUpload;
-  file: EstateFile;
-};
-
-export type CopyUploads = Pick<FileUploads, "list" | "summary" | "retry" | "remove" | "clear">;
-
-type CopyWindowProps = {
-  /** Over the page. */
-  renderAnswer: (uploads: CopyUploads, copies: ReadonlyArray<Copy>) => ReactNode;
-  /** In the page, above the files. */
-  renderInPage?: (uploads: CopyUploads, copies: ReadonlyArray<Copy>) => ReactNode;
-};
+type CopyUploads = Pick<FileUploads, "list" | "summary" | "retry" | "remove" | "clear">;
 
 /** Files, just after uploading some it has already. Nothing is uploaded. */
-export const CopyWindow = ({ renderAnswer, renderInPage }: CopyWindowProps) => {
+export const CopyWindow = () => {
   const [scene, setScene] = useState<Scene>("one");
   const [list, setList] = useState(SCENES.one);
 
@@ -42,12 +30,6 @@ export const CopyWindow = ({ renderAnswer, renderInPage }: CopyWindowProps) => {
     clear: () => setList([]),
   };
 
-  const copies = list.flatMap((upload) => {
-    const file = PICKED.find(({ id }) => id === upload.copyOf?.id);
-
-    return file ? [{ upload, file }] : [];
-  });
-
   return (
     <Stack gap="sm">
       <Group p="md">
@@ -63,7 +45,6 @@ export const CopyWindow = ({ renderAnswer, renderInPage }: CopyWindowProps) => {
         />
       </Group>
       <FilesView
-        notice={renderInPage?.(uploads, copies)}
         place="files"
         files={ESTATE_FILES}
         searched=""
@@ -74,7 +55,19 @@ export const CopyWindow = ({ renderAnswer, renderInPage }: CopyWindowProps) => {
         onOpenTrash={doNothing}
         onClearSearch={doNothing}
       />
-      {renderAnswer(uploads, copies)}
+      {list.length > 0 && (
+        <CornerNotice isOverDialogs>
+          <UploadNotice
+            uploads={uploads}
+            place="in Files"
+            renderCopy={({ id }) =>
+              PICKED.filter((file) => file.id === id).map((file) => (
+                <CopiedFile key={file.id} file={file} onOpen={doNothing} />
+              ))
+            }
+          />
+        </CornerNotice>
+      )}
     </Stack>
   );
 };

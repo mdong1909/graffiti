@@ -5,7 +5,7 @@ import { CornerNotice } from "@graffiti/ui/CornerNotice";
 import { UploadFilesButton } from "@graffiti/ui/files/UploadFilesButton";
 import { PageDropZone } from "@graffiti/ui/PageDropZone";
 import { UploadNotice } from "@graffiti/ui/UploadNotice";
-import { Anchor, Button } from "@mantine/core";
+import { Button } from "@mantine/core";
 import { useTimeout } from "@mantine/hooks";
 import { Link, useRouter } from "@void/react";
 import { createContext, use, useEffect, useEffectEvent, useState } from "react";
@@ -14,7 +14,8 @@ import { useFateClient } from "react-fate";
 
 import { shouldHideAppFrame } from "../../client/layouts/layout-mode";
 import { toHref } from "../../client/url/href";
-import { FILES_PATH, formatFilePath } from "./paths";
+import { CopiedFile } from "./copied-file";
+import { FILES_PATH } from "./paths";
 import { sendNewEstateFile } from "./send-estate-file";
 
 type EstateUploadsProps = {
@@ -38,7 +39,12 @@ export const EstateUploads = ({ takesDrops, children }: EstateUploadsProps) => {
   const upload = (files: ReadonlyArray<File>) => {
     // A new batch is counted on its own, once the last one has stopped.
     if (stage === "sent" || stage === "failed") {
-      uploads.clear();
+      for (const { id, copyOf } of uploads.list) {
+        // One that's there already still waits for an answer.
+        if (!copyOf) {
+          uploads.remove(id);
+        }
+      }
     }
 
     void uploads.add(files);
@@ -102,14 +108,8 @@ export const EstateUploadsNotice = () => {
     <CornerNotice isOverDialogs>
       <UploadNotice
         uploads={uploads}
-        describeCopy={({ id, name }) => (
-          <>
-            Already in Files as{" "}
-            <Anchor component={Link} href={toHref(formatFilePath(id))} inherit underline="always">
-              {name}
-            </Anchor>
-          </>
-        )}
+        place="in Files"
+        renderCopy={(copyOf) => <CopiedFile copyOf={copyOf} />}
         action={
           path !== FILES_PATH && (
             <Button component={Link} href={toHref(FILES_PATH)} size="compact-xs" variant="default">

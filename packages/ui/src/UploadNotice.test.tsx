@@ -55,14 +55,33 @@ describe("UploadNotice", () => {
 
     const { unmount } = render(<UploadNotice uploads={uploads} />);
 
-    expect(screen.getByRole("status").textContent).toBe("1 of 2 files already uploaded");
-    expect(screen.getByText("Already uploaded as Lift lease")).not.toBeNull();
+    expect(screen.getByRole("alert").textContent).toBe("This file is already there");
+    expect(screen.getByText("Lift lease")).not.toBeNull();
+    expect(screen.getByText("1 other file uploaded")).not.toBeNull();
     screen.getByRole("button", { name: "Upload anyway, lease.pdf" }).click();
     await uploads.settled();
     unmount();
     render(<UploadNotice uploads={uploads} />);
 
     expect(screen.getByRole("status").textContent).toBe("2 files uploaded");
+  });
+
+  it("stays until each copy is answered, and can skip them all at once", async () => {
+    const uploads = createFileUploads({
+      send: async (file) =>
+        file === notes ? "Too large" : { copyOf: { id: file.name, name: file.name } },
+    });
+
+    await uploads.add([lease, new File(["plan"], "plan.pdf"), notes]);
+    render(<UploadNotice uploads={uploads} place="in Files" />);
+
+    expect(screen.getByRole("alert").textContent).toBe("2 files are already in Files");
+    expect(screen.getByRole("button", { name: "Retry notes.txt" })).not.toBeNull();
+    expect(screen.queryByRole("button", { name: "Dismiss" })).toBeNull();
+    screen.getByRole("button", { name: "Skip lease.pdf" }).click();
+    expect(uploads.list.map(({ file }) => file.name)).toEqual(["plan.pdf", "notes.txt"]);
+    screen.getByRole("button", { name: "Skip all" }).click();
+    expect(uploads.list.map(({ file }) => file.name)).toEqual(["notes.txt"]);
   });
 
   it("doesn't ask again about a copy that was allowed and then failed", async () => {

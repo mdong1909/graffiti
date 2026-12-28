@@ -146,6 +146,17 @@ export const openFileRequest = (id: string) =>
     ...categoriesRequest(),
   }) as const;
 
+/** Enough of one file to recognise it by. */
+export const briefFileRequest = (id: string) =>
+  ({
+    file: {
+      args: {
+        id,
+      },
+      view: BriefFileView,
+    },
+  }) as const;
+
 export const FileSearchView = view<FileSearch>()({
   id: true,
   fileIds: true,

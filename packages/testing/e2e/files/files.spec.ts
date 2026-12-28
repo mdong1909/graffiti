@@ -468,10 +468,11 @@ test("[FILES]: the same PDF picked twice is added once, and again when told to",
     { name: "Lease (1).pdf", mimeType: "application/pdf", buffer },
   ]);
 
-  await expect(page.getByText("1 of 2 files already uploaded")).toBeVisible();
+  await expect(page.getByText("This file is already in Files")).toBeVisible();
   await expect(page.getByRole("article")).toHaveCount(1);
   expect(await db.$count(files, eq(files.estateId, team.id))).toBe(1);
 
+  await expect(page.getByText(`by ${user.name}`)).toBeVisible();
   await page.getByRole("button", { name: "Upload anyway" }).click();
   await expect(page.getByText("2 files uploaded")).toBeVisible();
   await expect(page.getByRole("article")).toHaveCount(2);
