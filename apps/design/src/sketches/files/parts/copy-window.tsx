@@ -17,11 +17,14 @@ export type Copy = {
 export type CopyUploads = Pick<FileUploads, "list" | "summary" | "retry" | "remove" | "clear">;
 
 type CopyWindowProps = {
+  /** Over the page. */
   renderAnswer: (uploads: CopyUploads, copies: ReadonlyArray<Copy>) => ReactNode;
+  /** In the page, above the files. */
+  renderInPage?: (uploads: CopyUploads, copies: ReadonlyArray<Copy>) => ReactNode;
 };
 
 /** Files, just after uploading some it has already. Nothing is uploaded. */
-export const CopyWindow = ({ renderAnswer }: CopyWindowProps) => {
+export const CopyWindow = ({ renderAnswer, renderInPage }: CopyWindowProps) => {
   const [scene, setScene] = useState<Scene>("one");
   const [list, setList] = useState(SCENES.one);
 
@@ -60,6 +63,7 @@ export const CopyWindow = ({ renderAnswer }: CopyWindowProps) => {
         />
       </Group>
       <FilesView
+        notice={renderInPage?.(uploads, copies)}
         place="files"
         files={ESTATE_FILES}
         searched=""

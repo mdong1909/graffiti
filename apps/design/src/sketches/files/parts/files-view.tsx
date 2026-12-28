@@ -14,6 +14,7 @@ import {
   SparkleIcon,
   TextAlignLeftIcon,
 } from "@phosphor-icons/react";
+import type { ReactNode } from "react";
 
 import { EstateFeed } from "../../feed/parts/estate-feed";
 import type { EstateFile } from "./estate-files";
@@ -30,6 +31,8 @@ type FileSort = {
 };
 
 type FilesViewProps = {
+  /** Over the files, such as a warning about ones just picked. */
+  notice?: ReactNode;
   /** For the sort menu, on the page of every file. */
   sort?: FileSort;
   /** Home shows only what happened. */
@@ -48,6 +51,7 @@ type FilesViewProps = {
 
 /** Home: the wordmark, then what happened. Or every file, or the ones a search found. */
 export const FilesView = ({
+  notice,
   sort,
   place,
   files,
@@ -106,6 +110,7 @@ export const FilesView = ({
           </Box>
         ) : (
           <Stack gap="lg">
+            {notice}
             <Group gap="xs">
               {isSearch ? (
                 <Text component="h1" size="sm" c="dimmed">
