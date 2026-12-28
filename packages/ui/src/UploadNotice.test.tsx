@@ -44,4 +44,44 @@ describe("UploadNotice", () => {
     expect(screen.getByRole("button", { name: "Retry notes.txt" })).not.toBeNull();
     expect(screen.queryByRole("button", { name: "Retry lease.pdf" })).toBeNull();
   });
+
+  it("says what a file is a copy of, and sends it once told to", async () => {
+    const uploads = createFileUploads({
+      send: async (file, { isCopyAllowed }) =>
+        file === lease && !isCopyAllowed ? { copyOf: { id: "1", name: "Lift lease" } } : null,
+    });
+
+    await uploads.add([lease, notes]);
+
+    const { unmount } = render(<UploadNotice uploads={uploads} />);
+
+    expect(screen.getByRole("status").textContent).toBe("1 of 2 files already uploaded");
+    expect(screen.getByText("Already uploaded as Lift lease")).not.toBeNull();
+    screen.getByRole("button", { name: "Upload anyway, lease.pdf" }).click();
+    await uploads.settled();
+    unmount();
+    render(<UploadNotice uploads={uploads} />);
+
+    expect(screen.getByRole("status").textContent).toBe("2 files uploaded");
+  });
+
+  it("doesn't ask again about a copy that was allowed and then failed", async () => {
+    const asked: Array<boolean> = [];
+    const uploads = createFileUploads({
+      send: async (_, { isCopyAllowed }) => {
+        asked.push(isCopyAllowed);
+
+        return isCopyAllowed ? "You seem to be offline." : { copyOf: { id: "1", name: "Lease" } };
+      },
+    });
+
+    const [copy] = await uploads.add([lease]);
+
+    uploads.retry(copy.id);
+    await uploads.settled();
+    uploads.retry(copy.id);
+    await uploads.settled();
+
+    expect(asked).toEqual([false, true, true]);
+  });
 });

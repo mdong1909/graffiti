@@ -10,7 +10,7 @@ import { FileDetailsWaiting } from "@graffiti/ui/files/FileDetailsWaiting";
 import { InlineFileTags } from "@graffiti/ui/files/InlineFileTags";
 import { PageDropZone } from "@graffiti/ui/PageDropZone";
 import { UploadNotice } from "@graffiti/ui/UploadNotice";
-import { Button, Stack } from "@mantine/core";
+import { Anchor, Button, Stack } from "@mantine/core";
 import { ProhibitIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
@@ -87,6 +87,12 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
 
   const uploads = useFileUploads({
     send: async (file, context) => {
+      const copyOf = all.find(({ name }) => name === removeFileExtension(file.name));
+
+      if (copyOf && !context.isCopyAllowed) {
+        return { copyOf };
+      }
+
       await sendNowhere(file, context);
       setAll((every) => [
         {
@@ -95,6 +101,8 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
         },
         ...every,
       ]);
+
+      return null;
     },
   });
 
@@ -193,6 +201,20 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
         <CornerNotice isOverDialogs>
           <UploadNotice
             uploads={uploads}
+            describeCopy={({ id, name }) => (
+              <>
+                Already in Files as{" "}
+                <Anchor
+                  component="button"
+                  type="button"
+                  inherit
+                  underline="always"
+                  onClick={() => setOpenId(id)}
+                >
+                  {name}
+                </Anchor>
+              </>
+            )}
             action={
               place !== "files" && (
                 <Button size="compact-xs" variant="default" onClick={() => goTo("files")}>

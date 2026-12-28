@@ -4,6 +4,7 @@ import { view } from "react-fate";
 import type {
   TagOverview,
   CategoryRecord,
+  FileCopy,
   FileRecord,
   FileSearch,
   FilesPage,
@@ -158,6 +159,23 @@ export const fileSearchRequest = (query: string) =>
         query,
       },
       view: FileSearchView,
+    },
+  }) as const;
+
+export const FileCopyView = view<FileCopy>()({
+  id: true,
+  fileId: true,
+  name: true,
+});
+
+/** The file that one with this SHA-256 would be a copy of. */
+export const fileCopyRequest = (sha256: string) =>
+  ({
+    fileCopy: {
+      args: {
+        sha256,
+      },
+      view: FileCopyView,
     },
   }) as const;
 

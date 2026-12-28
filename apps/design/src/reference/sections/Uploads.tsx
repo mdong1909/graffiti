@@ -16,7 +16,7 @@ import { useTimeClock } from "@graffiti/ui/TimeProvider";
 import { UploadButton } from "@graffiti/ui/UploadButton";
 import { UploadNotice } from "@graffiti/ui/UploadNotice";
 import { UploadRing } from "@graffiti/ui/UploadRing";
-import { Button, Group, Stack, Switch, Text } from "@mantine/core";
+import { Anchor, Button, Group, Stack, Switch, Text } from "@mantine/core";
 import {
   FileIcon,
   FileTextIcon,
@@ -298,7 +298,7 @@ export function Uploads() {
       <Entry
         name="UploadNotice"
         from="@graffiti/ui/UploadNotice"
-        purpose="Files going on their own while people use the page: how far each is, × to cancel it, and why one failed with Retry. It can be dismissed once none are going."
+        purpose="Files going on their own while people use the page: how far each is, × to cancel it, and why one failed with Retry. One that’s already there says so, and can be uploaded anyway or left. It can be dismissed once none are going."
       >
         <Variant label="On their way">
           <UploadNotice
@@ -313,6 +313,25 @@ export function Uploads() {
         <Variant label="One failed">
           <UploadNotice
             uploads={frozen([...LEFT, still("failed", 3 * MB, "You seem to be offline.")])}
+          />
+        </Variant>
+        <Variant label="One that’s already there">
+          <UploadNotice
+            uploads={frozen([
+              ...LEFT,
+              {
+                ...still("failed", 0, "Already uploaded"),
+                copyOf: { id: "lift", name: "Lift contract" },
+              },
+            ])}
+            describeCopy={({ name }) => (
+              <>
+                Already in Files as{" "}
+                <Anchor component="button" type="button" inherit underline="always">
+                  {name}
+                </Anchor>
+              </>
+            )}
           />
         </Variant>
         <Variant label="All in, with where they went">

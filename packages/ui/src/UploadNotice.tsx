@@ -1,10 +1,17 @@
 import type {
+  FileCopyOf,
   FileUpload,
   FileUploads,
   FileUploadsSummary,
 } from "@graffiti/shared/upload/fileUploads.ts";
 import { ActionIcon, Button, CloseButton, Paper, Text } from "@mantine/core";
-import { CheckCircleIcon, FileIcon, UploadSimpleIcon, XIcon } from "@phosphor-icons/react";
+import {
+  CheckCircleIcon,
+  CopyIcon,
+  FileIcon,
+  UploadSimpleIcon,
+  XIcon,
+} from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 
 import { OverlayHeader } from "./OverlayHeader.tsx";
@@ -14,16 +21,19 @@ import classes from "./UploadNotice.module.css";
 
 /**
  * Files on their way, for an upload that goes on while people use the page: how far each one is, a way to
- * cancel it, and why one failed with a way to send it again. It draws nothing with no files, and can be
- * dismissed once none are going. Hold it in a `CornerNotice`.
+ * cancel it, and why one failed with a way to send it again. One that's already there says so, and can be sent
+ * anyway or left. It draws nothing with no files, and can be dismissed once none are going. Hold it in a `CornerNotice`.
  */
 export function UploadNotice({
   uploads,
   action,
+  describeCopy = ({ name }) => `Already uploaded as ${name}`,
 }: {
   uploads: Pick<FileUploads, "list" | "summary" | "retry" | "remove" | "clear">;
   /** Once at least one is in, such as a link to where they went. */
   action?: ReactNode | undefined;
+  /** Says what a file is a copy of, such as with a link to that. */
+  describeCopy?: ((copyOf: FileCopyOf) => ReactNode) | undefined;
 }) {
   const { list, summary } = uploads;
   const isGoing = summary.stage === "sending" || summary.stage === "saving";
@@ -47,6 +57,7 @@ export function UploadNotice({
           <UploadLine
             key={upload.id}
             upload={upload}
+            describeCopy={describeCopy}
             onRetry={() => uploads.retry(upload.id)}
             onRemove={() => uploads.remove(upload.id)}
           />
@@ -58,15 +69,18 @@ export function UploadNotice({
 
 function UploadLine({
   upload,
+  describeCopy,
   onRetry,
   onRemove,
 }: {
   upload: FileUpload;
+  describeCopy: (copyOf: FileCopyOf) => ReactNode;
   onRetry: () => void;
   onRemove: () => void;
 }) {
-  const { file, stage } = upload;
-  const hasFailed = stage === "failed";
+  const { file, stage, copyOf } = upload;
+  const isCopy = stage === "failed" && copyOf !== undefined;
+  const hasFailed = stage === "failed" && !isCopy;
 
   return (
     <li className={classes.file}>
@@ -78,7 +92,7 @@ function UploadLine({
           {file.name}
         </Text>
         <Text size="xs" c={hasFailed ? "red" : "dimmed"} className={classes.state}>
-          {getUploadState(upload)}
+          {isCopy ? describeCopy(copyOf) : getUploadState(upload)}
         </Text>
       </div>
       {hasFailed && (
@@ -91,12 +105,22 @@ function UploadLine({
           Retry
         </Button>
       )}
+      {isCopy && (
+        <Button
+          size="compact-xs"
+          variant="default"
+          aria-label={`Upload anyway, ${file.name}`}
+          onClick={onRetry}
+        >
+          Upload anyway
+        </Button>
+      )}
       {stage !== "sent" && !hasFailed && (
         <ActionIcon
           size="sm"
           variant="subtle"
           color="gray"
-          aria-label={`Cancel ${file.name}`}
+          aria-label={isCopy ? `Don’t upload ${file.name}` : `Cancel ${file.name}`}
           onClick={onRemove}
         >
           <XIcon size={14} />
@@ -107,6 +131,10 @@ function UploadLine({
 }
 
 function UploadMark({ upload }: { upload: FileUpload }) {
+  if (upload.stage === "failed" && upload.copyOf) {
+    return <CopyIcon size={18} color="var(--mantine-color-dimmed)" />;
+  }
+
   switch (upload.stage) {
     case "waiting":
       return <FileIcon size={18} color="var(--mantine-color-dimmed)" />;
@@ -117,13 +145,21 @@ function UploadMark({ upload }: { upload: FileUpload }) {
   }
 }
 
-function getUploadTitle({ stage, files, failedFiles }: FileUploadsSummary): string {
+function getUploadTitle({ stage, files, failedFiles, copiedFiles }: FileUploadsSummary): string {
   const count = files === 1 ? "1 file" : `${files} files`;
 
   if (stage === "failed") {
-    return failedFiles === files
+    const lostFiles = failedFiles - copiedFiles;
+
+    if (lostFiles === 0) {
+      return copiedFiles === files
+        ? `${count} already uploaded`
+        : `${copiedFiles} of ${count} already uploaded`;
+    }
+
+    return lostFiles === files
       ? `Couldn’t upload ${count}`
-      : `Couldn’t upload ${failedFiles} of ${count}`;
+      : `Couldn’t upload ${lostFiles} of ${count}`;
   }
 
   return stage === "sent" ? `${count} uploaded` : `Uploading ${count}`;

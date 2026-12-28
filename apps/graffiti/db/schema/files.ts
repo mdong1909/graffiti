@@ -145,11 +145,15 @@ export const fileVersions = pgTable(
     text: text(),
     // How many pages come before the certificate and history that sealing adds. Null for an upload, which has none.
     contentPageCount: integer(),
+    // The SHA-256 of an upload as it was picked, before it was made smaller, to notice when it is uploaded again. Null
+    // for a signed one, a bid, and an upload from before this was kept.
+    sha256: text(),
     createdAt: timestamp({ precision: 3, mode: "date" }).notNull().defaultNow(),
   },
   (t) => [
     // Sealing can run its last step again.
     uniqueIndex("FileVersion_fileId_storageKey_key").on(t.fileId, t.storageKey),
+    index("FileVersion_sha256_idx").on(t.sha256),
     index("FileVersion_text_idx").using("gin", sql`to_tsvector('simple', ${t.text})`),
     check(
       "FileVersion_contentPageCount_check",

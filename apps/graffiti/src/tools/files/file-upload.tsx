@@ -5,16 +5,17 @@ import { CornerNotice } from "@graffiti/ui/CornerNotice";
 import { UploadFilesButton } from "@graffiti/ui/files/UploadFilesButton";
 import { PageDropZone } from "@graffiti/ui/PageDropZone";
 import { UploadNotice } from "@graffiti/ui/UploadNotice";
-import { Button } from "@mantine/core";
+import { Anchor, Button } from "@mantine/core";
 import { useTimeout } from "@mantine/hooks";
 import { Link, useRouter } from "@void/react";
 import { createContext, use, useEffect, useEffectEvent, useState } from "react";
 import type { ReactNode } from "react";
+import { useFateClient } from "react-fate";
 
 import { shouldHideAppFrame } from "../../client/layouts/layout-mode";
 import { toHref } from "../../client/url/href";
-import { FILES_PATH } from "./paths";
-import { sendEstateFile } from "./send-estate-file";
+import { FILES_PATH, formatFilePath } from "./paths";
+import { sendNewEstateFile } from "./send-estate-file";
 
 type EstateUploadsProps = {
   /** Files can be dropped anywhere in the window. */
@@ -27,11 +28,10 @@ type EstateUploadsProps = {
  * move between them. `EstateUploadsNotice` says how far they are.
  */
 export const EstateUploads = ({ takesDrops, children }: EstateUploadsProps) => {
+  const fate = useFateClient();
   const [listeners] = useState(() => new Set<() => void>());
   const uploads = useFileUploads({
-    send: async (file, context) => {
-      await sendEstateFile(file, context);
-    },
+    send: async (file, context) => await sendNewEstateFile(fate, file, context),
   });
   const { stage } = uploads.summary;
 
@@ -102,6 +102,14 @@ export const EstateUploadsNotice = () => {
     <CornerNotice isOverDialogs>
       <UploadNotice
         uploads={uploads}
+        describeCopy={({ id, name }) => (
+          <>
+            Already in Files as{" "}
+            <Anchor component={Link} href={toHref(formatFilePath(id))} inherit underline="always">
+              {name}
+            </Anchor>
+          </>
+        )}
         action={
           path !== FILES_PATH && (
             <Button component={Link} href={toHref(FILES_PATH)} size="compact-xs" variant="default">

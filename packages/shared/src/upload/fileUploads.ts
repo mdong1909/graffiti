@@ -22,6 +22,14 @@ export interface FileUpload {
   readonly percent: number | null;
   /** Why it failed, for its chip: the send's message or “You seem to be offline.” */
   readonly error: string | null;
+  /** What it failed for being a copy of. Retrying it sends it anyway. */
+  readonly copyOf?: FileCopyOf | undefined;
+}
+
+/** What is already where a file was going, with the same contents. */
+export interface FileCopyOf {
+  readonly id: string;
+  readonly name: string;
 }
 
 /**
@@ -34,6 +42,8 @@ export interface FileUploadsSummary {
   readonly files: number;
   readonly sentFiles: number;
   readonly failedFiles: number;
+  /** How many of the failed ones are copies of what's already there. */
+  readonly copiedFiles: number;
   readonly sentBytes: number;
   readonly totalBytes: number;
   /** How far across every file, 0 to 100; null when no bytes are counted (fate sends). */
@@ -46,16 +56,19 @@ export interface FileUploadContext {
   signal: AbortSignal;
   /** Bytes sent of the total, as they go. A send that never calls it shows Saving. */
   progress: (sent: number, total: number) => void;
+  /** Someone was told it's a copy and sends it anyway. */
+  isCopyAllowed: boolean;
 }
 
 /**
  * Sends one file. Resolves to nothing when it worked, or to what to show when it didn't, like
- * `usePendingAction`'s actions; one that throws shows its error's message.
+ * `usePendingAction`'s actions; one that throws shows its error's message. One that wasn't sent
+ * because it's already there resolves to what it's a copy of.
  */
 export type SendFileUpload = (
   file: File,
   context: FileUploadContext,
-) => Promise<string | null | undefined | void>;
+) => Promise<string | { copyOf: FileCopyOf } | null | undefined | void>;
 
 export interface FileUploadsOptions {
   send: SendFileUpload;
@@ -94,11 +107,14 @@ export interface FileUploads {
 }
 
 export const OFFLINE_PROBLEM = "You seem to be offline.";
+const COPY_PROBLEM = "Already uploaded";
 const SEND_FAILURE = "Couldn’t send it. Try again.";
 
 type Entry = {
   upload: FileUpload;
   controller: AbortController | null;
+  /** Kept, so one sent anyway that then fails isn't asked about again. */
+  isCopyAllowed: boolean;
   done: Array<(upload: FileUpload) => void>;
 };
 
@@ -134,7 +150,7 @@ export function createFileUploads(options: FileUploadsOptions): FileUploadsStore
     }
   };
 
-  const finish = (id: string, error: string | null) => {
+  const finish = (id: string, { error, copyOf }: Pick<FileUpload, "error" | "copyOf">) => {
     const entry = entries.get(id);
     if (!entry) {
       return;
@@ -144,6 +160,7 @@ export function createFileUploads(options: FileUploadsOptions): FileUploadsStore
       ...entry.upload,
       stage: error === null ? "sent" : "failed",
       error,
+      copyOf,
       sentBytes: error === null ? entry.upload.totalBytes : entry.upload.sentBytes,
     });
     const done = entry.done.splice(0);
@@ -169,9 +186,14 @@ export function createFileUploads(options: FileUploadsOptions): FileUploadsStore
         totalBytes: total,
       });
     };
-    void settle(() => send(file, { signal: controller.signal, progress })).then((error) => {
+    const context = {
+      signal: controller.signal,
+      progress,
+      isCopyAllowed: entry.isCopyAllowed,
+    };
+    void settle(() => send(file, context)).then((result) => {
       if (!controller.signal.aborted) {
-        finish(id, error);
+        finish(id, result);
       }
     });
   };
@@ -204,7 +226,14 @@ export function createFileUploads(options: FileUploadsOptions): FileUploadsStore
     if (entry?.upload.stage !== "failed") {
       return false;
     }
-    entry.upload = withPercent({ ...entry.upload, stage: "waiting", sentBytes: 0, error: null });
+    entry.isCopyAllowed ||= entry.upload.copyOf !== undefined;
+    entry.upload = withPercent({
+      ...entry.upload,
+      stage: "waiting",
+      sentBytes: 0,
+      error: null,
+      copyOf: undefined,
+    });
     return true;
   };
 
@@ -244,6 +273,7 @@ export function createFileUploads(options: FileUploadsOptions): FileUploadsStore
             error: null,
           }),
           controller: null,
+          isCopyAllowed: false,
           done: [],
         });
       }
@@ -310,11 +340,16 @@ function going(stage: FileUploadStage): boolean {
   return stage === "waiting" || stage === "sending" || stage === "saving";
 }
 
-async function settle(run: () => ReturnType<SendFileUpload>): Promise<string | null> {
+async function settle(
+  run: () => ReturnType<SendFileUpload>,
+): Promise<Pick<FileUpload, "error" | "copyOf">> {
   try {
-    return (await run()) ?? null;
+    const problem = (await run()) ?? null;
+    return typeof problem === "object" && problem !== null
+      ? { error: COPY_PROBLEM, copyOf: problem.copyOf }
+      : { error: problem };
   } catch (error) {
-    return error instanceof Error && error.message ? error.message : SEND_FAILURE;
+    return { error: error instanceof Error && error.message ? error.message : SEND_FAILURE };
   }
 }
 
@@ -334,6 +369,9 @@ export function summarize(list: ReadonlyArray<FileUpload>): FileUploadsSummary {
   const sentBytes = list.reduce((sum, upload) => sum + upload.sentBytes, 0);
   const sentFiles = list.filter((upload) => upload.stage === "sent").length;
   const failedFiles = list.filter((upload) => upload.stage === "failed").length;
+  const copiedFiles = list.filter(
+    (upload) => upload.stage === "failed" && upload.copyOf !== undefined,
+  ).length;
   const counted = list.some((upload) => upload.stage === "sending");
   const stage =
     list.length === 0
@@ -350,6 +388,7 @@ export function summarize(list: ReadonlyArray<FileUpload>): FileUploadsSummary {
     files: list.length,
     sentFiles,
     failedFiles,
+    copiedFiles,
     sentBytes,
     totalBytes,
     percent: counted ? toPercent(sentBytes, totalBytes) : null,
