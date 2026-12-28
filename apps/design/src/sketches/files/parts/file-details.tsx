@@ -99,17 +99,7 @@ const getFacts = (file: EstateFile, tagEditor: ReactNode) => [
         )),
     },
     file.opensOn === undefined
-      ? {
-          label: "Added",
-          value: (
-            <Group gap={6}>
-              {`${formatDay(file.addedOn)} by ${file.addedBy}`}
-              <Button size="compact-xs" variant="subtle" color="gray" aria-label="Edit date added">
-                Edit
-              </Button>
-            </Group>
-          ),
-        }
+      ? { label: "Added", value: `${formatDay(file.addedOn)} by ${file.addedBy}` }
       : { label: "Opens", value: formatDay(file.opensOn) },
     { label: "Signed", value: file.signedOn !== "" && formatDay(file.signedOn) },
   ],

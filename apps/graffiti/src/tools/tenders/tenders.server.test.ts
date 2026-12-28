@@ -298,25 +298,6 @@ const openFilePdf = async (userId: number, versionId: string) =>
   );
 
 describe("a bid in Files", () => {
-  it("keeps the day it opens", async () => {
-    const { agent, invite, token } = await openTender();
-
-    await submitBid(token, { name: "price.pdf", bytes: FIRST, uen: UEN });
-
-    const { id } = await findBidFile(invite.id);
-    const before = await readBidFile(agent.id, id);
-
-    expect(
-      await callFateAs(agent.id, {
-        kind: "mutation",
-        name: "file.update",
-        input: { id, addedOn: "2026-01-27" },
-        select: ["id"],
-      }),
-    ).toMatchObject({ ok: false });
-    expect(await readBidFile(agent.id, id)).toEqual(before);
-  });
-
   it("opens all parts of a streamed bid after closing", async () => {
     const { agent, tender, invite, token } = await openTender();
     vi.stubGlobal("fetch", async () => registerAnswer());

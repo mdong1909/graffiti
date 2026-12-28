@@ -69,19 +69,6 @@ describe("file descriptions", () => {
   });
 });
 
-describe("the day a file was added", () => {
-  it("can be put right from its details", async () => {
-    await drawFilesPage({ files: [LIFT] });
-
-    const panel = await openDetails(LIFT.name);
-
-    await panel.getByRole("button", { name: "Edit date added" }).click();
-    await page.getByLabelText("Added on").fill("2025-11-26");
-    await confirm("Date added", "Save");
-    await expect.element(panel.getByText(/Nov 26, 2025 by/)).toBeVisible();
-  });
-});
-
 describe("the C shortcut", () => {
   it("shows only the key when hovering over Upload", async () => {
     await drawFilesPage({ files: [LIFT] });

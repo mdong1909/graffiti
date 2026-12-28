@@ -12,7 +12,7 @@ export type Permission =
   | "files.view"
   /** Upload files. */
   | "files.upload"
-  /** Fix a file's name, description, vendor or the day it was added. */
+  /** Fix a file's name, description or vendor. */
   | "files.tag"
   /** Change the tags, on a file or in the list. */
   | "files.manage"

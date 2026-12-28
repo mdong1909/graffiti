@@ -67,7 +67,7 @@ Everyone in the estate is an agent or a council member, kept on their membership
 | `esignature.send`  | Create, edit, send, cancel and delete documents, and read the signing links of the people asked to sign | Yes   | Yes     | Yes   |
 | `files.view`       | See and open every file                                                                                 | Yes   | Yes     | Yes   |
 | `files.upload`     | Upload PDFs                                                                                             | Yes   | Yes     | Yes   |
-| `files.tag`        | Fix a file's name, description, vendor or the day it was added                                          | Yes   | Yes     | Yes   |
+| `files.tag`        | Fix a file's name, description or vendor                                                                | Yes   | Yes     | Yes   |
 | `files.manage`     | Manage tags and contracts and trash or restore eligible files                                           | Yes   | Yes     | Yes   |
 | `tenders.view`     | See tenders and open bids after closing                                                                 | Yes   | Yes     | Yes   |
 | `tenders.manage`   | Open tenders and invite vendors                                                                         | Yes   | Yes     | Yes   |

@@ -26,7 +26,6 @@ type FileDetailsProps = {
   tagEditor?: ReactNode;
   onEditCategories: () => void;
   onEditVendor: () => void;
-  onEditDate: () => void;
 };
 
 /** What's known about one file, with the file to keep. */
@@ -35,7 +34,6 @@ export const FileDetails = ({
   tagEditor,
   onEditCategories,
   onEditVendor,
-  onEditDate,
 }: FileDetailsProps) => {
   const team = useCurrentTeam();
   const canManage = hasPermission(team.access, "files.manage");
@@ -53,9 +51,7 @@ export const FileDetails = ({
           <Text size="sm">{file.description}</Text>
         </Group>
       )}
-      <FactGrid
-        groups={getFacts(file, tagEditor, canTag ? { onEditVendor, onEditDate } : undefined)}
-      />
+      <FactGrid groups={getFacts(file, tagEditor, canTag ? onEditVendor : undefined)} />
 
       <Group grow gap="sm">
         {file.lockedUntil === null && file.envelopeStatus !== "COMPLETED" && (
@@ -114,11 +110,7 @@ const CheckFiling = ({ id }: { id: string }) => {
   );
 };
 
-const getFacts = (
-  file: FileRow,
-  tagEditor: ReactNode,
-  edit: Pick<FileDetailsProps, "onEditVendor" | "onEditDate"> | undefined,
-) => [
+const getFacts = (file: FileRow, tagEditor: ReactNode, onEditVendor: (() => void) | undefined) => [
   [
     {
       label: "Vendor",
@@ -132,13 +124,13 @@ const getFacts = (
             </Anchor>
           )}
           {/* A bid stays its vendor’s. */}
-          {edit && file.tenderId === null && (
+          {onEditVendor && file.tenderId === null && (
             <Button
               size="compact-xs"
               variant="subtle"
               color="gray"
               aria-label="Edit vendor"
-              onClick={edit.onEditVendor}
+              onClick={onEditVendor}
             >
               Edit
             </Button>
@@ -190,25 +182,7 @@ const getFacts = (
       ),
     },
     file.tenderId === null
-      ? {
-          label: "Added",
-          value: (
-            <Group gap={6}>
-              {`${formatDay(file.addedOn)} by ${file.addedBy ?? "someone"}`}
-              {edit && file.deletedOn === null && (
-                <Button
-                  size="compact-xs"
-                  variant="subtle"
-                  color="gray"
-                  aria-label="Edit date added"
-                  onClick={edit.onEditDate}
-                >
-                  Edit
-                </Button>
-              )}
-            </Group>
-          ),
-        }
+      ? { label: "Added", value: `${formatDay(file.addedOn)} by ${file.addedBy ?? "someone"}` }
       : {
           label: "Bid for",
           value: (

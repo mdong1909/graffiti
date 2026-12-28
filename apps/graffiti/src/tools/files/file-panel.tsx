@@ -29,7 +29,6 @@ type FilePanelProps = {
   tagEditor?: ReactNode;
   onEditCategories: () => void;
   onEditVendor: () => void;
-  onEditDate: () => void;
   /** Leave one out at the end of the list. */
   onPrevious?: () => void;
   onNext?: () => void;
@@ -48,7 +47,6 @@ export const FilePanel = ({
   tagEditor,
   onEditCategories,
   onEditVendor,
-  onEditDate,
   onPrevious,
   onNext,
   onClose,
@@ -103,7 +101,6 @@ export const FilePanel = ({
                 tagEditor={tagEditor}
                 onEditCategories={onEditCategories}
                 onEditVendor={onEditVendor}
-                onEditDate={onEditDate}
               />
               {signing}
               <FileActivity activity={details.activity} />
