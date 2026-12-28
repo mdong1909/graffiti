@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { sortFiles } from "./sort-files";
+import { sortFiles } from "./sort-files.ts";
 
 describe("sortFiles", () => {
   const newestFirst = [{ name: "Invoice 10" }, { name: "agenda" }, { name: "Invoice 2" }];

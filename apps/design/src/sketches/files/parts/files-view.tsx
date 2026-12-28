@@ -1,3 +1,5 @@
+import { FILE_ORDERS } from "@graffiti/shared/files/sort-files.ts";
+import type { FileOrder } from "@graffiti/shared/files/sort-files.ts";
 import { TilesPage } from "@graffiti/shell/layouts/TilesPage.tsx";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { EstateWordmark } from "@graffiti/ui/EstateWordmark";
@@ -14,8 +16,7 @@ import {
 } from "@phosphor-icons/react";
 
 import { EstateFeed } from "../../feed/parts/estate-feed";
-import { FILE_ORDERS } from "./estate-files";
-import type { EstateFile, FileOrder } from "./estate-files";
+import type { EstateFile } from "./estate-files";
 import { FileMenu } from "./file-actions";
 import type { FileAction } from "./file-actions";
 import { FileState, getPicture } from "./file-tile";

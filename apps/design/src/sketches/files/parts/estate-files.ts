@@ -94,25 +94,6 @@ export const getFileStatus = (file: EstateFile): { label: string; tone: BadgeTon
   }
 };
 
-export type FileOrder = "newest" | "oldest" | "name";
-
-export const FILE_ORDERS: ReadonlyArray<{ value: FileOrder; label: string }> = [
-  { value: "newest", label: "Newest first" },
-  { value: "oldest", label: "Oldest first" },
-  { value: "name", label: "Name" },
-];
-
-export const sortFiles = (files: ReadonlyArray<EstateFile>, order: FileOrder) =>
-  files.toSorted((a, b) => {
-    if (order === "name") {
-      return a.name.localeCompare(b.name);
-    }
-
-    return order === "newest"
-      ? b.addedOn.localeCompare(a.addedOn)
-      : a.addedOn.localeCompare(b.addedOn);
-  });
-
 /** The one thing to do next with a file's signatures, for the admin. Null once it's signed. */
 export const getMainAction = (file: EstateFile): MainAction | null => {
   if (file.photo !== undefined || file.opensOn !== undefined) {

@@ -1,5 +1,7 @@
 import { useFileUploads } from "@graffiti/client/upload/useFileUploads.ts";
 import { DROP_ACCEPT, PDF_TYPE, removeFileExtension } from "@graffiti/shared/files/file-types.ts";
+import { sortFiles } from "@graffiti/shared/files/sort-files.ts";
+import type { FileOrder } from "@graffiti/shared/files/sort-files.ts";
 import { ConfirmModal } from "@graffiti/ui/ConfirmModal";
 import { CornerNotice } from "@graffiti/ui/CornerNotice";
 import type { CategoryDraft } from "@graffiti/ui/files/CategoryDialog";
@@ -14,8 +16,8 @@ import { useState } from "react";
 
 import { AppSigning, AppSigningActions } from "./app-signing";
 import { ESTATE_CATEGORIES } from "./estate-categories";
-import { ESTATE_FILES, makeUpload, matchesFile, signAsYou, sortFiles } from "./estate-files";
-import type { EstateFile, FileOrder } from "./estate-files";
+import { ESTATE_FILES, makeUpload, matchesFile, signAsYou } from "./estate-files";
+import type { EstateFile } from "./estate-files";
 import { EstateShell } from "./estate-shell";
 import type { FileAction } from "./file-actions";
 import { FileActivity } from "./file-activity";

@@ -1,4 +1,5 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
+import { FILE_ORDERS, sortFiles } from "@graffiti/shared/files/sort-files.ts";
 import { requestedTags, selectTags } from "@graffiti/shared/tags/vocabulary.ts";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { FileTiles } from "@graffiti/ui/files/FileTile";
@@ -16,7 +17,6 @@ import { FileUploadButton } from "./file-upload";
 import { matchesWords } from "./matches-words";
 import { CATEGORY_PARAM, SEARCH_PARAM } from "./paths";
 import { rankFiles } from "./rank-files";
-import { FILE_ORDERS, sortFiles } from "./sort-files";
 import { useFilesFoundInside } from "./use-files-found-inside";
 import type { CategoryRow, FileRow } from "./views";
 
