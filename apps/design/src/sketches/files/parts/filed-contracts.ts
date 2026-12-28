@@ -92,7 +92,7 @@ export const FILED_CONTRACTS: ReadonlyArray<FiledContract> = [
     name: "Managing agent appointment",
     description: "Appointment of the managing agent, until either side gives notice.",
     vendor: "Example Estate Management",
-    categories: ["Managing agent"],
+    categories: ["Finance", "Managing agent", "Meeting"],
     signedOn: "2025-08-30",
     files: ["Contract"],
   },

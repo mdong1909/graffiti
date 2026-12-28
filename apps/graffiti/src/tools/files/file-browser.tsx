@@ -1,6 +1,7 @@
 import { TilesPage } from "@graffiti/shell/layouts/TilesPage.tsx";
 import { FileTile } from "@graffiti/ui/files/FileTile";
-import { SparkleIcon, TextAlignLeftIcon, LockSimpleIcon } from "@phosphor-icons/react";
+import { TileTags } from "@graffiti/ui/files/TileTags";
+import { LockSimpleIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { useFateClient } from "react-fate";
@@ -12,8 +13,8 @@ import { EnvelopeScreenRefreshProvider } from "../esignature/documents/envelope-
 import { envelopeRequest } from "../esignature/documents/views";
 import { usePdfViewerWhenIdle } from "../esignature/viewer/use-pdf-viewer-when-idle";
 import { DeleteFilesDialog } from "./delete-files-dialog";
-import { FileTileAbout } from "./file-tile-about";
 import { FileTileMenu } from "./file-tile-menu";
+import { FileTileStatus, hasTileStatus } from "./file-tile-status";
 import { useFilesUploaded } from "./file-upload";
 import { OpenFile } from "./open-file";
 import { OPEN_FILE_PARAM } from "./paths";
@@ -79,6 +80,9 @@ export const FileBrowser = ({
     ]);
   };
 
+  const colors = new Map(categories.map(({ name, color }) => [name, color]));
+  const getNamedTag = (name: string) => ({ name, color: colors.get(name) });
+
   const renderTile = (file: FileRow) => (
     <FileTile
       key={file.id}
@@ -89,9 +93,14 @@ export const FileBrowser = ({
           <LockSimpleIcon size={24} color="var(--mantine-color-dimmed)" />
         )
       }
-      about={<FileTileAbout file={file} />}
-      category={file.description || undefined}
-      categoryIcon={file.hasAiDescription ? SparkleIcon : TextAlignLeftIcon}
+      status={hasTileStatus(file) && <FileTileStatus file={file} />}
+      isStatusOnly={file.lockedUntil !== null}
+      about={
+        <TileTags
+          tags={file.categories.map(getNamedTag)}
+          suggested={file.unsureCategories.map(getNamedTag)}
+        />
+      }
       onAboutToOpen={getFilePreparation(file)}
       onOpen={() => setOpenId(file.id)}
       menu={

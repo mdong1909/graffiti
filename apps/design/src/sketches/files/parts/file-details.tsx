@@ -1,106 +1,142 @@
-import { Badge } from "@graffiti/ui/Badge";
+import { AppLink } from "@graffiti/ui/AppLink";
+import { EditableDescription } from "@graffiti/ui/editing/EditableDescription";
+import { EditableVendor } from "@graffiti/ui/editing/EditableVendor";
 import { FactGrid } from "@graffiti/ui/FactGrid";
-import { NoValue } from "@graffiti/ui/tables/NoValue";
-import { Anchor, Button, Group, Stack, Text } from "@mantine/core";
-import { DownloadSimpleIcon, SparkleIcon, TagIcon } from "@phosphor-icons/react";
-import type { ReactNode } from "react";
+import { ListRow } from "@graffiti/ui/ListRow";
+import { Mark } from "@graffiti/ui/Mark";
+import type { MarkColor } from "@graffiti/ui/Mark";
+import { RowList } from "@graffiti/ui/RowList";
+import { Section } from "@graffiti/ui/Section";
+import { ActionIcon, Group, Stack, Tooltip } from "@mantine/core";
+import {
+  ArrowUpRightIcon,
+  EyeIcon,
+  FilePlusIcon,
+  PaperPlaneTiltIcon,
+  ProhibitIcon,
+  SignatureIcon,
+} from "@phosphor-icons/react";
+import type { Icon } from "@phosphor-icons/react";
 
+import { CertificateButton, EarlierRequests, getLogs, Recipients } from "./app-signing";
 import type { EstateFile } from "./estate-files";
 import { formatDay } from "./filed-contracts";
 
 type FileDetailsProps = {
   file: EstateFile;
-  tagEditor?: ReactNode;
-  onEditCategories: () => void;
+  /** The ones there are to pick from. */
+  vendors: ReadonlyArray<string>;
+  onChange: (changes: Partial<EstateFile>) => void;
 };
 
-/** What's known about one file, with its PDF to keep. */
-export const FileDetails = ({ file, tagEditor, onEditCategories }: FileDetailsProps) => (
-  <Stack gap="lg">
-    {file.description !== "" && (
-      <Group gap={6} wrap="nowrap" align="flex-start">
-        {file.hasAiDescription && (
-          <Text component="span" size="sm" c="dimmed">
-            <SparkleIcon size={16} role="img" aria-label="AI-generated description" />
-          </Text>
-        )}
-        <Text size="sm">{file.description}</Text>
-      </Group>
-    )}
-    <FactGrid groups={getFacts(file, tagEditor)} />
+/** What's known, then who signs it, then what happened to its signatures once it's sent. */
+export const FileDetails = (props: FileDetailsProps) => {
+  const { file } = props;
+  const isAsked = (file.signing?.signers.length ?? 0) > 0;
 
-    <Group grow gap="sm">
-      {file.opensOn === undefined && (
-        <Button variant="default" leftSection={<DownloadSimpleIcon size={16} />}>
-          Download
-        </Button>
+  return (
+    <Stack gap="xl">
+      <About key={file.id} {...props} />
+      {file.signing && <Recipients file={file} />}
+      {isAsked && <AuditLog file={file} />}
+      <EarlierRequests file={file} />
+    </Stack>
+  );
+};
+
+const About = ({ file, vendors, onChange }: FileDetailsProps) => {
+  const { description, vendor, signedOn, opensOn, addedOn, addedBy } = file;
+  // A bid stays its vendor's.
+  const isSealed = opensOn !== undefined;
+
+  return (
+    <Stack gap="md">
+      {!isSealed && (
+        <EditableDescription
+          value={description}
+          maxLength={2000}
+          onSave={async (next) => {
+            onChange({ description: next });
+
+            return true;
+          }}
+        />
       )}
-      <Button variant="default" leftSection={<TagIcon size={16} />} onClick={onEditCategories}>
-        Edit tags
-      </Button>
-    </Group>
-    {!file.photo && !file.opensOn && (
-      <Stack gap={4}>
-        <Button variant="subtle" size="compact-sm">
-          Check filing again
-        </Button>
-        <Text size="xs" c="dimmed">
-          Checks tags and insurance vendors. Keeps your edits.
-        </Text>
-      </Stack>
-    )}
-  </Stack>
+      <FactGrid
+        groups={[
+          [
+            {
+              label: "Vendor",
+              value:
+                vendor &&
+                (isSealed ? (
+                  vendor
+                ) : (
+                  <Group gap={4} wrap="nowrap">
+                    <EditableVendor
+                      value={vendor}
+                      onSave={async (next) => {
+                        onChange({ vendor: next || null });
+
+                        return true;
+                      }}
+                    >
+                      {(field) => field(vendors)}
+                    </EditableVendor>
+                    <Tooltip label="Open vendor">
+                      <ActionIcon
+                        component={AppLink}
+                        href="/tools/vendors/page"
+                        variant="subtle"
+                        color="gray"
+                        size="sm"
+                        aria-label={`Open ${vendor}`}
+                      >
+                        <ArrowUpRightIcon size={14} />
+                      </ActionIcon>
+                    </Tooltip>
+                  </Group>
+                )),
+            },
+            { label: "Signed", value: signedOn !== "" && formatDay(signedOn) },
+            isSealed
+              ? { label: "Opens", value: formatDay(opensOn) }
+              : { label: "Added", value: `${formatDay(addedOn)} by ${addedBy}` },
+          ],
+        ]}
+      />
+    </Stack>
+  );
+};
+
+/** What happened to its request for signatures, the newest first, with who did it and from which device and address. */
+const AuditLog = ({ file }: Pick<FileDetailsProps, "file">) => (
+  <Section title="Audit log" action={file.signing?.status === "signed" && <CertificateButton />}>
+    <RowList bordered>
+      {getLogs(file).map(({ kind, what, who, from, on }) => {
+        const isOurs = kind === "created" || kind === "sent";
+
+        return (
+          <ListRow
+            key={what}
+            mark={<Mark size="sm" {...LOG_MARKS[kind]} />}
+            title={isOurs ? `${what} by ${who}` : what}
+            summary={isOurs ? from : `${who} · ${from}`}
+            time={formatDay(on)}
+          />
+        );
+      })}
+    </RowList>
+  </Section>
 );
 
-const getFacts = (file: EstateFile, tagEditor: ReactNode) => [
-  [
-    {
-      label: "Vendor",
-      value: (
-        <Group gap={6}>
-          {file.vendor ?? <NoValue>Not known</NoValue>}
-          {file.opensOn === undefined && (
-            <Button size="compact-xs" variant="subtle" color="gray" aria-label="Edit vendor">
-              Edit
-            </Button>
-          )}
-        </Group>
-      ),
-    },
-    {
-      label: "Broker",
-      value: file.broker && (
-        <Anchor component="span" inherit>
-          {file.broker}
-        </Anchor>
-      ),
-    },
-    {
-      label: "Tags",
-      value:
-        tagEditor ??
-        (file.categories.length + file.unsureCategories.length > 0 ? (
-          <Group gap={6}>
-            {file.categories.map((name) => (
-              <Badge key={name}>{name}</Badge>
-            ))}
-            {file.unsureCategories.map((name) => (
-              <Badge
-                key={name}
-                tone="warning"
-                tip={`It may be ${name}, but the AI isn’t sure. Say which under Edit tags.`}
-              >
-                {`${name}?`}
-              </Badge>
-            ))}
-          </Group>
-        ) : (
-          <NoValue>{file.areCategoriesChecked ? "None fit" : "None"}</NoValue>
-        )),
-    },
-    file.opensOn === undefined
-      ? { label: "Added", value: `${formatDay(file.addedOn)} by ${file.addedBy}` }
-      : { label: "Opens", value: formatDay(file.opensOn) },
-    { label: "Signed", value: file.signedOn !== "" && formatDay(file.signedOn) },
-  ],
-];
+const LOG_MARKS: Record<
+  ReturnType<typeof getLogs>[number]["kind"],
+  { icon: Icon; color: MarkColor }
+> = {
+  created: { icon: FilePlusIcon, color: "gray" },
+  sent: { icon: PaperPlaneTiltIcon, color: "blue" },
+  opened: { icon: EyeIcon, color: "gray" },
+  signed: { icon: SignatureIcon, color: "teal" },
+  refused: { icon: ProhibitIcon, color: "red" },
+};

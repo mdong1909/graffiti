@@ -1,4 +1,5 @@
 import { generateDatabaseId } from "@graffiti/shared/id.ts";
+import { TAG_COLORS } from "@graffiti/shared/tags/colors.ts";
 import type { TagUndo, TagPrediction } from "@graffiti/shared/tags/learning.ts";
 import { sql } from "drizzle-orm";
 import {
@@ -37,6 +38,8 @@ export const categories = pgTable(
     description: text().notNull(),
     filingRules: text().array().notNull().default([]),
     rulesEnabled: boolean().notNull().default(true),
+    // What its chips are drawn in. Whoever adds one picks it with `pickTagColor`.
+    color: text({ enum: TAG_COLORS }).notNull().default("blue"),
     createdAt: timestamp({ precision: 3, mode: "date" }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex("Category_estateId_name_key").on(t.estateId, sql`lower(${t.name})`)],

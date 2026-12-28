@@ -104,6 +104,7 @@ export const categorizeFile = async ({
         aliases: [],
         filingRules: [],
         rulesEnabled: false,
+        color: "blue",
       });
     }
   }
@@ -420,7 +421,8 @@ const questionVersion = ({
   description,
   filingRules,
   rulesEnabled,
-}: CategoryDetails) => JSON.stringify([name, aliases, description, filingRules, rulesEnabled]);
+}: Omit<CategoryDetails, "color">) =>
+  JSON.stringify([name, aliases, description, filingRules, rulesEnabled]);
 
 /** What each category would be asked now. Locked, so none is reworded before the answers are saved. */
 const findQuestionsNow = async (tx: Tx, categoryIds: ReadonlyArray<string>) => {

@@ -55,30 +55,34 @@ test("[FILES]: search finds a contract", async ({ page }) => {
   await expect(tileOf(page, "Lift contract")).toHaveCount(0);
 });
 
-test("[FILES]: add by alias, replace inline, and undo the replacement across reload", async ({
+test("[FILES]: a tag added by its alias can be undone, and what's left is kept across a reload", async ({
   page,
 }) => {
   const { user, team } = await seedUser();
+
   await seedFile({ estateId: team.id, name: "Bundle" });
   await openFiles(page, user.email);
   await tileOf(page, "Bundle").click();
+
   const panel = page.getByRole("dialog", { name: "Bundle" });
-  await panel.locator("label").filter({ hasText: "Details" }).click();
+  const picker = page.getByPlaceholder("Find a tag");
+
   await panel.getByRole("button", { name: "Add tag" }).click();
-  const picker = panel.getByPlaceholder("Type a tag or alias");
   await picker.fill("Elevator");
   await picker.press("Enter");
-  await panel.getByRole("button", { name: "Replace Lifts" }).click();
+  await expect(panel.getByRole("button", { name: "Remove Lifts" })).toBeVisible();
+
+  await panel.getByRole("button", { name: "Add tag" }).click();
   await picker.fill("Finance");
   await picker.press("Enter");
-  await expect(panel.getByRole("button", { name: "Replace Finance" })).toBeVisible();
+  await expect(panel.getByRole("button", { name: "Remove Finance" })).toBeVisible();
   await panel.getByRole("button", { name: "Undo", exact: true }).click();
-  await expect(panel.getByRole("button", { name: "Replace Lifts" })).toBeVisible();
+  await expect(panel.getByRole("button", { name: "Remove Finance" })).toHaveCount(0);
+
   await openFiles(page, user.email);
   await tileOf(page, "Bundle").click();
-  await panel.locator("label").filter({ hasText: "Details" }).click();
-  await expect(panel.getByRole("button", { name: "Replace Lifts" })).toBeVisible();
-  await expect(panel.getByRole("button", { name: "Replace Finance" })).toHaveCount(0);
+  await expect(panel.getByRole("button", { name: "Remove Lifts" })).toBeVisible();
+  await expect(panel.getByRole("button", { name: "Remove Finance" })).toHaveCount(0);
 });
 
 test("[FILES]: an agent adds a tag from a file, and renames it in the settings", async ({
@@ -94,13 +98,15 @@ test("[FILES]: an agent adds a tag from a file, and renames it in the settings",
   const panel = page.getByRole("dialog", { name: "Tender report" });
 
   await panel.locator("label").filter({ hasText: "Details" }).click();
-  await panel.getByRole("button", { name: "Edit tags" }).click();
+  await panel.getByRole("button", { name: "Add description" }).click();
+  await panel.getByRole("textbox", { name: "Description" }).fill("Exterior work proposals");
+  await panel.getByText("Added", { exact: true }).click();
+  await expect(panel.getByRole("button", { name: "Edit description" })).toHaveText(
+    "Exterior work proposals",
+  );
 
-  const editor = page.getByRole("dialog", { name: "Edit tags" });
-
-  await editor.getByRole("checkbox", { name: "Finance" }).check();
-  await editor.getByLabel("File description").fill("Exterior work proposals");
-  await editor.getByRole("button", { name: "New tag" }).click();
+  await panel.getByRole("button", { name: "Add tag" }).click();
+  await page.getByRole("button", { name: "New tag" }).click();
 
   const creator = page.getByRole("dialog", { name: "New tag" });
 
@@ -108,12 +114,7 @@ test("[FILES]: an agent adds a tag from a file, and renames it in the settings",
   await creator.getByLabel("What belongs in it").fill("The project to repaint the estate");
   await creator.getByRole("button", { name: "Create" }).click();
   await expect(creator).toHaveCount(0);
-  await expect(editor.getByRole("checkbox", { name: "Repainting" })).toBeChecked();
-  await editor.getByRole("button", { name: "Save" }).click();
-  await expect(editor).toHaveCount(0);
-  await expect(panel.getByRole("definition").filter({ hasText: "Finance" })).toContainText(
-    "Repainting",
-  );
+  await expect(panel.getByRole("button", { name: "Remove Repainting" })).toBeVisible();
 
   await page.goto("/settings/estate");
   await waitForHydration(page, "main h1");
@@ -133,10 +134,7 @@ test("[FILES]: an agent adds a tag from a file, and renames it in the settings",
   const hit = page.getByRole("link", { name: /Tender report/ });
   await expect(hit).toContainText("Exterior work proposals");
   await hit.click();
-  await panel.locator("label").filter({ hasText: "Details" }).click();
-  await expect(panel.getByRole("definition").filter({ hasText: "Finance" })).toContainText(
-    "Repaint",
-  );
+  await expect(panel.getByRole("button", { name: "Remove Repaint", exact: true })).toBeVisible();
 });
 
 test("[FILES]: a council member uploads a PDF, and anything else is refused", async ({ page }) => {
@@ -192,7 +190,8 @@ test("[FILES]: a council member uploads a PDF, and anything else is refused", as
 
   const saved = page.waitForEvent("download");
 
-  await panel.getByRole("link", { name: "Download" }).click();
+  await panel.getByRole("button", { name: "More actions" }).click();
+  await page.getByRole("menuitem", { name: "Download" }).click();
   expect((await saved).suggestedFilename()).toBe("Council minutes.pdf");
 });
 
@@ -295,7 +294,7 @@ test("[FILES]: home opens a linked file that none of its posts is about", async 
 
   await expect(panel).toBeVisible();
   await panel.locator("label").filter({ hasText: "Details" }).click();
-  await expect(panel.getByRole("button", { name: "Edit tags" })).toBeVisible();
+  await expect(panel.getByRole("button", { name: "Add description" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(panel).toHaveCount(0);
   await expect(page).toHaveURL("/");

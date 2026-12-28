@@ -31,9 +31,11 @@ export const LockedBid = ({ until, tenderId }: { until: string; tenderId: string
   );
 };
 
-/** On a locked bid's tile: the day it opens. */
+/** On a locked bid's tile: the day it opens, without the year, which its details have. */
 export const useOpeningDay = (lockedUntil: string | null) => {
   const { timeZone } = useTimeClock();
 
-  return lockedUntil && formatDate(new Date(lockedUntil), { dateStyle: "medium", timeZone });
+  return (
+    lockedUntil && formatDate(new Date(lockedUntil), { month: "short", day: "numeric", timeZone })
+  );
 };

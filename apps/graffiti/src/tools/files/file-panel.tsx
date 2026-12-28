@@ -1,9 +1,8 @@
 import { SidePanel, SidePanelContent } from "@graffiti/ui/SidePanel";
-import { Group, SegmentedControl, Stack } from "@mantine/core";
+import { Box, Group, SegmentedControl, Stack } from "@mantine/core";
 import { useState } from "react";
 import type { ReactNode } from "react";
 
-import { FileActivity } from "./file-activity";
 import { FileDetails } from "./file-details";
 import { getFilePicturePath } from "./file-picture";
 import { LockedBid } from "./locked-bid";
@@ -26,9 +25,10 @@ type FilePanelProps = {
   actions?: ReactNode;
   /** Under its details: who signs it. */
   signing?: ReactNode;
-  tagEditor?: ReactNode;
-  onEditCategories: () => void;
-  onEditVendor: () => void;
+  /** Under the tabs, whichever is open. */
+  tags?: ReactNode;
+  /** Its details changed. */
+  onChanged: () => Promise<void>;
   /** Leave one out at the end of the list. */
   onPrevious?: () => void;
   onNext?: () => void;
@@ -44,9 +44,8 @@ export const FilePanel = ({
   pdf,
   actions,
   signing,
-  tagEditor,
-  onEditCategories,
-  onEditVendor,
+  tags,
+  onChanged,
   onPrevious,
   onNext,
   onClose,
@@ -56,7 +55,7 @@ export const FilePanel = ({
   return (
     <SidePanel
       title={file.name}
-      description={file.vendor ?? `Added by ${file.addedBy ?? "someone"}`}
+      description={file.vendor}
       stepsThrough="file"
       isBehindDialog={isBehindDialog}
       onPrevious={onPrevious}
@@ -77,6 +76,11 @@ export const FilePanel = ({
         />
         {actions && <Group gap="xs">{actions}</Group>}
       </Group>
+      {tags && (
+        <Box mx="md" mb="sm">
+          {tags}
+        </Box>
+      )}
       {tab === "file" ? (
         file.lockedUntil !== null ? (
           <LockedBid until={file.lockedUntil} tenderId={file.tenderId} />
@@ -96,14 +100,8 @@ export const FilePanel = ({
         <SidePanelContent>
           {details ? (
             <Stack gap="xl">
-              <FileDetails
-                file={details}
-                tagEditor={tagEditor}
-                onEditCategories={onEditCategories}
-                onEditVendor={onEditVendor}
-              />
+              <FileDetails key={details.id} file={details} onChanged={onChanged} />
               {signing}
-              <FileActivity activity={details.activity} />
             </Stack>
           ) : (
             waiting

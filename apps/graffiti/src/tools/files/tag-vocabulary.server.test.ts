@@ -12,6 +12,7 @@ describe("describeVocabulary", () => {
         description: "",
         filingRules: [],
         rulesEnabled: true,
+        color: "blue",
       },
     ]);
     expect(JSON.parse(prompt).terms).toEqual([{ names: ["Works"], meaning: "" }]);

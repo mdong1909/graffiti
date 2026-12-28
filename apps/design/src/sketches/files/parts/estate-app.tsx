@@ -5,22 +5,28 @@ import type { FileOrder } from "@graffiti/shared/files/sort-files.ts";
 import { ConfirmModal } from "@graffiti/ui/ConfirmModal";
 import { CornerNotice } from "@graffiti/ui/CornerNotice";
 import type { CategoryDraft } from "@graffiti/ui/files/CategoryDialog";
-import { FileCategoriesDialog } from "@graffiti/ui/files/FileCategoriesDialog";
 import { FileDetailsWaiting } from "@graffiti/ui/files/FileDetailsWaiting";
-import { InlineFileTags } from "@graffiti/ui/files/InlineFileTags";
+import { FileTagRow } from "@graffiti/ui/files/FileTagRow";
+import type { FileTagChanges } from "@graffiti/ui/files/FileTagRow";
 import { PageDropZone } from "@graffiti/ui/PageDropZone";
 import { UploadNotice } from "@graffiti/ui/UploadNotice";
-import { Button, Stack } from "@mantine/core";
-import { ProhibitIcon } from "@phosphor-icons/react";
+import { Button } from "@mantine/core";
+import {
+  DownloadSimpleIcon,
+  ProhibitIcon,
+  ScrollIcon,
+  StorefrontIcon,
+  XCircleIcon,
+} from "@phosphor-icons/react";
 import { useState } from "react";
 
-import { AppSigning, AppSigningActions } from "./app-signing";
+import { AppSigningActions } from "./app-signing";
+import type { MenuItem } from "./app-signing";
 import { ESTATE_CATEGORIES } from "./estate-categories";
 import { ESTATE_FILES, makeUpload, matchesFile, signAsYou } from "./estate-files";
 import type { EstateFile } from "./estate-files";
 import { EstateShell } from "./estate-shell";
 import type { FileAction } from "./file-actions";
-import { FileActivity } from "./file-activity";
 import { FileDetails } from "./file-details";
 import { FILED_CONTRACTS, TODAY } from "./filed-contracts";
 import { FilesView } from "./files-view";
@@ -30,6 +36,7 @@ import { sendNowhere } from "./send-nowhere";
 import { DeleteFileDialog, TrashDialog } from "./trash";
 import { useDetails } from "./use-details";
 import { usePdfText } from "./use-pdf-text";
+import { VendorDialog } from "./vendor-dialog";
 
 type EstateAppProps = {
   startsOn: Place;
@@ -47,6 +54,8 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
     .filter(({ deletedOn }) => deletedOn === "")
     .toSorted((a, b) => b.addedOn.localeCompare(a.addedOn));
   const trashed = all.filter(({ deletedOn }) => deletedOn !== "");
+
+  const vendors = [...new Set(all.flatMap(({ vendor }) => vendor ?? []))].sort();
 
   const [prior, setPrior] = useState<EstateFile>();
   const [categories, setCategories] = useState(ESTATE_CATEGORIES);
@@ -83,6 +92,29 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
         a.name.localeCompare(b.name),
       ),
     );
+  };
+
+  const namesOf = (ids: ReadonlyArray<string>) =>
+    categories.filter(({ id }) => ids.includes(id)).map(({ name }) => name);
+
+  const changeTags = (file: EstateFile, { add, remove, undoToken }: FileTagChanges) => {
+    if (undoToken) {
+      onChange([file.id], {
+        categories: prior?.categories ?? [],
+        unsureCategories: prior?.unsureCategories ?? [],
+      });
+
+      return;
+    }
+
+    const added = namesOf(add);
+    const changed = new Set([...added, ...namesOf(remove)]);
+
+    setPrior(file);
+    onChange([file.id], {
+      categories: [...file.categories.filter((name) => !changed.has(name)), ...added],
+      unsureCategories: file.unsureCategories.filter((name) => !changed.has(name)),
+    });
   };
 
   const uploads = useFileUploads({
@@ -225,52 +257,36 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
         <ReadingPanel
           file={open}
           isBehindDialog={dialog !== null}
-          actions={<AppSigningActions file={open} />}
+          actions={
+            <AppSigningActions
+              file={open}
+              menu={getMenu(open, {
+                onSetVendor: () => setDialog({ kind: "vendor", ids: [open.id] }),
+                onCancel: () => setDialog({ kind: "cancel", ids: [open.id] }),
+              })}
+            />
+          }
+          tags={
+            open.opensOn === undefined && (
+              <FileTagRow
+                key={open.id}
+                current={open.categories}
+                suggested={open.unsureCategories}
+                categories={categories}
+                edit={{
+                  onCreate: createCategory,
+                  onSave: async (changes) => changeTags(open, changes),
+                }}
+              />
+            )
+          }
           details={
             details.isIn ? (
-              <Stack gap="xl">
-                <FileDetails
-                  file={open}
-                  tagEditor={
-                    <InlineFileTags
-                      key={open.id}
-                      current={open.categories}
-                      suggested={open.unsureCategories}
-                      categories={categories}
-                      onCreate={createCategory}
-                      onSave={async ({ add, remove, undoToken }) => {
-                        if (undoToken && prior?.id === open.id) {
-                          onChange([open.id], {
-                            categories: prior.categories,
-                            unsureCategories: prior.unsureCategories,
-                          });
-                          return;
-                        }
-                        setPrior(open);
-                        onChange([open.id], {
-                          categories: categories
-                            .filter(
-                              (c) =>
-                                add.includes(c.id) ||
-                                (open.categories.includes(c.name) && !remove.includes(c.id)),
-                            )
-                            .map((c) => c.name),
-                          unsureCategories: open.unsureCategories.filter(
-                            (name) =>
-                              !categories.some(
-                                (c) =>
-                                  c.name === name && (add.includes(c.id) || remove.includes(c.id)),
-                              ),
-                          ),
-                        });
-                      }}
-                    />
-                  }
-                  onEditCategories={() => setDialog({ kind: "file-categories", ids: [open.id] })}
-                />
-                {open.signing && <AppSigning file={open} />}
-                <FileActivity activity={open.activity} />
-              </Stack>
+              <FileDetails
+                file={open}
+                vendors={vendors}
+                onChange={(changes) => onChange([open.id], changes)}
+              />
             ) : (
               <FileDetailsWaiting hasFailed={details.hasFailed} onRetry={details.retry} />
             )
@@ -312,28 +328,11 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
         />
       )}
 
-      {first && dialog?.kind === "file-categories" && (
-        <FileCategoriesDialog
+      {first && dialog?.kind === "vendor" && (
+        <VendorDialog
           fileName={first.name}
-          description={first.description}
-          categories={categories}
-          current={first.categories}
-          unsure={first.unsureCategories}
-          onSave={async ({ add, remove, description }) => {
-            const kept = categories.filter(
-              ({ id, name }) =>
-                add.includes(id) || (first.categories.includes(name) && !remove.includes(id)),
-            );
-
-            onChange([first.id], {
-              ...(description !== undefined && { description, hasAiDescription: false }),
-              categories: kept.map(({ name }) => name),
-              unsureCategories: first.unsureCategories.filter(
-                (name) => !kept.some((k) => k.name === name),
-              ),
-            });
-          }}
-          onCreate={createCategory}
+          vendors={vendors}
+          onSave={(vendor) => onChange([first.id], { vendor: vendor || null })}
           onClose={onClose}
         />
       )}
@@ -349,10 +348,33 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
   );
 };
 
+/** What isn't done in the details themselves, and what the app's own menu has while a file is out for signing. */
+const getMenu = (
+  { opensOn, signing, vendor }: EstateFile,
+  { onSetVendor, onCancel }: { onSetVendor: () => void; onCancel: () => void },
+): ReadonlyArray<MenuItem> => {
+  // Nothing can be said about a bid until it opens.
+  if (opensOn !== undefined) {
+    return [];
+  }
+
+  return [
+    // Once it's signed, that's the button beside the menu.
+    ...(signing?.status === "signed" ? [] : [{ label: "Download", icon: DownloadSimpleIcon }]),
+    ...(vendor === null
+      ? [{ label: "Set vendor", icon: StorefrontIcon, onClick: onSetVendor }]
+      : []),
+    ...(signing?.status === "signed" ? [{ label: "Audit certificate", icon: ScrollIcon }] : []),
+    ...(signing?.status === "sent"
+      ? [{ label: "Cancel request", icon: XCircleIcon, onClick: onCancel }]
+      : []),
+  ];
+};
+
 const SAMPLES = FILED_CONTRACTS.map(({ id }) => ({ id, files: ["PDF"] }));
 
 type Dialog = {
-  kind: "cancel" | "delete" | "file-categories" | "trash";
+  kind: "cancel" | "delete" | "trash" | "vendor";
   /** The files it's about. */
   ids: ReadonlyArray<string>;
 };

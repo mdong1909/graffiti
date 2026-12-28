@@ -1,15 +1,12 @@
-import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import { formatDay } from "@graffiti/shared/utils/format-day.ts";
-import { Badge } from "@graffiti/ui/Badge";
+import { EditableDescription } from "@graffiti/ui/editing/EditableDescription";
 import { FactGrid } from "@graffiti/ui/FactGrid";
-import { NoValue } from "@graffiti/ui/tables/NoValue";
-import { Anchor, Button, Group, Stack, Text } from "@mantine/core";
-import { DownloadSimpleIcon, SparkleIcon, TagIcon } from "@phosphor-icons/react";
+import { Anchor, Stack, Text } from "@mantine/core";
 import { Link } from "@void/react";
-import type { ReactNode } from "react";
 import { useState } from "react";
+import type { ReactNode } from "react";
 import { useFateClient } from "react-fate";
 
 import { unwrapMutation } from "../../client/fate/unwrap-mutation";
@@ -17,158 +14,86 @@ import { useCurrentTeam } from "../../client/team/team-provider";
 import { toHref } from "../../client/url/href";
 import { formatIssuePath } from "../issues/paths";
 import { formatTenderPath } from "../tenders/paths";
-import { formatVendorPath } from "../vendors/paths";
-import { formatDownloadPath } from "./paths";
+import { FileVendor } from "./file-vendor";
+import type { UpdateFileInput } from "./schema";
 import type { FileRow } from "./views";
+import { FileView } from "./views";
 
 type FileDetailsProps = {
   file: FileRow;
-  tagEditor?: ReactNode;
-  onEditCategories: () => void;
-  onEditVendor: () => void;
+  onChanged: () => Promise<void>;
 };
 
-/** What's known about one file, with the file to keep. */
-export const FileDetails = ({
-  file,
-  tagEditor,
-  onEditCategories,
-  onEditVendor,
-}: FileDetailsProps) => {
-  const team = useCurrentTeam();
-  const canManage = hasPermission(team.access, "files.manage");
-  const canTag = hasPermission(team.access, "files.tag");
-
-  return (
-    <Stack gap="lg">
-      {file.description !== "" && (
-        <Group gap={6} wrap="nowrap" align="flex-start">
-          {file.hasAiDescription && (
-            <Text component="span" size="sm" c="dimmed">
-              <SparkleIcon size={16} role="img" aria-label="AI-generated description" />
-            </Text>
-          )}
-          <Text size="sm">{file.description}</Text>
-        </Group>
-      )}
-      <FactGrid groups={getFacts(file, tagEditor, canTag ? onEditVendor : undefined)} />
-
-      <Group grow gap="sm">
-        {file.lockedUntil === null && file.envelopeStatus !== "COMPLETED" && (
-          <Button
-            component="a"
-            href={formatDownloadPath(file.pdfId)}
-            download
-            variant="default"
-            leftSection={<DownloadSimpleIcon size={16} />}
-          >
-            Download
-          </Button>
-        )}
-        {canManage && (
-          <Button variant="default" leftSection={<TagIcon size={16} />} onClick={onEditCategories}>
-            Edit tags
-          </Button>
-        )}
-      </Group>
-      {canManage && !file.isPhoto && !file.tenderId && !file.deletedOn && (
-        <CheckFiling key={file.id} id={file.id} />
-      )}
-    </Stack>
-  );
-};
-
-const CheckFiling = ({ id }: { id: string }) => {
-  const [queued, setQueued] = useState(false);
+/** What's known about one file. Its description and vendor open for typing where they are. */
+export const FileDetails = ({ file, onChanged }: FileDetailsProps) => {
   const fate = useFateClient();
-  const check = usePendingAction(async () => {
+  const team = useCurrentTeam();
+  const [error, setError] = useState<string | null>(null);
+  // A bid stays its vendor's.
+  const canEdit = hasPermission(team.access, "files.tag") && file.tenderId === null;
+
+  const save = async (changes: Omit<UpdateFileInput, "id">) => {
+    setError(null);
+
     try {
-      await unwrapMutation(fate.mutations.file.recheck({ input: { id }, view: { id: true } }));
-      setQueued(true);
-    } catch (error) {
-      return AppError.parseError(error).userMessage ?? "Couldn’t start the review.";
+      await unwrapMutation(
+        fate.mutations.file.update({
+          input: {
+            id: file.id,
+            ...changes,
+          },
+          view: FileView,
+        }),
+      );
+    } catch (error_) {
+      setError(AppError.parseError(error_).userMessage ?? "Couldn’t save it. Try again.");
+
+      return false;
     }
-  });
+
+    await onChanged();
+
+    return true;
+  };
+
   return (
-    <Stack gap={4}>
-      <Button
-        variant="subtle"
-        size="compact-sm"
-        loading={check.pending}
-        disabled={queued}
-        onClick={() => check.run()}
-      >
-        Check filing again
-      </Button>
-      <Text size="xs" c={check.error ? "red" : "dimmed"}>
-        {check.error ??
-          (queued
-            ? "Review queued. Refresh Files in a moment to see the results."
-            : "Checks tags and insurance vendors. Keeps your edits.")}
-      </Text>
+    <Stack gap="md">
+      {canEdit ? (
+        <EditableDescription
+          value={file.description}
+          maxLength={2000}
+          onSave={async (description) => await save({ description })}
+        />
+      ) : (
+        file.description !== "" && <Text size="sm">{file.description}</Text>
+      )}
+      {error !== null && (
+        <Text size="xs" role="alert" c="red">
+          {error}
+        </Text>
+      )}
+      <FactGrid
+        groups={getFacts(
+          file,
+          file.vendor !== null && file.vendorId !== null && (
+            <FileVendor
+              id={file.vendorId}
+              name={file.vendor}
+              onSave={
+                canEdit ? async (vendor) => await save({ vendor: vendor || null }) : undefined
+              }
+            />
+          ),
+        )}
+      />
     </Stack>
   );
 };
 
-const getFacts = (file: FileRow, tagEditor: ReactNode, onEditVendor: (() => void) | undefined) => [
+const getFacts = (file: FileRow, vendor: ReactNode) => [
   [
-    {
-      label: "Vendor",
-      value: (
-        <Group gap={6}>
-          {file.vendorId === null ? (
-            <NoValue>Not known</NoValue>
-          ) : (
-            <Anchor component={Link} href={toHref(formatVendorPath(file.vendorId))} inherit>
-              {file.vendor}
-            </Anchor>
-          )}
-          {/* A bid stays its vendor’s. */}
-          {onEditVendor && file.tenderId === null && (
-            <Button
-              size="compact-xs"
-              variant="subtle"
-              color="gray"
-              aria-label="Edit vendor"
-              onClick={onEditVendor}
-            >
-              Edit
-            </Button>
-          )}
-        </Group>
-      ),
-    },
-    {
-      label: "Broker",
-      value: file.brokerId && (
-        <Anchor component={Link} href={toHref(formatVendorPath(file.brokerId))} inherit>
-          {file.broker}
-        </Anchor>
-      ),
-    },
-    {
-      label: "Tags",
-      value:
-        tagEditor ??
-        (file.categories.length + file.unsureCategories.length > 0 ? (
-          <Group gap={6}>
-            {file.categories.map((name) => (
-              <Badge key={name}>{name}</Badge>
-            ))}
-            {file.unsureCategories.map((name) => (
-              <Badge
-                key={name}
-                tone="warning"
-                tip={`It may be ${name}, but the AI isn’t sure. Say which under Edit tags.`}
-              >
-                {`${name}?`}
-              </Badge>
-            ))}
-          </Group>
-        ) : (
-          <NoValue>{file.areCategoriesChecked ? "None fit" : "None"}</NoValue>
-        )),
-    },
+    { label: "Vendor", value: vendor },
+    { label: "Signed", value: file.signedOn && formatDay(file.signedOn) },
     {
       label: file.issues.length === 1 ? "Issue" : "Issues",
       value: file.issues.length > 0 && (
@@ -196,6 +121,5 @@ const getFacts = (file: FileRow, tagEditor: ReactNode, onEditVendor: (() => void
       label: file.lockedUntil === null ? "Opened" : "Opens",
       value: file.tenderId !== null && formatDay(file.addedOn),
     },
-    { label: "Signed", value: file.signedOn && formatDay(file.signedOn) },
   ],
 ];

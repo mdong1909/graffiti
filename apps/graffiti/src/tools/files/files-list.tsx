@@ -125,7 +125,7 @@ export const FilesList = ({ files, categories, onChanged }: FilesListProps) => {
           </Group>
 
           {shown.length > 0 ? (
-            <FileTiles>{shown.map((file) => renderTile(file))}</FileTiles>
+            <FileTiles isRowOnPhone>{shown.map((file) => renderTile(file))}</FileTiles>
           ) : (
             <EmptyNote icon={isSearch ? MagnifyingGlassIcon : FolderIcon} bordered>
               {getEmptyText({ isSearch, isFiltered: picked.length > 0, canUpload })}

@@ -1,15 +1,11 @@
-import { downloadFile } from "@graffiti/client/download-file.ts";
 import type { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
-import { logger } from "@graffiti/shared/utils/logger.ts";
 import { ControlNote } from "@graffiti/ui/ControlNote";
 import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Stack } from "@mantine/core";
 import { DownloadSimpleIcon } from "@phosphor-icons/react";
-import { useState } from "react";
 
-import { fetchCertificatePdf } from "./envelope-files";
-import { usePendingAction } from "./use-pending-action";
+import { useCertificateDownload } from "./use-certificate-download";
 
 export type DocumentCertificateDownloadButtonProps = {
   envelopeId: string;
@@ -22,29 +18,7 @@ export const DocumentCertificateDownloadButton = ({
   estateId,
   documentStatus,
 }: DocumentCertificateDownloadButtonProps) => {
-  const [downloadError, setDownloadError] = useState<string | null>(null);
-
-  const [onDownloadCertificatesClick, isPending] = usePendingAction(async () => {
-    setDownloadError(null);
-
-    try {
-      const { blob, filename } = await fetchCertificatePdf({
-        estateId,
-        envelopeId,
-      });
-
-      downloadFile({
-        data: blob,
-        filename,
-      });
-    } catch (error) {
-      logger.error(error);
-
-      setDownloadError(
-        "Sorry, we were unable to download the certificate. Please try again later.",
-      );
-    }
-  });
+  const { download, isPending, error } = useCertificateDownload({ envelopeId, estateId });
 
   if (!isDocumentCompleted(documentStatus)) {
     return null;
@@ -58,12 +32,12 @@ export const DocumentCertificateDownloadButton = ({
         loadingLabel="Downloading…"
         variant="default"
         leftSection={<DownloadSimpleIcon size={14} />}
-        onClick={() => void onDownloadCertificatesClick()}
+        onClick={() => void download()}
       >
         Audit certificate
       </LoadingButton>
 
-      <ControlNote>{downloadError}</ControlNote>
+      <ControlNote>{error}</ControlNote>
     </Stack>
   );
 };

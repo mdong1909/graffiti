@@ -19,59 +19,71 @@ import {
 const STARTING_CATEGORIES = [
   {
     name: "Finance",
+    color: "green",
     description:
       "The estate's money records: monthly financial statements with any bank statements and ledgers attached, payment listings with their invoices, budgets and audits",
   },
   {
     name: "Meeting",
+    color: "yellow",
     aliases: ["Meeting minutes"],
     description: "The notice, agenda or minutes of a council meeting or general meeting",
   },
   {
     name: "Cleaning",
+    color: "cyan",
     description: "Contracts, quotations, invoices and reports for cleaning the estate",
   },
   {
     name: "Security",
+    color: "indigo",
     description: "Contracts, quotations, invoices and reports for security guards and systems",
   },
   {
     name: "Lifts",
+    color: "plum",
     description: "Contracts, quotations, invoices and reports for lift maintenance and repair",
   },
   {
     name: "Landscaping",
+    color: "lime",
     description: "Contracts, quotations, invoices and reports for gardening and landscaping",
   },
   {
     name: "Pest control",
+    color: "teal",
     description: "Contracts, quotations, invoices and reports for pest control",
   },
   {
     name: "Plumbing and electrical",
+    color: "cyan",
     aliases: ["Plumbing", "Electrical"],
     description: "Contracts, quotations, invoices and reports for plumbing and electrical work",
   },
   {
     name: "Fire safety",
+    color: "pink",
     description:
       "Contracts, quotations, invoices and reports for fire alarms, extinguishers and fire safety",
   },
   {
     name: "Building repairs",
+    color: "violet",
     aliases: ["Repairs"],
     description:
       "Contracts, quotations, invoices and reports for small repairs to the building, such as leaks, doors and tiles, but not a project to repair and repaint the whole estate",
   },
   {
     name: "Insurance",
+    color: "blue",
     description: "The estate's insurance policies, certificates and claims",
   },
   {
     name: "Managing agent",
+    color: "grape",
     description: "The managing agent's appointment, contract and fees",
   },
-];
+] satisfies Array<Omit<typeof categories.$inferInsert, "estateId">>;
 
 type InsertTeamOptions = {
   ownerUserId: number;

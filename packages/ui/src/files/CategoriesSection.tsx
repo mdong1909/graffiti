@@ -5,6 +5,7 @@ import {
   planTagMerge,
   tagVersion,
 } from "@graffiti/shared/tags/administration.ts";
+import { pickTagColor } from "@graffiti/shared/tags/colors.ts";
 import { tagTerms } from "@graffiti/shared/tags/vocabulary.ts";
 import { Button, Group, Select, Text, Stack, Checkbox } from "@mantine/core";
 import { PlusIcon, TagIcon } from "@phosphor-icons/react";
@@ -13,6 +14,7 @@ import { useState } from "react";
 import { Dialog } from "../Dialog.tsx";
 import { EmptyNote } from "../EmptyNote.tsx";
 import { ListRow } from "../ListRow.tsx";
+import { Mark } from "../Mark.tsx";
 import { RowList } from "../RowList.tsx";
 import { Section } from "../Section.tsx";
 import { CategoryDialog } from "./CategoryDialog.tsx";
@@ -163,6 +165,7 @@ export const CategoriesSection = ({
             {categories.map((category) => (
               <ListRow
                 key={category.id}
+                mark={<Mark color={category.color ?? "gray"} icon={TagIcon} />}
                 title={category.name}
                 summary={[
                   usage.has(category.id) && usageLabel(usage.get(category.id) ?? 0),
@@ -227,6 +230,7 @@ export const CategoriesSection = ({
       {editing === "new" && (
         <CategoryDialog
           canManageRules={Boolean(onMerge)}
+          newColor={pickTagColor(categories.flatMap(({ color }) => color ?? []))}
           onSave={onCreate}
           onClose={onCloseEditor}
         />

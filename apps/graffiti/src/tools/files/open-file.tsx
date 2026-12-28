@@ -1,6 +1,7 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
-import { FileCategoriesDialog } from "@graffiti/ui/files/FileCategoriesDialog";
-import { InlineFileTags } from "@graffiti/ui/files/InlineFileTags";
+import { FileTagRow, FileTagRowWaiting } from "@graffiti/ui/files/FileTagRow";
+import { Menu } from "@mantine/core";
+import { StorefrontIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import type { ReactNode } from "react";
 
@@ -18,6 +19,7 @@ import { FilePanel } from "./file-panel";
 import { getFilePicturePath } from "./file-picture";
 import { canRequestSignatures, isBeingSigned } from "./file-status";
 import { FileVendorDialog } from "./file-vendor-dialog";
+import { DownloadFileItem, PanelMenu } from "./panel-menu";
 import { useCategoryActions } from "./use-category-actions";
 import type { BriefFileRow, CategoryRow, FileRow } from "./views";
 
@@ -38,7 +40,7 @@ type OpenFileProps = {
   onClose: () => void;
 };
 
-/** The panel with the file that's open, and the dialog it opens. */
+/** The panel with the file that's open, and the dialog that says who it's from. */
 export const OpenFile = ({
   file,
   details,
@@ -56,10 +58,22 @@ export const OpenFile = ({
   useReadWhileOpen(file.envelopeId && `contract:${file.envelopeId}`);
 
   const categoryActions = useCategoryActions(onChanged);
-  const [isEditingCategories, setIsEditingCategories] = useState(false);
-  const [isEditingVendor, setIsEditingVendor] = useState(false);
+  const [isSettingVendor, setIsSettingVendor] = useState(false);
   // Not behind a dialog, where the arrow keys would change which file it is about.
-  const canStep = !isEditingCategories && !isEditingVendor && !isBehindDialog;
+  const canStep = !isSettingVendor && !isBehindDialog;
+  const isSealed = file.lockedUntil !== null;
+
+  // Once it's known, it's changed under Details.
+  const setVendorItem = file.vendor === null &&
+    file.tenderId === null &&
+    hasPermission(team.access, "files.tag") && (
+      <Menu.Item
+        leftSection={<StorefrontIcon size={14} />}
+        onClick={() => setIsSettingVendor(true)}
+      >
+        Set vendor
+      </Menu.Item>
+    );
 
   return (
     <>
@@ -83,7 +97,19 @@ export const OpenFile = ({
               {canSend && canRequestSignatures(file) && (
                 <RequestSignaturesButton fileId={file.id} />
               )}
-              {file.envelopeId && <FileSigningActions envelopeId={file.envelopeId} />}
+              {file.envelopeId && (
+                <FileSigningActions
+                  envelopeId={file.envelopeId}
+                  pdfId={file.pdfId}
+                  menuItems={setVendorItem}
+                />
+              )}
+              {!file.envelopeId && !isSealed && (
+                <PanelMenu>
+                  <DownloadFileItem pdfId={file.pdfId} />
+                  {setVendorItem}
+                </PanelMenu>
+              )}
             </>
           }
           signing={
@@ -96,47 +122,39 @@ export const OpenFile = ({
               </>
             )
           }
-          tagEditor={
-            details && !details.deletedOn && hasPermission(team.access, "files.manage") ? (
-              <InlineFileTags
+          tags={
+            isSealed ? null : details ? (
+              <FileTagRow
                 key={file.id}
                 categories={categories}
                 current={details.categories}
                 suggested={details.unsureCategories}
-                onSave={async (change) => await categoryActions.setOnFile(file.id, change)}
-                onCreate={categoryActions.create}
+                edit={
+                  hasPermission(team.access, "files.manage")
+                    ? {
+                        onSave: async (changes) =>
+                          await categoryActions.setOnFile(file.id, changes),
+                        onCreate: categoryActions.create,
+                      }
+                    : undefined
+                }
               />
-            ) : null
+            ) : (
+              <FileTagRowWaiting />
+            )
           }
-          onEditCategories={() => setIsEditingCategories(true)}
-          onEditVendor={() => setIsEditingVendor(true)}
+          onChanged={onChanged}
           onPrevious={canStep ? onPrevious : undefined}
           onNext={canStep ? onNext : undefined}
           onClose={onClose}
         />
       </FileSigningProvider>
 
-      {details && isEditingVendor && (
+      {isSettingVendor && (
         <FileVendorDialog
-          file={details}
+          file={file}
           onChanged={onChanged}
-          onClose={() => setIsEditingVendor(false)}
-        />
-      )}
-      {details && isEditingCategories && (
-        <FileCategoriesDialog
-          fileName={file.name}
-          description={
-            hasPermission(team.access, "files.tag") && !details.tenderId
-              ? details.description
-              : undefined
-          }
-          categories={categories}
-          current={details.categories}
-          unsure={details.unsureCategories}
-          onSave={async (changes) => await categoryActions.setOnFile(file.id, changes)}
-          onCreate={categoryActions.create}
-          onClose={() => setIsEditingCategories(false)}
+          onClose={() => setIsSettingVendor(false)}
         />
       )}
     </>

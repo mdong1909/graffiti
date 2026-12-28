@@ -25,6 +25,13 @@ type FileSigningProps = {
   envelopeId: string;
 };
 
+type FileSigningActionsProps = FileSigningProps & {
+  /** What downloads when it isn't out for signing or signed. */
+  pdfId: string;
+  /** What else the menu has. */
+  menuItems?: ReactNode;
+};
+
 type FileSigningProviderProps = {
   /** The file's last request for signatures, if there was one. */
   envelopeId: string | null;
@@ -69,22 +76,29 @@ const FileSigningContent = ({ envelopeId }: FileSigningProps) => {
     return null;
   }
 
+  const isSent = envelope.status !== DocumentStatus.DRAFT;
+
+  // A draft nobody was added to yet has nothing to say here.
+  if (!isSent && envelope.recipients.length === 0) {
+    return null;
+  }
+
   return (
     <Stack gap="lg">
-      <DocumentPageViewRecipients envelope={envelope} />
-      <DocumentAuditLogsSection envelope={envelope} userId={user.id} />
+      {envelope.recipients.length > 0 && <DocumentPageViewRecipients envelope={envelope} />}
+      {isSent && <DocumentAuditLogsSection envelope={envelope} userId={user.id} />}
     </Stack>
   );
 };
 
 /** The next thing to do with a file's request, and a menu with the rest. */
-export const FileSigningActions = (props: FileSigningProps) => (
+export const FileSigningActions = (props: FileSigningActionsProps) => (
   <PromptSuspense key={props.envelopeId} fallback={<Skeleton w={36} h={36} />}>
     <FileSigningActionsContent {...props} />
   </PromptSuspense>
 );
 
-const FileSigningActionsContent = ({ envelopeId }: FileSigningProps) => {
+const FileSigningActionsContent = ({ envelopeId, pdfId, menuItems }: FileSigningActionsProps) => {
   const team = useCurrentTeam();
   const { envelope } = useDocumentEnvelope(envelopeId);
 
@@ -104,7 +118,9 @@ const FileSigningActionsContent = ({ envelopeId }: FileSigningProps) => {
       ) : (
         <DocumentPageViewButton envelope={envelope} />
       )}
-      <DocumentPageViewDropdown envelope={envelope} />
+      <DocumentPageViewDropdown envelope={envelope} pdfId={pdfId}>
+        {menuItems}
+      </DocumentPageViewDropdown>
     </>
   );
 };

@@ -1,6 +1,6 @@
 import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import type { CategoryDraft } from "@graffiti/ui/files/CategoryDialog";
-import type { FileCategoryChanges } from "@graffiti/ui/files/FileCategoriesDialog";
+import type { FileTagChanges } from "@graffiti/ui/files/FileTagRow";
 import { useFateClient } from "react-fate";
 
 import { unwrapMutation } from "../../client/fate/unwrap-mutation";
@@ -48,16 +48,12 @@ export const useCategoryActions = (onChanged: () => Promise<void>) => {
           }),
         ),
       ),
-    setOnFile: async (
-      id: string,
-      { add, remove, description, editToken, undoToken }: FileCategoryChanges,
-    ) =>
+    setOnFile: async (id: string, { add, remove, editToken, undoToken }: FileTagChanges) =>
       await settle(
         unwrapMutation(
           fate.mutations.file.setCategories({
             input: {
               id,
-              description,
               editToken,
               undoToken,
               add: [...add],

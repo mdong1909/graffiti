@@ -1,8 +1,9 @@
 import { Badge } from "@graffiti/ui/Badge";
 import { FileTileImage } from "@graffiti/ui/files/FileTile";
-import { Group, Text } from "@mantine/core";
+import { TileTags } from "@graffiti/ui/files/TileTags";
 import { CheckIcon, LockSimpleIcon } from "@phosphor-icons/react";
 
+import { ESTATE_CATEGORIES } from "./estate-categories";
 import { getFileStatus } from "./estate-files";
 import type { EstateFile } from "./estate-files";
 import { formatDay, getPdfPath } from "./filed-contracts";
@@ -23,25 +24,20 @@ export const getPicture = (file: EstateFile, pixelsPerPoint = 0.5) => {
   );
 };
 
-/** What stands out about a file: how its request for signatures stands, or when it was added. */
+/** How a file's request for signatures stands, or the day a bid opens. */
 export const FileState = ({ file }: { file: EstateFile }) => {
   const status = getFileStatus(file);
 
   if (file.opensOn !== undefined) {
     return (
-      <>
-        <Group flex="none">
-          <Badge size="xs" icon={<LockSimpleIcon size={12} weight="bold" />}>
-            Locked
-          </Badge>
-        </Group>
-        <Line>{`Opens ${formatDay(file.opensOn)}`}</Line>
-      </>
+      <Badge size="xs" icon={<LockSimpleIcon size={12} weight="bold" />}>
+        {`Opens ${formatDay(file.opensOn).replace(/, \d+$/, "")}`}
+      </Badge>
     );
   }
 
-  if (status) {
-    return (
+  return (
+    status && (
       <Badge
         tone={status.tone}
         size="xs"
@@ -49,14 +45,18 @@ export const FileState = ({ file }: { file: EstateFile }) => {
       >
         {status.label}
       </Badge>
-    );
-  }
-
-  return <Line>{`Added ${formatDay(file.addedOn)}`}</Line>;
+    )
+  );
 };
 
-const Line = ({ children }: { children: string }) => (
-  <Text size="xs" c="dimmed" truncate>
-    {children}
-  </Text>
+export const FileTags = ({ file }: { file: EstateFile }) => (
+  <TileTags
+    tags={file.categories.map(withColor)}
+    suggested={file.unsureCategories.map(withColor)}
+  />
 );
+
+const withColor = (name: string) => ({
+  name,
+  color: ESTATE_CATEGORIES.find((tag) => tag.name === name)?.color,
+});

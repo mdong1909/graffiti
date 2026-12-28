@@ -1,0 +1,22 @@
+.description,
+.words {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: start;
+  color: inherit;
+  cursor: text;
+}
+
+.description {
+  white-space: pre-wrap;
+  font-size: var(--mantine-font-size-sm);
+}
+
+.description[data-empty] {
+  color: var(--mantine-color-dimmed);
+}
+
+/* In the type of whatever they're in: a heading, or a fact. */
+.words {
+  font: inherit;
+}

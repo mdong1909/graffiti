@@ -1,4 +1,4 @@
-import { Group } from "@mantine/core";
+import { Group, Text } from "@mantine/core";
 import { CheckIcon, PaperPlaneTiltIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 
@@ -12,6 +12,8 @@ type RecipientRowProps = {
   role: string;
   /** How far they have got, as a `Badge`. */
   status?: ReactNode;
+  /** In their own words, why they said no. */
+  reason?: string | null | undefined;
   /** The one thing to do about them: a small button. */
   action?: ReactNode;
   /** Why that didn't work. */
@@ -19,7 +21,7 @@ type RecipientRowProps = {
 };
 
 /** Someone asked to sign, in a `RowList`: how far they have got, level with what can be done about them. */
-export const RecipientRow = ({ email, role, status, action, error }: RecipientRowProps) => (
+export const RecipientRow = ({ email, role, status, reason, action, error }: RecipientRowProps) => (
   <ListRow
     mark={<AccountAvatar name={email} size={28} />}
     title={email}
@@ -30,7 +32,18 @@ export const RecipientRow = ({ email, role, status, action, error }: RecipientRo
         {action}
       </Group>
     }
-    detail={error && <ControlNote>{error}</ControlNote>}
+    detail={
+      (reason || error) && (
+        <>
+          {reason && (
+            <Text size="sm" c="dimmed">
+              “{reason}”
+            </Text>
+          )}
+          <ControlNote>{error}</ControlNote>
+        </>
+      )
+    }
   />
 );
 

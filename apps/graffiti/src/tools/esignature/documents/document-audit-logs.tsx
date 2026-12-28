@@ -8,6 +8,7 @@ import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { ListRow } from "@graffiti/ui/ListRow";
 import { SkeletonRows } from "@graffiti/ui/loading/Skeletons";
 import { LoadingButton } from "@graffiti/ui/LoadingButton";
+import { Mark } from "@graffiti/ui/Mark";
 import { Notice } from "@graffiti/ui/Notice";
 import { RowList } from "@graffiti/ui/RowList";
 import { Section } from "@graffiti/ui/Section";
@@ -22,6 +23,7 @@ import { UAParser } from "ua-parser-js";
 
 import { FadeIn } from "~/client/ui/fade-in";
 
+import { getAuditLogMark } from "./audit-log-marks";
 import { DocumentCertificateDownloadButton } from "./document-certificate-download-button";
 import { useEnvelopeScreenRefreshCount } from "./envelope-screen-refresh";
 import { toDocumentAuditLog } from "./records";
@@ -48,7 +50,7 @@ type DocumentAuditLogsSectionProps = {
 /** Everything that happened to a request, under a file's details, with its certificate once it's signed. */
 export const DocumentAuditLogsSection = ({ envelope, userId }: DocumentAuditLogsSectionProps) => (
   <Section
-    title="Audit Logs"
+    title="Audit log"
     action={
       <DocumentCertificateDownloadButton
         estateId={envelope.estateId}
@@ -225,12 +227,10 @@ const AuditLogsPage = ({ page, userId }: { page: AuditLogsPageRef; userId: numbe
       return (
         <ListRow
           key={log.id}
-          title={
-            <span className={classes.wrapped}>
-              {formatDocumentAuditLogAction(log, userId).description}
-            </span>
-          }
-          summary={source && <span className={classes.wrapped}>{source}</span>}
+          isInFull
+          mark={<Mark {...getAuditLogMark(log.type)} />}
+          title={formatDocumentAuditLogAction(log, userId).description}
+          summary={source || undefined}
           time={
             <time dateTime={log.createdAt.toISOString()}>
               {formatDate(log.createdAt, { ...DateTime.DATETIME_MED, timeZone })}

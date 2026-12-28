@@ -6,56 +6,73 @@ export const ESTATE_CATEGORIES: ReadonlyArray<Category> = [
     id: "building-repairs",
     name: "Building repairs",
     description: "Small repairs to the building, such as leaks, doors and tiles",
+    color: "violet",
   },
   {
     id: "cleaning",
     name: "Cleaning",
     description: "Contracts, quotations, invoices and reports for cleaning the estate",
+    color: "cyan",
   },
   {
     id: "finance",
     name: "Finance",
     description: "Monthly financial statements, payment listings, budgets and audits",
+    color: "green",
   },
   {
     id: "fire-safety",
     name: "Fire safety",
     description: "Fire alarms, extinguishers and fire safety",
+    color: "pink",
   },
   {
     id: "insurance",
     name: "Insurance",
     description: "The estate’s insurance policies, certificates and claims",
+    color: "blue",
   },
   {
     id: "landscaping",
     name: "Landscaping",
     description: "Gardening and landscaping",
+    color: "lime",
   },
   {
     id: "lifts",
     name: "Lifts",
     description: "Lift maintenance and repair",
+    color: "plum",
   },
   {
     id: "managing-agent",
     name: "Managing agent",
     description: "The managing agent's appointment, contract and fees",
+    color: "indigo",
   },
   {
     id: "meeting",
     name: "Meeting",
     description: "The notice, agenda or minutes of a council meeting or general meeting",
+    color: "yellow",
   },
   {
     id: "pest-control",
     name: "Pest control",
     description: "Contracts, quotations, invoices and reports for pest control",
+    color: "teal",
+  },
+  {
+    id: "plumbing-electrical",
+    name: "Plumbing and electrical",
+    description: "Pipes, pumps, wiring and lighting",
+    color: "grape",
   },
   {
     id: "security",
     name: "Security",
     description: "Security guards and systems",
+    color: "indigo",
   },
 ];
 

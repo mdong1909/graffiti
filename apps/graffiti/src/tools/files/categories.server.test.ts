@@ -38,7 +38,7 @@ const seedEstate = async () => {
       name,
     ).id;
 
-  return { owner, agent, council, fileId, idOf };
+  return { owner, agent, council, team, fileId, idOf };
 };
 
 const setOnFile = async (
@@ -384,5 +384,45 @@ describe("estate filing rule approval", () => {
     );
     expect(await review(user.id)).toMatchObject({ ok: true, data: { filingRules: [pattern] } });
     expect((await review(user.id)).ok).toBe(false);
+  });
+});
+
+const readColors = async (estateId: number) => {
+  const rows = await db.select().from(categories).where(eq(categories.estateId, estateId));
+
+  return new Map(rows.map(({ name, color }) => [name, color]));
+};
+
+describe("a tag's color", () => {
+  it("is one the fewest tags have, unless someone picks it, and stays when the tag is renamed", async () => {
+    const { owner, team, idOf } = await seedEstate();
+
+    // Two of the tags an estate starts with are cyan, and every other color has one.
+    expect(await save(owner.id, "create", RR)).toMatchObject({ ok: true });
+    expect(
+      await save(owner.id, "create", { name: "Pool", description: "The pool", color: "teal" }),
+    ).toMatchObject({ ok: true });
+    expect(await save(owner.id, "create", { name: "Gym", description: "The gym" })).toMatchObject({
+      ok: true,
+    });
+    expect(
+      await save(owner.id, "update", {
+        id: await idOf("Pool"),
+        name: "Pools",
+        description: "Both pools",
+      }),
+    ).toMatchObject({ ok: true });
+
+    const colors = await readColors(team.id);
+
+    expect(colors.get("R&R")).toBe("blue");
+    expect(colors.get("Pools")).toBe("teal");
+    expect(colors.get("Gym")).toBe("lime");
+  });
+
+  it("can't be one that means something else on a file", async () => {
+    const { owner } = await seedEstate();
+
+    expect(await save(owner.id, "create", { ...RR, color: "red" })).toMatchObject({ ok: false });
   });
 });

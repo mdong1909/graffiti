@@ -1,0 +1,52 @@
+.row {
+  --chip-height: 24px;
+
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* Before the first line of tags, as tall as a chip. */
+.lead {
+  display: grid;
+  flex: none;
+  height: var(--chip-height);
+  place-items: center;
+  color: var(--mantine-color-dimmed);
+}
+
+/* As a chip without a tag in it. Only its plus on a phone, so it stays on the tags' line. */
+.add {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: var(--chip-height);
+  padding: 0 8px;
+  border-radius: var(--mantine-radius-md);
+  box-shadow: inset 0 0 0 1px var(--mantine-color-default-border);
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.add:hover {
+  color: var(--mantine-color-text);
+}
+
+.addLabel {
+  display: none;
+}
+
+@media (min-width: 640.02px) {
+  .addLabel {
+    display: inline;
+  }
+}
+
+@media (hover: none) {
+  .row {
+    --chip-height: 32px;
+  }
+}
