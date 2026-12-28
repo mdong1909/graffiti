@@ -8,6 +8,8 @@ export const ZUpdateFileSchema = z.object({
   /** By name, made if there is none yet. Null when it isn't known. */
   broker: z.string().trim().min(1).max(255).nullable().optional(),
   vendor: z.string().trim().min(1).max(255).nullable().optional(),
+  /** The day it came in, `YYYY-MM-DD` in the estate's time zone. */
+  addedOn: z.iso.date().optional(),
 });
 
 export const ZFileIdSchema = z.object({

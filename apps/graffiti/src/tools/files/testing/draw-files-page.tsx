@@ -113,6 +113,7 @@ export const drawFilesPage = async ({
 
       return readRequest(envelopeId);
     },
+    "file.update": ({ id, ...change }) => changeFile(id, change),
     "file.trash": ({ id }) =>
       changeFile(id, { deletedOn: TODAY, deletedBy: SESSION.user.name, goneOn: "2026-02-01" }),
     "envelope.cancel": ({ envelopeId }) => {

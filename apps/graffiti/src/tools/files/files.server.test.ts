@@ -369,6 +369,40 @@ describe("changing a file", () => {
     expect((await findStored(id))?.vendorId).toBe(known.vendorId);
   });
 
+  it("moves it to the day it came in, in the estate's time zone, and keeps the upload's own time", async () => {
+    const { council, estateId } = await seedEstate();
+    const team = await db.query.estates.findFirst({ where: eq(estates.id, estateId) });
+
+    await db
+      .update(estateGlobalSettings)
+      .set({ documentTimezone: "Pacific/Auckland" })
+      .where(eq(estateGlobalSettings.id, team?.estateGlobalSettingsId ?? ""));
+
+    const { id } = await seedFile({ estateId });
+    const findVersion = async () =>
+      await db.query.fileVersions.findFirst({ where: eq(fileVersions.fileId, id) });
+    const before = await findVersion();
+
+    await change(council.id, "update", { id, addedOn: "2026-01-27" });
+
+    expect(await listFiles(council.id, ["files.addedOn"])).toMatchObject({
+      data: { files: { items: [{ node: { addedOn: "2026-01-27" } }] } },
+    });
+    expect(await findVersion()).toEqual(before);
+  });
+
+  it.each(["9999-01-01", "2026-02-30", "yesterday"])(
+    "refuses %s as the day it came in",
+    async (addedOn) => {
+      const { council, estateId } = await seedEstate();
+      const { id } = await seedFile({ estateId });
+      const before = await findStored(id);
+
+      expect(await change(council.id, "update", { id, addedOn })).toMatchObject({ ok: false });
+      expect(await findStored(id)).toEqual(before);
+    },
+  );
+
   it("refuses another estate's file", async () => {
     const { estateId } = await seedEstate();
     const other = await seedEstate();

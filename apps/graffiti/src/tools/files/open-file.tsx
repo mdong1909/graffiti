@@ -14,6 +14,7 @@ import {
 } from "../esignature/documents/file-signing";
 import { FileSigningPdf } from "../esignature/documents/file-signing-pdf";
 import { RequestSignaturesButton } from "../esignature/documents/request-signatures-button";
+import { FileDateDialog } from "./file-date-dialog";
 import { FilePanel } from "./file-panel";
 import { getFilePicturePath } from "./file-picture";
 import { canRequestSignatures, isBeingSigned } from "./file-status";
@@ -58,8 +59,9 @@ export const OpenFile = ({
   const categoryActions = useCategoryActions(onChanged);
   const [isEditingCategories, setIsEditingCategories] = useState(false);
   const [isEditingVendor, setIsEditingVendor] = useState(false);
+  const [isEditingDate, setIsEditingDate] = useState(false);
   // Not behind a dialog, where the arrow keys would change which file it is about.
-  const canStep = !isEditingCategories && !isEditingVendor && !isBehindDialog;
+  const canStep = !isEditingCategories && !isEditingVendor && !isEditingDate && !isBehindDialog;
 
   return (
     <>
@@ -110,6 +112,7 @@ export const OpenFile = ({
           }
           onEditCategories={() => setIsEditingCategories(true)}
           onEditVendor={() => setIsEditingVendor(true)}
+          onEditDate={() => setIsEditingDate(true)}
           onPrevious={canStep ? onPrevious : undefined}
           onNext={canStep ? onNext : undefined}
           onClose={onClose}
@@ -121,6 +124,13 @@ export const OpenFile = ({
           file={details}
           onChanged={onChanged}
           onClose={() => setIsEditingVendor(false)}
+        />
+      )}
+      {details && isEditingDate && (
+        <FileDateDialog
+          file={details}
+          onChanged={onChanged}
+          onClose={() => setIsEditingDate(false)}
         />
       )}
       {details && isEditingCategories && (
