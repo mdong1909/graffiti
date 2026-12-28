@@ -52,7 +52,6 @@ export const mergeTags = async (reader: Reader | null, input: MergeTagsInput) =>
   }
   const { estateId } = reader;
   const { from, to } = input;
-  const inheriting = await findRecordsWithTag(reader, to);
   return await db.transaction(
     async (tx) => {
       const all = await lockedTags(tx, estateId);
@@ -71,6 +70,7 @@ export const mergeTags = async (reader: Reader | null, input: MergeTagsInput) =>
       if (error) {
         throw fail(error);
       }
+      const inheriting = await findRecordsWithTag(tx, reader, all, to);
       for (const [table, owner] of [
         [issueCategories, issueCategories.issueId],
         [equipmentCategories, equipmentCategories.equipmentId],
@@ -109,15 +109,14 @@ export const mergeTags = async (reader: Reader | null, input: MergeTagsInput) =>
 };
 
 /** The tenders and places on the map that show a tag, whether they inherit it or someone put it there. */
-const findRecordsWithTag = async (reader: Reader, tagId: string) => {
-  const vocabulary = await db
-    .select()
-    .from(categories)
-    .where(eq(categories.estateId, reader.estateId));
-  const [tenders, places] = await Promise.all([
-    searchSubjects(reader, "Tenders", vocabulary, [[tagId]], []),
-    searchSubjects(reader, "Map", vocabulary, [[tagId]], []),
-  ]);
+const findRecordsWithTag = async (
+  tx: Tx,
+  reader: Reader,
+  vocabulary: ReadonlyArray<TagTerm & { id: string }>,
+  tagId: string,
+) => {
+  const tenders = await searchSubjects(reader, "Tenders", vocabulary, [[tagId]], [], tx);
+  const places = await searchSubjects(reader, "Map", vocabulary, [[tagId]], [], tx);
 
   return [...tenders, ...places].map(({ recordId }) => recordId);
 };
