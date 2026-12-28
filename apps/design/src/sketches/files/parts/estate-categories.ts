@@ -1,4 +1,5 @@
-import type { Category } from "@graffiti/ui/files/CategoryDialog";
+import { aliasesAfterRename } from "@graffiti/shared/tags/administration.ts";
+import type { Category, CategoryDraft } from "@graffiti/ui/files/CategoryDialog";
 
 export const ESTATE_CATEGORIES: ReadonlyArray<Category> = [
   {
@@ -57,3 +58,22 @@ export const ESTATE_CATEGORIES: ReadonlyArray<Category> = [
     description: "Security guards and systems",
   },
 ];
+
+/** The tags with one changed as the app saves it, so a renamed starter tag keeps its old name as an alias. */
+export const changeCategory = (
+  categories: ReadonlyArray<Category>,
+  id: string,
+  draft: CategoryDraft,
+): Array<Category> =>
+  categories.map((tag) =>
+    tag.id === id
+      ? {
+          id,
+          ...draft,
+          aliases: aliasesAfterRename(tag.name, {
+            name: draft.name,
+            aliases: draft.aliases ?? [],
+          }),
+        }
+      : tag,
+  );

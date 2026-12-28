@@ -18,7 +18,7 @@ import { ActionIcon, Avatar, Button, Group, Stack, Text, TextInput } from "@mant
 import { CheckIcon, DotsThreeVerticalIcon, LockSimpleIcon, UsersIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
-import { ESTATE_CATEGORIES } from "../../sketches/files/parts/estate-categories";
+import { changeCategory, ESTATE_CATEGORIES } from "../../sketches/files/parts/estate-categories";
 import { getPdfPath } from "../../sketches/files/parts/filed-contracts";
 import { PdfPage } from "../../sketches/files/parts/pdf-page";
 import { Entry, SectionHeader, Variant } from "../Reference.tsx";
@@ -111,34 +111,9 @@ export function Files() {
       <Entry
         name="CategoriesSection"
         from="@graffiti/ui/files/CategoriesSection"
-        purpose="Edit tags and content-based filing rules for this estate. Each tag saves separately."
+        purpose="Edit tags and content-based filing rules for this estate. Each tag saves separately. Rename Cleaning or Finance, and the old name stays as an alias, because the AI still suggests it."
       >
-        <CategoriesSection
-          overview={{
-            usage: ESTATE_CATEGORIES.map(({ id }, i) => ({ id, total: i + 1 })),
-            reviewed: 10,
-            compared: 6,
-            agreed: 5,
-          }}
-          proposals={[
-            {
-              categoryId: "finance",
-              name: "Finance",
-              token: "demo",
-              pattern: "A statement of supplier payments",
-              count: 5,
-              total: 5,
-              reviewers: 2,
-              files: ["Statement.pdf"],
-            },
-          ]}
-          onReview={saveNothing}
-          onMerge={async () => null}
-          onRestore={async () => null}
-          categories={ESTATE_CATEGORIES.slice(0, 3)}
-          onCreate={saveNothing}
-          onUpdate={saveNothing}
-        />
+        <TagsDemo />
       </Entry>
     </Stack>
   );
@@ -364,3 +339,42 @@ const FILES = [
 const PHOTO = `data:image/svg+xml,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400"><rect width="300" height="400" fill="#b9b4a6"/><circle cx="150" cy="200" r="36" fill="#6b5f48"/></svg>',
 )}`;
+
+const TagsDemo = () => {
+  const [categories, setCategories] = useState(() => ESTATE_CATEGORIES.slice(0, 3));
+
+  return (
+    <CategoriesSection
+      overview={{
+        usage: ESTATE_CATEGORIES.map(({ id }, i) => ({ id, total: i + 1 })),
+        reviewed: 10,
+        compared: 6,
+        agreed: 5,
+      }}
+      proposals={[
+        {
+          categoryId: "finance",
+          name: "Finance",
+          token: "demo",
+          pattern: "A statement of supplier payments",
+          count: 5,
+          total: 5,
+          reviewers: 2,
+          files: ["Statement.pdf"],
+        },
+      ]}
+      onReview={saveNothing}
+      onMerge={async () => null}
+      onRestore={async ({ id, aliases }) => {
+        setCategories((every) => every.map((tag) => (tag.id === id ? { ...tag, aliases } : tag)));
+        return null;
+      }}
+      categories={categories}
+      onCreate={saveNothing}
+      onUpdate={async (id, draft) => {
+        setCategories((every) => changeCategory(every, id, draft));
+        return null;
+      }}
+    />
+  );
+};
