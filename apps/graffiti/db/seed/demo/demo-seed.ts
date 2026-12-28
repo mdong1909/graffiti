@@ -23,7 +23,7 @@ export const seedDemo = async (store?: SeedFileStore) => {
     "estate",
   );
 
-  const { takeBidToken, dispose } = await setUpDemoEnvironment(store);
+  const { takeBidToken, dispose } = setUpDemoEnvironment(store);
 
   try {
     await tellStory({

@@ -74,6 +74,23 @@ it("has one tender that takes bids and one that closed", async () => {
   expect(found.map(({ closesAt }) => closesAt > new Date())).toEqual([false, true]);
 });
 
+it("has bids from companies the register knows, and one that was struck off", async () => {
+  const bids = await db
+    .select({
+      uen: tenderBids.uen,
+      acraStatus: tenderBids.acraStatus,
+    })
+    .from(tenderBids)
+    .orderBy(tenderBids.uen);
+
+  expect(bids).toEqual([
+    { uen: "200988776C", acraStatus: "registered" },
+    { uen: "201155667D", acraStatus: "registered" },
+    { uen: "201677889G", acraStatus: "deregistered" },
+    { uen: "53312345X", acraStatus: "registered" },
+  ]);
+});
+
 it.each<[string, PgTable]>([
   ["bids", tenderBids],
   ["issue comments", issueComments],

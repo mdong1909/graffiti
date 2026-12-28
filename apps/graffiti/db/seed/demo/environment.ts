@@ -1,5 +1,3 @@
-import { createServer } from "node:http";
-
 import { setEmailSender } from "@graffiti/email/mailer";
 import { setClefFlash } from "@graffiti/server/ai/clef-flash.ts";
 import { setPdfFontSource } from "@graffiti/server/pdf/fonts.ts";
@@ -37,11 +35,11 @@ type SeedEmail = {
  * What the app's functions need outside the Worker: storage, pictures, fonts, a signing certificate and jobs. Emails go
  * nowhere, except that `takeBidToken` finds the link in a vendor's last one, since only its hash is stored.
  */
-export const setUpDemoEnvironment = async (store = DEV_SERVER_STORE) => {
+export const setUpDemoEnvironment = (store = DEV_SERVER_STORE) => {
   // `void db seed` compiles the emails' JSX to calls on a global `React`, which nothing imports.
   Object.assign(globalThis, { React });
 
-  const register = await startCompanyRegister();
+  const putFetchBack = answerAsCompanyRegister();
   const emails: Array<SeedEmail> = [];
 
   setConfigSource(() => ({
@@ -49,7 +47,7 @@ export const setUpDemoEnvironment = async (store = DEV_SERVER_STORE) => {
     ENCRYPTION_KEY: process.env.ENCRYPTION_KEY,
     ENCRYPTION_SECONDARY_KEY: process.env.ENCRYPTION_SECONDARY_KEY,
     SIGNING_TRANSPORT: "local",
-    ACRA_REGISTER_URL: register.url,
+    ACRA_REGISTER_URL: REGISTER_URL,
   }));
 
   // Every job would say what it did.
@@ -107,24 +105,35 @@ export const setUpDemoEnvironment = async (store = DEV_SERVER_STORE) => {
 
       return token;
     },
-    dispose: register.close,
+    dispose: putFetchBack,
   };
 };
+
+const REGISTER_URL = "http://register.test/";
 
 const ZFilters = z.object({
   uen: z.string(),
 });
 
-/** Answers as ACRA's register does, about the demo's own companies, so a seed never asks the real one. */
-const startCompanyRegister = async () => {
-  const server = createServer((request, response) => {
-    const { searchParams } = new URL(request.url ?? "/", "http://localhost");
-    const { uen } = ZFilters.parse(JSON.parse(searchParams.get("filters") ?? "{}"));
+/**
+ * Answers as ACRA's register does, about the demo's own companies, and refuses every other request, so a seed never
+ * reaches the network. Returns what puts the real `fetch` back.
+ */
+const answerAsCompanyRegister = () => {
+  const realFetch = globalThis.fetch;
+
+  globalThis.fetch = async (input, init) => {
+    const { url } = new Request(input, init);
+
+    if (!url.startsWith(REGISTER_URL)) {
+      throw new Error(`The demo seed doesn't reach the network (fetch ${url})`);
+    }
+
+    const { uen } = ZFilters.parse(JSON.parse(new URL(url).searchParams.get("filters") ?? "{}"));
     const company = REGISTERED_COMPANIES.find((each) => each.uen === uen);
 
-    response.setHeader("content-type", "application/json");
-    response.end(
-      JSON.stringify({
+    return await Promise.resolve(
+      Response.json({
         success: true,
         result: {
           records: company
@@ -133,23 +142,9 @@ const startCompanyRegister = async () => {
         },
       }),
     );
-  });
+  };
 
-  await new Promise<void>((resolve) => {
-    server.listen(0, "127.0.0.1", resolve);
-  });
-
-  const address = server.address();
-
-  if (!address || typeof address === "string") {
-    throw new Error("The company register has no port");
-  }
-
-  return {
-    url: `http://127.0.0.1:${address.port}`,
-    close: () => {
-      server.closeAllConnections();
-      server.close();
-    },
+  return () => {
+    globalThis.fetch = realFetch;
   };
 };
