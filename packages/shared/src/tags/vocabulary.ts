@@ -28,6 +28,19 @@ export const resolveTag = <T extends TagTerm>(tags: ReadonlyArray<T>, value: str
   return matches.length === 1 ? matches[0] : undefined;
 };
 
+/** The tags each part of a `#` search asks for: the one it names, or every one it could become while it's typed. */
+export const findRequestedTags = <T extends TagTerm>(
+  tags: ReadonlyArray<T>,
+  keys: ReadonlyArray<string>,
+) =>
+  keys.map((key) => {
+    const named = resolveTag(tags, key);
+
+    return named
+      ? [named]
+      : tags.filter((tag) => tagTerms(tag).some((term) => tagKey(term).includes(key)));
+  });
+
 // Only reviewed terms may be added automatically to a vocabulary visible across tools.
 export const starterTags = [
   "Admin",
@@ -65,6 +78,13 @@ export const starterTags = [
   "Budget",
 ].map((name) => ({ name }));
 
+/** The estate's tag for a name the AI suggests, which can be a starter tag's other name for one renamed here. */
+export const resolveSuggestedTag = <T extends TagTerm>(tags: ReadonlyArray<T>, value: string) => {
+  const starter = resolveTag(starterTags, value);
+
+  return resolveTag(tags, value) ?? (starter && resolveTag(tags, starter.name));
+};
+
 export const formatTagQuery = (name: string) => "#" + name.replaceAll(/[\\#]/g, String.raw`\$&`);
 
 export const requestedTags = (words: string) => readTagQuery(words).map(tagKey);
@@ -98,9 +118,9 @@ const readTagQuery = (words: string) => {
 };
 
 export const selectTags = (vocabulary: ReadonlyArray<TagTerm>, keys: ReadonlyArray<string>) => {
-  const names = keys.map((key) => resolveTag(vocabulary, key)?.name);
+  const requested = findRequestedTags(vocabulary, keys);
   return (assigned: ReadonlyArray<string>) =>
-    names.every((name) => name !== undefined && assigned.includes(name));
+    requested.every((tags) => tags.some(({ name }) => assigned.includes(name)));
 };
 
 export const suggestTags = <T extends TagTerm & { id: string }>(

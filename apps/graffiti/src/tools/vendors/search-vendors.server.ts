@@ -1,4 +1,4 @@
-import { tagTerms, requestedTags, resolveTag } from "@graffiti/shared/tags/vocabulary.ts";
+import { findRequestedTags, tagTerms, requestedTags } from "@graffiti/shared/tags/vocabulary.ts";
 import { matchesSearch } from "@graffiti/shared/utils/search-match.ts";
 import { matchesVendor } from "@graffiti/shared/vendors/vendor.ts";
 import { sortBy } from "remeda";
@@ -16,13 +16,14 @@ type SearchVendorsOptions = {
 /** The team's vendors that match: by name first, archived ones last. */
 export const searchVendors = async ({ estateId, words, vocabulary }: SearchVendorsOptions) => {
   const vendors = await findVendorDetails(estateId);
-  const keys = requestedTags(words);
-  const selected = keys.map((key) => resolveTag(vocabulary, key)?.id);
+  const selected = findRequestedTags(vocabulary, requestedTags(words));
   const terms = new Map(vocabulary.map((tag) => [tag.id, tagTerms(tag)]));
   const found = sortBy(
     vendors.filter((vendor) =>
       selected.length
-        ? selected.every((id) => vendor.categories.some((tag) => tag.id === id))
+        ? selected.every((tags) =>
+            tags.some(({ id }) => vendor.categories.some((tag) => tag.id === id)),
+          )
         : matchesVendor(
             {
               ...vendor,

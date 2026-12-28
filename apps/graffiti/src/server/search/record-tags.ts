@@ -229,10 +229,11 @@ export const searchSubjects = async (
   reader: Reader,
   kind: Kind,
   vocabulary: ReadonlyArray<Tag>,
-  selected: Array<string | undefined>,
+  /** For each tag asked for, the ids it can be. */
+  selected: ReadonlyArray<ReadonlyArray<string>>,
   parts: Array<string>,
 ) => {
-  if (selected.includes(undefined)) {
+  if (selected.some((ids) => ids.length === 0)) {
     return [];
   }
   const word = selected.length
@@ -260,7 +261,7 @@ export const searchSubjects = async (
     ].join(" ");
     if (
       selected.length
-        ? !selected.every((tag) => tag !== undefined && ids.has(tag))
+        ? !selected.every((group) => group.some((tag) => ids.has(tag)))
         : !parts.every((part) => text.includes(part))
     ) {
       return [];
@@ -268,6 +269,7 @@ export const searchSubjects = async (
     return [
       {
         id: kind === "Map" ? "map:" + id : id,
+        recordId: id,
         title: title.slice(0, 120),
         subtitle: detail.slice(0, 120),
         group: kind,

@@ -16,6 +16,7 @@ import {
   vendorCategories,
   tagDecisions,
 } from "../../../db/schema/index";
+import { searchSubjects } from "../../server/search/record-tags";
 import type { MergeTagsInput, RestoreAliasesInput } from "./schema";
 
 type Reader = MemberAccess & { estateId: number };
@@ -51,6 +52,7 @@ export const mergeTags = async (reader: Reader | null, input: MergeTagsInput) =>
   }
   const { estateId } = reader;
   const { from, to } = input;
+  const inheriting = await findRecordsWithTag(reader, to);
   return await db.transaction(
     async (tx) => {
       const all = await lockedTags(tx, estateId);
@@ -81,12 +83,15 @@ export const mergeTags = async (reader: Reader | null, input: MergeTagsInput) =>
       }
       await tx.execute(sql`insert into ${tagDecisions} ("estateId","kind","recordId","categoryId","applied","tenderId","pinId","mapId")
  select "estateId","kind","recordId",${to},"applied","tenderId","pinId","mapId" from ${tagDecisions}
- where "categoryId"=${from} and "estateId"=${estateId} on conflict do nothing`);
-      // A person's decision always wins. Two human decisions keep the destination's choice.
+ where "categoryId"=${from} and "estateId"=${estateId}
+ and ("applied" or not "recordId" = any(array(select jsonb_array_elements_text(${JSON.stringify(inheriting)}::jsonb))))
+ on conflict do nothing`);
+      // A person's decision wins, and two keep the destination's choice. Taking off one of two tags for the same thing
+      // is no reason to lose the other, so a removal never undoes a destination tag that's applied.
       await tx.execute(sql`insert into ${fileCategories} ("fileId","categoryId","status","setBy","example","decidedAt","reviewerId","baseline","adjustment")
  select "fileId",${to},"status","setBy","example","decidedAt","reviewerId","baseline","adjustment" from ${fileCategories} where "categoryId"=${from}
  on conflict ("fileId","categoryId") do update set "status"=excluded."status","setBy"=excluded."setBy","example"=excluded."example","decidedAt"=excluded."decidedAt","reviewerId"=excluded."reviewerId","baseline"=excluded."baseline","adjustment"=excluded."adjustment"
- where ${fileCategories.setBy}='AI' and (excluded."setBy"='PERSON' or excluded."status"='APPLIED')`);
+ where ${fileCategories.setBy}='AI' and (excluded."status"='APPLIED' or (excluded."setBy"='PERSON' and ${fileCategories.status}<>'APPLIED'))`);
       await tx
         .update(categories)
         .set({
@@ -101,6 +106,20 @@ export const mergeTags = async (reader: Reader | null, input: MergeTagsInput) =>
     },
     { isolationLevel: "serializable" },
   );
+};
+
+/** The tenders and places on the map that show a tag, whether they inherit it or someone put it there. */
+const findRecordsWithTag = async (reader: Reader, tagId: string) => {
+  const vocabulary = await db
+    .select()
+    .from(categories)
+    .where(eq(categories.estateId, reader.estateId));
+  const [tenders, places] = await Promise.all([
+    searchSubjects(reader, "Tenders", vocabulary, [[tagId]], []),
+    searchSubjects(reader, "Map", vocabulary, [[tagId]], []),
+  ]);
+
+  return [...tenders, ...places].map(({ recordId }) => recordId);
 };
 
 export const restoreAliases = async (

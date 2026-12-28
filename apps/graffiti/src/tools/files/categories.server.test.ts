@@ -204,7 +204,7 @@ describe("the list of categories", () => {
 });
 
 describe("tag administration", () => {
-  it("keeps a human exclusion ahead of AI, redirects names, and refuses stale, foreign and non-admin merges", async () => {
+  it("keeps an applied tag when its duplicate was taken off, redirects names, and refuses stale, foreign and non-admin merges", async () => {
     const { owner, agent, fileId, idOf } = await seedEstate();
     const other = await seedEstate();
     const from = await idOf("Lifts");
@@ -236,10 +236,33 @@ describe("tag administration", () => {
       data: { id: to, aliases: expect.arrayContaining(["Lifts", "Elevator"]) },
     });
     expect(await findDecisions(fileId)).toEqual([
-      { categoryId: to, setBy: "PERSON", status: "REMOVED" },
+      { categoryId: to, setBy: "AI", status: "APPLIED" },
     ]);
     expect(await db.select().from(categories).where(eq(categories.id, from))).toEqual([]);
   });
+  it.each(["UNSURE", null] as const)(
+    "carries a removal over to a tag that is %s on the file",
+    async (status) => {
+      const { owner, fileId, idOf } = await seedEstate();
+      const from = await idOf("Lifts");
+      const to = await idOf("Finance");
+      await setOnFile(owner.id, fileId, { remove: [from] });
+      if (status) {
+        await db.insert(fileCategories).values({ fileId, categoryId: to, status, setBy: "AI" });
+      }
+      expect(
+        await callFateAs(owner.id, {
+          kind: "mutation",
+          name: "category.merge",
+          input: { from, to, sourceVersion: await version(from), targetVersion: await version(to) },
+          select: ["id"],
+        }),
+      ).toMatchObject({ ok: true });
+      expect(await findDecisions(fileId)).toEqual([
+        { categoryId: to, setBy: "PERSON", status: "REMOVED" },
+      ]);
+    },
+  );
   it("keeps the destination decision when two people disagree", async () => {
     const { owner, council, fileId, idOf } = await seedEstate();
     const from = await idOf("Finance");

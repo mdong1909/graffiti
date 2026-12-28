@@ -3,7 +3,7 @@ import {
   tagTerms,
   requestedTags,
   selectTags,
-  resolveTag,
+  findRequestedTags,
 } from "@graffiti/shared/tags/vocabulary.ts";
 import { formatDay } from "@graffiti/shared/utils/format-day.ts";
 
@@ -63,7 +63,7 @@ export const searchFiles = async ({
     estateId,
     vocabulary
       ? {
-          selected: keys.map((key) => resolveTag(vocabulary, key)?.id),
+          selected: findRequestedTags(vocabulary, keys).map((tags) => tags.map(({ id }) => id)),
           word,
           inside: word ? [...(inside.get(word) ?? [])] : [],
           tags: word

@@ -34,7 +34,8 @@ export const findSearchedFiles = async (
   estateId: number,
   /** Set by the estate-wide search, which leaves out every bid, opened or not: bids are read in their tender. */
   candidates?: {
-    selected: Array<string | undefined>;
+    /** For each tag asked for, the ids it can be. */
+    selected: Array<Array<string>>;
     word: string | undefined;
     inside: Array<string>;
     tags: Array<string>;
@@ -42,7 +43,7 @@ export const findSearchedFiles = async (
 ): Promise<Array<SearchedFile & { id: string; isPhoto: boolean; tags: Array<TagTerm> }>> => {
   const word = candidates?.word;
   const filter = candidates?.selected.length
-    ? and(...candidates.selected.map((id) => tagged(id ? [id] : [])))
+    ? and(...candidates.selected.map(tagged))
     : word && candidates
       ? or(
           sql`strpos(lower(concat_ws(' ',${files.name},${files.description},${vendors.name},${uploaders.name})),${word})>0`,
