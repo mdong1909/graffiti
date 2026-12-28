@@ -454,3 +454,25 @@ test("[FILES]: an admin explicitly approves a recurring pattern for future uploa
   await page.getByRole("button", { name: "Edit Finance", exact: true }).click();
   await expect(page.getByRole("textbox", { name: "Filing rules" })).toHaveValue(pattern);
 });
+
+test("[FILES]: the same PDF picked twice is added once, and again when told to", async ({
+  page,
+}) => {
+  const { user, team } = await seedUser();
+  const buffer = fs.readFileSync(EXAMPLE_PDF_PATH);
+
+  await openFiles(page, user.email);
+  await page.locator("input[type=file]").setInputFiles([
+    { name: "Lease.pdf", mimeType: "application/pdf", buffer },
+    { name: "Lease (1).pdf", mimeType: "application/pdf", buffer },
+  ]);
+
+  await expect(page.getByText("This file is already in Files")).toBeVisible();
+  await expect(page.getByRole("article")).toHaveCount(1);
+  expect(await db.$count(files, eq(files.estateId, team.id))).toBe(1);
+
+  await expect(page.getByText(`by ${user.name}`)).toBeVisible();
+  await page.getByRole("button", { name: "Upload anyway" }).click();
+  await expect(page.getByText("2 files uploaded")).toBeVisible();
+  await expect(page.getByRole("article")).toHaveCount(2);
+});

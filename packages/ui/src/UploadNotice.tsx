@@ -1,12 +1,20 @@
 import type {
+  FileCopyOf,
   FileUpload,
   FileUploads,
   FileUploadsSummary,
 } from "@graffiti/shared/upload/fileUploads.ts";
 import { ActionIcon, Button, CloseButton, Paper, Text } from "@mantine/core";
-import { CheckCircleIcon, FileIcon, UploadSimpleIcon, XIcon } from "@phosphor-icons/react";
+import {
+  CheckCircleIcon,
+  FileIcon,
+  UploadSimpleIcon,
+  WarningIcon,
+  XIcon,
+} from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 
+import { FileSummary } from "./files/FileSummary.tsx";
 import { OverlayHeader } from "./OverlayHeader.tsx";
 import { UploadRing } from "./UploadRing.tsx";
 
@@ -14,22 +22,112 @@ import classes from "./UploadNotice.module.css";
 
 /**
  * Files on their way, for an upload that goes on while people use the page: how far each one is, a way to
- * cancel it, and why one failed with a way to send it again. It draws nothing with no files, and can be
- * dismissed once none are going. Hold it in a `CornerNotice`.
+ * cancel it, and why one failed with a way to send it again. It draws nothing with no files, and can be dismissed
+ * once none are going. Ones that are already there turn it orange, and it stays until each is skipped or sent
+ * anyway. Hold it in a `CornerNotice`.
  */
 export function UploadNotice({
   uploads,
   action,
+  place = "there",
+  renderCopy = ({ name }) => <FileSummary name={name} />,
 }: {
   uploads: Pick<FileUploads, "list" | "summary" | "retry" | "remove" | "clear">;
   /** Once at least one is in, such as a link to where they went. */
   action?: ReactNode | undefined;
+  /** Where they go, as in “This file is already in Files”. */
+  place?: string | undefined;
+  /** What a file is a copy of, such as a `FileSummary` with its picture and a link to it. */
+  renderCopy?: ((copyOf: FileCopyOf) => ReactNode) | undefined;
 }) {
   const { list, summary } = uploads;
   const isGoing = summary.stage === "sending" || summary.stage === "saving";
+  const copies = list.flatMap((upload) =>
+    upload.stage === "failed" && upload.copyOf ? [{ upload, copyOf: upload.copyOf }] : [],
+  );
 
   if (summary.stage === "idle") {
     return null;
+  }
+
+  const renderLines = (lines: ReadonlyArray<FileUpload>) => (
+    <ul className={classes.list}>
+      {lines.map((upload) => (
+        <UploadLine
+          key={upload.id}
+          upload={upload}
+          onRetry={() => uploads.retry(upload.id)}
+          onRemove={() => uploads.remove(upload.id)}
+        />
+      ))}
+    </ul>
+  );
+
+  if (copies.length > 0) {
+    const others = list.filter((upload) => !copies.some((copy) => copy.upload === upload));
+    const areOthersSent = others.every(({ stage }) => stage === "sent");
+
+    return (
+      <Paper withBorder radius="lg" shadow="xl" className={classes.warning}>
+        <div className={classes.warningTitle}>
+          <WarningIcon size={20} weight="fill" aria-hidden />
+          <Text role="alert" fw={600} size="sm" flex={1}>
+            {copies.length === 1
+              ? `This file is already ${place}`
+              : `${copies.length} files are already ${place}`}
+          </Text>
+          {copies.length > 1 && (
+            <Button
+              size="compact-xs"
+              variant="transparent"
+              c="inherit"
+              onClick={() => {
+                for (const { upload } of copies) {
+                  uploads.remove(upload.id);
+                }
+              }}
+            >
+              Skip all
+            </Button>
+          )}
+        </div>
+        <ul className={classes.copies}>
+          {copies.map(({ upload, copyOf }) => (
+            <li key={upload.id} className={classes.copy}>
+              {renderCopy(copyOf)}
+              <div className={classes.answers}>
+                <Button
+                  size="xs"
+                  variant="default"
+                  aria-label={`Upload anyway, ${upload.file.name}`}
+                  onClick={() => uploads.retry(upload.id)}
+                >
+                  Upload anyway
+                </Button>
+                <Button
+                  size="xs"
+                  aria-label={`Skip ${upload.file.name}`}
+                  onClick={() => uploads.remove(upload.id)}
+                >
+                  Skip
+                </Button>
+              </div>
+            </li>
+          ))}
+        </ul>
+        {others.length > 0 &&
+          (areOthersSent ? (
+            <div className={classes.others}>
+              <Text size="xs" c="dimmed" flex={1}>
+                {`${others.length} other ${others.length === 1 ? "file" : "files"} uploaded`}
+              </Text>
+              {action}
+            </div>
+          ) : (
+            renderLines(others)
+          ))}
+      </Paper>
+    );
   }
 
   return (
@@ -42,16 +140,7 @@ export function UploadNotice({
           !isGoing && <CloseButton size="sm" aria-label="Dismiss" onClick={() => uploads.clear()} />
         }
       />
-      <ul className={classes.list}>
-        {list.map((upload) => (
-          <UploadLine
-            key={upload.id}
-            upload={upload}
-            onRetry={() => uploads.retry(upload.id)}
-            onRemove={() => uploads.remove(upload.id)}
-          />
-        ))}
-      </ul>
+      {renderLines(list)}
     </Paper>
   );
 }

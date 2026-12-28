@@ -32,6 +32,7 @@ export const TYPE_POLICY: Readonly<Record<string, PolicyRule>> = {
   RecordTags: "estate.view",
   EstateSearch: "estate.view",
   FileSearch: "files.view",
+  FileCopy: "files.view",
 
   Tender: "tenders.view",
   TendersPage: "tenders.view",

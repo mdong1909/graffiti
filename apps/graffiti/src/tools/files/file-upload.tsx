@@ -10,11 +10,13 @@ import { useTimeout } from "@mantine/hooks";
 import { Link, useRouter } from "@void/react";
 import { createContext, use, useEffect, useEffectEvent, useState } from "react";
 import type { ReactNode } from "react";
+import { useFateClient } from "react-fate";
 
 import { shouldHideAppFrame } from "../../client/layouts/layout-mode";
 import { toHref } from "../../client/url/href";
+import { CopiedFile } from "./copied-file";
 import { FILES_PATH } from "./paths";
-import { sendEstateFile } from "./send-estate-file";
+import { sendNewEstateFile } from "./send-estate-file";
 
 type EstateUploadsProps = {
   /** Files can be dropped anywhere in the window. */
@@ -27,18 +29,22 @@ type EstateUploadsProps = {
  * move between them. `EstateUploadsNotice` says how far they are.
  */
 export const EstateUploads = ({ takesDrops, children }: EstateUploadsProps) => {
+  const fate = useFateClient();
   const [listeners] = useState(() => new Set<() => void>());
   const uploads = useFileUploads({
-    send: async (file, context) => {
-      await sendEstateFile(file, context);
-    },
+    send: async (file, context) => await sendNewEstateFile(fate, file, context),
   });
   const { stage } = uploads.summary;
 
   const upload = (files: ReadonlyArray<File>) => {
     // A new batch is counted on its own, once the last one has stopped.
     if (stage === "sent" || stage === "failed") {
-      uploads.clear();
+      for (const { id, copyOf } of uploads.list) {
+        // One that's there already still waits for an answer.
+        if (!copyOf) {
+          uploads.remove(id);
+        }
+      }
     }
 
     void uploads.add(files);
@@ -102,6 +108,8 @@ export const EstateUploadsNotice = () => {
     <CornerNotice isOverDialogs>
       <UploadNotice
         uploads={uploads}
+        place="in Files"
+        renderCopy={(copyOf) => <CopiedFile copyOf={copyOf} />}
         action={
           path !== FILES_PATH && (
             <Button component={Link} href={toHref(FILES_PATH)} size="compact-xs" variant="default">

@@ -1,4 +1,6 @@
+import { hashBytes } from "@graffiti/server/crypto/hash-bytes.ts";
 import { getStorageProvider } from "@graffiti/server/upload/providers/index.ts";
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { getExtension, PDF_TYPE, removeFileExtension } from "@graffiti/shared/files/file-types.ts";
 import type { PhotoType, UploadType } from "@graffiti/shared/files/file-types.ts";
 import { FiledValueSetBy, FileVersionKind } from "@graffiti/shared/records/enums.ts";
@@ -17,6 +19,7 @@ import {
 import { recordEvent } from "../../server/events/record-event";
 import { putFileServerSide } from "../../server/upload/put-file";
 import { findOrCreateVendor, lockVendorNames } from "../vendors/find-or-create-vendor.server";
+import { findCopy, lockCopies } from "./find-copy.server";
 import { redrawPhoto } from "./photo.server";
 import { drawPreview, getTilePictureKey, storePreview } from "./preview.server";
 import { requireFilesTeam } from "./require-files-team.server";
@@ -34,6 +37,8 @@ export type StoredUpload = {
   sampleKey: string | null;
   /** Its words, for search. */
   text?: string | null;
+  /** Of the file as it was picked. */
+  sha256?: string | null;
   /** A PDF when left out. */
   contentType?: PhotoType | typeof PDF_TYPE;
 };
@@ -59,9 +64,12 @@ export const storeUpload = async ({
   preview,
   sample,
   text,
+  sha256 = hashBytes(bytes),
 }: UploadParts & {
   name: string;
   bytes: Uint8Array;
+  /** Of the file as it was picked, when `bytes` aren't that. */
+  sha256?: string;
 }): Promise<StoredUpload> => {
   const fileName = toFileName(name);
 
@@ -79,6 +87,7 @@ export const storeUpload = async ({
     previewKey,
     sampleKey,
     text: await readSearchText(text ?? null),
+    sha256,
   };
 };
 
@@ -87,9 +96,8 @@ const storePhoto = async ({
   name,
   bytes,
   type,
-}: {
-  name: string;
-  bytes: Uint8Array;
+  sha256 = hashBytes(bytes),
+}: Pick<NewUpload, "name" | "bytes" | "sha256"> & {
   type: Exclude<UploadType, typeof PDF_TYPE>;
 }): Promise<StoredUpload> => {
   const photo = await redrawPhoto(bytes, type);
@@ -107,6 +115,7 @@ const storePhoto = async ({
     storageKey,
     previewKey: await drawPreview(photo.bytes),
     sampleKey: null,
+    sha256,
   };
 };
 
@@ -115,6 +124,10 @@ type NewUpload = {
   bytes: Uint8Array;
   /** Its bytes before the browser made it smaller, as the browser says. */
   originalSize?: number;
+  /** Of the file as it was picked, as the browser says. */
+  sha256?: string;
+  /** Throws `ALREADY_EXISTS` when the estate has this very file. */
+  refuseCopy?: boolean;
 };
 
 /** Adds a PDF to the uploader's estate's files. The caller checks it is one. */
@@ -129,7 +142,7 @@ export const addUploadedPhoto = async (
 
 const addUpload = async (
   userId: number,
-  { bytes, originalSize = 0 }: NewUpload,
+  { bytes, originalSize = 0, refuseCopy = false }: NewUpload,
   store: () => Promise<StoredUpload>,
 ) => {
   const estateId = await requireFilesTeam(userId, "files.upload");
@@ -137,6 +150,18 @@ const addUpload = async (
 
   const id = await db
     .transaction(async (tx) => {
+      if (refuseCopy && stored.sha256) {
+        // Two of the same picked together are sent at once.
+        await lockCopies(tx, estateId);
+
+        if (await findCopy(tx, estateId, stored.sha256)) {
+          throw new AppError(AppErrorCode.ALREADY_EXISTS, {
+            message: "The estate has this file already",
+            userMessage: "This is already in Files.",
+          });
+        }
+      }
+
       const fileId = await insertUploadedFile(tx, {
         ...stored,
         estateId,
@@ -181,6 +206,7 @@ export const insertUploadedFile = async (
     previewKey,
     sampleKey,
     text,
+    sha256,
     contentType = PDF_TYPE,
   }: StoredUpload & { estateId: number; uploadedById: number },
 ) => {
@@ -198,7 +224,7 @@ export const insertUploadedFile = async (
       id: files.id,
     });
 
-  await addUploadedVersion(tx, id, { storageKey, previewKey, sampleKey, text });
+  await addUploadedVersion(tx, id, { storageKey, previewKey, sampleKey, text, sha256 });
 
   await recordEvent(tx, {
     kind: "files.uploaded",
@@ -285,7 +311,7 @@ export const replaceUploadedFile = async (
 const addUploadedVersion = async (
   tx: Tx,
   fileId: string,
-  { storageKey, previewKey, sampleKey, text }: NewVersion,
+  { storageKey, previewKey, sampleKey, text, sha256 }: NewVersion,
 ) => {
   await tx.insert(fileVersions).values({
     fileId,
@@ -294,6 +320,7 @@ const addUploadedVersion = async (
     previewKey,
     sampleKey,
     text,
+    sha256,
   });
 };
 

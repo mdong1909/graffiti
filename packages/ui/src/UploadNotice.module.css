@@ -31,3 +31,47 @@
 .state {
   font-variant-numeric: tabular-nums;
 }
+
+.warning {
+  overflow: hidden;
+  border-color: var(--mantine-color-orange-5);
+}
+
+.warningTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: light-dark(var(--mantine-color-orange-1), var(--mantine-color-orange-light));
+  color: light-dark(var(--mantine-color-orange-9), var(--mantine-color-orange-3));
+}
+
+.copies {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-height: min(400px, 50dvh);
+  margin: 0;
+  padding: 16px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.others {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px 16px;
+}

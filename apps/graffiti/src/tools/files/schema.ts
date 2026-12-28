@@ -11,6 +11,8 @@ export const ZUpdateFileSchema = z.object({
   vendor: z.string().trim().min(1).max(255).nullable().optional(),
 });
 
+export const ZSha256Schema = z.string().regex(/^[0-9a-f]{64}$/);
+
 export const ZFileIdSchema = z.object({
   id: z.string(),
 });

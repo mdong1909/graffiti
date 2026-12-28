@@ -52,6 +52,8 @@ type FilesPageOptions = {
   requests?: ReadonlyArray<SignatureRequest>;
   /** The words inside each file, by its id. */
   words?: Readonly<Record<string, string>>;
+  /** The id of the file that an upload is a copy of, by its SHA-256. */
+  copies?: Readonly<Record<string, string>>;
   role?: EstateMemberRole;
   address?: string;
 };
@@ -66,6 +68,7 @@ export const drawFilesPage = async ({
   vendorNames = [],
   requests = [],
   words = {},
+  copies = {},
   role = EstateMemberRole.AGENT,
   address = "/files",
 }: FilesPageOptions) => {
@@ -114,10 +117,16 @@ export const drawFilesPage = async ({
       categories: listOf([...categories]),
       vendorNames,
     }),
+    file: ({ id }) => readFiles().find((file) => file.id === id) ?? null,
     fileSearch: ({ query }) => ({
       id: String(query),
       fileIds: Object.keys(words).filter((id) => words[id].includes(String(query))),
     }),
+    fileCopy: ({ sha256 }) => {
+      const copy = savedFiles.find(({ id }) => id === copies[String(sha256)]);
+
+      return copy && { id: String(sha256), fileId: copy.id, name: copy.name };
+    },
     envelope: ({ id }) => readRequest(id),
     documentAuditLogs: ({ envelopeId }) => makeAuditLogsPage(String(envelopeId), resentIn),
     "envelope.redistribute": ({ envelopeId }) => {

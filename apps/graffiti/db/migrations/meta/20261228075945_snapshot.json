@@ -1,6 +1,6 @@
 {
   "id": "2e9c7f15-61be-42b8-aaba-0160601dd68b",
-  "prevId": "35882abd-3b85-4bc2-8b21-e7475f6aab35",
+  "prevId": "8cd8b817-14cc-4d46-8c4b-6a502bed67cf",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -2602,6 +2602,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "sha256": {
+          "name": "sha256",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "createdAt": {
           "name": "createdAt",
           "type": "timestamp (3)",
@@ -2628,6 +2634,21 @@
             }
           ],
           "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "FileVersion_sha256_idx": {
+          "name": "FileVersion_sha256_idx",
+          "columns": [
+            {
+              "expression": "sha256",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
           "concurrently": false,
           "method": "btree",
           "with": {}
