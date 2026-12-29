@@ -1,6 +1,6 @@
 /**
  * Knip finds unused files, exports and dependencies across the app and its packages. Void loads the
- * app's pages, routes, middleware, crons, workflows, auth, env and schema by path, so those are
+ * app's pages, routes, middleware, crons, email, workflows, auth, env and schema by path, so those are
  * entries. Packages are imported by deep path (`@graffiti/shared/utils/...`), which knip follows.
  **/
 
@@ -24,6 +24,7 @@ const config: KnipConfig = {
         "routes/**/*.ts",
         "middleware/*.ts",
         "crons/*.ts",
+        "email/*.ts",
         "workflows/*.ts",
         "{auth,env,void.config}.ts",
         "db/{schema,seed}.ts",
@@ -44,7 +45,7 @@ const config: KnipConfig = {
       // knip still reads the file's imports.
       vite: false,
       vitest: false,
-      project: ["{src,pages,routes,middleware,crons,workflows,db}/**/*.{ts,tsx,css}", "*.ts"],
+      project: ["{src,pages,routes,middleware,crons,email,workflows,db}/**/*.{ts,tsx,css}", "*.ts"],
       // @vitejs/plugin-react imports it at run time once `compiler: true` turns React Compiler on.
       ignoreDependencies: ["oxc-transform-react"],
     },

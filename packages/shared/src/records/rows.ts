@@ -85,6 +85,7 @@ const EstateGlobalSettingsSchema = z.object({
   delegateDocumentOwnership: z.boolean(),
   defaultRecipients: ZDefaultRecipientsSchema.nullable(),
   issueOwnerId: zPostgresInteger().nullable(),
+  fileEmailSenderIds: z.array(zPostgresInteger()),
 });
 
 export const EnvelopeSchema = z.object({

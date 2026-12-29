@@ -8,6 +8,8 @@ export default defineEnv({
   // The sender for outgoing email. Leave unset on Void, which defaults it to the project's own
   // address; local dev has no such default, so `sendEmail` refuses mail without one.
   EMAIL_FROM: string().optional(),
+  // Where the estate receives email: `<project slug or alias>@<the platform's mail domain>`. Unset, all email is refused.
+  ESTATE_EMAIL: string().optional(),
   // Void's sign-in secret; set on the first deploy. Local dev needs none.
   BETTER_AUTH_SECRET: string().optional(),
   // Lets whoever holds it create the estate and its first admin at `/setup`: a random value of at least 16

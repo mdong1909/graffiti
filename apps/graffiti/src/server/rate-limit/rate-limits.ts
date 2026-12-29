@@ -129,6 +129,13 @@ export const transcribeRateLimit = createRateLimit({
   window: "1d",
 });
 
+// Counted per person.
+export const fileEmailRateLimit = createRateLimit({
+  action: "files.email",
+  max: 100,
+  window: "1d",
+});
+
 export const feedbackFileRateLimit = createRateLimit({
   action: "api.feedback-file",
   max: 100,

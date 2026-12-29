@@ -89,6 +89,8 @@ const VOID_ADAPTERS = [
   "apps/graffiti/src/server/setup.ts",
   "apps/graffiti/src/server/site-settings-cache.ts",
   "apps/graffiti/src/tools/esignature/signing/sign-token-route.server.ts",
+  "apps/graffiti/src/tools/files/receive-files-email.server.ts",
+  "apps/graffiti/src/tools/files/receive-files-email.server.test.ts",
   // Signs a unit test in, where Void's auth middleware does it in the Worker.
   "apps/graffiti/src/server/fate/call-fate-as.ts",
 ];

@@ -20,6 +20,8 @@ export const ZUpdateTeamSettingsRequestSchema = z.object({
     defaultRecipients: ZDefaultRecipientsSchema.nullish(),
     delegateDocumentOwnership: z.boolean().optional(),
     issueOwnerId: z.number().int().optional(),
+    // The user ids of the members who may email files to the estate.
+    fileEmailSenderIds: z.array(z.number().int()).max(1000).optional(),
   }),
 });
 

@@ -23,6 +23,7 @@ The Void app that is Graffiti. The [root AGENTS.md](../../AGENTS.md) applies too
 | Code and types used on both sides       | A tool's in `src/tools/<tool>/`, without `.server` in the name; the rest in `src/shared/`                                                                                                                    |
 | A background job                        | A definition and handler: a tool's beside its code (`src/tools/esignature/emails/`), the rest in `src/server/jobs/definitions/`. Register it in `src/server/jobs/client.ts`; start it with `jobs.triggerJob` |
 | A schedule                              | `crons/<job>.ts`                                                                                                                                                                                             |
+| What happens to email sent to the app   | `email/_default.ts` for the estate's own address, `email/<tag>.ts` for `<estate>+<tag>@`, with a `defineEmail` default. What it does goes in the tool's `.server.ts` file                                    |
 | An environment key                      | `env.ts`, one comment per key                                                                                                                                                                                |
 
 ## Tools (`src/tools`)
@@ -87,7 +88,7 @@ Pages read and write data through [fate](https://fate.technology) at `/fate` (`r
 ## `src/server/setup.ts`
 
 - Packages never import `void/*`. Each exposes a setter (`setStorageProvider`, `setEmailSender`, `setDbConnectionProvider`, `jobs.setProvider`, `setConfigSource`, `setLogSink`, ...) and `setup.ts` registers the Void implementation once per isolate. Give a package a new platform feature the same way.
-- `middleware/00.request.ts` imports it for requests. **Every file in `workflows/` and `crons/` must `import '../src/server/setup'`** itself, since those never pass through middleware.
+- `middleware/00.request.ts` imports it for requests. **Every file in `workflows/`, `crons/` and `email/` must `import '../src/server/setup'`** itself, since those never pass through middleware.
 - Bindings that only exist per request (the Images binding, static assets for fonts) are applied by `applyWorkerBindings` (`src/server/runtime-bindings.ts`): from `00.request.ts` for requests and from `run-job.ts` for jobs.
 - Nothing may read the environment at import time: in a Worker it only exists inside a request. Read `env` from `void/env` in the app, and `getConfig()` in packages, at the point of use.
 - Dev-only fallbacks (the Better Auth dev secret, the example signing certificate, the rate-limit bypass) sit behind `import.meta.env.DEV`, so a build drops them.
