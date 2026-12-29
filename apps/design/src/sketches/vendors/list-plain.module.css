@@ -1,0 +1,14 @@
+/* The name's link covers the row, so all of it opens the vendor. */
+.row {
+  position: relative;
+}
+
+.name::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.row:hover .name {
+  text-decoration: underline;
+}
