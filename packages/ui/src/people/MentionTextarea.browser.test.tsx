@@ -79,3 +79,11 @@ it("offers issues after a #, by title or number, and leaves a unit's number alon
 
   await expect.element(field).toHaveValue("Like #7 and #42 at #12-03\n");
 });
+
+it("offers issues later in a sentence that tags someone", async () => {
+  renderInBrowser(<Field />);
+  await field.click();
+  await userEvent.keyboard("Ask @Words about #lob{Enter}");
+
+  await expect.element(field).toHaveValue("Ask @Words about #7 ");
+});

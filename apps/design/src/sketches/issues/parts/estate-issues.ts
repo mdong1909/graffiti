@@ -227,7 +227,8 @@ export const ISSUES: ReadonlyArray<Issue> = [
     ...EMPTY,
     number: 38,
     title: "Choose a painter for the lobbies",
-    description: "Three lobbies, over a weekend. The council picks from the bids.",
+    description:
+      "Three lobbies, over a weekend. The council picks from the bids. After #42, so the lifts work that weekend.",
     status: "DOING",
     owner: NAMEY,
     categories: ["R&R 2027"],

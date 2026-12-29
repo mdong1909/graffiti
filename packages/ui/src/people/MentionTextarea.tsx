@@ -164,8 +164,9 @@ const findCandidates = (
   people: ReadonlyArray<TaggablePerson>,
   issues: ReadonlyArray<ReferredIssue>,
 ) => {
-  const person = caret === null ? null : findTypedMention(text, caret, people);
-  const issue = caret === null || person ? null : findTypedReference(text, caret);
+  // A `#` can follow an `@` that never became a name, or one that did, and the nearest to the caret is what's typed.
+  const issue = caret === null ? null : findTypedReference(text, caret);
+  const person = caret === null || issue ? null : findTypedMention(text, caret, people);
 
   return issue
     ? {

@@ -1,10 +1,13 @@
+import { findIssueNumbers } from "@graffiti/shared/issues/issueReferences.ts";
 import { IssueCategoryPicker } from "@graffiti/ui/issues/IssueCategoryPicker";
 import { IssueLinkChoices, IssueLinkDialog } from "@graffiti/ui/issues/IssueLinkDialog";
 import type { IssueLink } from "@graffiti/ui/issues/IssueLinks";
 import { IssueLinks } from "@graffiti/ui/issues/IssueLinks";
+import { IssueMentions } from "@graffiti/ui/issues/IssueMentions";
 import { IssueShareDialog, IssueSharing } from "@graffiti/ui/issues/IssueSharing";
 import { IssueStatusPicker } from "@graffiti/ui/issues/IssueStatusPicker";
 import { IssueTicket } from "@graffiti/ui/issues/IssueTicket";
+import { MentionedText } from "@graffiti/ui/people/MentionedText";
 import { Section } from "@graffiti/ui/Section";
 import { VendorsPicker } from "@graffiti/ui/vendors/VendorsPicker";
 import { Group, Text } from "@mantine/core";
@@ -47,6 +50,7 @@ export const Ticket = ({ issue, desk, onFoundProblem, header }: TicketProps) => 
   const [vendors, setVendors] = useState<ReadonlyArray<string>>([]);
   const [shared, setShared] = useState<ReadonlyArray<SharedVendor>>([]);
   const [sharingWith, setSharingWith] = useState<string | null>(null);
+  const mentions = findMentions(number);
   const canFollow = header === undefined && owner !== VIEWER;
 
   return (
@@ -159,7 +163,7 @@ export const Ticket = ({ issue, desk, onFoundProblem, header }: TicketProps) => 
       <IssueVisit issue={issue} desk={desk} onFoundProblem={onFoundProblem} />
       {header === undefined && description !== "" && (
         <Text size="sm" className={classes.description}>
-          {description}
+          <MentionedText text={description} people={[]} issues={REFERRED} />
         </Text>
       )}
       {isLinking && (
@@ -201,12 +205,33 @@ export const Ticket = ({ issue, desk, onFoundProblem, header }: TicketProps) => 
           )}
         </Section>
       )}
+      {mentions.length > 0 && (
+        <Section title="Mentioned in">
+          <IssueMentions issues={mentions} />
+        </Section>
+      )}
       <Section title="Activity">
         <IssueActivity issue={issue} desk={desk} />
       </Section>
     </IssueTicket>
   );
 };
+
+/** The issues whose words name this one. */
+const findMentions = (number: number) =>
+  ISSUES.flatMap(({ description, entries, ...issue }) =>
+    issue.number !== number &&
+    [description, ...entries.map(({ text }) => text)].some((text) =>
+      findIssueNumbers(text).includes(number),
+    )
+      ? {
+          number: issue.number,
+          title: issue.title,
+          status: issue.status,
+          href: "/tools/issues/page",
+        }
+      : [],
+  );
 
 const toCategory = (name: string) => ({
   id: name,
