@@ -22,6 +22,11 @@ const ZBiddingEndedSchema = ZIssueEventSchema.extend({
   tender: z.string(),
 });
 
+const ZSharingEventSchema = ZIssueEventSchema.extend({
+  vendorId: z.string(),
+  vendor: z.string(),
+});
+
 export const issuesEvents = defineToolEvents({
   permission: "issues.view",
   thingType: "issue",
@@ -94,6 +99,21 @@ export const issuesEvents = defineToolEvents({
           }),
         },
       },
+    ),
+    // Who reads it is for the issue itself to say, and isn't news on home.
+    "issues.shared": defineEvent(
+      ZSharingEventSchema,
+      ({ vendor }) => ({
+        sentence: `${LINE_ACTOR} shared ${LINE_TARGET} with ${vendor}`,
+      }),
+      { isPosted: false },
+    ),
+    "issues.unshared": defineEvent(
+      ZSharingEventSchema,
+      ({ vendor }) => ({
+        sentence: `${LINE_ACTOR} stopped sharing ${LINE_TARGET} with ${vendor}`,
+      }),
+      { isPosted: false },
     ),
     "issues.signed": defineEvent(ZSigningClosureSchema, ({ contract }) => ({
       sentence: `Closed ${LINE_TARGET} because everyone signed ${contract}`,

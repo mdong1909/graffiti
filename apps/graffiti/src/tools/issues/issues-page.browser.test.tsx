@@ -21,7 +21,22 @@ import { IssueListView, IssueRowView, issuesRequest, IssuesPageView } from "./vi
 import type { IssueActivityRow, IssueRow } from "./views";
 
 const NOW = Date.parse("2026-12-26T04:00:00Z");
-const OTHER = { userId: 99, name: "Casey Example", isDefaultOwner: true, avatarImageId: null };
+const OTHER = {
+  userId: 99,
+  name: "Casey Example",
+  isDefaultOwner: true,
+  avatarImageId: null,
+  vendorId: null,
+  vendorName: null,
+};
+const CONTRACTOR = {
+  userId: 77,
+  name: "Robin Example",
+  isDefaultOwner: false,
+  avatarImageId: null,
+  vendorId: "up",
+  vendorName: "Up Example",
+};
 
 type DrawOptions = {
   issues: ReadonlyArray<Partial<IssueRow> & Pick<IssueRow, "id" | "number" | "title">>;
@@ -70,11 +85,15 @@ const drawIssuesPage = async ({
           name: SESSION.user.name,
           isDefaultOwner: false,
           avatarImageId: null,
+          vendorId: null,
+          vendorName: null,
         },
         OTHER,
+        CONTRACTOR,
       ],
       categories: [{ id: "lifts", name: "Lifts" }],
       vendorNames: ["Up Example"],
+      contractorVendors: [{ id: "up", name: "Up Example" }],
     }),
     issue: ({ id }) => readIssue(id),
     "issue.create": ({ title }) => {
@@ -175,6 +194,7 @@ const Inbox = () => {
       members={issuesPage?.members ?? []}
       categories={issuesPage?.categories ?? []}
       vendorNames={issuesPage?.vendorNames ?? []}
+      contractorVendors={issuesPage?.contractorVendors ?? []}
       onRefresh={async () => {
         await refetch();
       }}
@@ -209,6 +229,7 @@ const makeEntry = (
   at: NOW,
   byId: OTHER.userId,
   by: OTHER.name,
+  byVendor: null,
   text: "",
   earlierTexts: [],
   isEdited: false,
@@ -390,8 +411,22 @@ it("says how a tender and a contract stand, and leaves the contract out of the f
         },
       ],
       files: [
-        { id: "lift", name: "Lift contract", commentId: null, isPhoto: false, previewId: null },
-        { id: "quote", name: "Quote", commentId: null, isPhoto: false, previewId: null },
+        {
+          id: "lift",
+          name: "Lift contract",
+          commentId: null,
+          isBid: false,
+          isPhoto: false,
+          previewId: null,
+        },
+        {
+          id: "quote",
+          name: "Quote",
+          commentId: null,
+          isBid: false,
+          isPhoto: false,
+          previewId: null,
+        },
       ],
     },
   });
@@ -717,6 +752,7 @@ const PaneNeverDrawnAsRead = ({
         issue={makeIssue({ ...LIFT, isUnread: true, updatedAt })}
         categories={[]}
         vendorNames={[]}
+        contractorVendors={[]}
         actions={{ ...actions, read: async (_, options) => onRead(options) }}
         onBack={() => {}}
       />
@@ -870,7 +906,8 @@ it("puts a vendor picked by name on the issue, and takes it off again", async ()
     address: "/issues?issue=42",
     answers: {
       issue: () => withVendors([]),
-      "issue.addVendor": ({ vendor }) => withVendors([{ id: "up", name: String(vendor) }]),
+      "issue.addVendor": ({ vendor }) =>
+        withVendors([{ id: "up", name: String(vendor), isShared: false, isTheirs: false }]),
       "issue.removeVendor": () => withVendors([]),
     },
   });
@@ -893,4 +930,80 @@ const withVendors = (vendors: IssueRow["vendors"]) => ({
   ...LIFT,
   vendors,
   activity: { entries: [], files: [], tenders: [], contracts: [] },
+});
+
+it("says what a vendor will see before it's shared, then that they see it, until it's stopped", async () => {
+  const activity = {
+    entries: [
+      makeEntry({ id: "said", text: "They come on Tuesday" }),
+      makeEntry({ id: "gone", deletedBy: OTHER.name }),
+    ],
+    files: [
+      {
+        id: "plan",
+        name: "Floor plan",
+        commentId: null,
+        isBid: false,
+        isPhoto: false,
+        previewId: null,
+      },
+      {
+        id: "bid",
+        name: "Rival bid",
+        commentId: null,
+        isBid: true,
+        isPhoto: false,
+        previewId: null,
+      },
+    ],
+    tenders: [],
+    contracts: [],
+  };
+  const draw = (isShared: boolean) => ({
+    ...withVendors([{ id: "up", name: "Up Example", isShared, isTheirs: false }]),
+    activity,
+  });
+
+  await drawIssuesPage({
+    issues: [LIFT],
+    address: "/issues?issue=42",
+    answers: {
+      issue: () => draw(false),
+      "issue.share": () => draw(true),
+      "issue.stopSharing": () => draw(false),
+    },
+  });
+
+  const issue = page.getByRole("article", { name: LIFT.title });
+  const note = issue.getByText("Up Example can see this");
+  const canGiveToContractor = async () => {
+    await issue.getByRole("button", { name: "Owner: Casey Example" }).click();
+    await expect.element(page.getByRole("menuitem", { name: /Casey Example/ })).toBeVisible();
+
+    const isOffered = page.getByRole("menuitem", { name: /Robin Example \(Up Example\)/ }).query();
+
+    await userEvent.keyboard("{Escape}");
+
+    return isOffered !== null;
+  };
+
+  expect(await canGiveToContractor()).toBe(false);
+  await issue.getByRole("button", { name: "Share with a vendor" }).click();
+  await page.getByRole("menuitem", { name: "Up Example" }).click();
+
+  const dialog = page.getByRole("dialog", { name: "Share with Up Example?" });
+
+  await expect.element(dialog.getByText("1 comment")).toBeVisible();
+  await expect.element(dialog.getByText("Floor plan")).toBeVisible();
+  await expect.element(dialog.getByText("Rival bid")).not.toBeInTheDocument();
+  await expect.element(note).not.toBeInTheDocument();
+  await dialog.getByRole("button", { name: "Share", exact: true }).click();
+
+  await expect.element(note).toBeVisible();
+  expect(await canGiveToContractor()).toBe(true);
+
+  await issue.getByRole("button", { name: "Up Example" }).click();
+  await page.getByRole("menuitem", { name: "Stop sharing…" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Stop sharing" }).click();
+  await expect.element(note).not.toBeInTheDocument();
 });

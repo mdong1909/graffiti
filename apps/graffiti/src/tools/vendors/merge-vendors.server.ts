@@ -1,6 +1,6 @@
 import type { MergeVendorsInput } from "@graffiti/shared/vendors/inputs.ts";
 import { haveDifferentUens } from "@graffiti/shared/vendors/vendor.ts";
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { asc, eq, inArray } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import type { Tx } from "../../../db/client";
@@ -17,9 +17,8 @@ import {
   vendors,
 } from "../../../db/schema/index";
 import { recordEvent } from "../../server/events/record-event";
-import { isActiveMember } from "../../server/team/active-member";
-import { isPendingInvite } from "../../server/team/pending-invite";
 import { lockVendor, refuse } from "./change-vendor.server";
+import { findContractorVendors } from "./contractor-vendors.server";
 import { lockVendorNames } from "./find-or-create-vendor.server";
 import { requireVendorsTeam } from "./require-vendors-team.server";
 import { startFindingLogo } from "./start-finding-logo.server";
@@ -45,7 +44,9 @@ export const mergeVendors = async (userId: number, { id, mergedId }: MergeVendor
     }
 
     // Merging would show one company's contractors what is shared with the other.
-    if (await haveContractors(tx, [id, mergedId])) {
+    const contractorVendors = await findContractorVendors(tx, estateId);
+
+    if (contractorVendors.some((vendor) => vendor.id === id || vendor.id === mergedId)) {
       throw refuse("People from one of these vendors have access. End it before you merge them.");
     }
 
@@ -110,26 +111,6 @@ const lockInvitesOf = async (tx: Tx, vendorIds: ReadonlyArray<string>) => {
     .where(inArray(tenderInvites.vendorId, [...vendorIds]))
     .orderBy(asc(tenderInvites.id))
     .for("no key update");
-};
-
-/** Whether anyone from these vendors has access, or an invite that still gives it. */
-const haveContractors = async (tx: Tx, vendorIds: ReadonlyArray<string>) => {
-  const members = await tx
-    .select({
-      id: estateMembers.id,
-    })
-    .from(estateMembers)
-    .where(and(inArray(estateMembers.vendorId, [...vendorIds]), isActiveMember(estateMembers)))
-    .limit(1);
-  const invites = await tx
-    .select({
-      id: estateMemberInvites.id,
-    })
-    .from(estateMemberInvites)
-    .where(and(inArray(estateMemberInvites.vendorId, [...vendorIds]), isPendingInvite()))
-    .limit(1);
-
-  return members.length > 0 || invites.length > 0;
 };
 
 const moveLinks = async (tx: Tx, { id, mergedId }: MergeVendorsInput) => {

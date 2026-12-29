@@ -7,6 +7,7 @@ import { MessageRow } from "@graffiti/ui/MessageRow";
 import { MessageStack } from "@graffiti/ui/MessageStack";
 import { MentionedText } from "@graffiti/ui/people/MentionedText";
 import { MentionTextarea } from "@graffiti/ui/people/MentionTextarea";
+import type { TaggablePerson } from "@graffiti/ui/people/MentionTextarea";
 import { RelativeTime } from "@graffiti/ui/RelativeTime";
 import { Button, Group, Stack, Text } from "@mantine/core";
 import {
@@ -16,10 +17,12 @@ import {
   ClockCounterClockwiseIcon,
   DotOutlineIcon,
   EraserIcon,
+  EyeSlashIcon,
   GavelIcon,
   PaperclipIcon,
   PencilSimpleIcon,
   PlusIcon,
+  ShareNetworkIcon,
   SignatureIcon,
   TrashIcon,
   UserIcon,
@@ -33,7 +36,6 @@ import { IssueFiles } from "./issue-files";
 import { IssueMembersContext, PersonFace } from "./person-face";
 import { MAX_COMMENT } from "./schema";
 import type { IssueActions } from "./use-issue-actions";
-import { useTaggablePeople } from "./use-taggable-people";
 import type { IssueEntryRow } from "./views";
 
 import classes from "./issues.module.css";
@@ -41,11 +43,13 @@ import classes from "./issues.module.css";
 type IssueTimelineProps = {
   /** The latest first. */
   entries: ReadonlyArray<IssueEntryRow>;
+  /** Whoever an edited comment can tag. */
+  people: ReadonlyArray<TaggablePerson>;
   actions: IssueActions;
 };
 
 /** What people said and what happened, in one order. */
-export const IssueTimeline = ({ entries, actions }: IssueTimelineProps) => {
+export const IssueTimeline = ({ entries, people, actions }: IssueTimelineProps) => {
   const canErase = hasPermission(useCurrentTeam().access, "issues.erase");
 
   return (
@@ -56,7 +60,13 @@ export const IssueTimeline = ({ entries, actions }: IssueTimelineProps) => {
         }
 
         return entry.deletedBy === null ? (
-          <CommentEntry key={entry.id} entry={entry} canErase={canErase} actions={actions} />
+          <CommentEntry
+            key={entry.id}
+            entry={entry}
+            people={people}
+            canErase={canErase}
+            actions={actions}
+          />
         ) : (
           <DeletedEntry key={entry.id} entry={entry} canErase={canErase} actions={actions} />
         );
@@ -75,17 +85,19 @@ const EventEntry = ({ entry }: { entry: IssueEntryRow }) => {
   );
 };
 
-type CommentEntryProps = {
+type DeletedEntryProps = {
   entry: IssueEntryRow;
   canErase: boolean;
   actions: IssueActions;
 };
 
-const CommentEntry = ({ entry, canErase, actions }: CommentEntryProps) => {
+type CommentEntryProps = DeletedEntryProps & Pick<IssueTimelineProps, "people">;
+
+const CommentEntry = ({ entry, people, canErase, actions }: CommentEntryProps) => {
   const { user } = useSession();
   const members = use(IssueMembersContext);
   const [isEditing, setIsEditing] = useState(false);
-  const { id, byId, by, at, text, isEdited, files } = entry;
+  const { id, byId, by, byVendor, at, text, isEdited, files } = entry;
   const isOwn = byId === user.id;
 
   const getActions = (): Array<Action> => [
@@ -121,6 +133,7 @@ const CommentEntry = ({ entry, canErase, actions }: CommentEntryProps) => {
       mark={<PersonFace userId={byId} name={by} />}
       meta={
         <>
+          {byVendor && `${byVendor} · `}
           <RelativeTime at={at} />
           {isEdited && " · Edited"}
         </>
@@ -134,6 +147,7 @@ const CommentEntry = ({ entry, canErase, actions }: CommentEntryProps) => {
       {isEditing ? (
         <EditComment
           text={text}
+          people={people}
           onSave={async (edited) => {
             if (await actions.editComment({ commentId: id, text: edited })) {
               setIsEditing(false);
@@ -157,7 +171,7 @@ const CommentEntry = ({ entry, canErase, actions }: CommentEntryProps) => {
 };
 
 /** That there was one. An admin can read it, and erase it for good. */
-const DeletedEntry = ({ entry, canErase, actions }: CommentEntryProps) => {
+const DeletedEntry = ({ entry, canErase, actions }: DeletedEntryProps) => {
   const { id, at, by, text, deletedBy, isErased, earlierTexts } = entry;
 
   const what =
@@ -218,14 +232,13 @@ const EarlierTexts = ({ texts }: { texts: ReadonlyArray<string> }) =>
     </Text>
   );
 
-type EditCommentProps = {
+type EditCommentProps = Pick<IssueTimelineProps, "people"> & {
   text: string;
   onSave: (text: string) => Promise<void>;
   onCancel: () => void;
 };
 
-const EditComment = ({ text, onSave, onCancel }: EditCommentProps) => {
-  const people = useTaggablePeople();
+const EditComment = ({ text, people, onSave, onCancel }: EditCommentProps) => {
   const [edited, setEdited] = useState(text);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -273,6 +286,8 @@ const EVENT_ICONS: Readonly<Record<string, Icon>> = {
   "issues.assigned": UserIcon,
   "issues.taken": UserIcon,
   "issues.linked": PaperclipIcon,
+  "issues.shared": ShareNetworkIcon,
+  "issues.unshared": EyeSlashIcon,
   "issues.signingRefused": CheckCircleIcon,
   "issues.signingCancelled": CheckCircleIcon,
   "issues.signed": CheckCircleIcon,

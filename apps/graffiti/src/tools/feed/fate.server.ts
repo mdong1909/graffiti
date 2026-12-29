@@ -31,6 +31,7 @@ export const feedPostDataView = dataView<FeedPostWithFiles>("FeedPost")({
   reactions: true,
   comments: true,
   canComment: true,
+  sharedWith: true,
   files: list(fileDataView),
 });
 
@@ -80,6 +81,7 @@ export const getFeedReader = async (ctx: FateContext): Promise<FeedReader | null
         estateId: membership.estateId,
         role: membership.role,
         isAdmin: membership.isAdmin,
+        vendorId: membership.vendorId,
         userId: ctx.viewer.id,
       }
     : null;

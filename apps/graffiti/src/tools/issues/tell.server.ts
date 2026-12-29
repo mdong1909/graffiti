@@ -1,12 +1,20 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, exists, isNull, or } from "drizzle-orm";
 
 import type { Tx } from "../../../db/client";
-import { issueCommentTexts, issueFollowers, issues, notifications } from "../../../db/schema/index";
+import {
+  estateMembers,
+  issueCommentTexts,
+  issueFollowers,
+  issues,
+  notifications,
+} from "../../../db/schema/index";
 import type { events } from "../../../db/schema/index";
 import { findActor } from "../../server/notifications/find-actor";
 import { getEventActor, notify } from "../../server/notifications/notify";
-import { issuesEvents } from "./events";
+import { isActiveMember } from "../../server/team/active-member";
+import { issuesEvents, SHARED_KINDS } from "./events";
 import { findTagged } from "./find-tagged.server";
+import { canSeeIssue } from "./visible-issues.server";
 
 type EventRow = typeof events.$inferSelect;
 
@@ -33,7 +41,7 @@ export const tellOfIssue = async (tx: Tx, event: EventRow, knowing: ReadonlyArra
         kind,
         userIds: (isForOwner
           ? [await findOwner(tx, event.thingId)]
-          : await findInvolved(tx, event.thingId)
+          : await findInvolved(tx, event)
         ).filter((userId) => !knowing.includes(userId)),
         data: definition.data.parse(event.data),
       });
@@ -47,7 +55,7 @@ export const tellOfIssue = async (tx: Tx, event: EventRow, knowing: ReadonlyArra
         { id: event.thingId, estateId: event.estateId },
         await findText(tx, commentId),
       );
-      const involved = await findInvolved(tx, event.thingId);
+      const involved = await findInvolved(tx, event);
       const notice = {
         ...toNotice(event),
         data: {
@@ -62,6 +70,26 @@ export const tellOfIssue = async (tx: Tx, event: EventRow, knowing: ReadonlyArra
         ...notice,
         kind,
         userIds: involved.filter((userId) => !tagged.includes(userId)),
+      });
+      break;
+    }
+
+    case "issues.shared": {
+      const { title, vendorId } = issuesEvents.kinds[kind].data.parse(event.data);
+      const people = await tx
+        .select({
+          userId: estateMembers.userId,
+        })
+        .from(estateMembers)
+        .where(and(eq(estateMembers.vendorId, vendorId), isActiveMember(estateMembers)));
+
+      await notify(tx, {
+        ...toNotice(event),
+        kind,
+        userIds: people.map(({ userId }) => userId),
+        data: {
+          title,
+        },
       });
       break;
     }
@@ -162,14 +190,37 @@ const findOwner = async (tx: Tx, issueId: string) => {
   return issue.ownerId;
 };
 
-const findInvolved = async (tx: Tx, issueId: string) => {
-  const ownerId = await findOwner(tx, issueId);
-  const followers = await tx
+/** Its owner and followers who may know: a contractor isn't told of a tender or signing, or once it isn't shared. */
+const findInvolved = async (tx: Tx, { thingId, kind }: EventRow) => {
+  const rows = await tx
     .select({
-      userId: issueFollowers.userId,
+      userId: estateMembers.userId,
     })
-    .from(issueFollowers)
-    .where(eq(issueFollowers.issueId, issueId));
+    .from(issues)
+    .innerJoin(estateMembers, eq(estateMembers.estateId, issues.estateId))
+    .where(
+      and(
+        eq(issues.id, thingId),
+        isActiveMember(estateMembers),
+        FOR_CONTRACTORS.has(kind) ? canSeeIssue(issues.id) : isNull(estateMembers.vendorId),
+        or(
+          eq(estateMembers.userId, issues.ownerId),
+          exists(
+            tx
+              .select()
+              .from(issueFollowers)
+              .where(
+                and(
+                  eq(issueFollowers.issueId, issues.id),
+                  eq(issueFollowers.userId, estateMembers.userId),
+                ),
+              ),
+          ),
+        ),
+      ),
+    );
 
-  return [ownerId, ...followers.map(({ userId }) => userId)];
+  return rows.map(({ userId }) => userId);
 };
+
+const FOR_CONTRACTORS: ReadonlySet<string> = new Set([...SHARED_KINDS, "issues.commented"]);

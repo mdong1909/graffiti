@@ -34,9 +34,10 @@ import {
   ZIssueTenderSchema,
   ZReadAllIssuesSchema,
   ZReadIssueSchema,
-  ZRemoveIssueVendorSchema,
+  ZIssueVendorSchema,
   ZUpdateIssueSchema,
 } from "./schema";
+import { shareIssue, stopSharingIssue } from "./share.server";
 
 export const issuesMutations = {
   "issue.create": viewerMutation({
@@ -168,9 +169,23 @@ export const issuesMutations = {
 
   "issue.removeVendor": viewerMutation({
     type: "Issue",
-    input: ZRemoveIssueVendorSchema,
+    input: ZIssueVendorSchema,
     resolve: async ({ ctx, viewer, input, selection }) =>
       await readIssueRecord(ctx, await unlinkVendor(viewer.id, input), selection),
+  }),
+
+  "issue.share": viewerMutation({
+    type: "Issue",
+    input: ZIssueVendorSchema,
+    resolve: async ({ ctx, viewer, input, selection }) =>
+      await readIssueRecord(ctx, await shareIssue(viewer.id, input), selection),
+  }),
+
+  "issue.stopSharing": viewerMutation({
+    type: "Issue",
+    input: ZIssueVendorSchema,
+    resolve: async ({ ctx, viewer, input, selection }) =>
+      await readIssueRecord(ctx, await stopSharingIssue(viewer.id, input), selection),
   }),
 };
 

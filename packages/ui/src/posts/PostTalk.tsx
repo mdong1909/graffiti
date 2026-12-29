@@ -9,6 +9,7 @@ import type { KeyboardEvent, RefObject } from "react";
 import { AccountAvatar } from "../AccountAvatar.tsx";
 import { ConfirmModal } from "../ConfirmModal.tsx";
 import { ControlNote } from "../ControlNote.tsx";
+import { SharedNote } from "../issues/SharedNote.tsx";
 import { ReactionAddButton } from "../ReactionAddButton.tsx";
 import { ReactionChips } from "../ReactionChips.tsx";
 import { RelativeTime } from "../RelativeTime.tsx";
@@ -18,6 +19,8 @@ import classes from "./PostTalk.module.css";
 export type PostComment = {
   id: string;
   authorName: string;
+  /** Who they work for, when it isn't the estate. */
+  authorVendor?: string | null | undefined;
   authorPicture?: string | undefined;
   text: string;
   at: number;
@@ -48,6 +51,8 @@ type PostTalkProps = {
   onComment?: ((text: string) => Promise<PendingActionOutcome>) | undefined;
   onDeleteComment: (id: string) => Promise<PendingActionOutcome>;
   maxLength: number;
+  /** The vendors whose people read what is written here. */
+  sharedWith?: ReadonlyArray<string> | undefined;
 };
 
 const SHOWN_COMMENTS = 2;
@@ -65,6 +70,7 @@ export function PostTalk({
   onComment,
   onDeleteComment,
   maxLength,
+  sharedWith,
 }: PostTalkProps) {
   const [isWriting, setIsWriting] = useState(false);
   const [showsAll, setShowsAll] = useState(false);
@@ -125,6 +131,7 @@ export function PostTalk({
               draft={draft}
               onDraftChange={onDraftChange}
               maxLength={maxLength}
+              sharedWith={sharedWith}
               onSend={onComment}
             />
           )}
@@ -197,7 +204,7 @@ type CommentBubbleProps = Pick<ReactionsProps, "viewer" | "emoji" | "onReact"> &
 };
 
 function CommentBubble({ comment, viewer, emoji, onReact, onDelete }: CommentBubbleProps) {
-  const { authorName, authorPicture, text, at, canDelete, reactions } = comment;
+  const { authorName, authorVendor, authorPicture, text, at, canDelete, reactions } = comment;
 
   return (
     <div className={classes.comment}>
@@ -206,6 +213,11 @@ function CommentBubble({ comment, viewer, emoji, onReact, onDelete }: CommentBub
         <div className={classes.bubble}>
           <Text size="xs" fw={600}>
             {authorName}
+            {authorVendor && (
+              <Text span inherit fw={400} c="dimmed">
+                {` ${authorVendor}`}
+              </Text>
+            )}
           </Text>
           <Text size="sm" className={classes.words}>
             {text}
@@ -233,6 +245,7 @@ type CommentBoxProps = {
   draft: string;
   onDraftChange: (draft: string) => void;
   maxLength: number;
+  sharedWith?: ReadonlyArray<string> | undefined;
   onSend: (text: string) => Promise<PendingActionOutcome>;
 };
 
@@ -243,6 +256,7 @@ function CommentBox({
   draft,
   onDraftChange,
   maxLength,
+  sharedWith = [],
   onSend,
 }: CommentBoxProps) {
   const sending = usePendingAction(async () => {
@@ -310,6 +324,7 @@ function CommentBox({
             )
           }
         />
+        <SharedNote names={sharedWith} />
         <ControlNote size="xs">{sending.error}</ControlNote>
       </div>
     </form>

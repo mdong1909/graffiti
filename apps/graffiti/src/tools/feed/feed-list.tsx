@@ -137,7 +137,7 @@ const FeedPostCard = ({
       title={
         <LineSentence
           sentence={lead.sentence}
-          actor={<strong>{lead.actorName}</strong>}
+          actor={<Actor event={lead} />}
           target={<strong>{post.album ?? lead.title}</strong>}
         />
       }
@@ -155,13 +155,13 @@ const FeedPostCard = ({
               lines: earlier
                 // Shown as comments.
                 .filter(({ kind }) => kind !== "issues.commented")
-                .map(({ id, kind, title, sentence, actorName }) => ({
-                  id: String(id),
+                .map((event) => ({
+                  id: String(event.id),
                   text: (
                     <LineSentence
-                      sentence={sentence}
-                      actor={actorName}
-                      target={issue && !kind.startsWith("issues.") ? title : "it"}
+                      sentence={event.sentence}
+                      actor={nameActor(event)}
+                      target={issue && !event.kind.startsWith("issues.") ? event.title : "it"}
                     />
                   ),
                 })),
@@ -179,6 +179,18 @@ const FeedPostCard = ({
     </PostCard>
   );
 };
+
+type PostEventRow = FeedPostRow["events"][number];
+
+const Actor = ({ event: { actorName, actorVendor } }: { event: PostEventRow }) => (
+  <>
+    <strong>{actorName}</strong>
+    {actorVendor && ` (${actorVendor})`}
+  </>
+);
+
+const nameActor = ({ actorName, actorVendor }: PostEventRow) =>
+  actorVendor ? `${actorName} (${actorVendor})` : actorName;
 
 const FeedPostTalk = ({
   post,
@@ -239,6 +251,7 @@ const FeedPostTalk = ({
         return problem;
       }}
       maxLength={MAX_COMMENT}
+      sharedWith={post.sharedWith}
     />
   );
 };

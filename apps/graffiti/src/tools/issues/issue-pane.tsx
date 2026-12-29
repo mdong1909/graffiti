@@ -7,6 +7,7 @@ import { IssueCategoryPicker } from "@graffiti/ui/issues/IssueCategoryPicker";
 import { IssueDueMenu } from "@graffiti/ui/issues/IssueDueMenu";
 import { IssueLinks } from "@graffiti/ui/issues/IssueLinks";
 import { IssueOwnerMenu } from "@graffiti/ui/issues/IssueOwnerMenu";
+import { IssueShareDialog, IssueSharing } from "@graffiti/ui/issues/IssueSharing";
 import { IssueStatusPicker } from "@graffiti/ui/issues/IssueStatusPicker";
 import { IssueTicket } from "@graffiti/ui/issues/IssueTicket";
 import { FOLLOW_ISSUE, CLOSE_ISSUE } from "@graffiti/ui/issues/shortcuts";
@@ -20,7 +21,7 @@ import { ShortcutTooltip } from "@graffiti/ui/ShortcutTooltip";
 import { VendorsPicker } from "@graffiti/ui/vendors/VendorsPicker";
 import { ActionIcon, Button, Group } from "@mantine/core";
 import { ArrowLeftIcon, LinkSimpleIcon, ListChecksIcon } from "@phosphor-icons/react";
-import { use, useEffect, useEffectEvent, useRef, useState } from "react";
+import { Suspense, use, useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { useSession } from "../../client/auth/session";
 import { useReadWhileOpen } from "../../client/notifications/notifications-provider";
@@ -33,6 +34,7 @@ import { IssueTimeline } from "./issue-timeline";
 import { formatIssuePath } from "./paths";
 import { IssueMembersContext, PersonFace } from "./person-face";
 import { MAX_ISSUE_TITLE } from "./schema";
+import { getSharedWith, seesIssue } from "./sees-issue";
 import type { IssueActions } from "./use-issue-actions";
 import { useIssueActivity } from "./use-issue-activity";
 import { useTaggablePeople } from "./use-taggable-people";
@@ -46,17 +48,27 @@ type IssuePaneProps = {
   categories: ReadonlyArray<{ id: string; name: string }>;
   /** The names of the vendors there are to pick from. */
   vendorNames: ReadonlyArray<string>;
+  /** The ones it can be shared with. */
+  contractorVendors: ReadonlyArray<{ id: string; name: string }>;
   actions: IssueActions;
   /** Back to the list, where there's no room for both. */
   onBack: () => void;
 };
 
 /** One issue with its facts down the side, over the text where there's no room. */
-export const IssuePane = ({ issue, categories, vendorNames, actions, onBack }: IssuePaneProps) => {
+export const IssuePane = ({
+  issue,
+  categories,
+  vendorNames,
+  contractorVendors,
+  actions,
+  onBack,
+}: IssuePaneProps) => {
   const { id, number, title, description, dueOn, isUnread, updatedAt } = issue;
 
   const [isLinking, setIsLinking] = useState(false);
-  const people = useTaggablePeople();
+  const people = useTaggablePeople(issue);
+  const sharedWith = getSharedWith(issue);
   // The server sends the list alone, and a request it didn't answer fails while the page hydrates.
   const isHydrated = useHydrated();
 
@@ -169,6 +181,13 @@ export const IssuePane = ({ issue, categories, vendorNames, actions, onBack }: I
           ),
         },
         {
+          label: "Shared with",
+          isPlain: true,
+          value: (sharedWith.length > 0 || contractorVendors.length > 0) && (
+            <SharingFact issue={issue} vendors={contractorVendors} actions={actions} />
+          ),
+        },
+        {
           label: "Followers",
           isPlain: true,
           value: issue.followers.length > 0 && (
@@ -187,6 +206,7 @@ export const IssuePane = ({ issue, categories, vendorNames, actions, onBack }: I
         <IssueComposer
           onLink={() => setIsLinking(true)}
           people={people}
+          sharedWith={sharedWith}
           onSend={async (text, fileIds) => await actions.comment({ id, text, fileIds })}
         />
       }
@@ -199,7 +219,12 @@ export const IssuePane = ({ issue, categories, vendorNames, actions, onBack }: I
       )}
       {isHydrated ? (
         <PromptSuspense fallback={<ActivitySkeleton />}>
-          <IssueActivity id={id} isDone={issue.status === IssueStatus.DONE} actions={actions} />
+          <IssueActivity
+            id={id}
+            isDone={issue.status === IssueStatus.DONE}
+            people={people}
+            actions={actions}
+          />
         </PromptSuspense>
       ) : (
         <ActivitySkeleton />
@@ -207,6 +232,7 @@ export const IssuePane = ({ issue, categories, vendorNames, actions, onBack }: I
       {isLinking && (
         <IssueLinkPicker
           issueId={id}
+          sharedWith={sharedWith}
           onPick={(choice) => {
             setIsLinking(false);
             void (choice.kind === "tender"
@@ -248,7 +274,11 @@ const OwnerFact = ({ issue, actions }: Pick<IssuePaneProps, "issue" | "actions">
     <IssueOwnerMenu
       hasShortcut
       owner={toPerson(issue.ownerId, issue.ownerName)}
-      people={members.map(({ userId, name }) => toPerson(userId, name))}
+      people={members
+        .filter((member) => seesIssue(member, issue))
+        .map(({ userId, name, vendorName }) =>
+          toPerson(userId, vendorName ? `${name} (${vendorName})` : name),
+        )}
       viewerId={String(user.id)}
       onChange={(id) => {
         const owner = members.find(({ userId }) => String(userId) === id);
@@ -258,6 +288,64 @@ const OwnerFact = ({ issue, actions }: Pick<IssuePaneProps, "issue" | "actions">
         }
       }}
     />
+  );
+};
+
+type SharingFactProps = Pick<IssuePaneProps, "issue" | "actions"> & {
+  vendors: IssuePaneProps["contractorVendors"];
+};
+
+const SharingFact = ({ issue: { id, vendors: named }, vendors, actions }: SharingFactProps) => {
+  const [picked, setPicked] = useState<{ id: string; name: string } | null>(null);
+
+  return (
+    <>
+      <IssueSharing
+        shared={named.filter(({ isShared }) => isShared)}
+        vendors={vendors}
+        onShare={setPicked}
+        onStop={async (vendorId) =>
+          (await actions.stopSharing(id, vendorId)) ? null : "Couldn’t stop sharing it"
+        }
+      />
+      {picked && (
+        <Suspense>
+          <ShareDialog
+            issueId={id}
+            vendor={picked}
+            actions={actions}
+            onClose={() => setPicked(null)}
+          />
+        </Suspense>
+      )}
+    </>
+  );
+};
+
+type ShareDialogProps = Pick<IssuePaneProps, "actions"> & {
+  issueId: string;
+  vendor: { id: string; name: string };
+  onClose: () => void;
+};
+
+const ShareDialog = ({ issueId, vendor, actions, onClose }: ShareDialogProps) => {
+  const activity = useIssueActivity(issueId);
+
+  return (
+    activity && (
+      <IssueShareDialog
+        vendorName={vendor.name}
+        fileNames={activity.files.flatMap(({ name, isBid }) => (isBid ? [] : name))}
+        commentCount={
+          activity.entries.filter(({ kind, deletedBy }) => kind === "comment" && deletedBy === null)
+            .length
+        }
+        onShare={async () =>
+          (await actions.share(issueId, vendor.id)) ? null : "Couldn’t share it"
+        }
+        onClose={onClose}
+      />
+    )
   );
 };
 
@@ -276,6 +364,7 @@ const ActivitySkeleton = () => (
 type IssueActivityProps = {
   id: string;
   isDone: boolean;
+  people: ReturnType<typeof useTaggablePeople>;
   actions: IssueActions;
 };
 
@@ -283,7 +372,7 @@ type IssueActivityProps = {
  * What it links, its files, and what was said and done. The viewer's own new entry comes into view; someone else's
  * doesn't, since it would move the page as they read.
  */
-const IssueActivity = ({ id, isDone, actions }: IssueActivityProps) => {
+const IssueActivity = ({ id, isDone, people, actions }: IssueActivityProps) => {
   const activity = useIssueActivity(id);
   const { user } = useSession();
   const ownCount = activity?.entries.filter(({ byId }) => byId === user.id).length ?? 0;
@@ -333,7 +422,7 @@ const IssueActivity = ({ id, isDone, actions }: IssueActivityProps) => {
       <Section title="Activity">
         <div>
           <div ref={latest} className={classes.latest} />
-          <IssueTimeline entries={activity.entries} actions={actions} />
+          <IssueTimeline entries={activity.entries} people={people} actions={actions} />
         </div>
       </Section>
     </>

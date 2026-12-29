@@ -15,13 +15,15 @@ import { useIssueActivity } from "./use-issue-activity";
 
 type IssueLinkPickerProps = {
   issueId: string;
+  /** The vendors whose people will see what is added. */
+  sharedWith: ReadonlyArray<string>;
   onPick: (choice: LinkChoice) => void;
   onClose: () => void;
 };
 
 /** Every tender and file of the estate that isn't on the issue yet. */
-export const IssueLinkPicker = ({ issueId, onPick, onClose }: IssueLinkPickerProps) => (
-  <IssueLinkDialog onClose={onClose}>
+export const IssueLinkPicker = ({ issueId, sharedWith, onPick, onClose }: IssueLinkPickerProps) => (
+  <IssueLinkDialog sharedWith={sharedWith} onClose={onClose}>
     <Suspense fallback={<SkeletonLines lines={4} />}>
       <Choices issueId={issueId} onPick={onPick} />
     </Suspense>

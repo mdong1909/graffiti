@@ -26,6 +26,7 @@ export const FeedPostView = view<FeedPost>()({
   reactions: true,
   comments: true,
   canComment: true,
+  sharedWith: true,
   files: PostFileListView,
 });
 
@@ -34,6 +35,7 @@ export const FeedPostTalkView = view<FeedPost>()({
   id: true,
   reactions: true,
   comments: true,
+  sharedWith: true,
 });
 
 export const FeedPostListView = {

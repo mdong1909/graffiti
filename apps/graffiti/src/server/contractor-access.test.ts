@@ -3,7 +3,7 @@ import { setTimeout } from "node:timers/promises";
 import { setStorageProvider } from "@graffiti/server/upload/providers/index.ts";
 import { AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
 
@@ -16,7 +16,6 @@ import {
   files,
   issueComments,
   issues,
-  issueVendors,
   notifications,
   tenderBids,
   tenderInvites,
@@ -123,36 +122,31 @@ const openIssue = async (userId: number, title: string) => {
 const comment = async (userId: number, id: string, text: string, fileIds: Array<string> = []) =>
   await mutate(userId, "issue.comment", { id, text, fileIds });
 
-const share = async (issueId: string, vendorId: string, sharedById: number) => {
-  const now = new Date();
-
-  await db
-    .insert(issueVendors)
-    .values({
-      issueId,
-      vendorId,
-      createdAt: now,
-      sharedAt: now,
-      sharedById,
-    })
-    .onConflictDoUpdate({
-      target: [issueVendors.issueId, issueVendors.vendorId],
-      set: {
-        sharedAt: now,
-        sharedById,
-        unsharedAt: null,
-      },
-    });
+const share = async (issueId: string, vendorId: string, userId: number) => {
+  expect(await mutate(userId, "issue.share", { id: issueId, vendorId })).toMatchObject({
+    ok: true,
+  });
 };
 
-const stopSharing = async (issueId: string, vendorId: string) => {
-  await db
-    .update(issueVendors)
-    .set({
-      unsharedAt: new Date(),
-    })
-    .where(and(eq(issueVendors.issueId, issueId), eq(issueVendors.vendorId, vendorId)));
+const stopSharing = async (issueId: string, vendorId: string, userId: number) =>
+  await mutate(userId, "issue.stopSharing", { id: issueId, vendorId });
+
+const ZBell = z.object({
+  rows: z.array(z.object({ sentence: z.string(), actorName: z.string().nullable() })),
+});
+
+const readBell = async (userId: number) => {
+  const result = await callFateAs(userId, {
+    kind: "query",
+    name: "notifications",
+    select: ["rows"],
+  });
+
+  return ZBell.parse(result.ok ? result.data : result.error).rows;
 };
+
+const isTold = async (userId: number, words: string) =>
+  (await readBell(userId)).some(({ sentence }) => sentence.includes(words));
 
 const ISSUE_FIELDS = [
   "id",
@@ -664,7 +658,7 @@ describe("the issues a contractor sees", () => {
     await share(id, vendorId, council.id);
     expect(await listIssues(contractor.id)).toEqual([id]);
 
-    await stopSharing(id, vendorId);
+    await stopSharing(id, vendorId, council.id);
     expect(await listIssues(contractor.id)).toEqual([]);
 
     await share(id, vendorId, council.id);
@@ -804,6 +798,171 @@ describe("the issues a contractor sees", () => {
   });
 });
 
+describe("sharing an issue", () => {
+  it("tells the vendor's people, for whom it's unread however old it is", async () => {
+    const { council, contractor, colleague, rival, vendorId } = await seedEstate();
+    const id = await openIssue(council.id, "Lobby tiles");
+
+    await share(id, vendorId, council.id);
+    await mutate(contractor.id, "issue.read", { id });
+    expect(await readIssue(contractor.id, id)).toMatchObject({ isUnread: false });
+    await stopSharing(id, vendorId, council.id);
+    await share(id, vendorId, council.id);
+
+    for (const { id: userId } of [contractor, colleague]) {
+      expect(await readIssue(userId, id)).toMatchObject({ isUnread: true });
+      expect(await isTold(userId, "with you")).toBe(true);
+    }
+
+    expect(await readBell(rival.id)).toEqual([]);
+    expect(JSON.stringify(await readIssue(council.id, id))).toContain(
+      "Council Example shared it with Example Consultants",
+    );
+    expect(JSON.stringify(await readIssue(contractor.id, id))).not.toContain("shared it with");
+  });
+
+  it("is only for the estate's own people, with a vendor whose people have access", async () => {
+    const { admin, council, contractor, rivalId, vendorId } = await seedEstate();
+    const theirs = await openIssue(contractor.id, "Weekly updates");
+    const nobodys = await seedVendor(admin.id, "Nobody Example");
+
+    for (const name of ["issue.share", "issue.stopSharing"]) {
+      for (const each of [rivalId, vendorId]) {
+        expect(
+          refusalCodeOf(await mutate(contractor.id, name, { id: theirs, vendorId: each })),
+        ).toBe(AppErrorCode.UNAUTHORIZED);
+      }
+    }
+
+    const elsewhere = await seedEstate();
+
+    for (const each of [nobodys, elsewhere.vendorId]) {
+      expect(
+        refusalCodeOf(await mutate(council.id, "issue.share", { id: theirs, vendorId: each })),
+      ).toBe(AppErrorCode.INVALID_REQUEST);
+    }
+  });
+
+  it("ends with the issue going to whoever gets new ones, and nothing more in their bell", async () => {
+    const { admin, council, contractor, colleague, vendorId } = await seedEstate();
+    const id = await openIssue(council.id, "Lobby tiles");
+
+    await share(id, vendorId, council.id);
+    await mutate(council.id, "issue.update", { id, ownerId: contractor.id });
+    await mutate(colleague.id, "issue.follow", { id, isFollowing: true });
+    expect(await isTold(contractor.id, "gave you")).toBe(true);
+    await comment(council.id, id, "Ask @Robin Example");
+    expect(await isTold(colleague.id, "mentioned you")).toBe(true);
+
+    expect(await stopSharing(id, vendorId, council.id)).toMatchObject({ ok: true });
+    expect(await readIssue(council.id, id)).toMatchObject({
+      ownerName: admin.name,
+      followers: [{ userId: council.id }],
+    });
+
+    await comment(council.id, id, "Between us, @Casey Example");
+
+    for (const { id: userId } of [contractor, colleague]) {
+      expect(await readBell(userId)).toEqual([]);
+    }
+
+    // What was said meanwhile never rang, so it doesn't turn up if it's shared again.
+    const told = await db.query.notifications.findMany({
+      where: eq(notifications.userId, contractor.id),
+    });
+
+    expect(told.map(({ kind }) => kind).toSorted()).toEqual([
+      "issues.assigned",
+      "issues.commented",
+      "issues.shared",
+    ]);
+  });
+
+  it("can't end for one they opened, nor by taking the vendor's name off", async () => {
+    const { council, contractor, vendorId } = await seedEstate();
+    const theirs = await openIssue(contractor.id, "Weekly updates");
+    const shared = await openIssue(council.id, "Lobby tiles");
+
+    await share(shared, vendorId, council.id);
+
+    expect(refusalCodeOf(await stopSharing(theirs, vendorId, council.id))).toBe(
+      AppErrorCode.INVALID_REQUEST,
+    );
+    expect(
+      refusalCodeOf(await mutate(council.id, "issue.removeVendor", { id: shared, vendorId })),
+    ).toBe(AppErrorCode.INVALID_REQUEST);
+    expect((await listIssues(contractor.id)).toSorted()).toEqual([theirs, shared].toSorted());
+  });
+
+  it("doesn't tell them of signing or bids, or anyone's address", async () => {
+    const { council, contractor, estateId, vendorId } = await seedEstate();
+    const id = await openIssue(council.id, "Pick a painter");
+
+    await db.execute(`update "user" set "name" = '' where "id" = ${council.id}`);
+    await share(id, vendorId, council.id);
+    await mutate(contractor.id, "issue.follow", { id, isFollowing: true });
+    await db.transaction(async (tx) => {
+      await recordEvent(tx, {
+        kind: "issues.signed",
+        estateId,
+        actor: null,
+        thingId: id,
+        data: { title: "Pick a painter", contract: `${SECRET} contract` },
+      });
+    });
+
+    const told = JSON.stringify(await readBell(contractor.id));
+
+    expect(told).toContain("with you");
+    expect(told).not.toContain(SECRET);
+    expect(told).not.toContain("@");
+
+    await mutate(council.id, "issue.update", { id, status: "DOING" });
+    expect(await isTold(contractor.id, "started on")).toBe(true);
+  });
+
+  it("shows on home, which says who a contractor works for and who reads a comment", async () => {
+    const { council, contractor } = await seedEstate();
+    const id = await openIssue(contractor.id, "Weekly updates");
+
+    await comment(contractor.id, id, "Week one");
+
+    const feed = await callFateAs(council.id, {
+      kind: "query",
+      name: "feed",
+      select: ["posts.sharedWith", "posts.events", "posts.comments"],
+      selectionArgs: { posts: { first: 1 } },
+    });
+
+    expect(feed).toMatchObject({
+      ok: true,
+      data: {
+        posts: {
+          items: [
+            {
+              node: {
+                sharedWith: ["Example Consultants"],
+                events: expect.arrayContaining([
+                  expect.objectContaining({ actorVendor: "Example Consultants" }),
+                ]),
+                comments: [{ authorVendor: "Example Consultants" }],
+              },
+            },
+          ],
+        },
+      },
+    });
+    expect(await readIssue(council.id, id)).toMatchObject({
+      activity: {
+        entries: expect.arrayContaining([
+          expect.objectContaining({ kind: "comment", byVendor: "Example Consultants" }),
+          expect.objectContaining({ text: "Casey Example (Example Consultants) opened it" }),
+        ]),
+      },
+    });
+  });
+});
+
 describe("what a contractor changes", () => {
   it("is an issue's status, and nothing else about it", async () => {
     const { council, contractor, vendorId } = await seedEstate();
@@ -912,7 +1071,7 @@ describe("the files a contractor sees", () => {
     expect(await listFiles(rival.id)).toEqual([]);
     expect(await statusOfFile(rival.id, report)).toBe(404);
 
-    await stopSharing(id, vendorId);
+    await stopSharing(id, vendorId, council.id);
 
     expect(await listFiles(contractor.id)).toEqual([report]);
     expect(await statusOfFile(contractor.id, plan.id)).toBe(404);

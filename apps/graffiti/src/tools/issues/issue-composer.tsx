@@ -2,6 +2,7 @@ import { useDictation } from "@graffiti/client/audio/useDictation.ts";
 import { useFileUploads } from "@graffiti/client/upload/useFileUploads.ts";
 import { AttachmentChip } from "@graffiti/ui/AttachmentChip";
 import { IssueAttachmentMenu } from "@graffiti/ui/issues/IssueLinkDialog";
+import { SharedNote } from "@graffiti/ui/issues/SharedNote";
 import { WRITE_ISSUE_UPDATE } from "@graffiti/ui/issues/shortcuts";
 import { MentionTextarea } from "@graffiti/ui/people/MentionTextarea";
 import type { TaggablePerson } from "@graffiti/ui/people/MentionTextarea";
@@ -30,6 +31,8 @@ type IssueComposerProps = {
   onSend: (text: string, fileIds: Array<string>) => Promise<boolean>;
   /** Whoever `@` offers to tag. */
   people: ReadonlyArray<TaggablePerson>;
+  /** The vendors whose people will read it. */
+  sharedWith?: ReadonlyArray<string>;
   /** Uploads one and gives its id. */
   sendFile?: typeof sendEstateFile;
   /** Turns a recording into words. */
@@ -41,6 +44,7 @@ export const IssueComposer = ({
   onLink,
   onSend,
   people,
+  sharedWith = [],
   sendFile = sendEstateFile,
   writeDown = sendRecording,
 }: IssueComposerProps) => {
@@ -146,6 +150,7 @@ export const IssueComposer = ({
             <RecordingStrip dictation={dictation} />
           </>
         )}
+        <SharedNote names={sharedWith} />
       </Stack>
       <ActionIcon
         size={36}

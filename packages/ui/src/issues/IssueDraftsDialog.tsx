@@ -16,6 +16,7 @@ import { Dialog } from "../Dialog.tsx";
 import { EmptyNote } from "../EmptyNote.tsx";
 import { FormSection } from "../FormSection.tsx";
 import { LoadingButton } from "../LoadingButton.tsx";
+import { SharedNote } from "./SharedNote.tsx";
 
 export type IssueUpdateDraft = {
   /** Null for a new issue. */
@@ -31,7 +32,13 @@ export type IssueDraftsDialogProps = {
   /** What the drafts were made from, when that wasn't read before. */
   heard?: string;
   /** The open issues, for a draft that belongs to another one. */
-  issues: ReadonlyArray<{ id: string; number: number; title: string }>;
+  issues: ReadonlyArray<{
+    id: string;
+    number: number;
+    title: string;
+    /** The vendors whose people will read it. */
+    sharedWith?: ReadonlyArray<string> | undefined;
+  }>;
   maxTitle: number;
   maxText: number;
   error: string | null;
@@ -204,6 +211,7 @@ const DraftCard = ({
             value={text}
             onChange={(event) => onChange({ text: event.currentTarget.value })}
           />
+          <SharedNote names={issues.find(({ id }) => id === issueId)?.sharedWith ?? []} />
           <Group gap={6}>
             <LoadingButton
               size="xs"

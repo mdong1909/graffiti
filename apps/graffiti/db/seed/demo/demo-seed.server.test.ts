@@ -1,5 +1,5 @@
 import { DocumentStatus, IssueStatus } from "@graffiti/shared/records/enums.ts";
-import { sql } from "drizzle-orm";
+import { eq, isNotNull, sql } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
 import { afterAll, beforeAll, expect, it, vi } from "vite-plus/test";
 
@@ -14,6 +14,7 @@ import {
   fileCategories,
   issueComments,
   issues,
+  issueVendors,
   mapPins,
   searchLogs,
   tenderBids,
@@ -63,6 +64,24 @@ it("has a contract and an issue in every status", async () => {
   expect(work.map(({ status }) => status).toSorted()).toEqual(
     Object.values(IssueStatus).toSorted(),
   );
+});
+
+it("has an issue a vendor's people opened, one shared with them and one that no longer is", async () => {
+  const found = await db
+    .select({
+      title: issues.title,
+      isStopped: sql<boolean>`${issueVendors.unsharedAt} is not null`,
+    })
+    .from(issueVendors)
+    .innerJoin(issues, eq(issues.id, issueVendors.issueId))
+    .where(isNotNull(issueVendors.sharedAt))
+    .orderBy(issues.number);
+
+  expect(found).toEqual([
+    { title: "Weekly updates on the repainting", isStopped: false },
+    { title: "Loose tiles by the block A lift", isStopped: false },
+    { title: "Pick a colour for the lobby", isStopped: true },
+  ]);
 });
 
 it("has one tender that takes bids and one that closed", async () => {

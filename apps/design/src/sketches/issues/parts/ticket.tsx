@@ -2,6 +2,7 @@ import { IssueCategoryPicker } from "@graffiti/ui/issues/IssueCategoryPicker";
 import { IssueLinkChoices, IssueLinkDialog } from "@graffiti/ui/issues/IssueLinkDialog";
 import type { IssueLink } from "@graffiti/ui/issues/IssueLinks";
 import { IssueLinks } from "@graffiti/ui/issues/IssueLinks";
+import { IssueShareDialog, IssueSharing } from "@graffiti/ui/issues/IssueSharing";
 import { IssueStatusPicker } from "@graffiti/ui/issues/IssueStatusPicker";
 import { IssueTicket } from "@graffiti/ui/issues/IssueTicket";
 import { Section } from "@graffiti/ui/Section";
@@ -44,6 +45,8 @@ export const Ticket = ({ issue, desk, onFoundProblem, header }: TicketProps) => 
   });
   const [isLinking, setIsLinking] = useState(false);
   const [vendors, setVendors] = useState<ReadonlyArray<string>>([]);
+  const [shared, setShared] = useState<ReadonlyArray<SharedVendor>>([]);
+  const [sharingWith, setSharingWith] = useState<string | null>(null);
   const canFollow = header === undefined && owner !== VIEWER;
 
   return (
@@ -117,6 +120,22 @@ export const Ticket = ({ issue, desk, onFoundProblem, header }: TicketProps) => 
           ),
         },
         {
+          label: "Shared with",
+          isPlain: true,
+          value: !visit && (
+            <IssueSharing
+              shared={shared}
+              vendors={[CONSULTANTS]}
+              onShare={({ name }) => setSharingWith(name)}
+              onStop={async (id) => {
+                setShared(shared.filter((vendor) => vendor.id !== id));
+
+                return null;
+              }}
+            />
+          ),
+        },
+        {
           label: "Followers",
           isPlain: true,
           value: (followers.length > 0 || canFollow) && (
@@ -129,6 +148,7 @@ export const Ticket = ({ issue, desk, onFoundProblem, header }: TicketProps) => 
       ]}
       foot={
         <Composer
+          sharedWith={shared.map(({ name }) => name)}
           onLink={() => setIsLinking(true)}
           onSend={(text, sent) => desk.comment(number, text, sent)}
         />
@@ -154,6 +174,21 @@ export const Ticket = ({ issue, desk, onFoundProblem, header }: TicketProps) => 
             }}
           />
         </IssueLinkDialog>
+      )}
+      {sharingWith !== null && (
+        <IssueShareDialog
+          vendorName={sharingWith}
+          fileNames={files}
+          commentCount={
+            issue.entries.filter(({ kind, isDeleted }) => kind === "comment" && !isDeleted).length
+          }
+          onShare={async () => {
+            setShared([{ ...CONSULTANTS, isTheirs: false }]);
+
+            return null;
+          }}
+          onClose={() => setSharingWith(null)}
+        />
       )}
       {(links.length > 0 || files.length > 0) && (
         <Section title="Attachments">
@@ -193,4 +228,12 @@ const CHOICES: ReadonlyArray<IssueLink> = [
   },
 ];
 
+/** The only vendor whose people have accounts, so the only one to share with. */
+const CONSULTANTS = {
+  id: "Example Consultants",
+  name: "Example Consultants",
+};
+
 const VENDORS = [...new Set(EQUIPMENT.flatMap(({ vendor }) => vendor ?? []))].sort();
+
+type SharedVendor = typeof CONSULTANTS & { isTheirs: boolean };

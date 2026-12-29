@@ -3,7 +3,7 @@ import { and, eq, exists, isNotNull, isNull, or, sql } from "drizzle-orm";
 import type { SQL, SQLWrapper } from "drizzle-orm";
 
 import { db } from "../../../db/client";
-import { estateMembers, issues, issueVendors } from "../../../db/schema/index";
+import { estateMembers, issues, issueVendors, vendors } from "../../../db/schema/index";
 import type { ActiveMembership } from "../../server/team/get-active-team";
 
 /**
@@ -46,6 +46,14 @@ const isSharedWith = (issueId: SQLWrapper, vendorId: SQLWrapper) =>
 /** Matches the members, in a query over them, who may see an issue: the estate's own people, and whom it's shared with. */
 export const canSeeIssue = (issueId: SQLWrapper) =>
   or(isNull(estateMembers.vendorId), isSharedWith(issueId, estateMembers.vendorId));
+
+/** Joins the vendor's own person who shared it, which they only do by opening it. */
+export const isSharedByVendor = () =>
+  and(
+    eq(estateMembers.userId, issueVendors.sharedById),
+    eq(estateMembers.estateId, vendors.estateId),
+    eq(estateMembers.vendorId, issueVendors.vendorId),
+  );
 
 /** Whether they see all there is to an issue. A contractor isn't shown its tenders, signing or other vendors. */
 export const seesWholeIssue = (member: ActiveMembership) => hasPermission(member, "issues.view");

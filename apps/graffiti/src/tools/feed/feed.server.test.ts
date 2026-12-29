@@ -612,7 +612,13 @@ describe("the files of posts", () => {
         metadata: { requestMetadata: {}, source: "app", auth: "session" },
       };
       const posts = await findPosts(
-        { estateId: team.id, role: EstateMemberRole.COUNCIL, isAdmin: false, userId: council.id },
+        {
+          estateId: team.id,
+          role: EstateMemberRole.COUNCIL,
+          isAdmin: false,
+          vendorId: null,
+          userId: council.id,
+        },
         { take: 5 },
       );
       const withFiles = await addPostFiles(ctx, posts, { fields: ["name"] });

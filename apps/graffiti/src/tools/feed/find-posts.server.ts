@@ -1,27 +1,30 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
-import type { MemberAccess, Permission } from "@graffiti/shared/constants/permissions.ts";
+import type { Permission } from "@graffiti/shared/constants/permissions.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { and, asc, countDistinct, desc, eq, gt, inArray, lt, or, sql } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import {
+  estateMembers,
   events,
   feedPostEvents,
   feedPosts,
   feedReactions,
   feedReads,
   users,
+  vendors,
 } from "../../../db/schema/index";
+import type { ActiveMembership } from "../../server/team/get-active-team";
 import type { ThingState } from "../define-thing";
 import { findEventKind, REPORTING_TOOLS, TOOL_EVENTS } from "../events";
 import { findThings } from "../find-things.server";
 import { issuesEvents } from "../issues/events";
+import { findSharedVendors } from "../issues/find-shared-vendors.server";
 import { ALBUM_THING } from "./album-thing.server";
 import { findPostComments } from "./find-post-comments.server";
 import { nameAlbum } from "./name-album";
 
-export type FeedReader = MemberAccess & {
-  estateId: number;
+export type FeedReader = ActiveMembership & {
   userId: number;
 };
 
@@ -214,13 +217,19 @@ const readTalk = async (
   reader: FeedReader,
   posts: ReadonlyArray<PostRow>,
 ): Promise<Array<PostTalk>> => {
-  const [reactions, comments] = await Promise.all([
+  const [reactions, comments, sharedVendors] = await Promise.all([
     findReactions(posts),
     findPostComments(reader, posts),
+    findSharedVendors(
+      posts.flatMap(({ thingType, thingId }) =>
+        thingType === issuesEvents.thingType && thingId !== null ? thingId : [],
+      ),
+    ),
   ]);
 
-  return posts.map(({ id }) => ({
+  return posts.map(({ id, thingId }) => ({
     id,
+    sharedWith: sharedVendors.get(thingId ?? "") ?? [],
     reactions: reactions
       .filter(({ postId }) => postId === id)
       .map(({ emoji, userId, name, email }) => ({ emoji, userId, name: name || email })),
@@ -249,15 +258,19 @@ export type FeedPostRecord = {
   /** The earliest first. */
   comments: Array<PostComment>;
   canComment: boolean;
+  /** The vendors whose people see the issue it's about, and so read a comment on it. */
+  sharedWith: Array<string>;
 };
 
-export type PostTalk = Pick<FeedPostRecord, "id" | "reactions" | "comments">;
+export type PostTalk = Pick<FeedPostRecord, "id" | "reactions" | "comments" | "sharedWith">;
 
 type PostEvent = {
   id: number;
   kind: string;
   /** Null when the app itself did it. */
   actorName: string | null;
+  /** Who a contractor works for. */
+  actorVendor: string | null;
   actorImageId: string | null;
   title: string;
   sentence: string;
@@ -276,6 +289,8 @@ export type PostReaction = {
 export type PostComment = {
   id: string;
   authorName: string;
+  /** Who a contractor works for. */
+  authorVendor: string | null;
   authorImageId: string | null;
   /** Empty for one that is only files. */
   text: string;
@@ -328,11 +343,17 @@ const findShownEvents = async (posts: ReadonlyArray<PostRow>) => {
       event: events,
       joined: feedPostEvents.data,
       actorImageId: users.avatarImageId,
+      actorVendor: vendors.name,
     })
     .from(ranked)
     .innerJoin(events, eq(events.id, ranked.eventId))
     .innerJoin(feedPostEvents, eq(feedPostEvents.eventId, ranked.eventId))
     .leftJoin(users, eq(users.id, events.actorId))
+    .leftJoin(
+      estateMembers,
+      and(eq(estateMembers.userId, events.actorId), eq(estateMembers.estateId, events.estateId)),
+    )
+    .leftJoin(vendors, eq(vendors.id, estateMembers.vendorId))
     .where(sql`${ranked.place} <= ${SHOWN_EVENTS}`)
     .orderBy(asc(ranked.place));
 
@@ -345,9 +366,10 @@ type EventRow = {
   /** What it says for itself and those before it, or null when it's only itself. */
   joined: unknown;
   actorImageId: string | null;
+  actorVendor: string | null;
 };
 
-const readEvent = ({ postId, event, joined, actorImageId }: EventRow) => {
+const readEvent = ({ postId, event, joined, actorImageId, actorVendor }: EventRow) => {
   const found = findEventKind(event.kind);
   const text = found?.definition.read(joined ?? event.data);
 
@@ -365,6 +387,7 @@ const readEvent = ({ postId, event, joined, actorImageId }: EventRow) => {
       thingId: event.thingId,
       kind: event.kind,
       actorName: event.actorName || event.actorEmail,
+      actorVendor,
       actorImageId,
       ...text,
       at: event.createdAt.getTime(),
