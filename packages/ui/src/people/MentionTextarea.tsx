@@ -96,7 +96,7 @@ export const MentionTextarea = ({
   const chips = findChips(shown, issues);
   // Where the selection last was, to tell which way it's moving.
   const last = useRef({ start: 0, end: 0 });
-  const { typed, label, candidates } = findCandidates(shown, caret, people, issues);
+  const { typed, label, candidates } = findCandidates(shown, caret, { people, issues, chips });
   const isOpen = candidates.length > 0;
 
   const pick = (index: number) => {
@@ -422,12 +422,22 @@ type Candidate = {
 const findCandidates = (
   text: string,
   caret: number | null,
-  people: ReadonlyArray<TaggablePerson>,
-  issues: ReadonlyArray<ReferredIssue>,
+  {
+    people,
+    issues,
+    chips,
+  }: {
+    people: ReadonlyArray<TaggablePerson>;
+    issues: ReadonlyArray<ReferredIssue>;
+    chips: ReturnType<typeof findChips>;
+  },
 ) => {
+  // A title can have a `#` or `@` of its own, which nobody is typing.
+  const leaveChips = <T extends { start: number; end: number }>(found: T | null) =>
+    found && chips.some(({ start, end }) => found.start < end && found.end > start) ? null : found;
   // A `#` can follow an `@` that never became a name, or one that did, and the nearest to the caret is what's typed.
-  const issue = caret === null ? null : findTypedReference(text, caret);
-  const person = caret === null || issue ? null : findTypedMention(text, caret, people);
+  const issue = caret === null ? null : leaveChips(findTypedReference(text, caret));
+  const person = caret === null || issue ? null : leaveChips(findTypedMention(text, caret, people));
 
   return issue
     ? {

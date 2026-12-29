@@ -165,6 +165,21 @@ it("keeps what's typed over a selected chip", async () => {
   await expect.element(options).toHaveTextContent("Paint the lobby#7");
 });
 
+it("offers nothing for a # or @ in a chip's own title", async () => {
+  const issues = [
+    { number: 42, title: "Same as #7", href: "/issues?issue=42" },
+    { number: 8, title: "Ask @Casey", href: "/issues?issue=8" },
+    ISSUES[1]!,
+  ];
+
+  renderInBrowser(<Field start="#8 and #42 " issues={issues} />);
+  await field.click();
+  await userEvent.keyboard("{End}{Backspace}{Enter}");
+  await expect.poll(readSaved).toBe("#8 and #42\n");
+  await userEvent.keyboard("{ControlOrMeta>}a{/ControlOrMeta}#8 {Backspace}{Enter}");
+  await expect.poll(readSaved).toBe("#8\n");
+});
+
 it("counts only the number towards the longest it can be", async () => {
   renderInBrowser(<Field start="#42" maxLength={6} />);
   await field.click();
