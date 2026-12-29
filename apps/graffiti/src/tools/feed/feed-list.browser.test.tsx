@@ -232,6 +232,33 @@ describe("FeedList", () => {
     expect(opened).toEqual(["file_wall"]);
   });
 
+  it("shows the rest of a comment's photos when asked", async () => {
+    const names = ["One", "Two", "Three", "Four", "Five", "Six"];
+
+    drawFeed({
+      posts: [
+        makePost({
+          id: "photos",
+          comments: [
+            {
+              ...makeComment("many", ""),
+              fileNames: names,
+              photos: names.map((name) => ({ id: name, name, previewId: name })),
+            },
+          ],
+        }),
+      ],
+      readAt: null,
+      newCount: 0,
+    });
+
+    await expect.element(page.getByText("+2")).toBeVisible();
+    expect(page.getByRole("button", { name: "Open Six" }).elements()).toHaveLength(0);
+    await page.getByRole("button", { name: "Show all 6 photos" }).click();
+    await expect.element(page.getByRole("button", { name: "Open Four" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Open Six" })).toBeVisible();
+  });
+
   it("offers nothing to say on a post that's only to read", async () => {
     drawFeed({
       posts: [makePost({ id: "read", isReadOnly: true, canComment: false })],

@@ -26,7 +26,7 @@ export type PostComment = {
   authorPicture?: string | undefined;
   /** Empty for one that is only pictures. */
   text: string;
-  /** The photos that came with it, of which `ALBUM_SIZE` show. */
+  /** The photos that came with it, of which `ALBUM_SIZE` show until the rest are asked for. */
   pictures?: ReadonlyArray<PostPicture> | undefined;
   at: number;
   canDelete: boolean;
@@ -252,17 +252,7 @@ function CommentBubble({ comment, viewer, emoji, onReact, onDelete }: CommentBub
             </Text>
           )}
         </div>
-        {pictures.length > 0 && (
-          <div className={classes.pictures} data-count={Math.min(pictures.length, ALBUM_SIZE)}>
-            {pictures.slice(0, ALBUM_SIZE).map((picture, index) => (
-              <Picture
-                key={picture.id}
-                {...picture}
-                more={index === ALBUM_SIZE - 1 ? pictures.length - ALBUM_SIZE : 0}
-              />
-            ))}
-          </div>
-        )}
+        {pictures.length > 0 && <CommentPictures pictures={pictures} />}
         <Text component="div" size="xs" c="dimmed" className={classes.under}>
           <RelativeTime at={at} />
           {canDelete && (
@@ -370,5 +360,30 @@ function CommentBox({
         <ControlNote size="xs">{sending.error}</ControlNote>
       </div>
     </form>
+  );
+}
+
+/** The first few, until the last of those is pressed for the rest. */
+function CommentPictures({ pictures }: { pictures: ReadonlyArray<PostPicture> }) {
+  const [isAll, setIsAll] = useState(false);
+  const shown = isAll ? pictures : pictures.slice(0, ALBUM_SIZE);
+  const more = pictures.length - shown.length;
+
+  return (
+    <div className={classes.pictures}>
+      {shown.map((picture, index) =>
+        more > 0 && index === shown.length - 1 ? (
+          <Picture
+            key={picture.id}
+            {...picture}
+            more={more}
+            action={`Show all ${pictures.length} photos`}
+            onOpen={() => setIsAll(true)}
+          />
+        ) : (
+          <Picture key={picture.id} {...picture} />
+        ),
+      )}
+    </div>
   );
 }

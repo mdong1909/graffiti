@@ -23,6 +23,8 @@ type PictureProps = Omit<PostPicture, "id"> & {
   isWide?: boolean;
   /** How many more there are than the album shows. */
   more?: number;
+  /** What pressing it does, when that isn't opening it. */
+  action?: string;
 };
 
 /** One picture of a post or a comment, which fills the place it is given. */
@@ -33,6 +35,7 @@ export function Picture({
   onAboutToOpen,
   isWide = false,
   more = 0,
+  action = `Open ${label}`,
 }: PictureProps) {
   const rest = usePointerRest(onAboutToOpen);
   const content = (
@@ -46,7 +49,7 @@ export function Picture({
     <UnstyledButton
       className={classes.picture}
       data-wide={isWide || undefined}
-      aria-label={`Open ${label}`}
+      aria-label={action}
       onClick={onOpen}
       {...rest}
     >
