@@ -1,5 +1,6 @@
 import { hashBytes } from "@graffiti/server/crypto/hash-bytes.ts";
 import { getStorageProvider } from "@graffiti/server/upload/providers/index.ts";
+import { UPLOAD_FILES } from "@graffiti/shared/constants/permissions.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { getExtension, PDF_TYPE, removeFileExtension } from "@graffiti/shared/files/file-types.ts";
 import type { PhotoType, UploadType } from "@graffiti/shared/files/file-types.ts";
@@ -22,7 +23,7 @@ import { findOrCreateVendor, lockVendorNames } from "../vendors/find-or-create-v
 import { findCopy, lockCopies } from "./find-copy.server";
 import { redrawPhoto } from "./photo.server";
 import { drawPreview, getTilePictureKey, storePreview } from "./preview.server";
-import { requireFilesTeam } from "./require-files-team.server";
+import { requireFilesMembership } from "./require-files-team.server";
 import { storeSample } from "./sample.server";
 import { readSearchText } from "./search-text";
 import { startCategorizingFile } from "./start-categorizing.server";
@@ -145,7 +146,8 @@ const addUpload = async (
   { bytes, originalSize = 0, refuseCopy = false }: NewUpload,
   store: () => Promise<StoredUpload>,
 ) => {
-  const estateId = await requireFilesTeam(userId, "files.upload");
+  const member = await requireFilesMembership(userId, UPLOAD_FILES);
+  const { estateId } = member;
   const stored = await store();
 
   const id = await db
@@ -154,7 +156,7 @@ const addUpload = async (
         // Two of the same picked together are sent at once.
         await lockCopies(tx, estateId);
 
-        if (await findCopy(tx, estateId, stored.sha256)) {
+        if (await findCopy(tx, member, stored.sha256)) {
           throw new AppError(AppErrorCode.ALREADY_EXISTS, {
             message: "The estate has this file already",
             userMessage: "This is already in Files.",
@@ -166,6 +168,7 @@ const addUpload = async (
         ...stored,
         estateId,
         uploadedById: userId,
+        uploadedByVendorId: member.vendorId,
       });
 
       if (originalSize > bytes.length) {
@@ -201,6 +204,7 @@ export const insertUploadedFile = async (
   {
     estateId,
     uploadedById,
+    uploadedByVendorId = null,
     name,
     storageKey,
     previewKey,
@@ -208,7 +212,12 @@ export const insertUploadedFile = async (
     text,
     sha256,
     contentType = PDF_TYPE,
-  }: StoredUpload & { estateId: number; uploadedById: number },
+  }: StoredUpload & {
+    estateId: number;
+    uploadedById: number;
+    /** Who a contractor works for. */
+    uploadedByVendorId?: string | null;
+  },
 ) => {
   const title = toFileName(name);
 
@@ -217,6 +226,7 @@ export const insertUploadedFile = async (
     .values({
       estateId,
       uploadedById,
+      uploadedByVendorId,
       contentType,
       name: title,
     })

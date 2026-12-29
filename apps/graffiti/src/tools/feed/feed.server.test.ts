@@ -604,7 +604,7 @@ describe("the files of posts", () => {
     await postFile(team.id, owner.id, await seedFile({ estateId: team.id, name: "Lift contract" }));
 
     const namesFor = async (role: EstateMemberRole) => {
-      const member = { estateId: team.id, role, isAdmin: false };
+      const member = { estateId: team.id, role, isAdmin: false, vendorId: null };
       const ctx: FateContext = {
         viewer: { ...council, twoFactorEnabled: false, banned: false },
         session: null,

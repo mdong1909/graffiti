@@ -195,7 +195,12 @@ describe("searchFiles", () => {
     });
 
     const shown = await findFiles({
-      estateId: team.id,
+      member: {
+        estateId: team.id,
+        role: EstateMemberRole.AGENT,
+        isAdmin: true,
+        vendorId: null,
+      },
       viewer: {
         id: owner.id,
         canManage: true,

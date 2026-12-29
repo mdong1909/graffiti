@@ -4,6 +4,7 @@ import type { Entity } from "@nkzw/fate/server";
 
 import type { FateContext } from "../../server/fate/context";
 import { fateType } from "../../server/fate/define";
+import type { ActiveMembership } from "../../server/team/get-active-team";
 import { findCategories } from "../files/categories.server";
 import { findVendorChoices } from "../vendors/find-or-create-vendor.server";
 import { findIssueActivity } from "./find-issue-activity.server";
@@ -84,7 +85,7 @@ const findActivityRecords = async (
 
   const viewerId = ctx.viewer.id;
   const found = await findTeamIssues({
-    estateId: membership.estateId,
+    member: membership,
     viewerId,
     ids,
   });
@@ -111,7 +112,7 @@ export const findIssueRecords = async (
 
   const viewerId = ctx.viewer.id;
   const found = await findIssues({
-    estateId: membership.estateId,
+    member: membership,
     viewerId,
     ids,
     now: new Date(),
@@ -127,14 +128,12 @@ export const findIssueRecords = async (
   );
 };
 
-type Membership = NonNullable<Awaited<ReturnType<FateContext["getMembership"]>>>;
-
 const findActivity = async (
-  membership: Membership,
+  membership: ActiveMembership,
   { issueId, viewerId, timeZone }: { issueId: string; viewerId: number; timeZone: string },
 ) =>
   await findIssueActivity({
-    estateId: membership.estateId,
+    member: membership,
     issueId,
     timeZone,
     canErase: hasPermission(membership, "issues.erase"),
@@ -173,6 +172,18 @@ export const findIssuesPageRecord = async (ctx: FateContext): Promise<IssuesPage
   }
 
   const { estateId } = membership;
+
+  // The rest is the estate's people, tags and vendors, for whoever may change those on an issue.
+  if (!hasPermission(membership, "issues.view")) {
+    return {
+      id: String(estateId),
+      issues: await findIssueRecords(ctx, { withActivity: false }),
+      members: [],
+      categories: [],
+      vendorNames: [],
+    };
+  }
+
   const [issues, members, categories, vendorChoices] = await Promise.all([
     findIssueRecords(ctx, { withActivity: false }),
     findIssueMembers(estateId),
@@ -189,7 +200,7 @@ export const findIssuesPageRecord = async (ctx: FateContext): Promise<IssuesPage
   };
 };
 
-/** Every issue of the viewer's team at once: an estate has few enough to filter and sort in the browser. */
+/** Every issue the viewer may see at once: an estate has few enough to filter and sort in the browser. */
 export const issuesPageType = fateType<IssuesPageRecord>({
   view: issuesPageDataView,
   byIds: async ({ ctx, ids }) => {

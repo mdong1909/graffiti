@@ -80,6 +80,8 @@ export const issuesEvents = defineToolEvents({
         linked: z.string(),
         /** How many were linked just before it, which only home says in one line. */
         more: z.number().optional(),
+        /** It is a file, which a contractor on the issue sees too. Left out for a tender, a vendor or a bid. */
+        isFile: z.boolean().optional(),
       }),
       ({ linked, more = 0 }) => ({
         sentence: `${LINE_ACTOR} added ${linked}${more > 0 ? ` and ${more} more` : ""} to ${LINE_TARGET}`,
@@ -130,6 +132,17 @@ export const PROGRESS_KINDS = [
   "issues.linked",
   "issues.biddingEnded",
   ...Object.values(SIGNING_CLOSURES),
+] as const;
+
+/** What a contractor reads of an issue shared with their vendor, besides the files put on it. */
+export const SHARED_KINDS = [
+  "issues.opened",
+  "issues.started",
+  "issues.paused",
+  "issues.finished",
+  "issues.reopened",
+  "issues.assigned",
+  "issues.taken",
 ] as const;
 
 /** What tenders and signing report that moves an issue along, once it links what it's about. */

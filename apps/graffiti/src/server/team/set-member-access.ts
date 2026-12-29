@@ -37,6 +37,7 @@ export const setMemberAccess = async ({
         userId: estateMembers.userId,
         role: estateMembers.role,
         isAdmin: estateMembers.isAdmin,
+        vendorId: estateMembers.vendorId,
       })
       .from(estateMembers)
       .where(
@@ -53,6 +54,12 @@ export const setMemberAccess = async ({
     if (!team || !current) {
       throw new AppError(AppErrorCode.NOT_FOUND, {
         message: "Team member does not exist",
+      });
+    }
+
+    if (current.vendorId !== null) {
+      throw new AppError(AppErrorCode.INVALID_REQUEST, {
+        message: "A contractor's access can't be changed to a role in the estate",
       });
     }
 

@@ -61,6 +61,8 @@ export const EstateMemberSchema = z.object({
   updatedAt: z.date(),
   role: z.nativeEnum(EstateMemberRole),
   isAdmin: z.boolean(),
+  /** Who a contractor works for. Null for the estate's own people. */
+  vendorId: z.string().nullable(),
   userId: zPostgresInteger(),
   estateId: zPostgresInteger(),
   endedAt: z.date().nullable(),

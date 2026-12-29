@@ -1,3 +1,4 @@
+import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { DEFAULT_DOCUMENT_TIME_ZONE } from "@graffiti/shared/constants/time-zones.ts";
 import { isPhotoType, PDF_TYPE } from "@graffiti/shared/files/file-types.ts";
 import { FiledValueSetBy, FileVersionKind } from "@graffiti/shared/records/enums.ts";
@@ -16,6 +17,7 @@ import {
   users,
   vendors,
 } from "../../../db/schema/index";
+import type { ActiveMembership } from "../../server/team/get-active-team";
 import { findFileEnvelopes } from "../esignature/documents/find-file-envelopes.server";
 import type { FileEnvelopes } from "../esignature/documents/find-file-envelopes.server";
 import { findFileSigners } from "../esignature/documents/find-file-signers.server";
@@ -25,17 +27,19 @@ import { isClosed } from "../tenders/is-closed.server";
 import { findFileCategoryNames } from "./categories.server";
 import { getDay } from "./file-status";
 import { getTrashCutoff, getTrashEnd } from "./trash";
+import { isVisibleFile } from "./visible-files.server";
 
 const brokers = alias(vendors, "fileBrokers");
 
 type FindRowsOptions = {
-  estateId: number;
+  /** What the person asking is, for which files they may see and how much of each. */
+  member: ActiveMembership;
   /** Who is asking. A file in the trash is there for a manager and for whoever uploaded it, until its time is over. */
   viewer: {
     id: number;
     canManage: boolean;
   };
-  /** Every one the team has, when left out. */
+  /** Every one they may see, when left out. */
   ids?: ReadonlyArray<string>;
   now: Date;
 };
@@ -48,7 +52,7 @@ type FindFilesOptions = FindRowsOptions & {
 };
 
 /** The files `viewer` may see, the last added first. */
-const findRows = async ({ estateId, viewer, ids, now }: FindRowsOptions) => {
+const findRows = async ({ member, viewer, ids, now }: FindRowsOptions) => {
   const shownVersions = selectShownVersions(ids);
 
   return await db
@@ -79,7 +83,7 @@ const findRows = async ({ estateId, viewer, ids, now }: FindRowsOptions) => {
     .leftJoin(deleters, eq(deleters.id, files.deletedById))
     .where(
       and(
-        eq(files.estateId, estateId),
+        isVisibleFile(member),
         ids && inArray(files.id, [...ids]),
         or(
           isNull(files.deletedAt),
@@ -97,7 +101,13 @@ type FileRow = Awaited<ReturnType<typeof findRows>>[number];
 
 /** What a post shows of a file, without the queries that only the rest of a file needs. */
 export const findBriefFiles = async (options: FindRowsOptions) => {
+  const { member } = options;
   const rows = await findRows(options);
+
+  if (!hasPermission(member, "files.view")) {
+    return rows.map((row) => describeForVendor(row, member));
+  }
+
   const requests = await findFileEnvelopes(rows.map(({ file }) => file.id));
 
   return rows.map((row) => describeBriefly(row, requests.get(row.file.id)));
@@ -134,17 +144,33 @@ const describeBriefly = (row: FileRow, request: FileEnvelopes | undefined) => {
   };
 };
 
+/** What a contractor sees of a file: not that it is a contract, or that it's about another vendor. */
+const describeForVendor = (row: FileRow, { vendorId }: ActiveMembership): BriefFile => {
+  const file = describeBriefly(row, undefined);
+  const isTheirs = file.vendorId === vendorId;
+
+  return {
+    ...file,
+    vendor: isTheirs ? file.vendor : null,
+    vendorId: isTheirs ? file.vendorId : null,
+    brokerId: null,
+    signedOn: null,
+  };
+};
+
 export type BriefFile = ReturnType<typeof describeBriefly>;
 
-/** A team's files, the last added first, with their days in the estate's time zone. */
-export const findFiles = async ({ estateId, viewer, ids, now }: FindFilesOptions) => {
-  const rows = await findRows({ estateId, viewer, ids, now });
+/** The files a member may see, the last added first, with their days in the estate's time zone. */
+export const findFiles = async ({ member, viewer, ids, now }: FindFilesOptions) => {
+  const { estateId } = member;
+  const seesAll = hasPermission(member, "files.view");
+  const rows = await findRows({ member, viewer, ids, now });
   const fileIds = rows.map(({ file }) => file.id);
   const [requests, signers, categoryNames, issuesOf] = await Promise.all([
-    findFileEnvelopes(fileIds),
-    findFileSigners(fileIds),
+    seesAll ? findFileEnvelopes(fileIds) : new Map<string, never>(),
+    seesAll ? findFileSigners(fileIds) : new Map<string, never>(),
     findFileCategoryNames(fileIds),
-    viewer.canSeeIssues ? findFileIssues(estateId, fileIds) : new Map<string, never>(),
+    viewer.canSeeIssues ? findFileIssues(member, fileIds) : new Map<string, never>(),
   ]);
   const progress = await findSigningProgress({
     envelopeIds: [...requests.values()].map(({ envelopeId }) => envelopeId),
@@ -159,9 +185,9 @@ export const findFiles = async ({ estateId, viewer, ids, now }: FindFilesOptions
     const signing = request && progress.get(request.envelopeId);
 
     return {
-      ...describeBriefly(row, request),
+      ...(seesAll ? describeBriefly(row, request) : describeForVendor(row, member)),
       description: file.description,
-      broker: row.broker,
+      broker: seesAll ? row.broker : null,
       filingPattern: viewer.canManage ? file.filingPattern : null,
       hasAiDescription: file.descriptionSetBy === FiledValueSetBy.AI,
       example: viewer.canManage ? (categoryNames.get(file.id)?.example ?? null) : null,
@@ -175,6 +201,7 @@ export const findFiles = async ({ estateId, viewer, ids, now }: FindFilesOptions
       /** The day the trash lets go of it. */
       goneOn: file.deletedAt && getDay(getTrashEnd(file.deletedAt), timeZone),
       canDelete:
+        seesAll &&
         file.bidId === null &&
         file.signedAt === null &&
         !request?.wasSent &&

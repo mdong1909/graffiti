@@ -104,6 +104,7 @@ type SeedTeamMembersOptions = {
     name?: string;
     role: EstateMemberRole;
     isAdmin?: boolean;
+    vendorId?: string;
   }>;
 };
 
@@ -135,6 +136,7 @@ export const seedTeamMembers = async ({ estateId, members }: SeedTeamMembersOpti
         id: generateDatabaseId("member"),
         role: member.role,
         isAdmin: member.isAdmin,
+        vendorId: member.vendorId,
         userId: user.id,
         estateId,
       })
@@ -151,6 +153,8 @@ type SeedTeamMemberOptions = {
   role?: EstateMemberRole;
   isAdmin?: boolean;
   name?: string;
+  /** Who a contractor works for. */
+  vendorId?: string;
 };
 
 /**
@@ -161,6 +165,7 @@ export const seedTeamMember = async ({
   name = nanoid(),
   role = EstateMemberRole.AGENT,
   isAdmin,
+  vendorId,
 }: SeedTeamMemberOptions) => {
   const [user] = await seedTeamMembers({
     estateId,
@@ -169,6 +174,7 @@ export const seedTeamMember = async ({
         name,
         role,
         isAdmin,
+        vendorId,
       },
     ],
   });

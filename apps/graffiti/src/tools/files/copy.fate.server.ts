@@ -26,7 +26,7 @@ export const fileCopyDataView = dataView<FileCopyRecord>("FileCopy")({
 
 export type FileCopy = Entity<typeof fileCopyDataView, "FileCopy">;
 
-/** The file of the viewer's own estate that a picked one is a copy of, asked before it's sent. */
+/** The file the viewer may see that a picked one is a copy of, asked before it's sent. */
 export const fileCopyType = fateType<FileCopyRecord>({
   view: fileCopyDataView,
   byIds: async ({ ctx, ids }) => {
@@ -39,7 +39,7 @@ export const fileCopyType = fateType<FileCopyRecord>({
     const records = await Promise.all(
       ids.map(async (id) => {
         const args = parseArgsRecordId(ZFileCopyArgsSchema, id);
-        const copy = args && (await findCopy(db, membership.estateId, args.sha256));
+        const copy = args && (await findCopy(db, membership, args.sha256));
 
         return (
           copy && {

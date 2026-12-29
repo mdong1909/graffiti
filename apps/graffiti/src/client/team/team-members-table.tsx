@@ -1,8 +1,9 @@
 import { useDebouncedValue } from "@graffiti/client/hooks/use-debounced-value.ts";
+import { STAFF_ROLES } from "@graffiti/shared/constants/permissions.ts";
 import type { MemberAccess } from "@graffiti/shared/constants/permissions.ts";
 import { TEAM_MEMBER_ROLE_MAP } from "@graffiti/shared/constants/teams-translations.ts";
 import { formatPhoneText } from "@graffiti/shared/phone.ts";
-import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
+import type { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
 import { Badge } from "@graffiti/ui/Badge";
@@ -106,8 +107,7 @@ export const TeamMembersTable = ({
               options: ROLE_OPTIONS,
               value: filters.role ?? null,
               initial: null,
-              onChange: (value) =>
-                onFilter({ role: Object.values(EstateMemberRole).find((role) => role === value) }),
+              onChange: (value) => onFilter({ role: STAFF_ROLES.find((role) => role === value) }),
             },
             {
               title: "Access",
@@ -447,7 +447,7 @@ const FACT_COLUMNS: ReadonlyArray<TableColumn<Person>> = [
   },
 ];
 
-const ROLE_OPTIONS = Object.values(EstateMemberRole).map((role) => ({
+const ROLE_OPTIONS = STAFF_ROLES.map((role) => ({
   value: role,
   label: TEAM_MEMBER_ROLE_MAP[role],
 }));

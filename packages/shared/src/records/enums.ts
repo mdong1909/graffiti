@@ -107,6 +107,8 @@ export type FieldType = (typeof FieldType)[keyof typeof FieldType];
 export const EstateMemberRole = {
   AGENT: "AGENT",
   COUNCIL: "COUNCIL",
+  /** Someone who works for a vendor. They see only what is shared with it. */
+  CONTRACTOR: "CONTRACTOR",
 } as const;
 
 export type EstateMemberRole = (typeof EstateMemberRole)[keyof typeof EstateMemberRole];

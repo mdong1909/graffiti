@@ -672,6 +672,7 @@ describe("the team", () => {
           estateId,
           role: EstateMemberRole.COUNCIL,
           isAdmin: false,
+          vendorId: null,
         },
         userId: newcomer.id,
       });

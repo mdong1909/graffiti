@@ -1,4 +1,5 @@
 import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
+import { ZStaffAccessSchema } from "@graffiti/shared/types/team/member-access.ts";
 import { generateDefaultTeamSettings } from "@graffiti/shared/utils/teams.ts";
 import { FormBar } from "@graffiti/ui/forms/FormBar";
 import { LoadingButton } from "@graffiti/ui/LoadingButton";
@@ -364,7 +365,7 @@ const useWriteTeamSettings = (
           input: {
             estateId: team.id,
             memberId,
-            data: access,
+            data: ZStaffAccessSchema.parse(access),
           },
           view: TeamIdView,
         }),

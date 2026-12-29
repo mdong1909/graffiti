@@ -58,6 +58,9 @@ export const files = pgTable(
     uploadedById: integer()
       .notNull()
       .references(() => users.id, { onDelete: "restrict", onUpdate: "cascade" }),
+    // Who the uploader worked for then, whose contractors see it. Null for the estate's own uploads. `vendorId` is what
+    // it's about, which anyone can change.
+    uploadedByVendorId: text().references(() => vendors.id, { onUpdate: "cascade" }),
     // The vendor's bid it is, whose object is encrypted and stays shut until the tender closes. Null for any other file.
     bidId: text().references(() => tenderBids.id, { onDelete: "cascade", onUpdate: "cascade" }),
     contentType: text().notNull(),
@@ -95,6 +98,7 @@ export const files = pgTable(
     uniqueIndex("File_bidId_key").on(t.bidId),
     index("File_brokerId_idx").on(t.brokerId),
     index("File_vendorId_idx").on(t.vendorId),
+    index("File_uploadedByVendorId_idx").on(t.uploadedByVendorId),
     index("File_deletedAt_idx").on(t.deletedAt),
     check("File_deleted_check", sql`(${t.deletedAt} IS NULL) = (${t.deletedById} IS NULL)`),
     check("File_signedStays_check", sql`${t.deletedAt} IS NULL OR ${t.signedAt} IS NULL`),

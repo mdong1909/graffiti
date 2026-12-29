@@ -5,12 +5,18 @@ import { alias } from "drizzle-orm/pg-core";
 import { db } from "../../../db/client";
 import type { Tx } from "../../../db/client";
 import { files, fileVersions } from "../../../db/schema/index";
+import type { ActiveMembership } from "../../server/team/get-active-team";
+import { isVisibleFile } from "./visible-files.server";
 
 /**
- * The estate's file whose last upload is the very file with this SHA-256, whatever either is called. Null when there
- * is none, or only in the trash.
+ * The file the member may see whose last upload is the very file with this SHA-256, whatever either is called. Null when there
+ * is none, or only in the trash. One they may not see is no copy, or an upload would tell them that it exists.
  */
-export const findCopy = async (tx: Pick<Tx, "select">, estateId: number, sha256: string) => {
+export const findCopy = async (
+  tx: Pick<Tx, "select">,
+  member: ActiveMembership,
+  sha256: string,
+) => {
   const newer = alias(fileVersions, "newer");
 
   const [copy] = await tx
@@ -23,7 +29,7 @@ export const findCopy = async (tx: Pick<Tx, "select">, estateId: number, sha256:
     .where(
       and(
         eq(fileVersions.sha256, sha256),
-        eq(files.estateId, estateId),
+        isVisibleFile(member),
         isNull(files.deletedAt),
         notExists(
           db

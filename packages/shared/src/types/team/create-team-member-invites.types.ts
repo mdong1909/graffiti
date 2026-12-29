@@ -1,13 +1,13 @@
 import { z } from "zod";
 
 import { zEmail } from "../../utils/zod.ts";
-import { ZMemberAccessSchema } from "./member-access.ts";
+import { ZStaffAccessSchema } from "./member-access.ts";
 
 export const ZCreateTeamMemberInvitesRequestSchema = z.object({
   estateId: z.number().describe("The team to invite the users to"),
   invitations: z
     .array(
-      ZMemberAccessSchema.extend({
+      ZStaffAccessSchema.extend({
         email: zEmail().trim().toLowerCase(),
       }),
     )

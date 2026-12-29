@@ -1,4 +1,8 @@
-import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
+import {
+  hasPermission,
+  hasSomePermission,
+  SEE_ISSUES,
+} from "@graffiti/shared/constants/permissions.ts";
 import { dataView, list } from "@nkzw/fate/server";
 import type { Entity } from "@nkzw/fate/server";
 
@@ -102,21 +106,24 @@ export const findFileRecords = async (ctx: FateContext, ids?: ReadonlyArray<stri
 
   const { estateId } = membership;
   const files = await findFiles({
-    estateId,
+    member: membership,
     viewer: {
       id: ctx.viewer.id,
       canManage: hasPermission(membership, "files.manage"),
       canSend: hasPermission(membership, "esignature.send"),
-      canSeeIssues: hasPermission(membership, "issues.view"),
+      canSeeIssues: hasSomePermission(membership, SEE_ISSUES),
     },
     ids,
     now: new Date(),
   });
-  const activity = await findActivity({
-    estateId,
-    thingType: filesEvents.thingType,
-    thingIds: files.map(({ id }) => id),
-  });
+  // It names vendors and people, and who asked whom to sign.
+  const activity = hasPermission(membership, "files.view")
+    ? await findActivity({
+        estateId,
+        thingType: filesEvents.thingType,
+        thingIds: files.map(({ id }) => id),
+      })
+    : new Map<string, never>();
 
   return files.map((file) => ({
     ...file,
@@ -164,7 +171,7 @@ export const findLinkedFileRecords = async (
   }
 
   const files = await findBriefFiles({
-    estateId: membership.estateId,
+    member: membership,
     viewer: {
       id: ctx.viewer.id,
       canManage: hasPermission(membership, "files.manage"),
@@ -197,7 +204,7 @@ export const categoryType = fateType<CategoryDetails>({
   byIds: async ({ ctx, ids }) => await findCategoryRecords(ctx, ids),
 });
 
-/** Every file of the viewer's team at once: an estate has few enough so far to search and sort in the browser. */
+/** Every file the viewer may see at once: an estate has few enough so far to search and sort in the browser. */
 export const filesPageType = fateType<FilesPageRecord>({
   view: filesPageDataView,
   byIds: async ({ ctx, ids, plan }) => {
@@ -208,10 +215,11 @@ export const filesPageType = fateType<FilesPageRecord>({
     }
 
     const { estateId } = membership;
+    const seesAll = hasPermission(membership, "files.view");
     const [files, categories, vendorChoices] = await Promise.all([
       plan.root.relations.has("files") ? findFileRecords(ctx) : [],
-      findCategories(estateId),
-      findVendorChoices(estateId),
+      seesAll ? findCategories(estateId) : [],
+      seesAll ? findVendorChoices(estateId) : [],
     ]);
 
     return [

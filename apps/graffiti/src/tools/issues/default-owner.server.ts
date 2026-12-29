@@ -1,5 +1,5 @@
 import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
-import { and, asc, eq, inArray, ne, notInArray, or, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, ne, notInArray, or, sql } from "drizzle-orm";
 
 import type { Tx } from "../../../db/client";
 import { issues, estateGlobalSettings, estateMembers, estates } from "../../../db/schema/index";
@@ -30,6 +30,8 @@ export const findDefaultOwner = async (
           eq(estateMembers.role, EstateMemberRole.AGENT),
         ),
         isActiveMember(estateMembers),
+        // Most issues are none of a contractor's business.
+        isNull(estateMembers.vendorId),
         notInArray(estateMembers.userId, [...leavingUserIds]),
       ),
     )

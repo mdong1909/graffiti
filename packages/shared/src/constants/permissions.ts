@@ -16,6 +16,10 @@ export type Permission =
   | "files.tag"
   /** Change the tags, on a file or in the list. */
   | "files.manage"
+  /** See the files one's vendor uploaded, and the ones on issues shared with it. */
+  | "files.viewShared"
+  /** Upload files for one's vendor. */
+  | "files.uploadShared"
   /** See every tender, and open its bids once it has closed. */
   | "tenders.view"
   /** Open a tender and invite vendors to it. */
@@ -32,6 +36,10 @@ export type Permission =
   | "issues.update"
   /** Delete anyone's comment on an issue, read what a deleted or edited one said, and erase its words for good. */
   | "issues.erase"
+  /** See the issues shared with one's vendor. */
+  | "issues.viewShared"
+  /** Open an issue, which is then shared with one's vendor, and comment on one, attach files and change its status. */
+  | "issues.updateShared"
   /** See the estate's map, with the notes and cameras on it. */
   | "map.view"
   /** Add, change and remove notes and cameras on the map. */
@@ -87,14 +95,51 @@ const MEMBER_PERMISSIONS: Array<Permission> = [
   "estate.view",
 ];
 
+// None of the permissions above: each of those means everything the estate has, and hiding part of it afterwards
+// would show the rest wherever a check was forgotten.
+const CONTRACTOR_PERMISSIONS: Array<Permission> = [
+  "files.viewShared",
+  "files.uploadShared",
+  "issues.viewShared",
+  "issues.updateShared",
+];
+
 const ROLE_PERMISSIONS = {
   [EstateMemberRole.AGENT]: MEMBER_PERMISSIONS,
   [EstateMemberRole.COUNCIL]: MEMBER_PERMISSIONS,
+  [EstateMemberRole.CONTRACTOR]: CONTRACTOR_PERMISSIONS,
 } satisfies Record<EstateMemberRole, Array<Permission>>;
+
+/** The roles of the estate's own people, which an admin can give anyone. A contractor also needs a vendor. */
+export const STAFF_ROLES = [EstateMemberRole.AGENT, EstateMemberRole.COUNCIL] as const;
 
 /** An admin holds every permission, whatever their role. */
 export const hasPermission = ({ role, isAdmin }: MemberAccess, permission: Permission) =>
   isAdmin || roleHasPermission(role, permission);
+
+/** Whether they hold the permission, or any one of several. */
+export const hasSomePermission = (
+  access: MemberAccess,
+  permission: Permission | ReadonlyArray<Permission>,
+) =>
+  (typeof permission === "string" ? [permission] : permission).some((each) =>
+    hasPermission(access, each),
+  );
+
+/**
+ * For what contractors do too, with the issues and files they may see. The code behind each asks `isVisibleIssue` or
+ * `isVisibleFile` which those are.
+ */
+export const SEE_ISSUES = ["issues.view", "issues.viewShared"] as const satisfies Array<Permission>;
+export const CHANGE_ISSUES = [
+  "issues.update",
+  "issues.updateShared",
+] as const satisfies Array<Permission>;
+export const SEE_FILES = ["files.view", "files.viewShared"] as const satisfies Array<Permission>;
+export const UPLOAD_FILES = [
+  "files.upload",
+  "files.uploadShared",
+] as const satisfies Array<Permission>;
 
 /** The roles that hold a permission without being an admin. None, for what only admins may do. */
 export const getRolesWithPermission = (permission: Permission) =>

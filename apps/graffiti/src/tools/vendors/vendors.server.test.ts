@@ -56,8 +56,10 @@ const read = async (userId: number, estateId: number) =>
     viewer: {
       id: userId,
       access: {
+        estateId,
         role: EstateMemberRole.AGENT,
         isAdmin: false,
+        vendorId: null,
       },
     },
   });

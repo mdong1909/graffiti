@@ -57,7 +57,7 @@ describe("getActiveMembership", () => {
     });
 
     expect(await Promise.all(members.map(({ id }) => getActiveMembership(id)))).toEqual(
-      kinds.map((kind) => ({ estateId: team.id, ...kind })),
+      kinds.map((kind) => ({ estateId: team.id, vendorId: null, ...kind })),
     );
   });
 
@@ -87,6 +87,7 @@ describe("getActiveMembership", () => {
       estateId: second.id,
       role: EstateMemberRole.COUNCIL,
       isAdmin: false,
+      vendorId: null,
     });
     expect(await getActiveTeam(user.id)).toMatchObject({ id: second.id });
   });

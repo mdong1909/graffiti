@@ -1,6 +1,11 @@
+import {
+  CHANGE_ISSUES,
+  hasPermission,
+  SEE_ISSUES,
+} from "@graffiti/shared/constants/permissions.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { IssueStatus } from "@graffiti/shared/records/enums.ts";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import type { Tx } from "../../../db/client";
@@ -10,21 +15,24 @@ import {
   issueFollowers,
   issueReads,
   issues,
+  issueVendors,
   estateMembers,
   users,
 } from "../../../db/schema/index";
 import { recordEvent } from "../../server/events/record-event";
 import { isActiveMember } from "../../server/team/active-member";
+import type { ActiveMembership } from "../../server/team/get-active-team";
 import { findDefaultOwner } from "./default-owner.server";
 import { getStatusKind } from "./events";
 import { insertIssue, lockTeam, markRead } from "./insert-issue.server";
-import { requireIssuesTeam } from "./require-issues-team.server";
+import { requireIssuesMembership } from "./require-issues-team.server";
 import type { CreateIssueInput, UpdateIssueInput } from "./schema";
 import { tellOfInherited } from "./tell.server";
+import { canSeeIssue, isVisibleIssue } from "./visible-issues.server";
 
-/** Opens an issue, which goes to whoever gets new ones. Whoever opened it follows it. */
+/** Opens an issue, which goes to whoever gets new ones. Whoever opened it follows it. A contractor's is shared with their vendor. */
 export const createIssue = async (userId: number, { title, description }: CreateIssueInput) => {
-  const estateId = await requireIssuesTeam(userId, "issues.update");
+  const { estateId, vendorId } = await requireIssuesMembership(userId, CHANGE_ISSUES);
 
   return await db.transaction(async (tx) => {
     const id = await insertIssue(tx, {
@@ -33,6 +41,18 @@ export const createIssue = async (userId: number, { title, description }: Create
       title,
       description,
     });
+
+    if (vendorId !== null) {
+      const now = new Date();
+
+      await tx.insert(issueVendors).values({
+        issueId: id,
+        vendorId,
+        createdAt: now,
+        sharedAt: now,
+        sharedById: userId,
+      });
+    }
 
     await recordEvent(tx, {
       kind: "issues.opened",
@@ -55,11 +75,22 @@ export const updateIssue = async (
   userId: number,
   { id, title, description, status, ownerId, dueOn, categoryIds }: UpdateIssueInput,
 ) => {
-  const estateId = await requireIssuesTeam(userId, "issues.update");
+  const member = await requireIssuesMembership(userId, CHANGE_ISSUES);
+  const { estateId } = member;
+  const isOnlyStatus = [title, description, ownerId, dueOn, categoryIds].every(
+    (value) => value === undefined,
+  );
+
+  if (!isOnlyStatus && !hasPermission(member, "issues.update")) {
+    throw new AppError(AppErrorCode.UNAUTHORIZED, {
+      message: "Not authorized to perform this action.",
+    });
+  }
+
   const now = new Date();
 
   await db.transaction(async (tx) => {
-    const issue = await lockIssue(tx, estateId, id);
+    const issue = await lockIssue(tx, member, id);
     const isStatusNew = status !== undefined && status !== issue.status;
 
     await tx
@@ -149,10 +180,10 @@ export const followIssue = async (
   userId: number,
   { id, isFollowing }: { id: string; isFollowing: boolean },
 ) => {
-  const estateId = await requireIssuesTeam(userId, "issues.view");
+  const member = await requireIssuesMembership(userId, SEE_ISSUES);
 
   await db.transaction(async (tx) => {
-    await lockIssue(tx, estateId, id);
+    await lockIssue(tx, member, id);
 
     if (isFollowing) {
       await tx
@@ -172,9 +203,9 @@ export const followIssue = async (
   return id;
 };
 
-/** Marks the estate's issues as read by the person: the ones in `ids`, or all of them. */
+/** Marks the issues the person may see as read by them: the ones in `ids`, or all of them. */
 export const readIssues = async (userId: number, ids?: ReadonlyArray<string>) => {
-  const estateId = await requireIssuesTeam(userId, "issues.view");
+  const member = await requireIssuesMembership(userId, SEE_ISSUES);
 
   await db.transaction(async (tx) => {
     const own = await tx
@@ -182,7 +213,7 @@ export const readIssues = async (userId: number, ids?: ReadonlyArray<string>) =>
         id: issues.id,
       })
       .from(issues)
-      .where(and(eq(issues.estateId, estateId), ids && inArray(issues.id, [...ids])));
+      .where(and(isVisibleIssue(member), ids && inArray(issues.id, [...ids])));
 
     await markRead(
       tx,
@@ -193,14 +224,14 @@ export const readIssues = async (userId: number, ids?: ReadonlyArray<string>) =>
   });
 };
 
-/** Holds an issue and its team. Refuses one of another estate as if it didn't exist. */
-export const lockIssue = async (tx: Tx, estateId: number, id: string) => {
-  await lockTeam(tx, estateId);
+/** Holds an issue and its team. Refuses one the member may not see as if it didn't exist. */
+export const lockIssue = async (tx: Tx, member: ActiveMembership, id: string) => {
+  await lockTeam(tx, member.estateId);
 
   const [issue] = await tx
     .select()
     .from(issues)
-    .where(and(eq(issues.id, id), eq(issues.estateId, estateId)))
+    .where(and(eq(issues.id, id), isVisibleIssue(member)))
     .for("no key update");
 
   if (!issue) {
@@ -232,12 +263,13 @@ const giveIssue = async (tx: Tx, { estateId, issueId, ownerId }: GiveIssueOption
         eq(estateMembers.estateId, estateId),
         eq(estateMembers.userId, ownerId),
         isActiveMember(estateMembers),
+        canSeeIssue(sql`${issueId}`),
       ),
     );
 
   if (!member) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: "An issue's owner has to be a member of its estate",
+      message: "An issue's owner has to be a member of its estate who can see it",
     });
   }
 

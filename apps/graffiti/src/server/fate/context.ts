@@ -1,4 +1,3 @@
-import type { MemberAccess } from "@graffiti/shared/constants/permissions.ts";
 import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import type {
   ApiRequestMetadata,
@@ -7,12 +6,9 @@ import type {
 import type { SessionState, SessionUser } from "@graffiti/shared/types/session-user.ts";
 import { FateRequestError } from "@nkzw/fate/server";
 
+import type { ActiveMembership } from "../team/get-active-team";
 import { assertUserNotDisabled } from "../user/assert-user-not-disabled";
 import { toFateError } from "./errors";
-
-type ActiveMembership = MemberAccess & {
-  estateId: number;
-};
 
 type ContextSession = {
   id: number;

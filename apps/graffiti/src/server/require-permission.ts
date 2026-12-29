@@ -1,4 +1,4 @@
-import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
+import { hasSomePermission } from "@graffiti/shared/constants/permissions.ts";
 import type { Permission } from "@graffiti/shared/constants/permissions.ts";
 import type { SessionState } from "@graffiti/shared/types/session-user.ts";
 import { HTTPException } from "hono/http-exception";
@@ -25,9 +25,7 @@ export const requirePermission = async (
 
   const team = await getPageTeam(state.user.id);
 
-  const permissions = typeof permission === "string" ? [permission] : permission;
-
-  if (!team || !permissions.some((each) => hasPermission(team.access, each))) {
+  if (!team || !hasSomePermission(team.access, permission)) {
     throw new HTTPException(302, { res: c.redirect("/") });
   }
 

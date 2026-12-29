@@ -1,3 +1,4 @@
+import { SEE_FILES } from "@graffiti/shared/constants/permissions.ts";
 import { defineHandler, defineHead } from "void";
 import type { InferProps } from "void";
 
@@ -10,7 +11,7 @@ export type Props = InferProps<typeof loader>;
 export const head = defineHead(() => ({ title: "Files" }));
 
 export const loader = defineHandler(async (c) => {
-  await requirePermission(c, "files.view");
+  await requirePermission(c, SEE_FILES);
 
   return await loadFatePage(c, (fate) => filesPageRequests.load(fate));
 });

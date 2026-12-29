@@ -4,6 +4,7 @@ import type { MemberAccess } from "./permissions.ts";
 export const TEAM_MEMBER_ROLE_MAP: Record<EstateMemberRole, string> = {
   AGENT: "Agent",
   COUNCIL: "Council",
+  CONTRACTOR: "Contractor",
 };
 
 /** "Council", or "Council, admin". */

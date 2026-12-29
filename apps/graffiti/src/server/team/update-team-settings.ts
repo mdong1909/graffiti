@@ -1,6 +1,6 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { TUpdateTeamSettingsRequest } from "@graffiti/shared/types/team/update-team-settings.types.ts";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import { estateGlobalSettings, estateMembers } from "../../../db/schema/index";
@@ -53,6 +53,7 @@ export const updateTeamSettings = async ({ userId, estateId, data }: UpdateTeamS
         eq(estateMembers.estateId, estateId),
         eq(estateMembers.userId, issueOwnerId),
         isActiveMember(estateMembers),
+        isNull(estateMembers.vendorId),
       ),
       columns: {
         id: true,
@@ -61,7 +62,7 @@ export const updateTeamSettings = async ({ userId, estateId, data }: UpdateTeamS
 
     if (!member) {
       throw new AppError(AppErrorCode.INVALID_REQUEST, {
-        message: "New issues can only go to an active member of the estate",
+        message: "New issues can only go to an active member of the estate who isn't a contractor",
       });
     }
   }
