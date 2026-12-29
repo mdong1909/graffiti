@@ -12,8 +12,9 @@ import { replaceInvites, sendInviteEmails } from "../../server/team/create-team-
 import { endMembershipsIn, tellAdminsByEmail } from "../../server/team/end-memberships";
 import { isPendingInvite } from "../../server/team/pending-invite";
 import { stopSharingWithVendor } from "../issues/stop-sharing-with-vendor.server";
-import { lockVendor, refuse } from "./change-vendor.server";
+import { refuse } from "./change-vendor.server";
 import { hasContractors } from "./contractor-vendors.server";
+import { lockVendorAccess } from "./lock-vendor-access.server";
 import { requireVendorsTeam } from "./require-vendors-team.server";
 
 /**
@@ -28,7 +29,7 @@ export const inviteContractors = async (
 
   const { team, invites } = await db.transaction(async (tx) => {
     const estate = await findEstate(tx, estateId);
-    const vendor = await lockVendor(tx, estateId, id);
+    const vendor = await lockVendorAccess(tx, estateId, id);
 
     if (vendor.archivedAt) {
       throw refuse(`${vendor.name} is archived. Put it back in the list first.`);
@@ -70,8 +71,7 @@ export const endVendorAccess = async ({ id, userId, requestMetadata }: EndVendor
   const estateId = await requireVendorsTeam(userId, "people.manage");
 
   const ended = await db.transaction(async (tx) => {
-    await lockEstate(tx, estateId);
-    await lockVendor(tx, estateId, id);
+    await lockVendorAccess(tx, estateId, id);
 
     return await endVendorAccessIn(tx, { estateId, id, userId, requestMetadata });
   });
@@ -79,12 +79,11 @@ export const endVendorAccess = async ({ id, userId, requestMetadata }: EndVendor
   await tellAdminsByEmail(ended);
 };
 
-/** The same inside a transaction that holds the estate's lock and then the vendor's. */
+/** The same inside a transaction that called `lockVendorAccess`. */
 export const endVendorAccessIn = async (
   tx: Tx,
   { estateId, id, userId, requestMetadata }: EndVendorAccessOptions & { estateId: number },
 ) => {
-  // First, so that someone accepting right now has either joined already, and is ended below, or can't.
   await tx
     .delete(estateMemberInvites)
     .where(
@@ -110,17 +109,6 @@ export const endVendorAccessIn = async (
   await stopSharingWithVendor(tx, { estateId, vendorId: id, userId });
 
   return ended;
-};
-
-/** Taken before a vendor's, in the order that ending any membership takes them. */
-export const lockEstate = async (tx: Tx, estateId: number) => {
-  await tx
-    .select({
-      id: estates.id,
-    })
-    .from(estates)
-    .where(eq(estates.id, estateId))
-    .for("update");
 };
 
 const findEstate = async (tx: Tx, estateId: number) => {

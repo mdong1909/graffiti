@@ -25,9 +25,10 @@ import { hasActivePermission } from "../../server/team/get-active-team";
 import { hasContractors } from "./contractor-vendors.server";
 import { findVendorByName, lockVendorNames } from "./find-or-create-vendor.server";
 import { findLinkedVendorIds } from "./find-vendor-links.server";
+import { lockVendorAccess } from "./lock-vendor-access.server";
 import { requireVendorsTeam } from "./require-vendors-team.server";
 import { startFindingLogo } from "./start-finding-logo.server";
-import { endVendorAccessIn, lockEstate } from "./vendor-access.server";
+import { endVendorAccessIn } from "./vendor-access.server";
 import { deletePicture } from "./vendor-logo.server";
 
 export const createVendor = async (
@@ -121,9 +122,7 @@ export const setVendorArchived = async (
   const managesPeople = await hasActivePermission(userId, "people.manage");
 
   const ended = await db.transaction(async (tx) => {
-    await lockEstate(tx, estateId);
-
-    const vendor = await lockVendor(tx, estateId, id);
+    const vendor = await lockVendorAccess(tx, estateId, id);
 
     if ((vendor.archivedAt !== null) === isArchived) {
       return [];
