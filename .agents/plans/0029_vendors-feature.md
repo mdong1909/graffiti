@@ -28,7 +28,7 @@ Settled with the owner on 2026-12-27. Don't reopen these without them.
 12. A vendor can be in several of the estate's categories, the same ones files use.
 13. Files, Equipment, Issues and Tenders share one field: pick a vendor or type a new one.
 14. A merge can't be undone. It says first what will move, and the old name still finds the vendor. Two with different UENs can't be merged.
-15. A vendor with any history is archived, not deleted.
+15. A vendor with any history can't be deleted. Archiving one is off the screens since 2026-12-29, while the owner decides whether to have it. The server can still do it, and one already archived can be put back.
 16. A UEN from a bid is only suggested, and only once the tender has closed.
 17. Home shows vendors added in Vendors, merged and archived. Nobody is notified. One made by an invite or a file isn't posted.
 18. Vendors has no search of its own. The header’s search finds them, by name, UEN, earlier name, category or contact.

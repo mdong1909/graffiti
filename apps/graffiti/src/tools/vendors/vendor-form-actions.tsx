@@ -1,17 +1,11 @@
 import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
-import { hasVendorAccess } from "@graffiti/shared/vendors/vendor.ts";
 import type { Vendor } from "@graffiti/shared/vendors/vendor.ts";
 import { ConfirmModal } from "@graffiti/ui/ConfirmModal";
 import { ControlNote } from "@graffiti/ui/ControlNote";
 import { FormSection } from "@graffiti/ui/FormSection";
 import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Button, Group } from "@mantine/core";
-import {
-  ArchiveIcon,
-  ArrowsMergeIcon,
-  ClockCounterClockwiseIcon,
-  TrashIcon,
-} from "@phosphor-icons/react";
+import { ArrowsMergeIcon, ClockCounterClockwiseIcon, TrashIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
 import type { VendorActions } from "./use-vendor-actions";
@@ -34,29 +28,31 @@ export const VendorFormActions = ({
   onClose,
 }: VendorFormActionsProps) => {
   const { id, name, archivedOn, canDelete } = vendor;
-  const [isArchiving, setIsArchiving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const isArchived = archivedOn !== null;
-  const endsAccess = !isArchived && hasVendorAccess(vendor);
-  const archive = usePendingAction(
-    async () => await actions.setArchived({ id, isArchived: !isArchived }),
+  const putBack = usePendingAction(
+    async () => await actions.setArchived({ id, isArchived: false }),
   );
+
+  if (!isArchived && !onMerge && !canDelete) {
+    return null;
+  }
 
   return (
     <FormSection title="More" divider>
       <Group gap="xs">
-        <LoadingButton
-          variant="default"
-          size="xs"
-          leftSection={
-            isArchived ? <ClockCounterClockwiseIcon size={14} /> : <ArchiveIcon size={14} />
-          }
-          loading={archive.pending}
-          loadingLabel="Saving…"
-          onClick={() => (endsAccess ? setIsArchiving(true) : archive.run())}
-        >
-          {isArchived ? "Put back in the list" : "Archive"}
-        </LoadingButton>
+        {isArchived && (
+          <LoadingButton
+            variant="default"
+            size="xs"
+            leftSection={<ClockCounterClockwiseIcon size={14} />}
+            loading={putBack.pending}
+            loadingLabel="Saving…"
+            onClick={() => putBack.run()}
+          >
+            Put back in the list
+          </LoadingButton>
+        )}
         {onMerge && (
           <Button
             variant="default"
@@ -83,19 +79,7 @@ export const VendorFormActions = ({
       {onMerge && hasChanges && (
         <ControlNote tone="info">Save your changes before merging.</ControlNote>
       )}
-      {archive.error && <ControlNote>{archive.error}</ControlNote>}
-      <ConfirmModal
-        opened={isArchiving}
-        onClose={() => setIsArchiving(false)}
-        icon={ArchiveIcon}
-        title={`Archive ${name}?`}
-        action="Archive"
-        loadingLabel="Archiving…"
-        onConfirm={async () => await actions.setArchived({ id, isArchived: true })}
-      >
-        This ends access for its people. They are signed out at once, and no issue is shared with
-        them any more.
-      </ConfirmModal>
+      {putBack.error && <ControlNote>{putBack.error}</ControlNote>}
       <ConfirmModal
         opened={isDeleting}
         onClose={() => setIsDeleting(false)}

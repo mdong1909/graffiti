@@ -172,9 +172,7 @@ export const deleteVendor = async (userId: number, id: string) => {
     const vendor = await lockVendor(tx, estateId, id);
 
     if ((await findLinkedVendorIds(tx, [id])).has(id)) {
-      throw refuse(
-        "Something links to this vendor, maybe a file in the trash. Archive it instead.",
-      );
+      throw refuse("Something links to this vendor, maybe a file in the trash, so it stays.");
     }
 
     await tx.delete(vendors).where(eq(vendors.id, id));
