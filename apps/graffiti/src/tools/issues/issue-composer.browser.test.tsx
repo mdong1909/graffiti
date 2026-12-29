@@ -47,6 +47,36 @@ it("leaves out an uploaded photo that was taken off, and holds the rest while it
   await expect.element(removeLeak).toBeVisible();
 });
 
+it("takes a photo with a phone's camera, and names it by the time", async () => {
+  const sent: Array<string> = [];
+  const matchMedia = window.matchMedia.bind(window);
+
+  vi.stubGlobal("matchMedia", (query: string) =>
+    matchMedia(query === "(pointer: coarse)" ? "all" : query),
+  );
+  renderInBrowser(
+    <IssueComposer
+      people={[]}
+      sendFile={async ({ name }) => {
+        sent.push(name);
+
+        return await Promise.resolve(name);
+      }}
+      onSend={async () => true}
+    />,
+  );
+
+  await expect.element(page.getByRole("button", { name: "Take a photo" })).toBeEnabled();
+  await userEvent.upload(
+    document.querySelector<HTMLInputElement>('input[capture="environment"]')!,
+    new File(["a"], "image.jpg", { type: "image/jpeg" }),
+  );
+
+  await expect
+    .poll(() => sent)
+    .toEqual([expect.stringMatching(/^Photo \d{4}-\d\d-\d\d \d\d\.\d\d\.\d\d\.jpg$/)]);
+});
+
 it("puts what's said after what's typed, to correct before it's posted", async () => {
   const recordings: Array<File> = [];
   const posted: Array<string> = [];
