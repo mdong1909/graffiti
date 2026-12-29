@@ -360,22 +360,39 @@ describe("hiring a vendor again", () => {
     expect(await canOpenFile(contractor.id, fileId)).toBe(false);
   });
 
-  it("hides what was shared while an invite nobody took up was waiting", async () => {
-    const { admin, council } = await seedEstate();
-    const vendorId = await addVendor(admin.id, "Late Example");
-    const [first, second] = [seedTestEmail(), seedTestEmail()];
-    const id = await openIssue(council.id, "Lobby tiles");
+  it.each(["another invite", "the same one sent again"])(
+    "hides what was shared before an invite expired, after %s",
+    async (how) => {
+      const { admin, council, estateId } = await seedEstate();
+      const vendorId = await addVendor(admin.id, "Late Example");
+      const [first, second] = [seedTestEmail(), seedTestEmail()];
+      const id = await openIssue(council.id, "Lobby tiles");
 
-    await invite(admin.id, vendorId, first);
-    await succeed(council.id, "issue.share", { id, vendorId });
-    await db
-      .update(estateMemberInvites)
-      .set({ expiresAt: new Date("2020-01-01") })
-      .where(eq(estateMemberInvites.email, first));
-    await invite(admin.id, vendorId, second);
+      await invite(admin.id, vendorId, first);
+      await succeed(council.id, "issue.share", { id, vendorId });
 
-    expect(await canOpenIssue((await register(second)).id, id)).toBe(false);
-  });
+      const { id: invitationId } = assertFound(await findInvite(first), "invite");
+      const resend = async () =>
+        await succeed(admin.id, "team.resendInvite", { estateId, invitationId });
+
+      // One that still works keeps what was shared.
+      await resend();
+      expect(await readAccess(admin.id, vendorId)).toMatchObject({ pastIssues: [] });
+
+      await db
+        .update(estateMemberInvites)
+        .set({ expiresAt: new Date("2020-01-01") })
+        .where(eq(estateMemberInvites.id, invitationId));
+
+      const isAnother = how === "another invite";
+
+      await (isAnother ? invite(admin.id, vendorId, second) : resend());
+
+      const { id: userId } = await register(isAnother ? second : first);
+
+      expect(await canOpenIssue(userId, id)).toBe(false);
+    },
+  );
 
   it("never happens by switching the account on, nor by an invite to join the estate", async () => {
     const { admin, contractor, estateId, vendorId } = await seedEstate();
