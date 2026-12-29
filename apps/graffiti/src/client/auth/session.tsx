@@ -29,7 +29,8 @@ interface SessionProviderProps {
   loadSession: () => Promise<SessionState | null | undefined>;
 
   /**
-   * Reads the signed-in user's team, as the server puts them in the shared page data.
+   * Reads the signed-in user's team, as the server puts them in the shared page data. `null` when they have none, and
+   * throws when it couldn't be read.
    */
   loadTeam: () => Promise<TeamSession | null>;
 
@@ -136,8 +137,8 @@ export const SessionProvider = ({
 };
 
 /**
- * Resolves to the fresh session, `null` when signed out, or `undefined` when the team fetch
- * failed on a transient network error and the current session should stay as it is.
+ * Resolves to the fresh session, `null` when signed out, or `undefined` when the session or
+ * its team couldn't be read and the current session should stay as it is.
  */
 const readSession = async (
   loadSession: SessionProviderProps["loadSession"],
@@ -150,8 +151,6 @@ const readSession = async (
     return newSession;
   }
 
-  // Skip session update if the team fetch was aborted due to a transient
-  // network error (e.g. page refresh while fetch was in-flight).
   if (team === undefined) {
     return undefined;
   }
@@ -163,20 +162,9 @@ const readSession = async (
   };
 };
 
-/** The team, or `undefined` on a transient network error. */
+/**
+ * The team, or `undefined` when it couldn't be read. Only the server's own answer means that the person has none, and
+ * every tool's page is a 404 without a team. Browsers word a dropped request differently, so the error isn't looked at.
+ */
 const readTeam = async (loadTeam: SessionProviderProps["loadTeam"]) =>
-  await loadTeam().catch((error: unknown) => {
-    const errorMessage = error instanceof Error ? error.message.toLowerCase() : "";
-
-    const isNetworkError =
-      errorMessage.includes("networkerror") || errorMessage.includes("failed to fetch");
-
-    // If the error is a transient network/abort error (e.g. page refresh while
-    // fetch was in-flight), return undefined to signal we should skip the state update.
-    if (isNetworkError) {
-      return undefined;
-    }
-
-    // Todo: (RR7) Log
-    return null;
-  });
+  await loadTeam().catch(() => undefined);
