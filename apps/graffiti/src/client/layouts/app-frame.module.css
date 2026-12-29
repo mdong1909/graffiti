@@ -8,6 +8,12 @@
     min-height: 100dvh;
   }
 
+  /* Only to be hidden: the bars in them stick to the frame's edges, and their own styles beat the app's. */
+  .header,
+  .foot {
+    display: contents;
+  }
+
   .body {
     display: flex;
     flex: 1;
@@ -57,6 +63,25 @@
     position: sticky;
     bottom: 0;
     z-index: 50;
+  }
+
+  /* It keeps to what an on-screen keyboard leaves in view, where the phone would otherwise slide it past its own end. */
+  .frame[data-keyboard]:has([data-fills-page]) {
+    position: fixed;
+    inset: var(--visible-top, 0) 0 auto;
+    height: var(--visible-height, 100dvh);
+    min-height: 0;
+
+    .foot {
+      display: none;
+    }
+  }
+
+  /* What's being written gets the header's room too. */
+  @media (max-width: 640px) {
+    .frame[data-keyboard]:has([data-fills-page] [data-writing]) .header {
+      display: none;
+    }
   }
 
   /* The width at which the shell swaps its tab bar for the sidebar. */

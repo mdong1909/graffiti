@@ -1,4 +1,5 @@
 import { useDictation } from "@graffiti/client/audio/useDictation.ts";
+import { useWritingAboveKeyboard } from "@graffiti/client/useWritingAboveKeyboard.ts";
 import { AttachmentChip } from "@graffiti/ui/AttachmentChip";
 import { TakePhotoButton } from "@graffiti/ui/files/TakePhotoButton";
 import { IssueAttachmentMenu } from "@graffiti/ui/issues/IssueLinkDialog";
@@ -29,7 +30,9 @@ type ComposerProps = {
 /** An update in one line, with photos and PDFs, always in reach at the foot of an issue. */
 export const Composer = ({ sharedWith, onLink, onSend }: ComposerProps) => {
   const [text, setText] = useState("");
+  const form = useRef<HTMLFormElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
+  const { isWriting, stopWriting, focusProps } = useWritingAboveKeyboard(form);
   const [files, setFiles] = useState<ReadonlyArray<string>>([]);
   const canSend = text.trim() !== "" || files.length > 0;
 
@@ -49,7 +52,10 @@ export const Composer = ({ sharedWith, onLink, onSend }: ComposerProps) => {
 
   return (
     <form
+      ref={form}
       className={classes.composer}
+      data-writing={isWriting || undefined}
+      {...focusProps}
       onSubmit={(event) => {
         event.preventDefault();
 
@@ -60,6 +66,10 @@ export const Composer = ({ sharedWith, onLink, onSend }: ComposerProps) => {
         onSend(text.trim(), files);
         setText("");
         setFiles([]);
+
+        if (isWriting) {
+          stopWriting();
+        }
       }}
     >
       <IssueAttachmentMenu onLink={onLink} disabled={!isIdle} onUpload={addFiles} />
@@ -85,8 +95,8 @@ export const Composer = ({ sharedWith, onLink, onSend }: ComposerProps) => {
             aria-label="Update"
             placeholder="What’s new? @ person, # issue"
             autosize
-            minRows={1}
-            maxRows={6}
+            minRows={isWriting ? 4 : 1}
+            maxRows={isWriting ? 9 : 6}
             people={TAGGABLE}
             issues={REFERRED}
             value={text}

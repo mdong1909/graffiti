@@ -1,3 +1,4 @@
+import { useKeyboardOpen, useVisibleArea } from "@graffiti/client/keyboard.ts";
 import type { TeamSession } from "@graffiti/shared/types/team/team-session.ts";
 import { useShownUrl } from "@graffiti/shell/navigation.ts";
 import { Sidebar, SidebarLink, useSidebarExpanded } from "@graffiti/shell/Sidebar.tsx";
@@ -5,6 +6,7 @@ import { TabBar, TabBarLink } from "@graffiti/shell/TabBar.tsx";
 import { ToolStageBadge } from "@graffiti/shell/ToolStageBadge.tsx";
 import { UnreadMark } from "@graffiti/ui/UnreadMark";
 import { useRouter, useShared } from "@void/react";
+import { useRef } from "react";
 import type { ReactNode } from "react";
 
 import { getActiveMatch, toHref } from "~/client/url/href";
@@ -39,6 +41,11 @@ export const AppFrame = ({ team, banners, children }: AppFrameProps) => {
   const { path } = useRouter();
   const { unread } = useNotifications();
 
+  const frame = useRef<HTMLDivElement>(null);
+  const isKeyboardOpen = useKeyboardOpen();
+
+  useVisibleArea(frame, isKeyboardOpen);
+
   const [isExpanded, setIsExpanded] = useSidebarExpanded(shared.isSidebarExpanded, SIDEBAR_COOKIE);
 
   const tools = getVisibleTools(team?.access ?? null);
@@ -55,8 +62,15 @@ export const AppFrame = ({ team, banners, children }: AppFrameProps) => {
   const headerTool = getHeaderTool(pathname) ?? getHeaderTool(path);
 
   return (
-    <div className={classes.frame} data-pull-surface>
-      <AppBar tool={headerTool} />
+    <div
+      ref={frame}
+      className={classes.frame}
+      data-pull-surface
+      data-keyboard={isKeyboardOpen || undefined}
+    >
+      <div className={classes.header}>
+        <AppBar tool={headerTool} />
+      </div>
 
       <div className={classes.body}>
         <div className={classes.sidebar}>
@@ -97,39 +111,41 @@ export const AppFrame = ({ team, banners, children }: AppFrameProps) => {
         </div>
       </div>
 
-      <TabBar className={classes.tabs} aria-label="Main">
-        {tools.slice(0, TAB_LIMIT - APP_PLACES.length).map((each) => (
-          <TabBarLink
-            key={each.href}
-            href={toHref(each.href)}
-            name={each.name}
-            icon={each.icon}
-            color={each.color}
-            activeMatch={getActiveMatch(each.href)}
-            isLocked={isToolLocked(each, team)}
-            mark={(icon) => (
-              <UnreadMark isUnread={hasUnread(toHref(each.href), unread)}>{icon}</UnreadMark>
-            )}
-            badge={
-              each.alpha && (
-                <ToolStageBadge tool={{ name: () => each.name, alpha: each.alpha }} isShort />
-              )
-            }
-            prefetch
-          />
-        ))}
+      <div className={classes.foot}>
+        <TabBar className={classes.tabs} aria-label="Main">
+          {tools.slice(0, TAB_LIMIT - APP_PLACES.length).map((each) => (
+            <TabBarLink
+              key={each.href}
+              href={toHref(each.href)}
+              name={each.name}
+              icon={each.icon}
+              color={each.color}
+              activeMatch={getActiveMatch(each.href)}
+              isLocked={isToolLocked(each, team)}
+              mark={(icon) => (
+                <UnreadMark isUnread={hasUnread(toHref(each.href), unread)}>{icon}</UnreadMark>
+              )}
+              badge={
+                each.alpha && (
+                  <ToolStageBadge tool={{ name: () => each.name, alpha: each.alpha }} isShort />
+                )
+              }
+              prefetch
+            />
+          ))}
 
-        {APP_PLACES.map(({ href, name, icon, color }) => (
-          <TabBarLink
-            key={href}
-            href={toHref(href)}
-            name={name}
-            icon={icon}
-            color={color}
-            prefetch
-          />
-        ))}
-      </TabBar>
+          {APP_PLACES.map(({ href, name, icon, color }) => (
+            <TabBarLink
+              key={href}
+              href={toHref(href)}
+              name={name}
+              icon={icon}
+              color={color}
+              prefetch
+            />
+          ))}
+        </TabBar>
+      </div>
     </div>
   );
 };
