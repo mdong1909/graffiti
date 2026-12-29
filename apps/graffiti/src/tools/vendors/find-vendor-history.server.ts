@@ -12,7 +12,8 @@ import { findBriefFiles } from "../files/find-files.server";
 import type { BriefFile } from "../files/find-files.server";
 import { formatFilePath } from "../files/paths";
 import { findVendorIssues } from "../issues/find-vendor-issues.server";
-import { formatIssuePath } from "../issues/paths";
+import { findVendorProjects } from "../issues/find-vendor-projects.server";
+import { formatIssuePath, formatProjectPath } from "../issues/paths";
 import { findVendorTenders } from "../tenders/find-vendor-tenders.server";
 import { formatTenderPath } from "../tenders/paths";
 import { getVendorBadge } from "../tenders/tender-status";
@@ -30,12 +31,13 @@ type FindHistoryOptions = {
 /** What each of the team's vendors was part of, the latest first, by the vendor's id. */
 export const findVendorHistory = async ({ estateId, viewer, timeZone }: FindHistoryOptions) => {
   const { id, access } = viewer;
-  const [files, tenders, issues, equipment] = await Promise.all([
+  const [files, tenders, issues, projects, equipment] = await Promise.all([
     hasPermission(access, "files.view")
       ? findBriefFiles({ member: access, viewer: { id, canManage: false }, now: new Date() })
       : [],
     hasPermission(access, "tenders.view") ? findVendorTenders(estateId) : [],
     hasPermission(access, "issues.view") ? findVendorIssues(estateId) : [],
+    hasPermission(access, "issues.view") ? findVendorProjects(estateId) : [],
     hasPermission(access, "equipment.view") ? findVendorEquipment(estateId) : [],
   ]);
 
@@ -70,6 +72,21 @@ export const findVendorHistory = async ({ estateId, viewer, timeZone }: FindHist
         href: formatIssuePath(issue.number),
         status: { label: ISSUE_STATUS_NAMES[status], tone: ISSUE_STATUS_TONES[status] },
         isOpen: status !== IssueStatus.DONE,
+      }),
+    })),
+    ...projects.map(({ vendorId, id: projectId, name, addedAt, endedAt, closedAt }) => ({
+      vendorId,
+      entry: makeEntry({
+        id: projectId,
+        kind: "project",
+        title: name,
+        day: getDay(addedAt, timeZone),
+        href: formatProjectPath(projectId),
+        status:
+          closedAt || endedAt
+            ? { label: closedAt ? "Closed" : "Taken off", tone: "neutral" }
+            : null,
+        isOpen: closedAt === null && endedAt === null,
       }),
     })),
     ...equipment.map(({ vendorId, retiredAt, ...tile }) => ({

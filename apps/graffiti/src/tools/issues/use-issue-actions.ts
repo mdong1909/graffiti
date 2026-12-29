@@ -8,9 +8,11 @@ import { ZIssueDraftsSchema } from "./schema";
 import type {
   CommentIssueInput,
   CreateIssueInput,
+  CreateProjectInput,
   EditCommentInput,
   IssueDraft,
   UpdateIssueInput,
+  UpdateProjectInput,
 } from "./schema";
 import { IssueRowView, IssuesPageView, IssueView } from "./views";
 import type { IssueMemberRow } from "./views";
@@ -18,7 +20,7 @@ import type { IssueMemberRow } from "./views";
 /**
  * What people do to issues. Each resolves to whether it worked, and `error` says why the last one didn't.
  */
-export const useIssueActions = (onCreated: () => Promise<void>) => {
+export const useIssueActions = (onRefresh: () => Promise<void>) => {
   const fate = useFateClient();
   const [error, setError] = useState<string | null>(null);
 
@@ -77,7 +79,7 @@ export const useIssueActions = (onCreated: () => Promise<void>) => {
             view: IssueView,
           }),
         );
-        await onCreated();
+        await onRefresh();
       }),
     update,
     setStatus: async (id: string, status: IssueStatus) => await update({ id, status }, { status }),
@@ -233,6 +235,48 @@ export const useIssueActions = (onCreated: () => Promise<void>) => {
           }),
         );
       }),
+    /** Puts it in a project, or takes it out of the one it's in. */
+    setProject: async (id: string, projectId: string | null) =>
+      await settle(async () => {
+        await unwrapMutation(
+          fate.mutations.issue.setProject({
+            input: {
+              id,
+              projectId,
+            },
+            view: IssueView,
+          }),
+        );
+      }),
+    /** Resolves to the new one's id, or null when it didn't work. */
+    createProject: async (input: CreateProjectInput) => {
+      let id: string | null = null;
+
+      await settle(async () => {
+        const project: { id: string } = await unwrapMutation(
+          fate.mutations.project.create({
+            input,
+            view: PROJECT_SELECTION,
+          }),
+        );
+
+        id = project.id;
+        await onRefresh();
+      });
+
+      return id;
+    },
+    updateProject: async (input: UpdateProjectInput) =>
+      await settle(async () => {
+        await unwrapMutation(
+          fate.mutations.project.update({
+            input,
+            view: PROJECT_SELECTION,
+          }),
+        );
+        // Who sees each of its issues may have changed too.
+        await onRefresh();
+      }),
     removeTender: async (id: string, tenderId: string) =>
       await settle(async () => {
         await unwrapMutation(
@@ -253,4 +297,11 @@ export type IssueActions = ReturnType<typeof useIssueActions>;
 const DRAFTS_SELECTION = {
   id: true,
   drafts: true,
+} as const;
+
+const PROJECT_SELECTION = {
+  id: true,
+  name: true,
+  isClosed: true,
+  vendors: true,
 } as const;

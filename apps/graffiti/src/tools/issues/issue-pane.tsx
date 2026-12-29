@@ -10,9 +10,11 @@ import { IssueDueMenu } from "@graffiti/ui/issues/IssueDueMenu";
 import { IssueLinks } from "@graffiti/ui/issues/IssueLinks";
 import { IssueMentions } from "@graffiti/ui/issues/IssueMentions";
 import { IssueOwnerMenu } from "@graffiti/ui/issues/IssueOwnerMenu";
+import { IssueProjectDialog } from "@graffiti/ui/issues/IssueProjectDialog";
 import { IssueShareDialog, IssueSharing } from "@graffiti/ui/issues/IssueSharing";
 import { IssueStatusPicker } from "@graffiti/ui/issues/IssueStatusPicker";
 import { IssueTicket } from "@graffiti/ui/issues/IssueTicket";
+import { ProjectMenu } from "@graffiti/ui/issues/ProjectMenu";
 import { FOLLOW_ISSUE, CLOSE_ISSUE } from "@graffiti/ui/issues/shortcuts";
 import { PromptSuspense } from "@graffiti/ui/loading/PromptSuspense";
 import { SkeletonLines } from "@graffiti/ui/loading/Skeletons";
@@ -23,7 +25,7 @@ import { Section } from "@graffiti/ui/Section";
 import { ShortcutPress } from "@graffiti/ui/ShortcutPress";
 import { ShortcutTooltip } from "@graffiti/ui/ShortcutTooltip";
 import { VendorsPicker } from "@graffiti/ui/vendors/VendorsPicker";
-import { ActionIcon, Button, Group, Text } from "@mantine/core";
+import { ActionIcon, Box, Button, Group, Text } from "@mantine/core";
 import { ArrowLeftIcon, LinkSimpleIcon, ListChecksIcon } from "@phosphor-icons/react";
 import { Suspense, use, useEffect, useEffectEvent, useRef, useState } from "react";
 
@@ -45,7 +47,7 @@ import { getSharedWith, seesIssue } from "./sees-issue";
 import type { IssueActions } from "./use-issue-actions";
 import { useIssueActivity } from "./use-issue-activity";
 import { useTaggablePeople } from "./use-taggable-people";
-import type { IssueRow } from "./views";
+import type { IssueActivityRow, IssueRow, ProjectRow } from "./views";
 
 import classes from "./issues.module.css";
 
@@ -59,6 +61,7 @@ type IssuePaneProps = {
   vendorNames: ReadonlyArray<string>;
   /** The ones it can be shared with. */
   contractorVendors: ReadonlyArray<{ id: string; name: string }>;
+  projects: ReadonlyArray<ProjectRow>;
   actions: IssueActions;
   /** Back to the list, where there's no room for both. */
   onBack: () => void;
@@ -71,6 +74,7 @@ export const IssuePane = ({
   categories,
   vendorNames,
   contractorVendors,
+  projects,
   actions,
   onBack,
 }: IssuePaneProps) => {
@@ -79,9 +83,9 @@ export const IssuePane = ({
   const [isLinking, setIsLinking] = useState(false);
   const people = useTaggablePeople(issue);
   const others = issues.flatMap((each) => (each.number === number ? [] : toReferred(each)));
-  // A contractor changes only its status, and needn't be told that they can see it.
+  // A contractor changes only its status.
   const canChange = hasPermission(useCurrentTeam().access, "issues.update");
-  const sharedWith = canChange ? getSharedWith(issue) : [];
+  const sharedWith = getSharedWith(issue);
   // The server sends the list alone, and a request it didn't answer fails while the page hydrates.
   const isHydrated = useHydrated();
 
@@ -204,10 +208,22 @@ export const IssuePane = ({
                   ),
                 },
                 {
+                  label: "Project",
+                  isPlain: true,
+                  value: projects.length > 0 && (
+                    <ProjectFact issue={issue} projects={projects} actions={actions} />
+                  ),
+                },
+                {
                   label: "Shared with",
                   isPlain: true,
                   value: (sharedWith.length > 0 || contractorVendors.length > 0) && (
-                    <SharingFact issue={issue} vendors={contractorVendors} actions={actions} />
+                    <SharingFact
+                      issue={issue}
+                      vendors={contractorVendors}
+                      projects={projects}
+                      actions={actions}
+                    />
                   ),
                 },
               ]
@@ -364,18 +380,93 @@ const OwnerFact = ({ issue, actions }: Pick<IssuePaneProps, "issue" | "actions">
   );
 };
 
-type SharingFactProps = Pick<IssuePaneProps, "issue" | "actions"> & {
+type ProjectFactProps = Pick<IssuePaneProps, "issue" | "projects" | "actions">;
+
+const ProjectFact = ({ issue, projects, actions }: ProjectFactProps) => {
+  // Undefined while nothing is being moved, and null to take it out.
+  const [target, setTarget] = useState<ProjectRow | null>();
+
+  return (
+    <Box ml={-8}>
+      <ProjectMenu
+        label="Project"
+        projects={projects.filter(({ id, isClosed }) => !isClosed || id === issue.projectId)}
+        pickedId={issue.projectId}
+        noneLabel="None"
+        onPick={(id) => setTarget(projects.find((project) => project.id === id) ?? null)}
+      />
+      {target !== undefined && (
+        <Suspense>
+          <MoveDialog
+            issue={issue}
+            project={target}
+            actions={actions}
+            onClose={() => setTarget(undefined)}
+          />
+        </Suspense>
+      )}
+    </Box>
+  );
+};
+
+type MoveDialogProps = Pick<IssuePaneProps, "issue" | "actions"> & {
+  project: ProjectRow | null;
+  onClose: () => void;
+};
+
+const MoveDialog = ({ issue, project, actions, onClose }: MoveDialogProps) => {
+  const activity = useIssueActivity(issue.id);
+  const next = project?.vendors ?? [];
+
+  return (
+    activity && (
+      <IssueProjectDialog
+        projectName={project?.name ?? null}
+        gaining={next.flatMap(({ id, name }) =>
+          issue.sharedWith.some((vendor) => vendor.id === id) ? [] : name,
+        )}
+        losing={issue.sharedWith.flatMap(({ id, name }) =>
+          next.some((vendor) => vendor.id === id) ||
+          issue.vendors.some((vendor) => vendor.id === id && vendor.isShared)
+            ? []
+            : name,
+        )}
+        {...countSeen(activity)}
+        onMove={async () =>
+          (await actions.setProject(issue.id, project?.id ?? null)) ? null : "Couldn’t move it"
+        }
+        onClose={onClose}
+      />
+    )
+  );
+};
+
+/** What a vendor that is let in sees of it. */
+const countSeen = ({ files, entries }: IssueActivityRow) => ({
+  fileNames: files.flatMap(({ name, isBid }) => (isBid ? [] : name)),
+  commentCount: entries.filter(({ kind, deletedBy }) => kind === "comment" && deletedBy === null)
+    .length,
+});
+
+type SharingFactProps = Pick<IssuePaneProps, "issue" | "projects" | "actions"> & {
   vendors: IssuePaneProps["contractorVendors"];
 };
 
-const SharingFact = ({ issue: { id, vendors: named }, vendors, actions }: SharingFactProps) => {
+const SharingFact = ({ issue, vendors, projects, actions }: SharingFactProps) => {
+  const { id, vendors: named, projectId, sharedWith } = issue;
+  const onProject = projects.find((project) => project.id === projectId)?.vendors ?? [];
   const [picked, setPicked] = useState<{ id: string; name: string } | null>(null);
 
   return (
     <>
       <IssueSharing
-        shared={named.filter(({ isShared }) => isShared)}
-        vendors={vendors}
+        shared={named.flatMap(({ isShared, ...vendor }) =>
+          isShared
+            ? { ...vendor, isOnProject: onProject.some((each) => each.id === vendor.id) }
+            : [],
+        )}
+        // Whoever is on its project sees it already.
+        vendors={vendors.filter((vendor) => !sharedWith.some((each) => each.id === vendor.id))}
         onShare={setPicked}
         onStop={async (vendorId) =>
           (await actions.stopSharing(id, vendorId)) ? null : "Couldn’t stop sharing it"
@@ -408,11 +499,7 @@ const ShareDialog = ({ issueId, vendor, actions, onClose }: ShareDialogProps) =>
     activity && (
       <IssueShareDialog
         vendorName={vendor.name}
-        fileNames={activity.files.flatMap(({ name, isBid }) => (isBid ? [] : name))}
-        commentCount={
-          activity.entries.filter(({ kind, deletedBy }) => kind === "comment" && deletedBy === null)
-            .length
-        }
+        {...countSeen(activity)}
         onShare={async () =>
           (await actions.share(issueId, vendor.id)) ? null : "Couldn’t share it"
         }

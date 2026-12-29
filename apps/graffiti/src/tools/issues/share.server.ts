@@ -1,20 +1,14 @@
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import type { Tx } from "../../../db/client";
-import {
-  estateMembers,
-  issueFollowers,
-  issueReads,
-  issueVendors,
-  vendors,
-} from "../../../db/schema/index";
+import { estateMembers, issueReads, issueVendors, vendors } from "../../../db/schema/index";
 import { recordEvent } from "../../server/events/record-event";
 import { isActiveMember } from "../../server/team/active-member";
 import { refuse } from "../vendors/change-vendor.server";
 import { findContractorVendors } from "../vendors/contractor-vendors.server";
-import { changeOwner, lockIssue, NEVER } from "./change-issue.server";
-import { findDefaultOwner } from "./default-owner.server";
+import { lockIssue, NEVER } from "./change-issue.server";
+import { dropWhoCantSee } from "./drop-who-cant-see.server";
 import { requireIssuesMembership } from "./require-issues-team.server";
 import type { IssueVendorInput } from "./schema";
 import { isSharedByVendor } from "./visible-issues.server";
@@ -98,8 +92,8 @@ export const shareIssue = async (userId: number, { id, vendorId }: IssueVendorIn
 };
 
 /**
- * Hides an issue from a vendor's people at once, with its files, except for the ones they uploaded. One of them who has
- * it hands it to whoever gets new ones.
+ * Stops sharing an issue with a vendor. Its people see it and its files no more, except for files they uploaded, unless
+ * it's in a project they are on.
  */
 export const stopSharingIssue = async (userId: number, { id, vendorId }: IssueVendorInput) => {
   const member = await requireIssuesMembership(userId, "issues.update");
@@ -124,11 +118,6 @@ export const stopSharingIssue = async (userId: number, { id, vendorId }: IssueVe
       })
       .where(isLink({ id, vendorId }));
 
-    const userIds = await findContractorIds(tx, vendorId);
-
-    await tx
-      .delete(issueFollowers)
-      .where(and(eq(issueFollowers.issueId, id), inArray(issueFollowers.userId, userIds)));
     await recordEvent(tx, {
       kind: "issues.unshared",
       estateId,
@@ -143,15 +132,8 @@ export const stopSharingIssue = async (userId: number, { id, vendorId }: IssueVe
       },
     });
 
-    if (userIds.includes(issue.ownerId)) {
-      await changeOwner(tx, {
-        estateId,
-        userId,
-        issueId: id,
-        title: issue.title,
-        ownerId: await findDefaultOwner(tx, estateId),
-      });
-    }
+    // In a project they are on, they still see it.
+    await dropWhoCantSee(tx, { estateId, issueIds: [id] });
   });
 
   return id;

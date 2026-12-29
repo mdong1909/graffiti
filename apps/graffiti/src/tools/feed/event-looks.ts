@@ -8,6 +8,7 @@ import {
   CircleIcon,
   ClockCounterClockwiseIcon,
   EyeSlashIcon,
+  FoldersIcon,
   FolderIcon,
   GavelIcon,
   MapTrifoldIcon,
@@ -151,6 +152,10 @@ const EVENT_LOOKS: Record<EventKind, EventLook> = {
   },
   "issues.unshared": {
     icon: EyeSlashIcon,
+    color: "gray",
+  },
+  "issues.projectChanged": {
+    icon: FoldersIcon,
     color: "gray",
   },
   "issues.signed": closedIssue,

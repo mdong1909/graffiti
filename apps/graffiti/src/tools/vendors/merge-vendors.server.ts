@@ -10,6 +10,7 @@ import {
   estateMembers,
   files,
   issueVendors,
+  projectVendors,
   tenderInvites,
   vendorAliases,
   vendorCategories,
@@ -145,6 +146,19 @@ const moveLinks = async (tx: Tx, { id, mergedId }: MergeVendorsInput) => {
     await tx
       .insert(issueVendors)
       .values(onIssues.map((link) => ({ ...link, ...moved })))
+      .onConflictDoNothing();
+  }
+
+  // Only past ones, since nobody from either has access.
+  const onProjects = await tx
+    .delete(projectVendors)
+    .where(eq(projectVendors.vendorId, mergedId))
+    .returning();
+
+  if (onProjects.length > 0) {
+    await tx
+      .insert(projectVendors)
+      .values(onProjects.map((link) => ({ ...link, ...moved })))
       .onConflictDoNothing();
   }
 

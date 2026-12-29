@@ -9,6 +9,7 @@ import {
   vendors,
 } from "../../../db/schema/index";
 import { recordEvent } from "../../server/events/record-event";
+import { leaveProjects } from "./change-project.server";
 
 type StopSharingWithVendorOptions = {
   estateId: number;
@@ -18,13 +19,16 @@ type StopSharingWithVendorOptions = {
 };
 
 /**
- * Stops sharing every issue with a vendor nobody works for here any more, the ones they opened too. Whoever is hired
+ * Stops sharing every issue with a vendor nobody works for here any more, the ones they opened too, and takes it off
+ * every project. Whoever is hired
  * later sees one only once it is shared again, because it may have been written on since.
  */
 export const stopSharingWithVendor = async (
   tx: Tx,
   { estateId, vendorId, userId }: StopSharingWithVendorOptions,
 ) => {
+  await leaveProjects(tx, { estateId, vendorId });
+
   const stopped = await tx
     .update(issueVendors)
     .set({

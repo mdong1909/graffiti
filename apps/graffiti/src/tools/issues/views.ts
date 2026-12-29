@@ -18,6 +18,8 @@ export const IssueRowView = view<Issue>()({
   updatedAt: true,
   isUnread: true,
   categories: true,
+  projectId: true,
+  sharedWith: true,
   vendors: true,
   followers: true,
   news: true,
@@ -38,6 +40,8 @@ export const IssueView = view<Issue>()({
   updatedAt: true,
   isUnread: true,
   categories: true,
+  projectId: true,
+  sharedWith: true,
   vendors: true,
   followers: true,
   news: true,
@@ -68,6 +72,7 @@ export const IssuesPageView = view<IssuesPage>()({
   categories: true,
   vendorNames: true,
   contractorVendors: true,
+  projects: true,
 });
 
 export const issuesRequest = () =>
@@ -96,3 +101,4 @@ export type IssueActivityRow = NonNullable<Issue["activity"]>;
 export type IssueEntryRow = IssueActivityRow["entries"][number];
 export type IssueFileRow = IssueActivityRow["files"][number];
 export type IssueMemberRow = IssuesPage["members"][number];
+export type ProjectRow = IssuesPage["projects"][number];

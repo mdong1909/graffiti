@@ -229,7 +229,7 @@ const readTalk = async (
 
   return posts.map(({ id, thingId }) => ({
     id,
-    sharedWith: sharedVendors.get(thingId ?? "") ?? [],
+    sharedWith: (sharedVendors.get(thingId ?? "") ?? []).map(({ name }) => name),
     reactions: reactions
       .filter(({ postId }) => postId === id)
       .map(({ emoji, userId, name, email }) => ({ emoji, userId, name: name || email })),

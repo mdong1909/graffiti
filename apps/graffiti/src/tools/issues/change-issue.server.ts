@@ -25,6 +25,7 @@ import type { ActiveMembership } from "../../server/team/get-active-team";
 import { findDefaultOwner } from "./default-owner.server";
 import { getStatusKind } from "./events";
 import { insertIssue, lockTeam, markRead } from "./insert-issue.server";
+import { lockOpenProject } from "./lock-project.server";
 import { saveReferences } from "./references.server";
 import { requireIssuesMembership } from "./require-issues-team.server";
 import type { CreateIssueInput, UpdateIssueInput } from "./schema";
@@ -32,15 +33,30 @@ import { tellOfInherited } from "./tell.server";
 import { canSeeIssue, isVisibleIssue } from "./visible-issues.server";
 
 /** Opens an issue, which goes to whoever gets new ones. Whoever opened it follows it. A contractor's is shared with their vendor. */
-export const createIssue = async (userId: number, { title, description }: CreateIssueInput) => {
-  const { estateId, vendorId } = await requireIssuesMembership(userId, CHANGE_ISSUES);
+export const createIssue = async (
+  userId: number,
+  { title, description, projectId }: CreateIssueInput,
+) => {
+  const member = await requireIssuesMembership(userId, CHANGE_ISSUES);
+  const { estateId, vendorId } = member;
+
+  if (projectId !== undefined && !hasPermission(member, "issues.update")) {
+    throw new AppError(AppErrorCode.UNAUTHORIZED, {
+      message: "Not authorized to perform this action.",
+    });
+  }
 
   return await db.transaction(async (tx) => {
+    if (projectId !== undefined) {
+      await lockOpenProject(tx, estateId, projectId);
+    }
+
     const id = await insertIssue(tx, {
       estateId,
       createdById: userId,
       title,
       description,
+      projectId,
     });
 
     if (vendorId !== null) {
@@ -227,7 +243,7 @@ type ChangeOwnerOptions = {
 };
 
 /** Gives an issue to someone, and says so. */
-export const changeOwner = async (
+const changeOwner = async (
   tx: Tx,
   { estateId, userId, issueId, ownerId, title }: ChangeOwnerOptions,
 ) => {

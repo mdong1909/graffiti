@@ -15,6 +15,7 @@ import fileSearchTypes from "../../tools/files/search.fate.server";
 import issueDraftsTypes from "../../tools/issues/drafts.fate.server";
 import issuesTypes from "../../tools/issues/fate.server";
 import { issuesMutations } from "../../tools/issues/mutations.server";
+import projectTypes from "../../tools/issues/projects.fate.server";
 import mapTypes from "../../tools/map/fate.server";
 import { mapMutations } from "../../tools/map/mutations.server";
 import tendersTypes from "../../tools/tenders/fate.server";
@@ -58,6 +59,7 @@ export * from "../../tools/files/copy.fate.server";
 export * from "../../tools/files/search.fate.server";
 export * from "../../tools/issues/mutations.server";
 export * from "../../tools/issues/drafts.fate.server";
+export * from "../../tools/issues/projects.fate.server";
 export * from "../../tools/issues/fate.server";
 export * from "../../tools/map/mutations.server";
 export * from "../../tools/map/fate.server";
@@ -88,6 +90,7 @@ export const AREA_TYPES = [
   ...fileSearchTypes,
   ...searchTypes,
   ...issueDraftsTypes,
+  ...projectTypes,
   ...issuesTypes,
   ...mapTypes,
   ...notificationsTypes,

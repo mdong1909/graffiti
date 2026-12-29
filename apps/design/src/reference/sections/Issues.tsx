@@ -13,11 +13,14 @@ import type { IssueLink } from "@graffiti/ui/issues/IssueLinks";
 import { IssueMentions } from "@graffiti/ui/issues/IssueMentions";
 import { IssueOwnerMenu } from "@graffiti/ui/issues/IssueOwnerMenu";
 import { IssuePasteDialog } from "@graffiti/ui/issues/IssuePasteDialog";
+import { IssueProjectDialog } from "@graffiti/ui/issues/IssueProjectDialog";
 import { IssueShareDialog, IssueSharing } from "@graffiti/ui/issues/IssueSharing";
 import { IssueSpeakDialog } from "@graffiti/ui/issues/IssueSpeakDialog";
 import { IssueStatusMark, IssueStatusPicker } from "@graffiti/ui/issues/IssueStatusPicker";
 import { IssueTicket } from "@graffiti/ui/issues/IssueTicket";
 import { NewIssueLine } from "@graffiti/ui/issues/NewIssueLine";
+import { ProjectDialog } from "@graffiti/ui/issues/ProjectDialog";
+import { ProjectMenu } from "@graffiti/ui/issues/ProjectMenu";
 import { SharedNote } from "@graffiti/ui/issues/SharedNote";
 import { RecordingStrip } from "@graffiti/ui/RecordingStrip";
 import { RecordTagPicker } from "@graffiti/ui/RecordTagPicker";
@@ -171,6 +174,13 @@ export function Issues() {
         </Stack>
       </Entry>
       <Entry
+        name="ProjectMenu"
+        from="@graffiti/ui/issues/ProjectMenu"
+        purpose="The project whose issues are listed, or the one an issue is in. A ProjectDialog names it and picks its vendors, and an IssueProjectDialog says who starts or stops seeing an issue before it moves."
+      >
+        <ProjectDemo />
+      </Entry>
+      <Entry
         name="NewIssueLine"
         from="@graffiti/ui/issues/NewIssueLine"
         purpose="A new issue from its title alone. Enter adds it and clears the line for the next, and what was typed stays when it didn’t work. Esc leaves the line and keeps what was typed."
@@ -307,6 +317,55 @@ const LinkDialogDemo = () => {
         </IssueLinkDialog>
       )}
     </>
+  );
+};
+
+const PROJECTS = [
+  { id: "repainting", name: "Repainting", isClosed: false },
+  { id: "lobby", name: "Lobby renewal", isClosed: true },
+];
+
+const PAINTERS = ["Example Consultants", "Placeholder Painters"];
+
+const ProjectDemo = () => {
+  const [pickedId, setPickedId] = useState<string | null>(null);
+  const [opened, setOpened] = useState<"project" | "move" | null>(null);
+  const onClose = () => setOpened(null);
+
+  return (
+    <Group>
+      <ProjectMenu
+        label="Project"
+        projects={PROJECTS}
+        pickedId={pickedId}
+        noneLabel="All issues"
+        onPick={setPickedId}
+        onNew={() => setOpened("project")}
+      />
+      <Button variant="default" onClick={() => setOpened("move")}>
+        Move an issue
+      </Button>
+      {opened === "project" && (
+        <ProjectDialog
+          project={null}
+          vendors={PAINTERS.map(toCategory)}
+          maxName={100}
+          onSave={async () => await Promise.resolve(null)}
+          onClose={onClose}
+        />
+      )}
+      {opened === "move" && (
+        <IssueProjectDialog
+          projectName="Repainting"
+          gaining={PAINTERS}
+          losing={[]}
+          fileNames={["Lobby floor plan"]}
+          commentCount={5}
+          onMove={async () => await Promise.resolve(null)}
+          onClose={onClose}
+        />
+      )}
+    </Group>
   );
 };
 

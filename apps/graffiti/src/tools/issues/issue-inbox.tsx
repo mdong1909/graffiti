@@ -7,12 +7,14 @@ import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { IssuePasteDialog } from "@graffiti/ui/issues/IssuePasteDialog";
 import { IssueSpeakDialog } from "@graffiti/ui/issues/IssueSpeakDialog";
 import { NewIssueLine } from "@graffiti/ui/issues/NewIssueLine";
+import { ProjectDialog } from "@graffiti/ui/issues/ProjectDialog";
+import { ProjectMenu } from "@graffiti/ui/issues/ProjectMenu";
 import { useIssueListShortcuts } from "@graffiti/ui/issues/useIssueListShortcuts";
 import { ListHeader } from "@graffiti/ui/ListHeader";
 import { Notice } from "@graffiti/ui/Notice";
 import { RowList } from "@graffiti/ui/RowList";
 import { SplitView } from "@graffiti/ui/SplitView";
-import { ActionIcon, Tooltip } from "@mantine/core";
+import { ActionIcon, Button, Group, Text, Tooltip } from "@mantine/core";
 import {
   CheckCircleIcon,
   ChecksIcon,
@@ -27,14 +29,20 @@ import { useLinkedId } from "../../client/url/use-linked-id";
 import { groupIssues } from "./group-issues";
 import { IssueListRow } from "./issue-list-row";
 import { IssuePane } from "./issue-pane";
-import { OPEN_ISSUE_PARAM } from "./paths";
+import { OPEN_ISSUE_PARAM, OPEN_PROJECT_PARAM } from "./paths";
 import { IssueMembersContext, PersonFace } from "./person-face";
-import { MAX_COMMENT, MAX_ISSUE_TITLE, MAX_PASTE, MAX_ROUND_SECONDS } from "./schema";
+import {
+  MAX_COMMENT,
+  MAX_ISSUE_TITLE,
+  MAX_PASTE,
+  MAX_PROJECT_NAME,
+  MAX_ROUND_SECONDS,
+} from "./schema";
 import type { IssueDraft } from "./schema";
 import { getSharedWith } from "./sees-issue";
 import { sendRecording } from "./send-recording";
 import { useIssueActions } from "./use-issue-actions";
-import type { IssueMemberRow, IssueRow } from "./views";
+import type { IssueMemberRow, IssueRow, ProjectRow } from "./views";
 
 import classes from "./issues.module.css";
 
@@ -47,6 +55,7 @@ type IssueInboxProps = {
   vendorNames: ReadonlyArray<string>;
   /** The ones an issue can be shared with. */
   contractorVendors: ReadonlyArray<{ id: string; name: string }>;
+  projects: ReadonlyArray<ProjectRow>;
   /** Reads the list again: after one is opened here, and for what other people did. */
   onRefresh: () => Promise<void>;
 };
@@ -60,6 +69,7 @@ export const IssueInbox = ({
   categories,
   vendorNames,
   contractorVendors,
+  projects,
   onRefresh,
 }: IssueInboxProps) => {
   const actions = useIssueActions(onRefresh);
@@ -69,16 +79,24 @@ export const IssueInbox = ({
   useRefreshWhileVisible(onRefresh);
 
   const [openNumber, setOpenNumber] = useLinkedId(OPEN_ISSUE_PARAM);
+  const [projectId, setProjectId] = useLinkedId(OPEN_PROJECT_PARAM);
+  const project = projects.find(({ id }) => id === projectId);
+  const [editing, setEditing] = useState<"new" | "open" | null>(null);
   const [view, setView] = useState<View>("open");
   const [owners, setOwners] = useState<ReadonlyArray<string>>([]);
   const [picked, setPicked] = useState<ReadonlyArray<string>>([]);
 
-  const unfinished = issues.filter(({ status }) => status !== IssueStatus.DONE);
-  const draftIssues = unfinished.map((issue) => ({ ...issue, sharedWith: getSharedWith(issue) }));
+  const listed = project ? issues.filter((issue) => issue.projectId === project.id) : issues;
+  const unfinished = listed.filter(({ status }) => status !== IssueStatus.DONE);
+  const allUnfinished = issues.filter(({ status }) => status !== IssueStatus.DONE);
+  const draftIssues = allUnfinished.map((issue) => ({
+    ...issue,
+    sharedWith: getSharedWith(issue),
+  }));
   const unreadCount = unfinished.filter(({ isUnread }) => isUnread).length;
 
   const groups = groupIssues(
-    issues.filter(
+    listed.filter(
       (issue) =>
         (owners.length === 0 || owners.includes(String(issue.ownerId))) &&
         (picked.length === 0 || issue.categories.some(({ id }) => picked.includes(id))),
@@ -221,26 +239,60 @@ export const IssueInbox = ({
                   </>
                 }
               />
-              <div className={classes.newLine}>
-                <NewIssueLine
-                  hasShortcut
-                  onShow={() => onOpen(null)}
-                  maxLength={MAX_ISSUE_TITLE}
-                  ownerName={members.find(({ isDefaultOwner }) => isDefaultOwner)?.name}
-                  onCreate={async (title) => {
-                    const isCreated = await actions.create({ title });
+              {canChange && (
+                <div className={classes.project}>
+                  <Group justify="space-between" wrap="nowrap" gap="xs">
+                    <ProjectMenu
+                      label="Showing"
+                      projects={projects}
+                      pickedId={project?.id ?? null}
+                      noneLabel="All issues"
+                      onPick={(id) => {
+                        onOpen(null);
+                        setProjectId(id);
+                      }}
+                      onNew={() => setEditing("new")}
+                    />
+                    {project && (
+                      <Button
+                        variant="subtle"
+                        color="gray"
+                        size="compact-sm"
+                        onClick={() => setEditing("open")}
+                      >
+                        Edit project
+                      </Button>
+                    )}
+                  </Group>
+                  {project && (
+                    <Text size="xs" c="dimmed" px={8}>
+                      {describeProject(project)}
+                    </Text>
+                  )}
+                </div>
+              )}
+              {!project?.isClosed && (
+                <div className={classes.newLine}>
+                  <NewIssueLine
+                    hasShortcut
+                    onShow={() => onOpen(null)}
+                    maxLength={MAX_ISSUE_TITLE}
+                    ownerName={members.find(({ isDefaultOwner }) => isDefaultOwner)?.name}
+                    onCreate={async (title) => {
+                      const isCreated = await actions.create({ title, projectId: project?.id });
 
-                    if (isCreated) {
-                      // Shows it, whatever the list was showing.
-                      setView("open");
-                      clearFilters();
-                    }
+                      if (isCreated) {
+                        // Shows it, whatever the list was showing.
+                        setView("open");
+                        clearFilters();
+                      }
 
-                    return isCreated;
-                  }}
-                />
-              </div>
-              {actions.error && !open && !isPasting && !isSpeaking && (
+                      return isCreated;
+                    }}
+                  />
+                </div>
+              )}
+              {actions.error && !open && !isPasting && !isSpeaking && !editing && (
                 <div className={classes.problem}>
                   <Notice tone="danger">{actions.error}</Notice>
                 </div>
@@ -250,7 +302,7 @@ export const IssueInbox = ({
           list={
             parts.length === 0 ? (
               <EmptyNote icon={ListChecksIcon}>
-                {issues.length === 0 ? "No issues yet" : "Nothing here"}
+                {listed.length === 0 ? "No issues yet" : "Nothing here"}
               </EmptyNote>
             ) : (
               <RowList ref={list} className={classes.list}>
@@ -280,6 +332,7 @@ export const IssueInbox = ({
                 categories={categories}
                 vendorNames={vendorNames}
                 contractorVendors={contractorVendors}
+                projects={projects}
                 actions={actions}
                 onBack={() => onOpen(null)}
               />
@@ -287,6 +340,46 @@ export const IssueInbox = ({
           }
         />
       </ToolHomePage>
+      {editing && (
+        <ProjectDialog
+          project={
+            editing === "open" && project
+              ? {
+                  ...project,
+                  issueCount: listed.length,
+                }
+              : null
+          }
+          vendors={contractorVendors}
+          maxName={MAX_PROJECT_NAME}
+          onSave={async ({ name, ...changes }) => {
+            if (editing === "open" && project) {
+              const isSaved = await actions.updateProject({
+                id: project.id,
+                name,
+                ...changes,
+              });
+
+              return isSaved ? null : "Couldn’t save it";
+            }
+
+            const id = await actions.createProject({ name, vendorIds: changes.addVendorIds });
+
+            if (id === null) {
+              return "Couldn’t create it";
+            }
+
+            onOpen(null);
+            setProjectId(id);
+
+            return null;
+          }}
+          onClose={() => {
+            actions.clearError();
+            setEditing(null);
+          }}
+        />
+      )}
       {isPasting && (
         <IssuePasteDialog
           issues={draftIssues}
@@ -321,3 +414,14 @@ export const IssueInbox = ({
     </IssueMembersContext>
   );
 };
+
+const describeProject = ({ isClosed, vendors }: ProjectRow) => {
+  const seen =
+    vendors.length === 0
+      ? "No vendors on it yet"
+      : `${LIST.format(vendors.map(({ name }) => name))} can see every issue here`;
+
+  return isClosed ? `Closed. ${seen}` : seen;
+};
+
+const LIST = new Intl.ListFormat("en-US");
