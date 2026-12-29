@@ -10,6 +10,7 @@ import {
 } from "@graffiti/ui/issues/IssueLinkDialog";
 import { IssueLinks } from "@graffiti/ui/issues/IssueLinks";
 import type { IssueLink } from "@graffiti/ui/issues/IssueLinks";
+import { IssueMentions } from "@graffiti/ui/issues/IssueMentions";
 import { IssueOwnerMenu } from "@graffiti/ui/issues/IssueOwnerMenu";
 import { IssuePasteDialog } from "@graffiti/ui/issues/IssuePasteDialog";
 import { IssueShareDialog, IssueSharing } from "@graffiti/ui/issues/IssueSharing";
@@ -100,6 +101,15 @@ export function Issues() {
       >
         <Box maw={560}>
           <LinksDemo />
+        </Box>
+      </Entry>
+      <Entry
+        name="IssueMentions"
+        from="@graffiti/ui/issues/IssueMentions"
+        purpose="The issues whose words name this one as #42, each with how it stands. It lists only ones the reader sees."
+      >
+        <Box maw={560}>
+          <IssueMentions issues={MENTIONS} />
         </Box>
       </Entry>
       <Entry
@@ -489,3 +499,8 @@ const TagDemo = () => {
     />
   );
 };
+
+const MENTIONS = [
+  { number: 51, title: "Weekly updates on the repainting", status: IssueStatus.DOING, href: "#" },
+  { number: 44, title: "Water marks in the block A lobby", status: IssueStatus.DONE, href: "#" },
+];

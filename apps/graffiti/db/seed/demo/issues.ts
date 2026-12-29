@@ -5,7 +5,7 @@ import { createIssue, updateIssue } from "../../../src/tools/issues/change-issue
 import { commentOnIssue } from "../../../src/tools/issues/comments.server";
 import { linkFile, linkVendor } from "../../../src/tools/issues/link-things.server";
 import { db } from "../../client";
-import { events, feedPostEvents, issueComments } from "../../schema/index";
+import { events, feedPostEvents, issueComments, issues } from "../../schema/index";
 import { assertFound } from "../utils";
 import type { Person } from "./people";
 
@@ -64,6 +64,15 @@ export const comment = async (
     .limit(1);
 
   return assertFound(written, "comment").id;
+};
+
+/** What people call an issue by. */
+export const findNumber = async (issueId: string) => {
+  const issue = await db.query.issues.findFirst({
+    where: eq(issues.id, issueId),
+  });
+
+  return assertFound(issue, "issue").number;
 };
 
 /** The last post in the feed about something. What one person uploaded in a day shares one. */

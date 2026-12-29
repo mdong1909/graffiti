@@ -11,10 +11,23 @@ const PEOPLE = ["Casey Example", "Namey McFakerson", "Testy Placeholder"].map((n
   face: null,
 }));
 
+const ISSUES = [
+  { number: 42, title: "Replace the pump", href: "/issues?issue=42" },
+  { number: 7, title: "Paint the lobby", href: "/issues?issue=7" },
+];
+
 const Field = ({ start = "" }: { start?: string }) => {
   const [value, setValue] = useState(start);
 
-  return <MentionTextarea aria-label="Words" people={PEOPLE} value={value} onChange={setValue} />;
+  return (
+    <MentionTextarea
+      aria-label="Words"
+      people={PEOPLE}
+      issues={ISSUES}
+      value={value}
+      onChange={setValue}
+    />
+  );
 };
 
 const field = page.getByRole("textbox", { name: "Words" });
@@ -53,4 +66,24 @@ it("leaves Enter to the text once Esc closes the list, or when nobody matches", 
   await userEvent.keyboard("{Enter}@5pm{Enter}");
 
   await expect.element(field).toHaveValue("@ca\n@5pm\n");
+});
+
+it("offers issues after a #, by title or number, and leaves a unit's number alone", async () => {
+  renderInBrowser(<Field />);
+  await field.click();
+  await userEvent.keyboard("Like #lob");
+  await expect.element(options).toHaveTextContent("Paint the lobby#7");
+  await userEvent.keyboard("{Enter}and #4");
+  await expect.element(options).toHaveTextContent("Replace the pump#42");
+  await userEvent.keyboard("{Enter}at #12-03{Enter}");
+
+  await expect.element(field).toHaveValue("Like #7 and #42 at #12-03\n");
+});
+
+it("offers issues later in a sentence that tags someone", async () => {
+  renderInBrowser(<Field />);
+  await field.click();
+  await userEvent.keyboard("Ask @Words about #lob{Enter}");
+
+  await expect.element(field).toHaveValue("Ask @Words about #7 ");
 });

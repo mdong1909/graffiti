@@ -30,7 +30,7 @@ import {
 import { catchUp, sendSomeFeedback, talkInFeed } from "./everyday";
 import { findTagIds, replacePaper, uploadPaper, uploadPhoto } from "./files";
 import { dayFromToday, letDaysPass, timeFromNow } from "./history";
-import { comment, findPostId, openIssue } from "./issues";
+import { comment, findNumber, findPostId, openIssue } from "./issues";
 import { printPaper } from "./paper";
 import type { Paper } from "./paper";
 import { PAPERS, writeBid } from "./papers";
@@ -418,6 +418,12 @@ const workWithConsultants = async ({ estateId, people }: Story) => {
   await shareIssue(marcus.id, { id: tiles, vendorId });
   await updateIssue(marcus.id, { id: tiles, ownerId: robin.id });
   await comment(robin, tiles, "We’ll look at it during Thursday’s inspection.");
+
+  await comment(
+    casey,
+    updates,
+    `Week 2: two coats are on. We also looked at #${await findNumber(tiles)}, and will fix the tiles next week.`,
+  );
 
   const colour = await openIssue(council, { title: "Pick a colour for the lobby" });
 

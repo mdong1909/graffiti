@@ -111,6 +111,7 @@
     "./issues/IssueDueMenu": "./src/issues/IssueDueMenu.tsx",
     "./issues/IssueLinkDialog": "./src/issues/IssueLinkDialog.tsx",
     "./issues/IssueLinks": "./src/issues/IssueLinks.tsx",
+    "./issues/IssueMentions": "./src/issues/IssueMentions.tsx",
     "./issues/IssueOwnerMenu": "./src/issues/IssueOwnerMenu.tsx",
     "./issues/IssuePasteDialog": "./src/issues/IssuePasteDialog.tsx",
     "./issues/IssueSharing": "./src/issues/IssueSharing.tsx",

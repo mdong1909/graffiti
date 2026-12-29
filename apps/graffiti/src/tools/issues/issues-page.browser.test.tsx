@@ -74,7 +74,10 @@ const drawIssuesPage = async ({
     const issue = saved.find((each) => each.id === id);
 
     return (
-      issue && { ...issue, activity: { entries, files: [], tenders: [], contracts: [], ...links } }
+      issue && {
+        ...issue,
+        activity: { entries, files: [], tenders: [], contracts: [], mentionedIn: [], ...links },
+      }
     );
   };
 
@@ -628,7 +631,7 @@ it("shows what someone else did after 30 seconds, without moving the page or wha
       }),
       issue: () => ({
         ...readLift(),
-        activity: { entries, files: [], tenders: [], contracts: [] },
+        activity: { entries, files: [], tenders: [], contracts: [], mentionedIn: [] },
       }),
     },
   });
@@ -668,11 +671,11 @@ it("shows the update that made an issue unread, whether it's open already or ope
   };
   const readLift = () => ({
     ...makeIssue({ ...LIFT, isUnread, updatedAt }),
-    activity: { entries, files: [], tenders: [], contracts: [] },
+    activity: { entries, files: [], tenders: [], contracts: [], mentionedIn: [] },
   });
   const gate = {
     ...makeIssue({ id: "gate", number: 43, title: "Fix the gate" }),
-    activity: { entries: [], files: [], tenders: [], contracts: [] },
+    activity: { entries: [], files: [], tenders: [], contracts: [], mentionedIn: [] },
   };
 
   await drawIssuesPage({
@@ -730,7 +733,7 @@ it("reads an update that comes before the issue was drawn as read", async () => 
     fate: createAnsweredFate({
       issue: () => ({
         ...makeIssue(LIFT),
-        activity: { entries: [], files: [], tenders: [], contracts: [] },
+        activity: { entries: [], files: [], tenders: [], contracts: [], mentionedIn: [] },
       }),
     }),
     children: <PaneNeverDrawnAsRead onRead={(options) => void reads.push(options)} />,
@@ -757,6 +760,7 @@ const PaneNeverDrawnAsRead = ({
       </button>
       <IssuePane
         issue={makeIssue({ ...LIFT, isUnread: true, updatedAt })}
+        issues={[]}
         categories={[]}
         vendorNames={[]}
         contractorVendors={[]}
@@ -773,7 +777,7 @@ it("brings the viewer's own update into view", async () => {
   );
   const readLift = () => ({
     ...makeIssue(LIFT),
-    activity: { entries, files: [], tenders: [], contracts: [] },
+    activity: { entries, files: [], tenders: [], contracts: [], mentionedIn: [] },
   });
 
   await drawIssuesPage({
@@ -808,7 +812,7 @@ it("tags someone picked after an @, and leaves the viewer out", async () => {
 
   const readLift = () => ({
     ...makeIssue(LIFT),
-    activity: { entries, files: [], tenders: [], contracts: [] },
+    activity: { entries, files: [], tenders: [], contracts: [], mentionedIn: [] },
   });
 
   await drawIssuesPage({
@@ -899,11 +903,11 @@ it("adds a description in place, saves on blur and discards a later edit on Esca
   await field.fill("Door sticks");
   await page.getByRole("textbox", { name: "Update" }).click();
   const description = page.getByRole("button", { name: "Edit description" });
-  await expect.element(description).toHaveTextContent("Door sticks");
+  await expect.element(page.getByText("Door sticks", { exact: true })).toBeVisible();
   await description.click();
   await field.fill("Discard this");
   await userEvent.keyboard("{Escape}");
-  await expect.element(description).toHaveTextContent("Door sticks");
+  await expect.element(page.getByText("Door sticks", { exact: true })).toBeVisible();
   expect(writes).toEqual([JSON.stringify({ description: "Door sticks" })]);
 });
 
@@ -936,7 +940,7 @@ it("puts a vendor picked by name on the issue, and takes it off again", async ()
 const withVendors = (vendors: IssueRow["vendors"]) => ({
   ...LIFT,
   vendors,
-  activity: { entries: [], files: [], tenders: [], contracts: [] },
+  activity: { entries: [], files: [], tenders: [], contracts: [], mentionedIn: [] },
 });
 
 it("says what a vendor will see before it's shared, then that they see it, until it's stopped", async () => {
@@ -965,6 +969,7 @@ it("says what a vendor will see before it's shared, then that they see it, until
     ],
     tenders: [],
     contracts: [],
+    mentionedIn: [],
   };
   const draw = (isShared: boolean) => ({
     ...withVendors([{ id: "up", name: "Up Example", isShared, isTheirs: false }]),
@@ -1087,3 +1092,41 @@ const readButtons = (within: Element) =>
   [...within.querySelectorAll("button")].flatMap((button) =>
     button.checkVisibility() ? [button.getAttribute("aria-label") ?? button.textContent] : [],
   );
+
+it("writes an issue's number from its title, and links the ones that are there to see", async () => {
+  await drawIssuesPage({
+    issues: [
+      { ...LIFT, description: "Same cause as #7, near #12-03" },
+      { id: "pump", number: 7, title: "Fix the pool pump", status: IssueStatus.DOING },
+    ],
+    entries: [makeEntry({ text: "@Me, see #7 and #99" })],
+    links: { mentionedIn: [{ number: 7, title: "Fix the pool pump", status: IssueStatus.DOING }] },
+    address: "/issues?issue=42",
+  });
+
+  const issue = page.getByRole("article", { name: LIFT.title });
+  const inText = issue.getByRole("link", { name: "#7Fix the pool pump" });
+
+  await expect.element(inText.first()).toBeVisible();
+  expect(issue.getByRole("link", { name: /#(12|99)/ }).elements()).toEqual([]);
+  await expect
+    .element(issue.getByRole("list", { name: "Mentioned in" }).getByText("#7 · In progress"))
+    .toBeVisible();
+
+  const update = issue.getByRole("textbox", { name: "Update" });
+
+  await update.fill("As in #pump");
+  await expect.element(page.getByRole("option", { name: /Fix the pool pump/ })).toBeVisible();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(update).toHaveValue("As in #7 ");
+
+  // The words around a link still open the description.
+  await issue.getByRole("button", { name: "Edit description" }).click();
+  await expect
+    .element(issue.getByRole("textbox", { name: "Description" }))
+    .toHaveValue("Same cause as #7, near #12-03");
+  await userEvent.keyboard("{Escape}");
+
+  await inText.first().click();
+  await expect.element(page.getByRole("article", { name: "Fix the pool pump" })).toBeVisible();
+});

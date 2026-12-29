@@ -61,11 +61,9 @@ describe("findTypedMention", () => {
 
 describe("completeMention", () => {
   it("puts the whole name in place, with one space after it", () => {
-    expect(completeMention("Ask @ca about it", { start: 4, end: 7, query: "ca" }, "Casey")).toEqual(
-      {
-        text: "Ask @Casey about it",
-        caret: 11,
-      },
-    );
+    expect(completeMention("Ask @ca about it", { start: 4, end: 7 }, "@Casey")).toEqual({
+      text: "Ask @Casey about it",
+      caret: 11,
+    });
   });
 });

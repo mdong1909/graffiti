@@ -17,9 +17,10 @@ import {
   MicrophoneIcon,
   PaperPlaneRightIcon,
 } from "@phosphor-icons/react";
-import { useRef, useState } from "react";
+import { use, useRef, useState } from "react";
 
 import { sendEstateFile } from "../files/send-estate-file";
+import { ReferredIssuesContext } from "./referred-issues";
 import { MAX_COMMENT, MAX_COMMENT_FILES, MAX_UPDATE_SECONDS } from "./schema";
 import { sendRecording } from "./send-recording";
 
@@ -53,6 +54,7 @@ export const IssueComposer = ({
   writeDown = sendRecording,
 }: IssueComposerProps) => {
   const [text, setText] = useState("");
+  const issues = use(ReferredIssuesContext);
   const input = useRef<HTMLTextAreaElement>(null);
   const [isSending, setIsSending] = useState(false);
   const fileIds = useRef(new Map<File, string>());
@@ -136,13 +138,14 @@ export const IssueComposer = ({
             {...shortcutProps}
             rightSection={text === "" && <ShortcutHint shortcut={WRITE_ISSUE_UPDATE} />}
             aria-label="Update"
-            placeholder="What’s the latest? @ to tag"
+            placeholder="What’s new? @ person, # issue"
             autosize
             minRows={1}
             maxRows={6}
             maxLength={MAX_COMMENT}
             readOnly={isSending}
             people={people}
+            issues={issues}
             value={text}
             onChange={setText}
           />

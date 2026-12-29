@@ -20,3 +20,23 @@
 .words {
   font: inherit;
 }
+
+/* A press on the words reaches the button under them, and one on a link the link. */
+.linked {
+  position: relative;
+}
+
+.under {
+  position: absolute;
+  inset: 0;
+  cursor: text;
+}
+
+.linked > .description {
+  position: relative;
+  pointer-events: none;
+}
+
+.linked > .description a {
+  pointer-events: auto;
+}

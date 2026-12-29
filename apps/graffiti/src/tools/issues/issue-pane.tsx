@@ -8,6 +8,7 @@ import { CopyButton } from "@graffiti/ui/CopyButton";
 import { IssueCategoryPicker } from "@graffiti/ui/issues/IssueCategoryPicker";
 import { IssueDueMenu } from "@graffiti/ui/issues/IssueDueMenu";
 import { IssueLinks } from "@graffiti/ui/issues/IssueLinks";
+import { IssueMentions } from "@graffiti/ui/issues/IssueMentions";
 import { IssueOwnerMenu } from "@graffiti/ui/issues/IssueOwnerMenu";
 import { IssueShareDialog, IssueSharing } from "@graffiti/ui/issues/IssueSharing";
 import { IssueStatusPicker } from "@graffiti/ui/issues/IssueStatusPicker";
@@ -17,6 +18,7 @@ import { PromptSuspense } from "@graffiti/ui/loading/PromptSuspense";
 import { SkeletonLines } from "@graffiti/ui/loading/Skeletons";
 import { Notice } from "@graffiti/ui/Notice";
 import { OverlapStack } from "@graffiti/ui/OverlapStack";
+import { MentionedText } from "@graffiti/ui/people/MentionedText";
 import { Section } from "@graffiti/ui/Section";
 import { ShortcutPress } from "@graffiti/ui/ShortcutPress";
 import { ShortcutTooltip } from "@graffiti/ui/ShortcutTooltip";
@@ -28,6 +30,7 @@ import { Suspense, use, useEffect, useEffectEvent, useRef, useState } from "reac
 import { useSession } from "../../client/auth/session";
 import { useReadWhileOpen } from "../../client/notifications/notifications-provider";
 import { useCurrentTeam } from "../../client/team/team-provider";
+import { toHref } from "../../client/url/href";
 import { formatVendorPath } from "../vendors/paths";
 import { IssueComposer } from "./issue-composer";
 import { IssueFiles } from "./issue-files";
@@ -36,6 +39,7 @@ import { getIssueLinks } from "./issue-links";
 import { IssueTimeline } from "./issue-timeline";
 import { formatIssuePath } from "./paths";
 import { IssueMembersContext, PersonFace } from "./person-face";
+import { ReferredIssuesContext } from "./referred-issues";
 import { MAX_ISSUE_TITLE } from "./schema";
 import { getSharedWith, seesIssue } from "./sees-issue";
 import type { IssueActions } from "./use-issue-actions";
@@ -47,6 +51,8 @@ import classes from "./issues.module.css";
 
 type IssuePaneProps = {
   issue: IssueRow;
+  /** All the viewer sees, for the ones its words name. */
+  issues: ReadonlyArray<IssueRow>;
   /** The estate's own list. */
   categories: ReadonlyArray<{ id: string; name: string }>;
   /** The names of the vendors there are to pick from. */
@@ -61,6 +67,7 @@ type IssuePaneProps = {
 /** One issue with its facts down the side, over the text where there's no room. */
 export const IssuePane = ({
   issue,
+  issues,
   categories,
   vendorNames,
   contractorVendors,
@@ -71,6 +78,7 @@ export const IssuePane = ({
 
   const [isLinking, setIsLinking] = useState(false);
   const people = useTaggablePeople(issue);
+  const others = issues.flatMap((each) => (each.number === number ? [] : toReferred(each)));
   // A contractor changes only its status, and needn't be told that they can see it.
   const canChange = hasPermission(useCurrentTeam().access, "issues.update");
   const sharedWith = canChange ? getSharedWith(issue) : [];
@@ -92,179 +100,190 @@ export const IssuePane = ({
   }, [isUnread, updatedAt]);
 
   return (
-    <IssueTicket
-      title={title}
-      edit={
-        canChange
-          ? {
-              description,
-              maxTitle: MAX_ISSUE_TITLE,
-              onSave: (changes) => actions.update({ id, ...changes }),
+    <ReferredIssuesContext value={others}>
+      <IssueTicket
+        title={title}
+        edit={
+          canChange
+            ? {
+                description,
+                maxTitle: MAX_ISSUE_TITLE,
+                issues: others,
+                onSave: (changes) => actions.update({ id, ...changes }),
+              }
+            : undefined
+        }
+        header={
+          <PaneHeader
+            icon={ListChecksIcon}
+            color="indigo"
+            title={`#${number}`}
+            actions={
+              <Group gap="xs">
+                <FollowButton issue={issue} actions={actions} />
+                <CopyButton
+                  icon={LinkSimpleIcon}
+                  label="Copy issue link"
+                  value={() => new URL(formatIssuePath(number), window.location.origin).href}
+                />
+              </Group>
             }
-          : undefined
-      }
-      header={
-        <PaneHeader
-          icon={ListChecksIcon}
-          color="indigo"
-          title={`#${number}`}
-          actions={
-            <Group gap="xs">
-              <FollowButton issue={issue} actions={actions} />
-              <CopyButton
-                icon={LinkSimpleIcon}
-                label="Copy issue link"
-                value={() => new URL(formatIssuePath(number), window.location.origin).href}
-              />
-            </Group>
-          }
-          back={
-            <ShortcutTooltip shortcut={CLOSE_ISSUE} position="bottom">
-              <ActionIcon
-                variant="subtle"
-                color="gray"
-                aria-label="Back to Issues"
-                onClick={onBack}
-              >
-                <ArrowLeftIcon size={18} />
-              </ActionIcon>
-            </ShortcutTooltip>
-          }
-        />
-      }
-      facts={[
-        {
-          label: "Status",
-          value: (
-            <IssueStatusPicker
-              hasShortcut
-              status={issue.status}
-              onChange={(status) => void actions.setStatus(id, status)}
-            />
-          ),
-        },
-        ...(canChange
-          ? [
-              { label: "Owner", value: <OwnerFact issue={issue} actions={actions} /> },
-              {
-                label: "Due",
-                value: (issue.status !== IssueStatus.DONE || dueOn) && (
-                  <IssueDueMenu
-                    hasShortcut
-                    dueOn={dueOn}
-                    label={dueOn && formatDay(dueOn)}
-                    isOverdue={issue.isOverdue}
-                    onChange={(next) => void actions.update({ id, dueOn: next }, { dueOn: next })}
-                  />
-                ),
-              },
-              {
-                label: "Tags",
-                isPlain: true,
-                value: (
-                  <IssueCategoryPicker
-                    hasShortcut
-                    fields={[title, description]}
-                    picked={issue.categories}
-                    categories={categories}
-                    onChange={(categoryIds) =>
-                      void actions.update(
-                        { id, categoryIds },
-                        { categories: categories.filter((each) => categoryIds.includes(each.id)) },
-                      )
-                    }
-                  />
-                ),
-              },
-              {
-                label: "Vendors",
-                isPlain: true,
-                value: (
-                  <VendorsPicker
-                    picked={issue.vendors}
-                    vendors={vendorNames}
-                    getHref={formatVendorPath}
-                    onAdd={async (vendor) =>
-                      (await actions.addVendor(id, vendor)) ? null : "Couldn’t add it"
-                    }
-                    onRemove={(vendorId) => void actions.removeVendor(id, vendorId)}
-                  />
-                ),
-              },
-              {
-                label: "Shared with",
-                isPlain: true,
-                value: (sharedWith.length > 0 || contractorVendors.length > 0) && (
-                  <SharingFact issue={issue} vendors={contractorVendors} actions={actions} />
-                ),
-              },
-            ]
-          : getReadOnlyFacts(issue)),
-        {
-          label: "Followers",
-          isPlain: true,
-          value: issue.followers.length > 0 && (
-            <OverlapStack
-              size={24}
-              items={issue.followers.map(({ userId, name }) => ({
-                key: String(userId),
-                name,
-                mark: <PersonFace userId={userId} name={name} size={24} isAlone />,
-              }))}
-            />
-          ),
-        },
-      ]}
-      foot={
-        <IssueComposer
-          onLink={canChange ? () => setIsLinking(true) : undefined}
-          canDictate={canChange}
-          people={people}
-          sharedWith={sharedWith}
-          onSend={async (text, fileIds) => await actions.comment({ id, text, fileIds })}
-        />
-      }
-    >
-      {!canChange && description !== "" && (
-        <Text size="sm" className={classes.description}>
-          {description}
-        </Text>
-      )}
-      {actions.error && <Notice tone="danger">{actions.error}</Notice>}
-      {issue.quietDays !== null && (
-        <Notice tone="warning">
-          {`No update for ${issue.quietDays} days. Say where it stands, even if nothing has changed.`}
-        </Notice>
-      )}
-      {isHydrated ? (
-        <PromptSuspense fallback={<ActivitySkeleton />}>
-          <IssueActivity
-            id={id}
-            isDone={issue.status === IssueStatus.DONE}
-            canChange={canChange}
-            people={people}
-            actions={actions}
+            back={
+              <ShortcutTooltip shortcut={CLOSE_ISSUE} position="bottom">
+                <ActionIcon
+                  variant="subtle"
+                  color="gray"
+                  aria-label="Back to Issues"
+                  onClick={onBack}
+                >
+                  <ArrowLeftIcon size={18} />
+                </ActionIcon>
+              </ShortcutTooltip>
+            }
           />
-        </PromptSuspense>
-      ) : (
-        <ActivitySkeleton />
-      )}
-      {isLinking && (
-        <IssueLinkPicker
-          issueId={id}
-          sharedWith={sharedWith}
-          onPick={(choice) => {
-            setIsLinking(false);
-            void (choice.kind === "tender"
-              ? actions.addTender(id, choice.id)
-              : actions.addFile(id, choice.id));
-          }}
-          onClose={() => setIsLinking(false)}
-        />
-      )}
-    </IssueTicket>
+        }
+        facts={[
+          {
+            label: "Status",
+            value: (
+              <IssueStatusPicker
+                hasShortcut
+                status={issue.status}
+                onChange={(status) => void actions.setStatus(id, status)}
+              />
+            ),
+          },
+          ...(canChange
+            ? [
+                { label: "Owner", value: <OwnerFact issue={issue} actions={actions} /> },
+                {
+                  label: "Due",
+                  value: (issue.status !== IssueStatus.DONE || dueOn) && (
+                    <IssueDueMenu
+                      hasShortcut
+                      dueOn={dueOn}
+                      label={dueOn && formatDay(dueOn)}
+                      isOverdue={issue.isOverdue}
+                      onChange={(next) => void actions.update({ id, dueOn: next }, { dueOn: next })}
+                    />
+                  ),
+                },
+                {
+                  label: "Tags",
+                  isPlain: true,
+                  value: (
+                    <IssueCategoryPicker
+                      hasShortcut
+                      fields={[title, description]}
+                      picked={issue.categories}
+                      categories={categories}
+                      onChange={(categoryIds) =>
+                        void actions.update(
+                          { id, categoryIds },
+                          {
+                            categories: categories.filter((each) => categoryIds.includes(each.id)),
+                          },
+                        )
+                      }
+                    />
+                  ),
+                },
+                {
+                  label: "Vendors",
+                  isPlain: true,
+                  value: (
+                    <VendorsPicker
+                      picked={issue.vendors}
+                      vendors={vendorNames}
+                      getHref={formatVendorPath}
+                      onAdd={async (vendor) =>
+                        (await actions.addVendor(id, vendor)) ? null : "Couldn’t add it"
+                      }
+                      onRemove={(vendorId) => void actions.removeVendor(id, vendorId)}
+                    />
+                  ),
+                },
+                {
+                  label: "Shared with",
+                  isPlain: true,
+                  value: (sharedWith.length > 0 || contractorVendors.length > 0) && (
+                    <SharingFact issue={issue} vendors={contractorVendors} actions={actions} />
+                  ),
+                },
+              ]
+            : getReadOnlyFacts(issue)),
+          {
+            label: "Followers",
+            isPlain: true,
+            value: issue.followers.length > 0 && (
+              <OverlapStack
+                size={24}
+                items={issue.followers.map(({ userId, name }) => ({
+                  key: String(userId),
+                  name,
+                  mark: <PersonFace userId={userId} name={name} size={24} isAlone />,
+                }))}
+              />
+            ),
+          },
+        ]}
+        foot={
+          <IssueComposer
+            onLink={canChange ? () => setIsLinking(true) : undefined}
+            canDictate={canChange}
+            people={people}
+            sharedWith={sharedWith}
+            onSend={async (text, fileIds) => await actions.comment({ id, text, fileIds })}
+          />
+        }
+      >
+        {!canChange && description !== "" && (
+          <Text size="sm" className={classes.description}>
+            <MentionedText text={description} people={[]} issues={others} />
+          </Text>
+        )}
+        {actions.error && <Notice tone="danger">{actions.error}</Notice>}
+        {issue.quietDays !== null && (
+          <Notice tone="warning">
+            {`No update for ${issue.quietDays} days. Say where it stands, even if nothing has changed.`}
+          </Notice>
+        )}
+        {isHydrated ? (
+          <PromptSuspense fallback={<ActivitySkeleton />}>
+            <IssueActivity
+              id={id}
+              isDone={issue.status === IssueStatus.DONE}
+              canChange={canChange}
+              people={people}
+              actions={actions}
+            />
+          </PromptSuspense>
+        ) : (
+          <ActivitySkeleton />
+        )}
+        {isLinking && (
+          <IssueLinkPicker
+            issueId={id}
+            sharedWith={sharedWith}
+            onPick={(choice) => {
+              setIsLinking(false);
+              void (choice.kind === "tender"
+                ? actions.addTender(id, choice.id)
+                : actions.addFile(id, choice.id));
+            }}
+            onClose={() => setIsLinking(false)}
+          />
+        )}
+      </IssueTicket>
+    </ReferredIssuesContext>
   );
 };
+
+const toReferred = ({ number, title }: Pick<IssueRow, "number" | "title">) => ({
+  number,
+  title,
+  href: toHref(formatIssuePath(number)),
+});
 
 /** For someone who can't change them. */
 const getReadOnlyFacts = ({ ownerId, ownerName, dueOn, isOverdue, categories }: IssueRow) => [
@@ -476,6 +495,16 @@ const IssueActivity = ({ id, isDone, canChange, people, actions }: IssueActivity
               onRemove={canChange ? (file) => void actions.removeFile(id, file.id) : undefined}
             />
           )}
+        </Section>
+      )}
+      {activity.mentionedIn.length > 0 && (
+        <Section title="Mentioned in">
+          <IssueMentions
+            issues={activity.mentionedIn.map((mention) => ({
+              ...toReferred(mention),
+              status: mention.status,
+            }))}
+          />
         </Section>
       )}
       <Section title="Activity">

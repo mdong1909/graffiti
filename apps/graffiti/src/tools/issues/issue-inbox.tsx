@@ -276,6 +276,7 @@ export const IssueInbox = ({
               <IssuePane
                 key={open.id}
                 issue={open}
+                issues={issues}
                 categories={categories}
                 vendorNames={vendorNames}
                 contractorVendors={contractorVendors}

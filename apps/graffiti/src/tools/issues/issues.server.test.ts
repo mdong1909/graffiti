@@ -9,6 +9,7 @@ import {
   events,
   files,
   issueCommentTexts,
+  issueReferences,
   issues,
   estateGlobalSettings,
   estateMembers,
@@ -61,6 +62,7 @@ const ZIssue = z.object({
       }),
     ),
     files: z.array(z.object({ id: z.string() })),
+    mentionedIn: z.array(z.object({ number: z.number(), title: z.string() })),
   }),
 });
 
@@ -495,5 +497,72 @@ describe("issues in the feed", () => {
     await mutate(agent.id, "update", { id, status: "DONE" });
     await reportQuietIssues(new Date(now.getTime() + 30 * DAY));
     expect(await countQuiet()).toBe(2);
+  });
+});
+
+/** The numbers of the issues that say this one's. */
+const mentionsOf = async (userId: number, id: string) =>
+  (await read(userId, id)).activity.mentionedIn.map(({ number }) => number);
+
+describe("an issue that names another by its number", () => {
+  it("is listed there for as long as its words say so", async () => {
+    const { admin, council } = await seedEstate();
+    const gate = await open(admin.id);
+    const pump = await open(admin.id, "Fix the pump");
+    const updates = issueOf(
+      await mutate(council.id, "create", { title: "Updates", description: "Mostly #1" }),
+    );
+
+    expect(await mentionsOf(admin.id, gate.id)).toEqual([3]);
+
+    await mutate(council.id, "update", { id: updates.id, description: "Mostly #2, and #3" });
+    expect(await mentionsOf(admin.id, gate.id)).toEqual([]);
+    expect(await mentionsOf(admin.id, pump.id)).toEqual([3]);
+    expect(await mentionsOf(admin.id, updates.id)).toEqual([]);
+
+    const { id: commentId } = await comment(council.id, updates.id, "#1 is done, and #1 is shut");
+
+    expect(await mentionsOf(admin.id, gate.id)).toEqual([3]);
+
+    await mutate(council.id, "editComment", { commentId, text: "The gate is done" });
+    expect(await mentionsOf(admin.id, gate.id)).toEqual([]);
+
+    await mutate(council.id, "editComment", { commentId, text: "#1 is done" });
+    await mutate(council.id, "deleteComment", { commentId });
+    expect(await mentionsOf(admin.id, gate.id)).toEqual([]);
+
+    const { id: erasedId } = await comment(council.id, updates.id, "See #1");
+
+    await mutate(admin.id, "eraseComment", { commentId: erasedId });
+    expect(await mentionsOf(admin.id, gate.id)).toEqual([]);
+  });
+
+  it("is no update of the other one", async () => {
+    const { admin, council } = await seedEstate();
+    const gate = await open(admin.id);
+    const updates = await open(council.id, "Updates");
+    const before = await lastUpdateOf(gate.id);
+
+    await comment(council.id, updates.id, "We looked at #1");
+
+    expect(await lastUpdateOf(gate.id)).toEqual(before);
+    expect(await read(admin.id, gate.id)).toMatchObject({
+      isUnread: false,
+      news: "Admin Example opened it",
+    });
+    expect((await read(admin.id, gate.id)).activity.entries).toHaveLength(1);
+  });
+
+  it("means the one of its own estate", async () => {
+    const { admin } = await seedEstate();
+    const gate = await open(admin.id);
+    const { admin: other } = await seedEstate();
+
+    await open(other.id);
+    await comment(other.id, (await open(other.id, "Updates")).id, "See #1");
+
+    expect(
+      await db.select().from(issueReferences).where(eq(issueReferences.mentionedId, gate.id)),
+    ).toEqual([]);
   });
 });

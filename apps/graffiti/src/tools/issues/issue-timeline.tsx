@@ -34,6 +34,7 @@ import { useSession } from "../../client/auth/session";
 import { useCurrentTeam } from "../../client/team/team-provider";
 import { IssueFiles } from "./issue-files";
 import { IssueMembersContext, PersonFace } from "./person-face";
+import { ReferredIssuesContext } from "./referred-issues";
 import { MAX_COMMENT } from "./schema";
 import type { IssueActions } from "./use-issue-actions";
 import type { IssueEntryRow } from "./views";
@@ -96,6 +97,7 @@ type CommentEntryProps = DeletedEntryProps & Pick<IssueTimelineProps, "people">;
 const CommentEntry = ({ entry, people, canErase, actions }: CommentEntryProps) => {
   const { user } = useSession();
   const members = use(IssueMembersContext);
+  const issues = use(ReferredIssuesContext);
   const [isEditing, setIsEditing] = useState(false);
   const { id, byId, by, byVendor, at, text, isEdited, files } = entry;
   const isOwn = byId === user.id;
@@ -159,7 +161,7 @@ const CommentEntry = ({ entry, people, canErase, actions }: CommentEntryProps) =
         <Stack gap={6}>
           {text !== "" && (
             <Text size="sm" className={classes.description}>
-              <MentionedText text={text} people={[...members, ...people, user]} />
+              <MentionedText text={text} people={[...members, ...people, user]} issues={issues} />
             </Text>
           )}
           <EarlierTexts texts={entry.earlierTexts} />
@@ -240,6 +242,7 @@ type EditCommentProps = Pick<IssueTimelineProps, "people"> & {
 
 const EditComment = ({ text, people, onSave, onCancel }: EditCommentProps) => {
   const [edited, setEdited] = useState(text);
+  const issues = use(ReferredIssuesContext);
   const [isSaving, setIsSaving] = useState(false);
 
   const save = async () => {
@@ -256,6 +259,7 @@ const EditComment = ({ text, people, onSave, onCancel }: EditCommentProps) => {
         autoFocus
         maxLength={MAX_COMMENT}
         people={people}
+        issues={issues}
         value={edited}
         onChange={setEdited}
       />

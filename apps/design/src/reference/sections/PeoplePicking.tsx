@@ -131,22 +131,28 @@ function MentionCandidatesDemo() {
 }
 
 function MentionTextareaDemo() {
-  const [text, setText] = useState("Can you check the pump, @Casey Example?");
+  const [text, setText] = useState("Can you check the pump, @Casey Example? It’s in #42.");
   return (
     <Stack gap="xs" maw={360}>
       <MentionTextarea
         aria-label="A message"
         autosize
         people={TAGGABLE}
+        issues={ISSUES}
         value={text}
         onChange={setText}
       />
       <Text size="sm">
-        <MentionedText text={text} people={TAGGABLE} />
+        <MentionedText text={text} people={TAGGABLE} issues={ISSUES} />
       </Text>
     </Stack>
   );
 }
+
+const ISSUES = [
+  { number: 42, title: "Replace the pool pump", href: "#" },
+  { number: 7, title: "Paint the lobby", href: "#" },
+];
 
 const TAGGABLE = ["Casey Example", "Namey McFakerson", "Testy Placeholder"].map((name) => ({
   id: name,
@@ -236,9 +242,10 @@ export function PeoplePicking() {
       <Entry
         name="MentionTextarea"
         from="@graffiti/ui/people/MentionTextarea"
-        purpose="A plain text field where @ offers people. It writes @ and their whole name, which MentionedText draws on a tint wherever the text is shown."
+        purpose="A plain text field where @ offers people, and # issues. It writes @ and their whole name, which MentionedText draws on a tint wherever the text is shown, or # and the issue’s number, which becomes a link."
         props={[
           ["people", "whoever can be mentioned, with their faces"],
+          ["issues", "whichever can be named by number"],
           ["value, onChange", "the text itself"],
         ]}
         insteadOf="a Markdown editor for words that stay plain"

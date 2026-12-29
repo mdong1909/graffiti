@@ -25,6 +25,7 @@ import type { ActiveMembership } from "../../server/team/get-active-team";
 import { findDefaultOwner } from "./default-owner.server";
 import { getStatusKind } from "./events";
 import { insertIssue, lockTeam, markRead } from "./insert-issue.server";
+import { saveReferences } from "./references.server";
 import { requireIssuesMembership } from "./require-issues-team.server";
 import type { CreateIssueInput, UpdateIssueInput } from "./schema";
 import { tellOfInherited } from "./tell.server";
@@ -109,6 +110,10 @@ export const updateIssue = async (
         id,
       })
       .where(eq(issues.id, id));
+
+    if (description !== undefined) {
+      await saveReferences(tx, { estateId, issueId: id, commentId: null, text: description });
+    }
 
     const about = {
       estateId,
