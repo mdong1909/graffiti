@@ -9,6 +9,7 @@ import { MentionedText } from "@graffiti/ui/people/MentionedText";
 import { MentionTextarea } from "@graffiti/ui/people/MentionTextarea";
 import type { TaggablePerson } from "@graffiti/ui/people/MentionTextarea";
 import { RelativeTime } from "@graffiti/ui/RelativeTime";
+import { VendorByline } from "@graffiti/ui/vendors/VendorNames";
 import { Button, Group, Stack, Text } from "@mantine/core";
 import {
   CheckCircleIcon,
@@ -135,7 +136,12 @@ const CommentEntry = ({ entry, people, canErase, actions }: CommentEntryProps) =
       mark={<PersonFace userId={byId} name={by} />}
       meta={
         <>
-          {byVendor && `${byVendor} · `}
+          {byVendor && (
+            <>
+              <VendorByline name={byVendor} />
+              {" · "}
+            </>
+          )}
           <RelativeTime at={at} />
           {isEdited && " · Edited"}
         </>

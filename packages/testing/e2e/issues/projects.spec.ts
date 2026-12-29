@@ -80,7 +80,7 @@ test("[PROJECTS]: a vendor put on a project works in it, and opens issues for on
   await newIssue.fill("Late payment");
   await newIssue.press("Enter");
   await page.getByText("Late payment").click();
-  await expect(page.getByText("Only the estate and Example Painters can see this")).toBeVisible();
+  await expect(page.getByText(/Only the estate and .*Example Painters can see this/)).toBeVisible();
 
   await apiSignout({ page });
   await apiSignin({ page, email: admin.email, redirectPath: "/issues" });

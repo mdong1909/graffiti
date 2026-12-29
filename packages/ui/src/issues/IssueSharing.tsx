@@ -1,12 +1,13 @@
 import type { PendingActionOutcome } from "@graffiti/client/loading/usePendingAction.ts";
 import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
-import { Button, Group, Menu } from "@mantine/core";
-import { CaretDownIcon, EyeSlashIcon, ShareNetworkIcon } from "@phosphor-icons/react";
+import { Button, Menu, Stack } from "@mantine/core";
+import { EyeSlashIcon, ShareNetworkIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
 import { ConfirmModal } from "../ConfirmModal.tsx";
 import { Dialog } from "../Dialog.tsx";
 import { LoadingButton } from "../LoadingButton.tsx";
+import { VendorNames } from "../vendors/VendorNames.tsx";
 import { WhatTheySee } from "./WhatTheySee.tsx";
 
 type SharingVendor = {
@@ -36,34 +37,17 @@ export const IssueSharing = ({ shared, vendors, onShare, onStop }: IssueSharingP
   const others = vendors.filter(({ id }) => !shared.some((each) => each.id === id));
 
   return (
-    <Group gap={4} ml={-8}>
-      {shared.map((vendor) => (
-        <Menu key={vendor.id} position="bottom-start">
-          <Menu.Target>
-            <Button
-              variant="subtle"
-              color="gray"
-              size="compact-sm"
-              maw="100%"
-              rightSection={<CaretDownIcon size={12} />}
-            >
-              {vendor.name}
-            </Button>
-          </Menu.Target>
-          <Menu.Dropdown>
-            {vendor.isTheirs ? (
-              <Menu.Label>They opened this issue, so they always see it</Menu.Label>
-            ) : (
-              <Menu.Item
-                leftSection={<EyeSlashIcon size={14} />}
-                onClick={() => setStopping(vendor)}
-              >
-                Stop sharing…
-              </Menu.Item>
-            )}
-          </Menu.Dropdown>
-        </Menu>
-      ))}
+    <Stack gap={4} align="flex-start" fz="sm">
+      <VendorNames
+        vendors={shared.map(({ id, name, isTheirs }) => ({
+          id,
+          name,
+          isKept: isTheirs,
+          note: isTheirs ? "They opened this issue, so they always see it" : undefined,
+        }))}
+        removeLabel="Stop sharing with"
+        onRemove={(id) => setStopping(shared.find((vendor) => vendor.id === id) ?? null)}
+      />
       {others.length > 0 && (
         <Menu position="bottom-start">
           <Menu.Target>
@@ -71,6 +55,7 @@ export const IssueSharing = ({ shared, vendors, onShare, onStop }: IssueSharingP
               variant="subtle"
               color="gray"
               size="compact-sm"
+              ml={-8}
               leftSection={<ShareNetworkIcon size={16} />}
             >
               Share with a vendor
@@ -98,7 +83,7 @@ export const IssueSharing = ({ shared, vendors, onShare, onStop }: IssueSharingP
           ? "They will still see it, because they’re on its project."
           : "They won’t see this issue or its files any more, except files they uploaded. If one of them owns it, it goes to whoever gets new issues."}
       </ConfirmModal>
-    </Group>
+    </Stack>
   );
 };
 

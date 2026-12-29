@@ -14,7 +14,9 @@ export type IssueEntry = {
   text: string;
   /** Says something about progress, which a new title or owner doesn't. */
   isUpdate: boolean;
-  files?: ReadonlyArray<string>;
+  files?: ReadonlyArray<string> | undefined;
+  /** The company of someone from a vendor. */
+  vendor?: string | undefined;
   isEdited?: boolean;
   isDeleted?: boolean;
 };
@@ -43,6 +45,11 @@ export type Issue = {
   entries: ReadonlyArray<IssueEntry>;
   /** The equipment it's about. */
   equipmentIds: ReadonlyArray<string>;
+  projectId?: string | null;
+  /** The ones it involves. */
+  vendors?: ReadonlyArray<string>;
+  /** The ones it was shared with by itself, apart from its project. */
+  sharedWith?: ReadonlyArray<string>;
   /** Only for regular servicing, which a schedule opens. */
   visit: {
     items: ReadonlyArray<VisitItem>;

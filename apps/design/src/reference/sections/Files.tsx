@@ -5,6 +5,7 @@ import { EditableVendor } from "@graffiti/ui/editing/EditableVendor";
 import { CategoriesSection } from "@graffiti/ui/files/CategoriesSection";
 import { CategoryDialog } from "@graffiti/ui/files/CategoryDialog";
 import { FileDetailsWaiting } from "@graffiti/ui/files/FileDetailsWaiting";
+import { FileProjectLine } from "@graffiti/ui/files/FileProjectLine";
 import { FileTagRow } from "@graffiti/ui/files/FileTagRow";
 import { FileTile, FileTileImage, FileTiles } from "@graffiti/ui/files/FileTile";
 import { MoreTags, SuggestedTag, TagChip } from "@graffiti/ui/files/TagChip";
@@ -142,6 +143,16 @@ export function Files() {
             </Group>
           </Variant>
         </Stack>
+      </Entry>
+      <Entry
+        name="FileProjectLine"
+        from="@graffiti/ui/files/FileProjectLine"
+        purpose="Over an open file’s tags: the project it’s in and the issue that puts it there, each to open."
+      >
+        <FileProjectLine
+          project={{ name: "Repairs and repainting 2027", href: "/tools/issues/project" }}
+          issue={{ number: 52, title: "Weekly updates on the repainting", href: "/tools/issues" }}
+        />
       </Entry>
       <Entry
         name="FileTagRow"

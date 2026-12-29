@@ -1,0 +1,45 @@
+/* As wide as its place, so a long name is cut rather than pushing what's beside it. */
+.names,
+.byline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-width: 0;
+  font: inherit;
+  color: inherit;
+  vertical-align: middle;
+}
+
+.names {
+  border-radius: var(--mantine-radius-sm);
+  text-align: start;
+}
+
+.names:hover .name {
+  text-decoration: underline;
+}
+
+.byline {
+  gap: 4px;
+  max-width: min(100%, 340px);
+}
+
+.name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.whole {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

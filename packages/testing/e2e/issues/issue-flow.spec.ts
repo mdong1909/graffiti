@@ -178,8 +178,9 @@ test("[ISSUES]: an issue shared with a vendor is theirs to work on until it's st
   await theirs.getByRole("option", { name: /Show all results/ }).click();
   await expect(theirs.getByRole("heading", { name: "2 results for “lobby”" })).toBeVisible();
 
-  await issue.getByRole("button", { name: "Example Consultants" }).click();
-  await page.getByRole("menuitem", { name: "Stop sharing…" }).click();
+  // The first is among its vendors, the second under Shared with.
+  await issue.getByRole("button", { name: "Example Consultants" }).nth(1).click();
+  await page.getByRole("button", { name: "Stop sharing with Example Consultants" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Stop sharing" }).click();
   await expect(issue.getByText("Example Consultants can see this")).toBeHidden();
 

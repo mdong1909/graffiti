@@ -1,12 +1,12 @@
 import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
 import type { PendingActionOutcome } from "@graffiti/client/loading/usePendingAction.ts";
-import { ActionIcon, Anchor, Button, Group, Popover, Stack, Text } from "@mantine/core";
-import { StorefrontIcon, XIcon } from "@phosphor-icons/react";
+import { Button, Group, Popover, Stack } from "@mantine/core";
+import { StorefrontIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
-import { AppLink } from "../AppLink.tsx";
 import { LoadingButton } from "../LoadingButton.tsx";
 import { VendorField } from "./VendorField.tsx";
+import { VendorNames } from "./VendorNames.tsx";
 
 type PickedVendor = {
   id: string;
@@ -24,7 +24,7 @@ type VendorsPickerProps = {
   onRemove: (vendorId: string) => void;
 };
 
-/** The vendors something involves, and a list to change that. */
+/** The vendors something involves, to open or take off, and a way to add one. */
 export const VendorsPicker = ({
   picked,
   vendors,
@@ -46,72 +46,50 @@ export const VendorsPicker = ({
   });
 
   return (
-    <Group gap={6}>
-      {picked.map((vendor) => (
-        <Anchor key={vendor.id} component={AppLink} href={getHref(vendor.id)} size="sm">
-          {vendor.name}
-        </Anchor>
-      ))}
+    <Stack gap={4} align="flex-start" fz="sm">
+      <VendorNames vendors={picked} getHref={getHref} onRemove={onRemove} />
       <Popover position="bottom-start" shadow="md" trapFocus width={280}>
         <Popover.Target>
           <Button
             variant="subtle"
             color="gray"
             size="compact-sm"
-            ml={picked.length === 0 ? -8 : undefined}
+            ml={-8}
             leftSection={<StorefrontIcon size={16} />}
-            aria-label={picked.length > 0 ? "Edit vendors" : undefined}
           >
-            {picked.length > 0 ? "Edit" : "Add vendor"}
+            Add vendor
           </Button>
         </Popover.Target>
         <Popover.Dropdown>
-          <Stack gap="xs">
-            {picked.map((vendor) => (
-              <Group key={vendor.id} justify="space-between" wrap="nowrap">
-                <Text size="sm" truncate>
-                  {vendor.name}
-                </Text>
-                <ActionIcon
-                  variant="subtle"
-                  color="gray"
-                  aria-label={`Remove ${vendor.name}`}
-                  onClick={() => onRemove(vendor.id)}
-                >
-                  <XIcon size={16} />
-                </ActionIcon>
-              </Group>
-            ))}
-            <form
-              onSubmit={(event) => {
-                event.preventDefault();
-                add.run();
-              }}
-            >
-              <Group gap="xs" wrap="nowrap" align="flex-start">
-                <VendorField
-                  aria-label="Vendor"
-                  placeholder="Pick one or type a new one"
-                  data-autofocus
-                  flex={1}
-                  vendors={vendors.filter((vendor) => !isPicked(vendor))}
-                  value={name}
-                  onChange={setName}
-                  error={add.error}
-                />
-                <LoadingButton
-                  type="submit"
-                  loading={add.pending}
-                  loadingLabel="Adding…"
-                  disabled={name.trim() === ""}
-                >
-                  Add
-                </LoadingButton>
-              </Group>
-            </form>
-          </Stack>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              add.run();
+            }}
+          >
+            <Group gap="xs" wrap="nowrap" align="flex-start">
+              <VendorField
+                aria-label="Vendor"
+                placeholder="Pick one or type a new one"
+                data-autofocus
+                flex={1}
+                vendors={vendors.filter((vendor) => !isPicked(vendor))}
+                value={name}
+                onChange={setName}
+                error={add.error}
+              />
+              <LoadingButton
+                type="submit"
+                loading={add.pending}
+                loadingLabel="Adding…"
+                disabled={name.trim() === ""}
+              >
+                Add
+              </LoadingButton>
+            </Group>
+          </form>
         </Popover.Dropdown>
       </Popover>
-    </Group>
+    </Stack>
   );
 };

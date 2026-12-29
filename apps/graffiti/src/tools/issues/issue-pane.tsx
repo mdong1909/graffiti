@@ -14,6 +14,7 @@ import { IssueProjectDialog } from "@graffiti/ui/issues/IssueProjectDialog";
 import { IssueShareDialog, IssueSharing } from "@graffiti/ui/issues/IssueSharing";
 import { IssueStatusPicker } from "@graffiti/ui/issues/IssueStatusPicker";
 import { IssueTicket } from "@graffiti/ui/issues/IssueTicket";
+import { ProjectLabel } from "@graffiti/ui/issues/ProjectLabel";
 import { ProjectMenu } from "@graffiti/ui/issues/ProjectMenu";
 import { FOLLOW_ISSUE, CLOSE_ISSUE } from "@graffiti/ui/issues/shortcuts";
 import { PromptSuspense } from "@graffiti/ui/loading/PromptSuspense";
@@ -86,6 +87,7 @@ export const IssuePane = ({
   // A contractor changes only its status.
   const canChange = hasPermission(useCurrentTeam().access, "issues.update");
   const sharedWith = getSharedWith(issue);
+  const project = projects.find((each) => each.id === issue.projectId);
   // The server sends the list alone, and a request it didn't answer fails while the page hydrates.
   const isHydrated = useHydrated();
 
@@ -122,6 +124,13 @@ export const IssuePane = ({
             icon={ListChecksIcon}
             color="indigo"
             title={`#${number}`}
+            summary={
+              canChange
+                ? projects.length > 0 && (
+                    <IssueProject issue={issue} projects={projects} actions={actions} />
+                  )
+                : project && <ProjectLabel name={project.name} />
+            }
             actions={
               <Group gap="xs">
                 <FollowButton issue={issue} actions={actions} />
@@ -208,13 +217,6 @@ export const IssuePane = ({
                   ),
                 },
                 {
-                  label: "Project",
-                  isPlain: true,
-                  value: projects.length > 0 && (
-                    <ProjectFact issue={issue} projects={projects} actions={actions} />
-                  ),
-                },
-                {
                   label: "Shared with",
                   isPlain: true,
                   value: (sharedWith.length > 0 || contractorVendors.length > 0) && (
@@ -227,7 +229,7 @@ export const IssuePane = ({
                   ),
                 },
               ]
-            : getReadOnlyFacts(issue, projects)),
+            : getReadOnlyFacts(issue)),
           {
             label: "Followers",
             isPlain: true,
@@ -303,10 +305,7 @@ const toReferred = ({ number, title }: Pick<IssueRow, "number" | "title">) => ({
 });
 
 /** For someone who can't change them. */
-const getReadOnlyFacts = (
-  { ownerId, ownerName, dueOn, isOverdue, categories, projectId }: IssueRow,
-  projects: ReadonlyArray<ProjectRow>,
-) => [
+const getReadOnlyFacts = ({ ownerId, ownerName, dueOn, isOverdue, categories }: IssueRow) => [
   {
     label: "Owner",
     isPlain: true,
@@ -336,11 +335,6 @@ const getReadOnlyFacts = (
         ))}
       </Group>
     ),
-  },
-  {
-    label: "Project",
-    isPlain: true,
-    value: projectId && <Text size="sm">{projects.find(({ id }) => id === projectId)?.name}</Text>,
   },
 ];
 
@@ -389,19 +383,20 @@ const OwnerFact = ({ issue, actions }: Pick<IssuePaneProps, "issue" | "actions">
   );
 };
 
-type ProjectFactProps = Pick<IssuePaneProps, "issue" | "projects" | "actions">;
+type IssueProjectProps = Pick<IssuePaneProps, "issue" | "projects" | "actions">;
 
-const ProjectFact = ({ issue, projects, actions }: ProjectFactProps) => {
+/** Its project, to press and move it. It says who starts and stops seeing the issue first. */
+const IssueProject = ({ issue, projects, actions }: IssueProjectProps) => {
   // Undefined while nothing is being moved, and null to take it out.
   const [target, setTarget] = useState<ProjectRow | null>();
 
   return (
-    <Box ml={-8}>
+    <Box miw={0} maw="100%">
       <ProjectMenu
         label="Project"
         projects={projects.filter(({ id, isClosed }) => !isClosed || id === issue.projectId)}
         pickedId={issue.projectId}
-        noneLabel="None"
+        noneLabel="No project"
         onPick={(id) => setTarget(projects.find((project) => project.id === id) ?? null)}
       />
       {target !== undefined && (

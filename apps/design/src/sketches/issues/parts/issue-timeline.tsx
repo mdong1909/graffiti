@@ -5,6 +5,7 @@ import { MessageRow } from "@graffiti/ui/MessageRow";
 import { MessageStack } from "@graffiti/ui/MessageStack";
 import { MentionedText } from "@graffiti/ui/people/MentionedText";
 import { MentionTextarea } from "@graffiti/ui/people/MentionTextarea";
+import { VendorByline } from "@graffiti/ui/vendors/VendorNames";
 import { Button, Group, Stack, Text } from "@mantine/core";
 import {
   ArrowsClockwiseIcon,
@@ -42,7 +43,7 @@ export const IssueTimeline = ({ entries, onEdit, onDelete }: IssueTimelineProps)
   return (
     <MessageStack>
       {entries.toReversed().map((entry) => {
-        const { id, kind, by, on, text, files = [], isEdited, isDeleted } = entry;
+        const { id, kind, by, vendor, on, text, files = [], isEdited, isDeleted } = entry;
 
         if (isDeleted || kind === "event") {
           const Glyph = isDeleted ? TrashIcon : getEventIcon(text);
@@ -62,7 +63,17 @@ export const IssueTimeline = ({ entries, onEdit, onDelete }: IssueTimelineProps)
             key={id}
             author={by}
             mark={<AccountAvatar name={by} size={28} />}
-            meta={`${formatAge(on, TODAY)}${isEdited ? " · Edited" : ""}`}
+            meta={
+              <>
+                {vendor && (
+                  <>
+                    <VendorByline name={vendor} />
+                    {" · "}
+                  </>
+                )}
+                {`${formatAge(on, TODAY)}${isEdited ? " · Edited" : ""}`}
+              </>
+            }
             actions={
               by === VIEWER && (
                 <ActionsButton

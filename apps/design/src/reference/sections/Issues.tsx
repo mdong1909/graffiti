@@ -21,6 +21,7 @@ import { IssueStatusMark, IssueStatusPicker } from "@graffiti/ui/issues/IssueSta
 import { IssueTicket } from "@graffiti/ui/issues/IssueTicket";
 import { NewIssueLine } from "@graffiti/ui/issues/NewIssueLine";
 import { ProjectDialog } from "@graffiti/ui/issues/ProjectDialog";
+import { ProjectLabel } from "@graffiti/ui/issues/ProjectLabel";
 import { ProjectMenu } from "@graffiti/ui/issues/ProjectMenu";
 import { SharedNote } from "@graffiti/ui/issues/SharedNote";
 import { RecordingStrip } from "@graffiti/ui/RecordingStrip";
@@ -142,6 +143,7 @@ export function Issues() {
       >
         <Stack>
           <SharedNote names={["Example Consultants"]} />
+          <SharedNote names={["Example Consultants", "Placeholder Painters", "Sample Lifts"]} />
           <Variant label="To a vendor, when no other sees it">
             <SharedNote names={["Example Consultants"]} isForVendor />
           </Variant>
@@ -185,6 +187,13 @@ export function Issues() {
         purpose="The project whose issues are listed, or the one an issue is in. A ProjectDialog names it and picks its vendors, and an IssueProjectDialog says who starts or stops seeing an issue before it moves."
       >
         <ProjectDemo />
+      </Entry>
+      <Entry
+        name="ProjectLabel"
+        from="@graffiti/ui/issues/ProjectLabel"
+        purpose="The project something is in, on its row in a list or for someone who can’t move it."
+      >
+        <ProjectLabel name="Repairs and repainting 2027" />
       </Entry>
       <Entry
         name="IssueAudience"

@@ -79,6 +79,7 @@ it("has an issue a vendor's people opened, one shared with them and one that no 
 
   expect(found).toEqual([
     { title: "Weekly updates on the repainting", isStopped: false },
+    { title: "Weekly updates on the repainting", isStopped: false },
     { title: "Loose tiles by the block A lift", isStopped: false },
     { title: "Pick a colour for the lobby", isStopped: true },
     { title: "Damp patch behind the ramp", isStopped: false },

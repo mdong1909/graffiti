@@ -15,6 +15,7 @@ import { ListHeader } from "@graffiti/ui/ListHeader";
 import { Notice } from "@graffiti/ui/Notice";
 import { RowList } from "@graffiti/ui/RowList";
 import { SplitView } from "@graffiti/ui/SplitView";
+import { VendorNames } from "@graffiti/ui/vendors/VendorNames";
 import { ActionIcon, Button, Group, Text, Tooltip } from "@mantine/core";
 import {
   CheckCircleIcon,
@@ -272,8 +273,8 @@ export const IssueInbox = ({
                     )}
                   </Group>
                   {project && (
-                    <Text size="xs" c="dimmed" px={8}>
-                      {describeProject(project)}
+                    <Text component="div" size="xs" c="dimmed" px={8}>
+                      <ProjectAudience project={project} />
                     </Text>
                   )}
                 </div>
@@ -334,6 +335,11 @@ export const IssueInbox = ({
                       <IssueListRow
                         key={issue.id}
                         issue={issue}
+                        project={
+                          project
+                            ? undefined
+                            : projects.find(({ id }) => id === issue.projectId)?.name
+                        }
                         isSelected={issue === open}
                         onOpen={() => onOpen(issue.number)}
                         onStatus={(status) => void actions.setStatus(issue.id, status)}
@@ -440,13 +446,15 @@ export const IssueInbox = ({
 const findOpen = (projects: ReadonlyArray<ProjectRow>, id: string | null) =>
   projects.find((project) => project.id === id)?.id;
 
-const describeProject = ({ isClosed, vendors }: ProjectRow) => {
-  const seen =
-    vendors.length === 0
-      ? "No vendors on it yet"
-      : `${LIST.format(vendors.map(({ name }) => name))} can see every issue here`;
-
-  return isClosed ? `Closed. ${seen}` : seen;
-};
-
-const LIST = new Intl.ListFormat("en-US");
+const ProjectAudience = ({ project: { isClosed, vendors } }: { project: ProjectRow }) => (
+  <>
+    {isClosed && "Closed. "}
+    {vendors.length === 0 ? (
+      "No vendors on it yet"
+    ) : (
+      <>
+        <VendorNames vendors={vendors} /> can see every issue here
+      </>
+    )}
+  </>
+);

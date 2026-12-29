@@ -547,6 +547,7 @@ export const SECTION_GROUPS = [
           "VendorContactsField",
           "VendorActionRows",
           "VendorHistory",
+          "VendorNames",
         ],
       },
       {
@@ -556,6 +557,7 @@ export const SECTION_GROUPS = [
           "TakePhotoButton",
           "UploadFilesButton",
           "FileTile",
+          "FileProjectLine",
           "TagChip",
           "FileTagRow",
           "CategoryDialog",
@@ -573,6 +575,7 @@ export const SECTION_GROUPS = [
           "IssueDueMenu",
           "IssueCategoryPicker",
           "ProjectMenu",
+          "ProjectLabel",
           "IssueAudience",
           "NewIssueLine",
         ],

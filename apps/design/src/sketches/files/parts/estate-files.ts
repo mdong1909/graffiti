@@ -40,6 +40,8 @@ export type EstateFile = FiledContract & {
   photo?: string;
   addedOn: string;
   addedBy: string;
+  /** The issue it's on, whose project it's in. */
+  issue?: { number: number; title: string; projectId: string | null };
   signing: Signing | null;
   /** It needs a password, so nothing can draw its first page. */
   isLocked?: boolean;
@@ -214,6 +216,29 @@ const SIGNED_FILES = FILED_CONTRACTS.map((contract): EstateFile => ({
 
 export const ESTATE_FILES: ReadonlyArray<EstateFile> = [
   {
+    ...makeUpload("colours", "Block A colours", "roof"),
+    vendor: "Second Coat Example Painters & Waterproofing Contractors Pte. Ltd.",
+    categories: ["Building repairs"],
+    addedOn: "2026-12-23",
+    addedBy: "Coaty Sampleton",
+    issue: {
+      number: 52,
+      title: "Weekly updates on the repainting",
+      projectId: "repairs",
+    },
+  },
+  {
+    ...makeUpload("scaffolding", "Scaffolding plan", "fire"),
+    vendor: "Steady Placeholder Scaffolding and Access Specialists LLP",
+    addedOn: "2026-12-10",
+    addedBy: "Steady Mockman",
+    issue: {
+      number: 50,
+      title: "Agree where the scaffolding goes",
+      projectId: "repairs",
+    },
+  },
+  {
     ...makeUpload("bid", "Uppity Example Lifts - Lift modernisation", "lifts"),
     vendor: "Uppity Example Lifts",
     addedOn: "2027-01-09",
@@ -308,6 +333,11 @@ export const ESTATE_FILES: ReadonlyArray<EstateFile> = [
   },
   {
     ...makeUpload("lift-report", "Lift inspection report", "lifts"),
+    issue: {
+      number: 49,
+      title: "Fit the new door motor on lift 2",
+      projectId: "lifts",
+    },
     categories: ["Lifts"],
     addedBy: AGENT,
     failsAtFirst: true,

@@ -444,7 +444,9 @@ describe("FeedList", () => {
     });
 
     await expect.element(page.getByText(/\(Example Consultants\)/)).toBeVisible();
-    await expect.element(page.getByText(/^Ann Example Consultants$/)).toBeVisible();
-    await expect.element(page.getByText("Example Consultants can see this")).toBeVisible();
+    await expect
+      .element(page.getByText("Example Consultants", { exact: true }).first())
+      .toBeVisible();
+    await expect.element(page.getByText(/Example Consultants can see this$/)).toBeVisible();
   });
 });
