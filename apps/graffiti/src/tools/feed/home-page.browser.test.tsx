@@ -125,6 +125,7 @@ const makePost = (file: FileRow) => ({
   reactions: [],
   comments: [],
   canComment: true,
+  isReadOnly: false,
   files: listOf([file]),
 });
 

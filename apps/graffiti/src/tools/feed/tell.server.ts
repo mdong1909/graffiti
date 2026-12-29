@@ -2,15 +2,15 @@ import { and, countDistinct, desc, eq, ne } from "drizzle-orm";
 
 import type { Tx } from "../../../db/client";
 import { events, feedComments, feedPostEvents } from "../../../db/schema/index";
-import type { feedPosts } from "../../../db/schema/index";
 import { findActor } from "../../server/notifications/find-actor";
 import { notify } from "../../server/notifications/notify";
 import { findEventKind } from "../events";
 import { ALBUM_THING } from "./album-thing.server";
 import { nameAlbum } from "./name-album";
+import type { VisiblePost } from "./visible-posts.server";
 
 type Response = {
-  post: typeof feedPosts.$inferSelect;
+  post: VisiblePost;
   /** Who responded. */
   userId: number;
 };

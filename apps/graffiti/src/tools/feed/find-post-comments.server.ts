@@ -3,17 +3,16 @@ import { asc, eq, inArray } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import { feedCommentReactions, feedComments, users } from "../../../db/schema/index";
-import type { feedPosts } from "../../../db/schema/index";
 import { issuesEvents } from "../issues/events";
 import { findIssueComments } from "../issues/find-issue-comments.server";
+import { findOpenlyDiscussed } from "./find-posts.server";
 import type { FeedReader, PostComment, PostReaction } from "./find-posts.server";
-
-type PostRow = typeof feedPosts.$inferSelect;
+import type { VisiblePost } from "./visible-posts.server";
 
 /** Each post's comments by its id, the earliest first. A post about an issue shows the issue's own. */
-export const findPostComments = async (reader: FeedReader, posts: ReadonlyArray<PostRow>) => {
+export const findPostComments = async (reader: FeedReader, posts: ReadonlyArray<VisiblePost>) => {
   const issuePosts = posts.filter(({ thingType }) => thingType === issuesEvents.thingType);
-  const postIds = posts.map(({ id }) => id);
+  const postIds = findOpenlyDiscussed(reader, posts).map(({ id }) => id);
   const [written, issueComments, getReactions] = await Promise.all([
     db
       .select({
@@ -27,7 +26,7 @@ export const findPostComments = async (reader: FeedReader, posts: ReadonlyArray<
       .where(inArray(feedComments.postId, postIds))
       .orderBy(asc(feedComments.createdAt), asc(feedComments.id)),
     findIssueComments(
-      reader.estateId,
+      reader,
       issuePosts.flatMap(({ thingId }) => thingId ?? []),
     ),
     findCommentReactions(postIds),

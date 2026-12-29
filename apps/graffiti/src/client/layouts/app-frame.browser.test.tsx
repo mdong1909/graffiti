@@ -395,7 +395,7 @@ it("shows the feedback keys in a tooltip instead of on the header button", async
     .toEqual(["F"]);
 });
 
-it("gives a contractor only Issues, Files and their settings, with the logo leading to Issues", async () => {
+it("gives a contractor only home, Issues, Files and their settings", async () => {
   await drawFrame(PHONE, undefined, undefined, {
     ...TEAM,
     access: { role: EstateMemberRole.CONTRACTOR, isAdmin: false },
@@ -405,11 +405,9 @@ it("gives a contractor only Issues, Files and their settings, with the logo lead
 
   await expect.element(tabs.first()).toBeVisible();
   expect(tabs.elements().map((tab) => tab.getAttribute("href"))).toEqual([
+    "/",
     "/files",
     "/issues",
     "/settings",
   ]);
-  await expect
-    .element(page.getByRole("link", { name: "Graffiti, Home" }))
-    .toHaveAttribute("href", "/issues");
 });

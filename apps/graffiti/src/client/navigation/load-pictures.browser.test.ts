@@ -72,6 +72,7 @@ describe("loadHome", () => {
               reactions: [],
               comments: [],
               canComment: true,
+              isReadOnly: false,
               files: listOf(files),
             },
           ]),

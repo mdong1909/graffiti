@@ -31,6 +31,7 @@ export const feedPostDataView = dataView<FeedPostWithFiles>("FeedPost")({
   reactions: true,
   comments: true,
   canComment: true,
+  isReadOnly: true,
   sharedWith: true,
   files: list(fileDataView),
 });

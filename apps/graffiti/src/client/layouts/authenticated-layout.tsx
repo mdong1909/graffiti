@@ -7,14 +7,13 @@ import type { ReactNode } from "react";
 
 import { EstateUploads, EstateUploadsNotice } from "~/tools/files/file-upload";
 import { forgetPictures } from "~/tools/files/kept-pictures";
-import { getHomePath, getToolForPath, getVisibleTools } from "~/tools/registry";
+import { getToolForPath, getVisibleTools } from "~/tools/registry";
 
 import { useOptionalSession, useSession } from "../auth/session";
 import { SessionEnded } from "../auth/session-ended";
 import { VerifyEmailBanner } from "../auth/verify-email-banner";
 import { NotificationsProvider } from "../notifications/notifications-provider";
 import { TeamProvider } from "../team/team-provider";
-import { toHref } from "../url/href";
 import { AppBanner } from "./app-banner";
 import { AppFrame } from "./app-frame";
 import { GenericErrorLayout } from "./generic-error-layout";
@@ -45,7 +44,7 @@ const SignedInLayout = ({ children }: { children: ReactNode }) => {
 
   // A client navigation doesn't run the page's loader, and a membership can end or a role change while a page is open.
   if (!canSeePath(path, access)) {
-    return <ClosedPage homePath={getHomePath(access)} />;
+    return <ClosedPage />;
   }
 
   const verifyEmailBanner = !user.emailVerified && <VerifyEmailBanner email={user.email} />;
@@ -96,7 +95,7 @@ const SignedInLayout = ({ children }: { children: ReactNode }) => {
 };
 
 /** Asks the server where the person may go instead, as the page's loader answers when it is opened by its address. */
-const ClosedPage = ({ homePath }: { homePath: string }) => {
+const ClosedPage = () => {
   const router = useRouter();
 
   useEffect(() => {
@@ -108,7 +107,7 @@ const ClosedPage = ({ homePath }: { homePath: string }) => {
     <GenericErrorLayout
       errorCode={404}
       primaryButton={
-        <Button component={Link} href={toHref(homePath)}>
+        <Button component={Link} href="/">
           Go home
         </Button>
       }

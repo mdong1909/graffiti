@@ -87,6 +87,9 @@ const takeInEarlier = async (
         eq(events.thingId, thingId),
         eq(events.actorId, actorId),
         gte(events.createdAt, new Date(createdAt.getTime() - JOINED_WITHIN_MS)),
+        joining.alike === null
+          ? undefined
+          : sql`${events.data} -> ${joining.alike}::text is not distinct from ${JSON.stringify(data)}::jsonb -> ${joining.alike}::text`,
       ),
     )
     .orderBy(desc(events.createdAt), desc(events.id))

@@ -1,3 +1,4 @@
+import { SEE_FEED } from "@graffiti/shared/constants/permissions.ts";
 import { HouseIcon } from "@phosphor-icons/react";
 
 import { defineGoToShortcut } from "../../shared/anywhere-shortcuts";
@@ -9,6 +10,6 @@ export default defineTool({
   icon: HouseIcon,
   color: "pink",
   description: "What is waiting for you, and what happened across the estate.",
-  permission: "feed.view",
+  permission: SEE_FEED,
   shortcut: defineGoToShortcut({ id: "home", name: "Home", icon: HouseIcon, key: "H" }),
 });

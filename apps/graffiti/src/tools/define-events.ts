@@ -23,6 +23,8 @@ type EventOptions = {
 type Joining<Data> = {
   /** What the kinds that count as the same are called, such as every change of status. Only its own kind without it. */
   series?: string;
+  /** A field of the data. Only those that hold the same in it become one line, such as whether vendors may read it. */
+  alike?: string;
   /** What the one line then says. Left out when the last says enough. */
   join?: (earlier: Data, later: Data) => Data;
 };
@@ -43,6 +45,7 @@ export const defineEvent = <Schema extends z.ZodType<EventData>>(
   data,
   joining: joining && {
     series: joining.series ?? null,
+    alike: joining.alike ?? null,
     /** Null when the later one speaks for itself, as it does with stored data that doesn't fit. */
     join: (earlier: unknown, later: unknown) => {
       const [before, after] = [data.safeParse(earlier), data.safeParse(later)];

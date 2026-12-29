@@ -1,4 +1,4 @@
-import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
+import { hasSomePermission, SEE_FILES } from "@graffiti/shared/constants/permissions.ts";
 
 import type { FateContext } from "../../server/fate/context";
 import { findLinkedFileRecords } from "../files/fate.server";
@@ -29,7 +29,7 @@ export const addPostFiles = async (
 ): Promise<Array<FeedPostWithFiles>> => {
   // `TYPE_POLICY` guards files asked for on their own, not ones that come with a post.
   const membership = fields.length > 0 ? await ctx.getMembership() : null;
-  const canSee = membership !== null && hasPermission(membership, "files.view");
+  const canSee = membership !== null && hasSomePermission(membership, SEE_FILES);
   const linked = posts.map((post) => ({
     post,
     fileIds: canSee ? getFileIds(post) : [],

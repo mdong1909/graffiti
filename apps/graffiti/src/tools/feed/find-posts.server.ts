@@ -1,4 +1,8 @@
-import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
+import {
+  CHANGE_ISSUES,
+  hasSomePermission,
+  RESPOND_TO_FEED,
+} from "@graffiti/shared/constants/permissions.ts";
 import type { Permission } from "@graffiti/shared/constants/permissions.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { and, asc, countDistinct, desc, eq, gt, inArray, lt, or, sql } from "drizzle-orm";
@@ -16,13 +20,16 @@ import {
 } from "../../../db/schema/index";
 import type { ActiveMembership } from "../../server/team/get-active-team";
 import type { ThingState } from "../define-thing";
-import { findEventKind, REPORTING_TOOLS, TOOL_EVENTS } from "../events";
+import { findEventKind } from "../events";
 import { findThings } from "../find-things.server";
 import { issuesEvents } from "../issues/events";
 import { findSharedVendors } from "../issues/find-shared-vendors.server";
+import { hideEmails } from "../issues/visible-issues.server";
 import { ALBUM_THING } from "./album-thing.server";
 import { findPostComments } from "./find-post-comments.server";
 import { nameAlbum } from "./name-album";
+import { isVisiblePostEvent, seesWholeFeed, visiblePosts } from "./visible-posts.server";
+import type { VisiblePost } from "./visible-posts.server";
 
 export type FeedReader = ActiveMembership & {
   userId: number;
@@ -52,25 +59,25 @@ type FindPostsOptions = {
 /** What happened in the team as posts, the last active first, from the tools the person may see. */
 export const findPosts = async (reader: FeedReader, { after, take }: FindPostsOptions) => {
   const found: Array<FeedPostRecord> = [];
+  const visible = visiblePosts(reader);
   let place = after;
 
   // Fewer posts than asked for means the feed has ended, so ones that can't be read are made up for.
   while (found.length < take) {
     const missing = take - found.length;
+    const placeAt = place && sql`${new Date(place.activeAt).toISOString()}::timestamp`;
     const rows = await db
       .select()
-      .from(feedPosts)
+      .from(visible)
       .where(
-        and(
-          isReadable(reader),
-          place &&
-            or(
-              lt(feedPosts.activeAt, new Date(place.activeAt)),
-              and(eq(feedPosts.activeAt, new Date(place.activeAt)), lt(feedPosts.id, place.id)),
-            ),
-        ),
+        place &&
+          placeAt &&
+          or(
+            lt(visible.activeAt, placeAt),
+            and(eq(visible.activeAt, placeAt), lt(visible.id, place.id)),
+          ),
       )
-      .orderBy(desc(feedPosts.activeAt), desc(feedPosts.id))
+      .orderBy(desc(visible.activeAt), desc(visible.id))
       .limit(missing);
 
     found.push(...(await readPosts(reader, rows)));
@@ -91,11 +98,17 @@ export const findPostsByIds = async (reader: FeedReader, ids: ReadonlyArray<stri
   await readPosts(reader, await findReadablePosts(reader, ids));
 
 /** The posts among `ids` that the person may see. */
-export const findReadablePosts = async (reader: FeedReader, ids: ReadonlyArray<string>) =>
-  await db
+export const findReadablePosts = async (
+  reader: FeedReader,
+  ids: ReadonlyArray<string>,
+): Promise<Array<VisiblePost>> => {
+  const visible = visiblePosts(reader);
+
+  return await db
     .select()
-    .from(feedPosts)
-    .where(and(isReadable(reader), inArray(feedPosts.id, [...ids])));
+    .from(visible)
+    .where(inArray(visible.id, [...ids]));
+};
 
 /** Only what a response changes about a post, or null when the person may not see it. */
 export const findPostTalk = async (reader: FeedReader, id: string): Promise<PostTalk | null> => {
@@ -108,16 +121,16 @@ export const findPostTalk = async (reader: FeedReader, id: string): Promise<Post
 /** How far the person has read, and how many posts someone else has made active since. */
 export const findReading = async (reader: FeedReader) => {
   const { estateId, userId } = reader;
+  const visible = visiblePosts(reader);
   const [reading] = await db
     .select({
       loadedAt: sql<string>`floor(extract(epoch from least(statement_timestamp(), ${EARLIEST_WRITE})) * 1000)::text`,
       readAt: feedReads.readAt,
       newCount: db.$count(
-        feedPosts,
+        visible,
         and(
-          isReadable(reader),
-          gt(feedPosts.activeAt, feedReads.readAt),
-          or(sql`${feedPosts.activeById} is null`, sql`${feedPosts.activeById} <> ${userId}`),
+          gt(visible.activeAt, feedReads.readAt),
+          or(sql`${visible.activeById} is null`, sql`${visible.activeById} <> ${userId}`),
         ),
       ),
     })
@@ -143,27 +156,20 @@ const EARLIEST_WRITE = sql`(
   where datname = current_database() and backend_xid is not null and pid <> pg_backend_pid()
 )`;
 
-const isReadable = ({ estateId, ...access }: FeedReader) =>
-  and(
-    eq(feedPosts.estateId, estateId),
-    inArray(
-      feedPosts.thingType,
-      REPORTING_TOOLS.filter((tool) => hasPermission(access, TOOL_EVENTS[tool].permission)).map(
-        (tool) => TOOL_EVENTS[tool].thingType,
-      ),
-    ),
-  );
+type NeededPermission = Permission | ReadonlyArray<Permission>;
 
-/** What a person needs to comment on a post, besides seeing it. */
-export const getCommentPermission = (thingType: string): Permission =>
-  thingType === issuesEvents.thingType ? "issues.update" : "feed.respond";
+/** What a person needs to comment on a post, any one of several, besides seeing it. */
+export const getCommentPermission = (thingType: string): NeededPermission =>
+  thingType === issuesEvents.thingType ? CHANGE_ISSUES : "feed.respond";
 
-type PostRow = typeof feedPosts.$inferSelect;
+/** The same to react to it. Only the estate's own people talk about anything but an issue. */
+export const getReactPermission = (thingType: string): NeededPermission =>
+  thingType === issuesEvents.thingType ? RESPOND_TO_FEED : "feed.respond";
 
-const readPosts = async (reader: FeedReader, posts: ReadonlyArray<PostRow>) => {
+const readPosts = async (reader: FeedReader, posts: ReadonlyArray<VisiblePost>) => {
   const [happened, counts, talks] = await Promise.all([
-    findShownEvents(posts),
-    countThings(posts),
+    findShownEvents(reader, posts),
+    countThings(reader, posts),
     readTalk(reader, posts),
   ]);
   const issueIds = posts.flatMap(({ thingType, thingId }) =>
@@ -176,12 +182,25 @@ const readPosts = async (reader: FeedReader, posts: ReadonlyArray<PostRow>) => {
     ]),
   ]);
 
+  const seesAll = seesWholeFeed(reader);
+
   return posts.flatMap((post, index): Array<FeedPostRecord> => {
     const own = happened.filter(({ postId }) => postId === post.id);
-    const shown = own.map(({ postId: _, thingId, tool, ...event }) => ({
-      ...event,
-      href: things[tool].get(thingId)?.href ?? null,
-    }));
+    const shown = own.map(({ postId: _, thingId, tool, title, actorVendorId, ...event }) => {
+      const thing = things[tool].get(thingId);
+
+      return {
+        ...event,
+        // What an issue was called before it was shared isn't for a contractor.
+        title: seesAll ? title : (thing?.title ?? title),
+        actorVendor: showVendor(reader, {
+          name: event.actorVendor,
+          sharedWith: talks[index].sharedWith,
+          isOwn: actorVendorId === reader.vendorId,
+        }),
+        href: thing?.href ?? null,
+      };
+    });
     const [last] = own;
     const count = counts.get(post.id) ?? 0;
     // Whatever happened last, such as a contract being signed, an issue's post is about the issue.
@@ -205,20 +224,31 @@ const readPosts = async (reader: FeedReader, posts: ReadonlyArray<PostRow>) => {
                 ? ((issue ?? things[last.tool].get(last.thingId))?.state ?? null)
                 : null,
             events: shown,
-            canComment: hasPermission(reader, getCommentPermission(post.thingType)),
+            canComment: hasSomePermission(reader, getCommentPermission(post.thingType)),
+            isReadOnly: !hasSomePermission(reader, getReactPermission(post.thingType)),
           },
         ]
       : [];
   });
 };
 
+/** A contractor isn't told of another vendor that doesn't see the issue, as on the issue itself. */
+const showVendor = (
+  reader: FeedReader,
+  {
+    name,
+    sharedWith,
+    isOwn,
+  }: { name: string | null; sharedWith: ReadonlyArray<string>; isOwn: boolean },
+) => (seesWholeFeed(reader) || isOwn || (name !== null && sharedWith.includes(name)) ? name : null);
+
 /** What people said to each post, in the posts' order. */
 const readTalk = async (
   reader: FeedReader,
-  posts: ReadonlyArray<PostRow>,
+  posts: ReadonlyArray<VisiblePost>,
 ): Promise<Array<PostTalk>> => {
   const [reactions, comments, sharedVendors] = await Promise.all([
-    findReactions(posts),
+    findReactions(findOpenlyDiscussed(reader, posts)),
     findPostComments(reader, posts),
     findSharedVendors(
       posts.flatMap(({ thingType, thingId }) =>
@@ -227,15 +257,47 @@ const readTalk = async (
     ),
   ]);
 
-  return posts.map(({ id, thingId }) => ({
-    id,
-    sharedWith: (sharedVendors.get(thingId ?? "") ?? []).map(({ name }) => name),
-    reactions: reactions
-      .filter(({ postId }) => postId === id)
-      .map(({ emoji, userId, name, email }) => ({ emoji, userId, name: name || email })),
-    comments: comments.get(id) ?? [],
-  }));
+  const seesAll = seesWholeFeed(reader);
+
+  return posts.map(({ id, thingId }) => {
+    const sharedWith = (sharedVendors.get(thingId ?? "") ?? []).map(({ name }) => name);
+
+    return {
+      id,
+      sharedWith,
+      reactions: reactions
+        .filter(({ postId }) => postId === id)
+        .map(({ emoji, userId, name, email }) => ({
+          emoji,
+          userId,
+          name: seesAll ? name || email : hideEmails(name || email),
+        })),
+      comments: (comments.get(id) ?? []).map((comment) =>
+        seesAll
+          ? comment
+          : {
+              ...comment,
+              authorName: hideEmails(comment.authorName),
+              authorVendor: showVendor(reader, {
+                name: comment.authorVendor,
+                sharedWith,
+                isOwn: false,
+              }),
+              reactions: comment.reactions.map((reaction) => ({
+                ...reaction,
+                name: hideEmails(reaction.name),
+              })),
+            },
+      ),
+    };
+  });
 };
+
+/** The posts whose comments and reactions they may read: what staff say about a file is only for staff. */
+export const findOpenlyDiscussed = (reader: FeedReader, posts: ReadonlyArray<VisiblePost>) =>
+  seesWholeFeed(reader)
+    ? posts
+    : posts.filter(({ thingType }) => thingType === issuesEvents.thingType);
 
 export type FeedPostRecord = {
   id: string;
@@ -258,6 +320,8 @@ export type FeedPostRecord = {
   /** The earliest first. */
   comments: Array<PostComment>;
   canComment: boolean;
+  /** The viewer may not react to it either, nor read what others said. */
+  isReadOnly: boolean;
   /** The vendors whose people see the issue it's about, and so read a comment on it. */
   sharedWith: Array<string>;
 };
@@ -302,10 +366,10 @@ export type PostComment = {
   reactions: Array<PostReaction>;
 };
 
-const getIds = (posts: ReadonlyArray<PostRow>) => posts.map(({ id }) => id);
+const getIds = (posts: ReadonlyArray<VisiblePost>) => posts.map(({ id }) => id);
 
 /** The last events of each post, one for each thing. An issue's comments are shown as comments, so they come last. */
-const findShownEvents = async (posts: ReadonlyArray<PostRow>) => {
+const findShownEvents = async (reader: FeedReader, posts: ReadonlyArray<VisiblePost>) => {
   const isComment = sql`(${events.kind} = 'issues.commented')`;
   const latest = db
     .select({
@@ -323,7 +387,7 @@ const findShownEvents = async (posts: ReadonlyArray<PostRow>) => {
     .from(feedPostEvents)
     .innerJoin(feedPosts, eq(feedPosts.id, feedPostEvents.postId))
     .innerJoin(events, eq(events.id, feedPostEvents.eventId))
-    .where(inArray(feedPostEvents.postId, getIds(posts)))
+    .where(and(inArray(feedPostEvents.postId, getIds(posts)), isVisiblePostEvent(reader)))
     .as("latest");
   const ranked = db
     .select({
@@ -344,6 +408,7 @@ const findShownEvents = async (posts: ReadonlyArray<PostRow>) => {
       joined: feedPostEvents.data,
       actorImageId: users.avatarImageId,
       actorVendor: vendors.name,
+      actorVendorId: vendors.id,
     })
     .from(ranked)
     .innerJoin(events, eq(events.id, ranked.eventId))
@@ -357,7 +422,10 @@ const findShownEvents = async (posts: ReadonlyArray<PostRow>) => {
     .where(sql`${ranked.place} <= ${SHOWN_EVENTS}`)
     .orderBy(asc(ranked.place));
 
-  return rows.flatMap(readEvent);
+  // A joined line counts everything put on an issue, a tender too, so a contractor reads each event for itself.
+  return rows.flatMap((row) =>
+    seesWholeFeed(reader) ? readEvent(row) : readEvent({ ...row, joined: null }).map(hideAddresses),
+  );
 };
 
 type EventRow = {
@@ -367,9 +435,17 @@ type EventRow = {
   joined: unknown;
   actorImageId: string | null;
   actorVendor: string | null;
+  actorVendorId: string | null;
 };
 
-const readEvent = ({ postId, event, joined, actorImageId, actorVendor }: EventRow) => {
+const readEvent = ({
+  postId,
+  event,
+  joined,
+  actorImageId,
+  actorVendor,
+  actorVendorId,
+}: EventRow) => {
   const found = findEventKind(event.kind);
   const text = found?.definition.read(joined ?? event.data);
 
@@ -388,6 +464,7 @@ const readEvent = ({ postId, event, joined, actorImageId, actorVendor }: EventRo
       kind: event.kind,
       actorName: event.actorName || event.actorEmail,
       actorVendor,
+      actorVendorId,
       actorImageId,
       ...text,
       at: event.createdAt.getTime(),
@@ -395,21 +472,29 @@ const readEvent = ({ postId, event, joined, actorImageId, actorVendor }: EventRo
   ];
 };
 
-const countThings = async (posts: ReadonlyArray<PostRow>) => {
+const hideAddresses = (event: ReturnType<typeof readEvent>[number]) => ({
+  ...event,
+  actorName: event.actorName && hideEmails(event.actorName),
+  sentence: hideEmails(event.sentence),
+  detail: event.detail && hideEmails(event.detail),
+});
+
+const countThings = async (reader: FeedReader, posts: ReadonlyArray<VisiblePost>) => {
   const rows = await db
     .select({
       postId: feedPostEvents.postId,
       count: countDistinct(ALBUM_THING),
     })
     .from(feedPostEvents)
+    .innerJoin(feedPosts, eq(feedPosts.id, feedPostEvents.postId))
     .innerJoin(events, eq(events.id, feedPostEvents.eventId))
-    .where(inArray(feedPostEvents.postId, getIds(posts)))
+    .where(and(inArray(feedPostEvents.postId, getIds(posts)), isVisiblePostEvent(reader)))
     .groupBy(feedPostEvents.postId);
 
   return new Map(rows.map(({ postId, count }) => [postId, count]));
 };
 
-const findReactions = async (posts: ReadonlyArray<PostRow>) =>
+const findReactions = async (posts: ReadonlyArray<VisiblePost>) =>
   await db
     .select({
       postId: feedReactions.postId,

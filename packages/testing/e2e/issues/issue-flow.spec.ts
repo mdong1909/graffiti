@@ -149,8 +149,10 @@ test("[ISSUES]: an issue shared with a vendor is theirs to work on until it's st
   const theirs = await context.newPage();
 
   await apiSignin({ page: theirs, email: contractor.email });
+  await expect(theirs).toHaveURL("/");
+  await waitForHydration(theirs, "main section");
+  await theirs.getByRole("link", { name: "Issues" }).first().click();
   await expect(theirs).toHaveURL(/\/issues$/);
-  await waitForHydration(theirs, "main h1");
   await theirs.getByRole("button", { name: /Lobby tiles.*#1/ }).click();
 
   const shared = theirs.getByRole("article", { name: "Lobby tiles" });
@@ -167,9 +169,9 @@ test("[ISSUES]: an issue shared with a vendor is theirs to work on until it's st
   await theirs.getByRole("link", { name: "Files", exact: true }).last().click();
   await expect(theirs.getByRole("article", { name: "Lobby floor" })).toBeVisible();
 
-  // The logo, which leads anyone else to Home.
   await theirs.getByRole("link", { name: "Graffiti, Home" }).click();
-  await expect(theirs).toHaveURL(/\/issues/);
+  await expect(theirs).toHaveURL("/");
+  await expect(theirs.getByText("Half of the tiles are in")).toBeVisible();
 
   await theirs.getByRole("combobox", { name: "Search" }).fill("lobby");
   await expect(theirs.getByRole("option", { name: /Lobby tiles/ })).toBeVisible();

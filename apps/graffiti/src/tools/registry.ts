@@ -4,7 +4,6 @@ import type { TeamSession } from "@graffiti/shared/types/team/team-session.ts";
 
 import type { Tool } from "./define";
 import { FILES_PATH } from "./files/paths";
-import { ISSUES_PATH } from "./issues/paths";
 
 /** The tools listed before the rest, in this order. */
 const FIRST_HREFS: ReadonlyArray<Tool["href"]> = ["/", FILES_PATH];
@@ -32,12 +31,6 @@ export const getTools = () => TOOLS;
  */
 export const getVisibleTools = (access: MemberAccess | null): ReadonlyArray<Tool> =>
   access === null ? [] : TOOLS.filter((tool) => hasSomePermission(access, tool.permission));
-
-/**
- * Where the logo leads. `/` sends a contractor to their issues, but only a request to the server follows that.
- */
-export const getHomePath = (access: MemberAccess | null) =>
-  access === null || getVisibleTools(access).some(({ href }) => href === "/") ? "/" : ISSUES_PATH;
 
 /**
  * Whether a tool waits for something the estate hasn't added yet.

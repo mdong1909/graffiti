@@ -7,7 +7,7 @@ const ZPostSchema = z.object({
   title: z.string(),
 });
 
-/** What the bell says about the posts on home. */
+/** What the bell says about the posts on home. Not to contractors: it names what a post says to staff, such as a contract. */
 export const feedNotifications = defineToolEvents({
   permission: "feed.view",
   thingType: "post",

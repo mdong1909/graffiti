@@ -7,7 +7,7 @@ import {
   FileCategoryStatus,
   FiledValueSetBy,
 } from "@graffiti/shared/records/enums.ts";
-import { eq } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
 
@@ -18,16 +18,20 @@ import {
   envelopes,
   estateMemberInvites,
   estateMembers,
+  events,
+  feedPostEvents,
   fileCategories,
   files,
   fileVersions,
   issueCategories,
   issueComments,
+  issueFiles,
   issues,
   notifications,
   tenderBids,
   tenderInvites,
   tenders,
+  users,
 } from "../../db/schema/index";
 import { seedDraftDocument, seedPendingDocument } from "../../db/seed/documents";
 import { seedFile } from "../../db/seed/files";
@@ -367,6 +371,8 @@ const findAllowed = async (policy: Readonly<Record<string, PolicyRule>>) => {
 const OPEN_TYPES = [
   "AppVersion",
   "EstateSearch",
+  "Feed",
+  "FeedPost",
   "File",
   "FileCopy",
   "FileSearch",
@@ -386,6 +392,11 @@ const OPEN_TYPES = [
 
 const OPEN_MUTATIONS = [
   "envelope.delete",
+  "feed.read",
+  "feedPost.comment",
+  "feedPost.deleteComment",
+  "feedPost.react",
+  "feedPost.reactToComment",
   "feedback.send",
   "issue.addFile",
   "issue.comment",
@@ -515,7 +526,8 @@ describe("what is open to a contractor", () => {
     ];
 
     for (const { name, source } of AREA_TYPES) {
-      const select = fieldsOf(source.view);
+      // All of every post's files at once is more than one request may ask for. `FeedPost` is asked for them.
+      const select = fieldsOf(source.view).filter((field) => !field.startsWith("posts.files."));
 
       // It is asked for by the estate's number, and no other id fits its column.
       const askedIds = name === "TeamEmail" ? [String(estateId)] : ids;
@@ -626,22 +638,22 @@ describe("what is open to a contractor", () => {
     expect(await getTeamSession(contractor.id)).toMatchObject({ teamEmail: null, hasMap: false });
   });
 
-  it("is only the pages of Issues, Files and search, and their account", async () => {
+  it("is only the pages of home, Issues, Files and search, and their account", async () => {
     const { contractor, council } = await seedEstate();
     const title = `${SECRET} dispute`;
 
     await openIssue(council.id, title);
 
     for (const [path, landing] of [
-      ["/", "/issues"],
+      ["/", "/"],
       ["/issues", "/issues"],
       ["/files", "/files"],
       ["/search?q=dispute", "/search?q=dispute"],
-      ["/tenders", "/issues"],
-      ["/vendors", "/issues"],
-      ["/equipment", "/issues"],
-      ["/map", "/issues"],
-      ["/settings/estate", "/issues"],
+      ["/tenders", "/"],
+      ["/vendors", "/"],
+      ["/equipment", "/"],
+      ["/map", "/"],
+      ["/settings/estate", "/"],
       ["/settings", "/settings"],
     ]) {
       expect(await landOnPageAs(contractor.id, path), path).toEqual({ status: 200, path: landing });
@@ -1007,6 +1019,328 @@ const searchAs = async (userId: number, query: string) => {
 };
 
 const NOTHING = { hits: [], tags: [], total: 0, fileIds: [] };
+
+const ZFeed = z.object({
+  newCount: z.number(),
+  posts: z.object({
+    items: z.array(
+      z.object({
+        node: z.object({
+          id: z.string(),
+          activeAt: z.number(),
+          isOwn: z.boolean(),
+          album: z.string().nullable(),
+          count: z.number(),
+          issue: z.object({ title: z.string() }).nullable(),
+          events: z.array(
+            z.object({ kind: z.string(), title: z.string(), actorVendor: z.string().nullable() }),
+          ),
+          reactions: z.array(z.object({ name: z.string() })),
+          comments: z.array(z.object({ id: z.string(), text: z.string() })),
+          canComment: z.boolean(),
+          isReadOnly: z.boolean(),
+          files: z.object({ items: z.array(z.object({ node: ZId })) }),
+        }),
+      }),
+    ),
+  }),
+});
+
+const FEED_FIELDS = [
+  "newCount",
+  ...[
+    "id",
+    "activeAt",
+    "isOwn",
+    "album",
+    "count",
+    "issue",
+    "state",
+    "events",
+    "reactions",
+    "comments",
+    "canComment",
+    "isReadOnly",
+    "sharedWith",
+    "files.id",
+  ].map((field) => `posts.${field}`),
+];
+
+/** Their feed, and all of what was sent for it. */
+const readHome = async (userId: number) => {
+  const result = await callFateAs(userId, {
+    kind: "query",
+    name: "feed",
+    select: FEED_FIELDS,
+    selectionArgs: { posts: { first: 50 } },
+  });
+  const { newCount, posts } = ZFeed.parse(result.ok ? result.data : result.error);
+
+  return {
+    newCount,
+    posts: posts.items.map(({ node }) => node),
+    sent: JSON.stringify(result),
+  };
+};
+
+const respond = async (userId: number, name: string, input: object) =>
+  await callFateAs(userId, {
+    kind: "mutation",
+    name: `feedPost.${name}`,
+    input,
+    select: ["id", "reactions", "comments"],
+  });
+
+const linkInIssue = async ({
+  estateId,
+  userId,
+  id,
+  ...linked
+}: {
+  estateId: number;
+  userId: number;
+  id: string;
+  linked: string;
+  isFile?: boolean;
+}) => {
+  await db.transaction(async (tx) => {
+    await recordEvent(tx, {
+      kind: "issues.linked",
+      estateId,
+      actor: { userId },
+      thingId: id,
+      data: { title: "Repaint the ramp", ...linked },
+    });
+  });
+};
+
+const LIKE = { emoji: "👍", isOn: true };
+
+describe("a contractor's home", () => {
+  it("has only the issues they can see, earlier posts too, until they no longer can", async () => {
+    const { council, contractor, vendorId } = await seedEstate();
+    const id = await openIssue(council.id, "Weekly updates");
+
+    await openIssue(council.id, `${SECRET} dispute`);
+    await comment(council.id, id, "Before it was shared");
+    expect((await readHome(contractor.id)).posts).toEqual([]);
+
+    await share(id, vendorId, council.id);
+
+    const { posts, sent } = await readHome(contractor.id);
+
+    expect(posts).toMatchObject([
+      {
+        issue: { title: "Weekly updates" },
+        comments: [{ text: "Before it was shared" }],
+        canComment: true,
+        isReadOnly: false,
+      },
+    ]);
+    expect(sent).not.toContain(SECRET);
+
+    await stopSharing(id, vendorId, council.id);
+    expect((await readHome(contractor.id)).posts).toEqual([]);
+    expect(refusalCodeOf(await respond(contractor.id, "react", { id: posts[0].id, ...LIKE }))).toBe(
+      AppErrorCode.NOT_FOUND,
+    );
+  });
+
+  it("shows and counts only the files of a post that they can see", async () => {
+    const { council, contractor, colleague, vendorId } = await seedEstate();
+    const fileIds = [];
+
+    for (const name of ["Colour plan", `${SECRET} plan`, `${SECRET} budget`]) {
+      const { id } = await uploadAs(council.id, { name });
+
+      fileIds.push(assertFound(id, "file id"));
+    }
+
+    expect((await readHome(contractor.id)).posts).toEqual([]);
+
+    // Not the uploader, or it would be taken out of the post.
+    const issueId = await openIssue(colleague.id, "Pick a colour");
+
+    await share(issueId, vendorId, council.id);
+    await db.insert(issueFiles).values({
+      issueId,
+      fileId: fileIds[0],
+      createdAt: new Date(),
+    });
+
+    const { posts, sent } = await readHome(contractor.id);
+    const post = assertFound(
+      posts.find(({ issue }) => issue === null),
+      "post",
+    );
+
+    expect(post).toMatchObject({
+      album: null,
+      count: 1,
+      events: [{ title: "Colour plan" }],
+      files: { items: [{ node: { id: fileIds[0] } }] },
+    });
+    expect(sent).not.toContain(SECRET);
+    expect((await readHome(council.id)).posts.find(({ id }) => id === post.id)?.album).toBe(
+      "3 files",
+    );
+  });
+
+  it("leaves what staff say about a file to them", async () => {
+    const { council, contractor } = await seedEstate();
+
+    await uploadFile(contractor.id);
+
+    const [{ id }] = (await readHome(council.id)).posts;
+
+    await respond(council.id, "react", { id, ...LIKE });
+    await respond(council.id, "comment", { id, text: `${SECRET} opinion` });
+
+    const { posts, newCount, sent } = await readHome(contractor.id);
+
+    expect(posts).toMatchObject([
+      { id, isOwn: true, reactions: [], comments: [], canComment: false, isReadOnly: true },
+    ]);
+    expect(sent).not.toContain(SECRET);
+    expect(newCount).toBe(0);
+
+    for (const [name, input] of [
+      ["react", LIKE],
+      ["comment", { text: "Hello" }],
+      ["reactToComment", { commentId: "any", ...LIKE }],
+      ["deleteComment", { commentId: "any" }],
+    ] as const) {
+      expect(refusalCodeOf(await respond(contractor.id, name, { id, ...input })), name).toBe(
+        AppErrorCode.UNAUTHORIZED,
+      );
+    }
+  });
+
+  it("doesn't move, count or mention what they can't see happen to an issue", async () => {
+    const { council, contractor, estateId, vendorId } = await seedEstate();
+    const id = await openIssue(council.id, `${SECRET} old name`);
+
+    await mutate(council.id, "issue.update", { id, title: "Repaint the ramp" });
+    await share(id, vendorId, council.id);
+    await mutate(contractor.id, "feed.read", { upTo: Date.now() + 1000 });
+
+    const before = await readHome(contractor.id);
+
+    await setTimeout(5);
+    await db.transaction(async (tx) => {
+      for (const linked of [`${SECRET} tender`, `${SECRET} vendor`]) {
+        await recordEvent(tx, {
+          kind: "issues.linked",
+          estateId,
+          actor: { userId: council.id },
+          thingId: id,
+          data: { title: "Repaint the ramp", linked },
+        });
+      }
+
+      await recordEvent(tx, {
+        kind: "issues.signed",
+        estateId,
+        actor: null,
+        thingId: id,
+        data: { title: "Repaint the ramp", contract: `${SECRET} contract` },
+      });
+    });
+
+    const after = await readHome(contractor.id);
+
+    expect(after).toEqual(before);
+    expect(after.sent).not.toContain(SECRET);
+    expect(after.posts[0].events.map(({ kind }) => kind)).toEqual(["issues.opened"]);
+    expect((await readHome(council.id)).posts[0].activeAt).toBeGreaterThan(after.posts[0].activeAt);
+
+    await linkInIssue({ estateId, userId: council.id, id, linked: "Colour plan", isFile: true });
+
+    const withFile = await readHome(contractor.id);
+
+    expect(withFile.sent).toContain("Colour plan");
+    expect(withFile.newCount).toBe(1);
+
+    // One the same person links just after doesn't take the file's line with it.
+    await setTimeout(5);
+    await linkInIssue({ estateId, userId: council.id, id, linked: `${SECRET} bid` });
+    expect(await readHome(contractor.id)).toEqual(withFile);
+
+    // It did before those were kept apart, and the line of a file could count them.
+    await db
+      .update(feedPostEvents)
+      .set({ data: { title: "Repaint the ramp", linked: "Colour plan", isFile: true, more: 2 } })
+      .where(
+        inArray(
+          feedPostEvents.eventId,
+          db
+            .select({ id: events.id })
+            .from(events)
+            .where(and(eq(events.thingId, id), sql`${events.data} ->> 'isFile' = 'true'`)),
+        ),
+      );
+    expect((await readHome(council.id)).sent).toContain("Colour plan and 2 more");
+    expect((await readHome(contractor.id)).sent).not.toContain("2 more");
+  });
+
+  it("names nobody by their address, and no other vendor that can't see the issue", async () => {
+    const { admin, council, contractor, rival, vendorId } = await seedEstate();
+    const id = await openIssue(rival.id, "Peeling paint");
+
+    await share(id, vendorId, council.id);
+    await comment(rival.id, id, "It started in May");
+
+    expect((await readHome(contractor.id)).sent).toContain(`${SECRET} Rival`);
+    await db
+      .update(estateMembers)
+      .set({ vendorId: await seedVendor(admin.id, `${SECRET} Rival again`) })
+      .where(eq(estateMembers.userId, rival.id));
+    await db.update(users).set({ name: "" }).where(eq(users.id, council.id));
+    await mutate(council.id, "issue.update", { id, status: "DOING" });
+    await comment(council.id, id, "Looking at it");
+
+    const [{ id: postId, comments }] = (await readHome(council.id)).posts;
+
+    await respond(council.id, "react", { id: postId, ...LIKE });
+    await respond(council.id, "reactToComment", { id: postId, commentId: comments[0].id, ...LIKE });
+
+    const { posts, sent } = await readHome(contractor.id);
+
+    expect(posts[0].reactions).toEqual([expect.objectContaining({ name: "someone" })]);
+    expect(posts[0].comments).toHaveLength(2);
+    expect(sent).not.toContain("@");
+    expect(sent).not.toContain("Rival again");
+  });
+
+  it("takes their comment on an issue's post as one on the issue, and their reactions", async () => {
+    const { council, contractor, colleague } = await seedEstate();
+    const id = await openIssue(contractor.id, "Weekly updates");
+    const [{ id: postId }] = (await readHome(colleague.id)).posts;
+
+    expect(await respond(colleague.id, "comment", { id: postId, text: "Week one" })).toMatchObject({
+      ok: true,
+    });
+    expect(await respond(colleague.id, "react", { id: postId, ...LIKE })).toMatchObject({
+      ok: true,
+    });
+    expect(await readIssue(council.id, id)).toMatchObject({
+      activity: {
+        entries: expect.arrayContaining([expect.objectContaining({ text: "Week one" })]),
+      },
+    });
+
+    const { newCount, posts } = await readHome(contractor.id);
+
+    expect(posts).toMatchObject([
+      { isOwn: false, comments: [{ text: "Week one" }], reactions: [{ name: "Robin Example" }] },
+    ]);
+    expect(newCount).toBe(0);
+    await mutate(contractor.id, "feed.read", { upTo: Date.now() });
+    await setTimeout(5);
+    await comment(council.id, id, "Thank you");
+    expect((await readHome(contractor.id)).newCount).toBe(1);
+  });
+});
 
 describe("what a contractor finds", () => {
   it("is their issues and files, by name, by number and by what is inside", async () => {
