@@ -219,7 +219,7 @@ export const MentionTextarea = ({
                 return;
               }
 
-              const edited = editAroundChips(shown, typedText, issues);
+              const edited = editAroundChips(shown, typedText, issues, last.current);
               const drawn = drawChips(edited, issues);
               const next = { text: drawn.text, caret: drawn.caret ?? edited.caret };
 

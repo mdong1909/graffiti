@@ -157,6 +157,14 @@ it("takes a chip as one thing to go past or delete, and draws one once its numbe
   expect(readSaved()).toBe("See x #42 ok");
 });
 
+it("keeps what's typed over a selected chip", async () => {
+  renderInBrowser(<Field start="#42" />);
+  await field.click();
+  await userEvent.keyboard("{ControlOrMeta>}a{/ControlOrMeta}#lob");
+  await expect.element(field).toHaveValue("#lob");
+  await expect.element(options).toHaveTextContent("Paint the lobby#7");
+});
+
 it("counts only the number towards the longest it can be", async () => {
   renderInBrowser(<Field start="#42" maxLength={6} />);
   await field.click();

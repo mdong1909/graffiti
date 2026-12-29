@@ -124,12 +124,21 @@ export const editAroundChips = (
   before: string,
   { text, caret }: { text: string; caret: number },
   issues: ReadonlyArray<ReferredIssue>,
+  /** What was selected before it. */
+  selected: Range | null = null,
 ): { text: string; caret: number } => {
   // An edit ends at the caret, so what follows it is as it was.
   const removedTo = Math.max(before.length - (text.length - caret), 0);
-  let from = 0;
+  // Typing over a chip can start as the chip does, which the text alone can't tell from deleting only its end.
+  const isTypedOver =
+    selected !== null &&
+    selected.start < selected.end &&
+    selected.start <= caret &&
+    selected.end === removedTo &&
+    text.startsWith(before.slice(0, selected.start));
+  let from = isTypedOver ? selected.start : 0;
 
-  while (from < Math.min(removedTo, caret) && before[from] === text[from]) {
+  while (!isTypedOver && from < Math.min(removedTo, caret) && before[from] === text[from]) {
     from += 1;
   }
 

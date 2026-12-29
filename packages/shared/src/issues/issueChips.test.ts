@@ -66,6 +66,18 @@ describe("editAroundChips", () => {
     expect(edit("#4~Gate", "#4~Gate.", 8)).toEqual(["#4~Gate.", 8]);
   });
 
+  it("keeps what's typed over a chip that starts the same", () => {
+    const before = write("#4~Gate");
+    const typeOver = (text: string) =>
+      editAroundChips(before, { text, caret: text.length }, ISSUES, {
+        start: 0,
+        end: before.length,
+      });
+
+    expect(typeOver("#")).toEqual({ text: "#", caret: 1 });
+    expect(typeOver("")).toEqual({ text: "", caret: 0 });
+  });
+
   it("leaves an edit elsewhere alone", () => {
     expect(edit("aa #4~Gate", "a #4~Gate", 1)).toEqual(["a #4~Gate", 1]);
   });
