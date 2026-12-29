@@ -7,7 +7,7 @@ import {
   FileCategoryStatus,
   FiledValueSetBy,
 } from "@graffiti/shared/records/enums.ts";
-import { eq } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
 
@@ -18,6 +18,8 @@ import {
   envelopes,
   estateMemberInvites,
   estateMembers,
+  events,
+  feedPostEvents,
   fileCategories,
   files,
   fileVersions,
@@ -1089,6 +1091,29 @@ const respond = async (userId: number, name: string, input: object) =>
     select: ["id", "reactions", "comments"],
   });
 
+const linkInIssue = async ({
+  estateId,
+  userId,
+  id,
+  ...linked
+}: {
+  estateId: number;
+  userId: number;
+  id: string;
+  linked: string;
+  isFile?: boolean;
+}) => {
+  await db.transaction(async (tx) => {
+    await recordEvent(tx, {
+      kind: "issues.linked",
+      estateId,
+      actor: { userId },
+      thingId: id,
+      data: { title: "Repaint the ramp", ...linked },
+    });
+  });
+};
+
 const LIKE = { emoji: "👍", isOn: true };
 
 describe("a contractor's home", () => {
@@ -1229,22 +1254,33 @@ describe("a contractor's home", () => {
     expect(after.posts[0].events.map(({ kind }) => kind)).toEqual(["issues.opened"]);
     expect((await readHome(council.id)).posts[0].activeAt).toBeGreaterThan(after.posts[0].activeAt);
 
-    // A file after them is in one line with both for staff, which would say how many they were.
-    await db.transaction(async (tx) => {
-      await recordEvent(tx, {
-        kind: "issues.linked",
-        estateId,
-        actor: { userId: council.id },
-        thingId: id,
-        data: { title: "Repaint the ramp", linked: "Colour plan", isFile: true },
-      });
-    });
+    await linkInIssue({ estateId, userId: council.id, id, linked: "Colour plan", isFile: true });
+
+    const withFile = await readHome(contractor.id);
+
+    expect(withFile.sent).toContain("Colour plan");
+    expect(withFile.newCount).toBe(1);
+
+    // One the same person links just after doesn't take the file's line with it.
+    await setTimeout(5);
+    await linkInIssue({ estateId, userId: council.id, id, linked: `${SECRET} bid` });
+    expect(await readHome(contractor.id)).toEqual(withFile);
+
+    // It did before those were kept apart, and the line of a file could count them.
+    await db
+      .update(feedPostEvents)
+      .set({ data: { title: "Repaint the ramp", linked: "Colour plan", isFile: true, more: 2 } })
+      .where(
+        inArray(
+          feedPostEvents.eventId,
+          db
+            .select({ id: events.id })
+            .from(events)
+            .where(and(eq(events.thingId, id), sql`${events.data} ->> 'isFile' = 'true'`)),
+        ),
+      );
     expect((await readHome(council.id)).sent).toContain("Colour plan and 2 more");
-
-    const { sent } = await readHome(contractor.id);
-
-    expect(sent).toContain("Colour plan");
-    expect(sent).not.toContain("more");
+    expect((await readHome(contractor.id)).sent).not.toContain("2 more");
   });
 
   it("names nobody by their address, and no other vendor that can't see the issue", async () => {

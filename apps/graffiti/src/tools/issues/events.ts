@@ -93,6 +93,8 @@ export const issuesEvents = defineToolEvents({
       }),
       {
         joining: {
+          // A vendor reads of the files alone, so a tender linked after one can't take its line.
+          alike: "isFile",
           join: (earlier, later) => ({
             ...later,
             more: (earlier.more ?? 0) + 1,
