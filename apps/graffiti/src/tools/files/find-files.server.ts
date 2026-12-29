@@ -186,10 +186,10 @@ export const findFiles = async ({ member, viewer, ids, now }: FindFilesOptions) 
 
     return {
       ...(seesAll ? describeBriefly(row, request) : describeForVendor(row, member)),
-      description: file.description,
+      /** What a person wrote. The AI's is only for search, which reads it on the server. */
+      description: file.descriptionSetBy === FiledValueSetBy.AI ? "" : file.description,
       broker: seesAll ? row.broker : null,
       filingPattern: viewer.canManage ? file.filingPattern : null,
-      hasAiDescription: file.descriptionSetBy === FiledValueSetBy.AI,
       example: viewer.canManage ? (categoryNames.get(file.id)?.example ?? null) : null,
       /** The names of the ones it is in. */
       categories: categoryNames.get(file.id)?.applied ?? [],

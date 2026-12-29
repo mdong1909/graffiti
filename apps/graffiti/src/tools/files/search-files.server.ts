@@ -1,4 +1,5 @@
 import { hasPermission, SEE_FILES } from "@graffiti/shared/constants/permissions.ts";
+import { FiledValueSetBy } from "@graffiti/shared/records/enums.ts";
 import {
   tagTerms,
   requestedTags,
@@ -92,7 +93,10 @@ export const searchFiles = async ({
     files: found.map((file) => ({
       id: file.id,
       name: file.name,
-      about: file.description.slice(0, 96) || file.vendor || `Added ${formatDay(file.addedOn)}`,
+      about:
+        (file.descriptionSetBy !== FiledValueSetBy.AI && file.description.slice(0, 96)) ||
+        file.vendor ||
+        `Added ${formatDay(file.addedOn)}`,
       isPhoto: file.isPhoto,
       status: getShownStatus(file),
       href: formatFilePath(file.id),
