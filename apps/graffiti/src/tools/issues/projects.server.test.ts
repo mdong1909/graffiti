@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import { db } from "../../../db/client";
 import { estateMembers, issueFollowers, issues } from "../../../db/schema/index";
+import { seedFile } from "../../../db/seed/files";
 import { seedTeamMember } from "../../../db/seed/teams";
 import { seedTestEmail, seedUser } from "../../../db/seed/users";
 import { createTestDb } from "../../../db/testing/test-db";
@@ -263,6 +264,34 @@ it("shows a vendor only the projects it's on, and lets it open an issue only in 
   expect(
     refusalCodeOf(await mutate(painters.person.id, "issue.create", { title: "Late", projectId })),
   ).toBe("NOT_FOUND");
+});
+
+it("names a file's project only to whoever may see it", async () => {
+  const { estateId, council, consultants, others, projectId } = await seedJob();
+  const issueId = await openIssue(council.id, "Weekly updates", projectId);
+  const { id: fileId } = await seedFile({ estateId, name: "Colour plan" });
+
+  await create(council.id, "issue.addFile", { id: issueId, fileId });
+  await create(council.id, "issue.share", { id: issueId, vendorId: others.vendorId });
+
+  const read = async (userId: number) =>
+    JSON.stringify(
+      await callFateAs(userId, {
+        kind: "query",
+        name: "file",
+        args: { id: fileId },
+        select: ["issues"],
+      }),
+    );
+
+  expect(await read(council.id)).toContain("Repainting");
+  expect(await read(consultants.person.id)).toContain("Repainting");
+
+  const theirs = await read(others.person.id);
+
+  expect(theirs).toContain("Weekly updates");
+  expect(theirs).not.toContain("Repainting");
+  expect(theirs).not.toContain(projectId);
 });
 
 it("is changed by staff alone, with an issue and project of their own estate", async () => {

@@ -38,7 +38,7 @@ import type { Paper } from "./paper";
 import { PAPERS, writeBid } from "./papers";
 import {
   addConsultants,
-  addPainter,
+  addContractor,
   endMembership,
   fillInEstate,
   invite,
@@ -407,7 +407,7 @@ const workOnIssues = async ({ estateId, people }: Story) => {
 const workWithConsultants = async ({ estateId, people }: Story) => {
   const { admin, council, marcus } = people;
   const vendorId = await createVendor(admin.id, {
-    name: "Straight Edge Example Consultants",
+    name: "Straight Edge Example Building Consultants (Singapore) Pte. Ltd.",
     uen: null,
     categoryIds: [],
     contacts: [],
@@ -443,18 +443,44 @@ const workWithConsultants = async ({ estateId, people }: Story) => {
   await inviteContractors(admin, { id: vendorId, emails: ["sam@graffiti.test"] });
 
   const painters = await createVendor(admin.id, {
-    name: "Second Coat Example Painters",
+    name: "Second Coat Example Painters & Waterproofing Contractors Pte. Ltd.",
     uen: null,
     categoryIds: [],
     contacts: [],
   });
-  const painter = await addPainter(estateId, painters);
+  const painter = await addContractor(estateId, painters, {
+    name: "Dana Example",
+    email: "dana@graffiti.test",
+  });
+  const scaffolders = await createVendor(admin.id, {
+    name: "Steady Example Scaffolding and Access Specialists LLP",
+    uen: null,
+    categoryIds: [],
+    contacts: [],
+  });
+  const tilers = await createVendor(admin.id, {
+    name: "Loose Tile Example Pte. Ltd.",
+    uen: null,
+    categoryIds: [],
+    contacts: [],
+  });
+
+  await addContractor(estateId, scaffolders, {
+    name: "Alex Example",
+    email: "alex@graffiti.test",
+  });
+  await addContractor(estateId, tilers, {
+    name: "Jamie Example",
+    email: "jamie@graffiti.test",
+  });
+
   const projectId = await createProject(council.id, {
     name: "Repainting",
-    vendorIds: [vendorId, painters],
+    vendorIds: [vendorId, painters, scaffolders, tilers],
   });
 
   await setIssueProject(council.id, { id: updates, projectId });
+  await shareIssue(council.id, { id: updates, vendorId: painters });
   await createIssue(painter.id, { title: "Damp patch behind the ramp", projectId });
   await createIssue(painter.id, { title: "Paint deliveries are being held at the gate" });
   await comment(painter, updates, "", [

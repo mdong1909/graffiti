@@ -125,6 +125,36 @@ describe("a file's details", () => {
   });
 });
 
+describe("an open file's issues", () => {
+  it("are under its name with their project, or among its details without one", async () => {
+    await drawFilesPage({
+      files: [
+        {
+          ...LIFT,
+          issues: [
+            { number: 52, title: "Weekly updates", project: { id: "paint", name: "Repainting" } },
+            { number: 7, title: "Loose tiles", project: null },
+          ],
+        },
+      ],
+    });
+
+    const panel = await openPanel(LIFT.name);
+
+    await expect
+      .element(panel.getByRole("link", { name: "Repainting" }))
+      .toHaveAttribute("href", "/issues?project=paint");
+    await expect
+      .element(panel.getByRole("link", { name: "#52 Weekly updates" }))
+      .toHaveAttribute("href", "/issues?issue=52");
+    await expect.element(panel.getByText("#7 Loose tiles")).not.toBeInTheDocument();
+
+    await panel.getByText("Details", { exact: true }).click();
+    await expect.element(panel.getByRole("link", { name: "#7 Loose tiles" })).toBeVisible();
+    expect(panel.getByRole("link", { name: "#52 Weekly updates" }).elements()).toHaveLength(1);
+  });
+});
+
 describe("the C shortcut", () => {
   it("shows only the key when hovering over Upload", async () => {
     await drawFilesPage({ files: [LIFT] });

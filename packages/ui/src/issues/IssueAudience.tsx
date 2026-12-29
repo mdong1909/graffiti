@@ -1,11 +1,12 @@
 import { Group, Text } from "@mantine/core";
 
+import { VendorNames } from "../vendors/VendorNames.tsx";
 import { ProjectMenu } from "./ProjectMenu.tsx";
 
 type AudienceProject = {
   id: string;
   name: string;
-  vendors: ReadonlyArray<{ name: string }>;
+  vendors: ReadonlyArray<{ id: string; name: string }>;
 };
 
 type IssueAudienceProps = {
@@ -34,13 +35,15 @@ export const IssueAudience = ({ projects, projectId, onChange }: IssueAudiencePr
           onPick={onChange}
         />
       </Group>
-      <Text size="xs" c="dimmed">
-        {picked
-          ? `${LIST.format(picked.vendors.map(({ name }) => name))} will see it`
-          : "No other vendor will see it"}
+      <Text component="div" size="xs" c="dimmed">
+        {picked ? (
+          <>
+            <VendorNames vendors={picked.vendors} /> will see it
+          </>
+        ) : (
+          "No other vendor will see it"
+        )}
       </Text>
     </div>
   );
 };
-
-const LIST = new Intl.ListFormat("en-US");

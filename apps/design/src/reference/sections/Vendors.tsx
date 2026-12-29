@@ -5,6 +5,7 @@ import { VendorContacts } from "@graffiti/ui/vendors/VendorContacts";
 import { VendorContactsField } from "@graffiti/ui/vendors/VendorContactsField";
 import { VendorGrid } from "@graffiti/ui/vendors/VendorGrid";
 import { VendorHistory } from "@graffiti/ui/vendors/VendorHistory";
+import { VendorByline, VendorNames } from "@graffiti/ui/vendors/VendorNames";
 import { VendorPeople } from "@graffiti/ui/vendors/VendorPeople";
 import { VendorPeopleFact } from "@graffiti/ui/vendors/VendorPeopleFact";
 import { VendorProjects } from "@graffiti/ui/vendors/VendorProjects";
@@ -41,6 +42,7 @@ export const Vendors = () => (
         "VendorProjects",
         "VendorPeopleFact",
         "VendorHistory",
+        "VendorNames",
       ]}
     />
     <Entry
@@ -61,6 +63,22 @@ export const Vendors = () => (
           isDuplicate: findSameVendors(vendor, ESTATE_VENDORS).length > 0,
         }))}
       />
+    </Entry>
+    <Entry
+      name="VendorNames"
+      from="@graffiti/ui/vendors/VendorNames"
+      purpose="Vendors in little room, however many and however long their names. Press one for every whole name. VendorByline names the company someone writes for."
+      props={[
+        ["vendors", "each with its name in full, and a note about it"],
+        ["getHref", "where each opens, for whoever can open one"],
+        ["onRemove, removeLabel", "takes one off, from the list of all of them"],
+      ]}
+    >
+      <Stack align="flex-start" fz="sm">
+        <VendorNames vendors={NAMED} getHref={() => VENDOR_HREF} />
+        <VendorNames vendors={NAMED.slice(0, 1)} />
+        <VendorByline name={NAMED[0].name} />
+      </Stack>
     </Entry>
     <Entry
       name="VendorContacts"
@@ -201,3 +219,9 @@ const ACCESS = {
     { id: "updates", number: 31, title: "Weekly updates", newCommentCount: 0 },
   ],
 };
+
+const NAMED = [
+  { id: "coat", name: "Second Coat Example Painters & Waterproofing Contractors Pte. Ltd." },
+  { id: "edge", name: "Straight Edge Example Building Consultants (Singapore) Pte. Ltd." },
+  { id: "tile", name: "Loose Tile Demo Co" },
+];

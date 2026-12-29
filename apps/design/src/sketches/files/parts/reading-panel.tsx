@@ -6,6 +6,7 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 
 import type { EstateFile } from "./estate-files";
+import { FileProject } from "./file-project";
 import { formatDay } from "./filed-contracts";
 import { PdfReader, PhotoReader } from "./pdf-reader";
 
@@ -61,6 +62,11 @@ export const ReadingPanel = ({
         />
         {actions && <Group gap="xs">{actions}</Group>}
       </Group>
+      {file.issue && (
+        <Box mx="md" mb="xs">
+          <FileProject issue={file.issue} />
+        </Box>
+      )}
       {tags && (
         <Box mx="md" mb="sm">
           {tags}

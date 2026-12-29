@@ -1,8 +1,10 @@
+import { FileProjectLine } from "@graffiti/ui/files/FileProjectLine";
 import { SidePanel, SidePanelContent } from "@graffiti/ui/SidePanel";
 import { Box, Group, SegmentedControl, Stack } from "@mantine/core";
 import { useState } from "react";
 import type { ReactNode } from "react";
 
+import { formatIssuePath, formatProjectPath } from "../issues/paths";
 import { FileDetails } from "./file-details";
 import { getFilePicturePath } from "./file-picture";
 import { LockedBid } from "./locked-bid";
@@ -51,6 +53,9 @@ export const FilePanel = ({
   onClose,
 }: FilePanelProps) => {
   const [tab, setTab] = useState<PanelTab>("file");
+  const inProjects =
+    details?.issues.flatMap(({ project, ...issue }) => (project ? { ...issue, project } : [])) ??
+    [];
 
   return (
     <SidePanel
@@ -76,6 +81,17 @@ export const FilePanel = ({
         />
         {actions && <Group gap="xs">{actions}</Group>}
       </Group>
+      {inProjects.length > 0 && (
+        <Stack mx="md" mb="xs" gap={4}>
+          {inProjects.map(({ number, title, project }) => (
+            <FileProjectLine
+              key={number}
+              project={{ name: project.name, href: formatProjectPath(project.id) }}
+              issue={{ number, title, href: formatIssuePath(number) }}
+            />
+          ))}
+        </Stack>
+      )}
       {tags && (
         <Box mx="md" mb="sm">
           {tags}

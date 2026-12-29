@@ -1,6 +1,7 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import type { ReactionGroup } from "@graffiti/shared/reactions.ts";
 import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
+import { shortenVendorName } from "@graffiti/shared/vendors/shorten-vendor-name.ts";
 import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { LineSentence } from "@graffiti/ui/lines/LineSentence";
@@ -194,12 +195,12 @@ type PostEventRow = FeedPostRow["events"][number];
 const Actor = ({ event: { actorName, actorVendor } }: { event: PostEventRow }) => (
   <>
     <strong>{actorName}</strong>
-    {actorVendor && ` (${actorVendor})`}
+    {actorVendor && <span title={actorVendor}>{` (${shortenVendorName(actorVendor)})`}</span>}
   </>
 );
 
 const nameActor = ({ actorName, actorVendor }: PostEventRow) =>
-  actorVendor ? `${actorName} (${actorVendor})` : actorName;
+  actorVendor ? `${actorName} (${shortenVendorName(actorVendor)})` : actorName;
 
 const FeedPostTalk = ({
   post,

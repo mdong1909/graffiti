@@ -13,6 +13,7 @@ import { SharedNote } from "../issues/SharedNote.tsx";
 import { ReactionAddButton } from "../ReactionAddButton.tsx";
 import { ReactionChips } from "../ReactionChips.tsx";
 import { RelativeTime } from "../RelativeTime.tsx";
+import { VendorByline } from "../vendors/VendorNames.tsx";
 import { ALBUM_SIZE, Picture } from "./PostPicture.tsx";
 import type { PostPicture } from "./PostPicture.tsx";
 
@@ -242,7 +243,8 @@ function CommentBubble({ comment, viewer, emoji, onReact, onDelete }: CommentBub
             {authorName}
             {authorVendor && (
               <Text span inherit fw={400} c="dimmed">
-                {` ${authorVendor}`}
+                {" "}
+                <VendorByline name={authorVendor} />
               </Text>
             )}
           </Text>

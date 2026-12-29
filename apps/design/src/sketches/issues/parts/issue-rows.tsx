@@ -1,4 +1,5 @@
 import type { IssueStatus } from "@graffiti/shared/records/enums.ts";
+import { ProjectLabel } from "@graffiti/ui/issues/ProjectLabel";
 import { ListRow } from "@graffiti/ui/ListRow";
 import { RowList } from "@graffiti/ui/RowList";
 import { Text } from "@mantine/core";
@@ -33,9 +34,18 @@ type IssueRowProps = Omit<IssueRowsProps, "issues"> & {
   isSelected?: boolean;
   /** It has news the viewer hasn't seen. */
   isUnread?: boolean;
+  /** Its project. Left out where every row would say the same. */
+  project?: string | undefined;
 };
 
-export const IssueRow = ({ issue, onOpen, onStatus, isSelected, isUnread }: IssueRowProps) => (
+export const IssueRow = ({
+  issue,
+  onOpen,
+  onStatus,
+  isSelected,
+  isUnread,
+  project,
+}: IssueRowProps) => (
   <ListRow
     start={
       onStatus && (
@@ -51,6 +61,7 @@ export const IssueRow = ({ issue, onOpen, onStatus, isSelected, isUnread }: Issu
     mark={<OwnerFace owner={issue.owner} />}
     title={<span className={classes.wraps}>{issue.title}</span>}
     summary={<span className={classes.wraps}>{`#${issue.number} · ${getNews(issue)}`}</span>}
+    extra={project && <ProjectLabel name={project} />}
     time={<IssueAge issue={issue} />}
     status={isUnread ? "unread" : getDue(issue)}
     dim={issue.status === "DONE"}

@@ -1,5 +1,6 @@
 import { IssueStatus } from "@graffiti/shared/records/enums.ts";
 import { IssueStatusMark } from "@graffiti/ui/issues/IssueStatusPicker";
+import { ProjectLabel } from "@graffiti/ui/issues/ProjectLabel";
 import { ListRow } from "@graffiti/ui/ListRow";
 import { RelativeTime } from "@graffiti/ui/RelativeTime";
 import { Text } from "@mantine/core";
@@ -12,13 +13,21 @@ import classes from "./issues.module.css";
 
 type IssueListRowProps = {
   issue: IssueRow;
+  /** The name of the one it's in. Left out where every row would say the same. */
+  project?: string | undefined;
   isSelected: boolean;
   onOpen: () => void;
   onStatus: (status: IssueStatus) => void;
 };
 
 /** An issue with who has it and its latest news. */
-export const IssueListRow = ({ issue, isSelected, onOpen, onStatus }: IssueListRowProps) => {
+export const IssueListRow = ({
+  issue,
+  project,
+  isSelected,
+  onOpen,
+  onStatus,
+}: IssueListRowProps) => {
   const { number, title, status, ownerId, ownerName, news, dueOn, isOverdue, isUnread } = issue;
   const isDone = status === IssueStatus.DONE;
 
@@ -32,6 +41,7 @@ export const IssueListRow = ({ issue, isSelected, onOpen, onStatus }: IssueListR
       mark={<PersonFace userId={ownerId} name={ownerName} isAlone />}
       title={<span className={classes.wraps}>{title}</span>}
       summary={<span className={classes.wraps}>{`#${number} · ${news}`}</span>}
+      extra={project && <ProjectLabel name={project} />}
       time={
         issue.quietDays === null ? (
           <RelativeTime at={issue.updatedAt} verb="Updated" />

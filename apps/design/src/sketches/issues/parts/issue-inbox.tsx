@@ -6,11 +6,14 @@ import type { IssueUpdateDraft } from "@graffiti/ui/issues/IssueDraftsDialog";
 import { IssuePasteDialog } from "@graffiti/ui/issues/IssuePasteDialog";
 import { IssueSpeakDialog } from "@graffiti/ui/issues/IssueSpeakDialog";
 import { NewIssueLine } from "@graffiti/ui/issues/NewIssueLine";
+import { ProjectDialog } from "@graffiti/ui/issues/ProjectDialog";
+import { ProjectMenu } from "@graffiti/ui/issues/ProjectMenu";
 import { useIssueListShortcuts } from "@graffiti/ui/issues/useIssueListShortcuts";
 import { ListHeader } from "@graffiti/ui/ListHeader";
 import { RowList } from "@graffiti/ui/RowList";
 import { SplitView } from "@graffiti/ui/SplitView";
-import { ActionIcon, Tooltip } from "@mantine/core";
+import { VendorNames } from "@graffiti/ui/vendors/VendorNames";
+import { ActionIcon, Button, Group, Text, Tooltip } from "@mantine/core";
 import {
   CheckCircleIcon,
   ChecksIcon,
@@ -25,6 +28,7 @@ import { PEOPLE } from "../../../estate/settings/people";
 import { TODAY } from "../../files/parts/filed-contracts";
 import { DEFAULT_OWNER, groupIssues, ISSUES, UNREAD_NUMBERS } from "./estate-issues";
 import type { Issue } from "./estate-issues";
+import { findProject, PROJECT_ISSUES, PROJECTS } from "./estate-projects";
 import { IssueRow } from "./issue-rows";
 import { TicketPane } from "./pane-ticket";
 import { EMPTY_DRAFT, useIssues } from "./use-issues";
@@ -33,16 +37,21 @@ import classes from "./issues.module.css";
 
 type IssueInboxProps = {
   /** The issue open at first. */
-  startsAt?: number;
+  startsAt?: number | null;
+  /** The project picked at first. */
+  startsIn?: string;
 };
 
 type View = "open" | "done";
 
 /** Every issue down the left and the open one beside it. A phone shows one at a time. */
-export const IssueInbox = ({ startsAt }: IssueInboxProps) => {
+export const IssueInbox = ({ startsAt, startsIn }: IssueInboxProps) => {
   const desk = useIssues(APP_ISSUES);
   const [openNumber, setOpenNumber] = useState(startsAt ?? null);
   const [view, setView] = useState<View>("open");
+  const [projectId, setProjectId] = useState(startsIn ?? null);
+  const [editing, setEditing] = useState<"new" | "open" | null>(null);
+  const project = findProject(projectId);
   const [owners, setOwners] = useState<ReadonlyArray<string>>([]);
   const [categories, setCategories] = useState<ReadonlyArray<string>>([]);
   const [unread, setUnread] = useState(() => UNREAD_NUMBERS.filter((each) => each !== startsAt));
@@ -50,7 +59,8 @@ export const IssueInbox = ({ startsAt }: IssueInboxProps) => {
   const [isPasting, setIsPasting] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
 
-  const picked = desk.issues.filter(
+  const listed = desk.issues.filter((issue) => !project || issue.projectId === project.id);
+  const picked = listed.filter(
     (issue) =>
       (owners.length === 0 || owners.includes(issue.owner)) &&
       (categories.length === 0 || issue.categories.some((name) => categories.includes(name))),
@@ -91,7 +101,7 @@ export const IssueInbox = ({ startsAt }: IssueInboxProps) => {
     setView("open");
     clearFilters();
 
-    desk.create({ ...EMPTY_DRAFT, title });
+    desk.create({ ...EMPTY_DRAFT, title }, projectId);
 
     return true;
   };
@@ -201,6 +211,37 @@ export const IssueInbox = ({ startsAt }: IssueInboxProps) => {
                 </>
               }
             />
+            <div className={classes.projectPicker}>
+              <Group justify="space-between" wrap="nowrap" gap="xs">
+                <ProjectMenu
+                  label="Showing"
+                  projects={PROJECTS}
+                  pickedId={projectId}
+                  noneLabel="All issues"
+                  onPick={(id) => {
+                    setProjectId(id);
+                    setOpenNumber(null);
+                  }}
+                  onNew={() => setEditing("new")}
+                />
+                {project && (
+                  <Button
+                    variant="subtle"
+                    color="gray"
+                    size="compact-sm"
+                    onClick={() => setEditing("open")}
+                  >
+                    Edit project
+                  </Button>
+                )}
+              </Group>
+              {project && (
+                <Text component="div" size="xs" c="dimmed" px={8}>
+                  <VendorNames vendors={project.vendors.map((name) => ({ id: name, name }))} /> can
+                  see every issue here
+                </Text>
+              )}
+            </div>
             <div className={classes.newLine}>
               <NewIssueLine
                 hasShortcut
@@ -226,6 +267,7 @@ export const IssueInbox = ({ startsAt }: IssueInboxProps) => {
                       issue={issue}
                       isSelected={issue.number === openNumber}
                       isUnread={unread.includes(issue.number)}
+                      project={project ? undefined : findProject(issue.projectId)?.name}
                       onOpen={onOpen}
                       onStatus={desk.setStatus}
                     />
@@ -246,6 +288,24 @@ export const IssueInbox = ({ startsAt }: IssueInboxProps) => {
           )
         }
       />
+      {editing && (
+        <ProjectDialog
+          project={
+            editing === "open" && project
+              ? {
+                  name: project.name,
+                  isClosed: project.isClosed,
+                  vendors: project.vendors.map(toVendor),
+                  issueCount: listed.length,
+                }
+              : null
+          }
+          vendors={PROJECTS.flatMap(({ vendors }) => vendors).map(toVendor)}
+          maxName={100}
+          onSave={async () => await Promise.resolve(null)}
+          onClose={() => setEditing(null)}
+        />
+      )}
       {isPasting && (
         <IssuePasteDialog
           issues={choices}
@@ -277,7 +337,9 @@ export const IssueInbox = ({ startsAt }: IssueInboxProps) => {
 };
 
 /** The app has no regular servicing yet. */
-const APP_ISSUES = ISSUES.filter(({ visit }) => !visit);
+const APP_ISSUES = [...PROJECT_ISSUES, ...ISSUES.filter(({ visit }) => !visit)];
+
+const toVendor = (name: string) => ({ id: name, name });
 
 /** No AI reads the paste here, so every one gets the same drafts. */
 const draftFor = (issues: ReadonlyArray<Issue>) => [

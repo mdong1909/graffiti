@@ -108,21 +108,25 @@ export const addConsultants = async (estateId: number, vendorId: string): Promis
     ],
   });
 
-/** Someone from a second vendor on the same project. */
-export const addPainter = async (estateId: number, vendorId: string): Promise<Person> => {
-  const [painter] = await seedTeamMembers({
+/** Someone from another vendor on the same project. */
+export const addContractor = async (
+  estateId: number,
+  vendorId: string,
+  { name, email }: { name: string; email: string },
+): Promise<Person> => {
+  const [contractor] = await seedTeamMembers({
     estateId,
     members: [
       {
-        name: "Dana Example",
-        email: "dana@graffiti.test",
+        name,
+        email,
         role: EstateMemberRole.CONTRACTOR,
         vendorId,
       },
     ],
   });
 
-  return painter;
+  return contractor;
 };
 
 /** The estate's own details, and that new issues go to Marcus. */

@@ -54,6 +54,8 @@ export const useIssues = (startsWith: ReadonlyArray<Issue> = ISSUES) => {
     setCategories: (number: number, categories: ReadonlyArray<string>) =>
       change(number, () => ({ categories })),
 
+    setProject: (number: number, projectId: string | null) => change(number, () => ({ projectId })),
+
     setDueOn: (number: number, dueOn: string) => change(number, () => ({ dueOn })),
 
     toggleFollowing: (number: number) =>
@@ -130,12 +132,13 @@ export const useIssues = (startsWith: ReadonlyArray<Issue> = ISSUES) => {
       }),
 
     /** Answers with its number. */
-    create: (draft: IssueDraft) => {
+    create: (draft: IssueDraft, projectId: string | null = null) => {
       const number = Math.max(...issues.map((issue) => issue.number)) + 1;
 
       setIssues((every) => [
         {
           ...draft,
+          projectId,
           number,
           status: "TODO",
           followers: draft.owner === VIEWER ? [] : [VIEWER],

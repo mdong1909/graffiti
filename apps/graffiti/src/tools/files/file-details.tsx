@@ -94,36 +94,41 @@ export const FileDetails = ({ file, onChanged }: FileDetailsProps) => {
   );
 };
 
-const getFacts = (file: FileRow, vendor: ReactNode) => [
-  [
-    { label: "Vendor", value: vendor },
-    { label: "Signed", value: file.signedOn && formatDay(file.signedOn) },
-    {
-      label: file.issues.length === 1 ? "Issue" : "Issues",
-      value: file.issues.length > 0 && (
-        <Stack gap={2}>
-          {file.issues.map(({ number, title }) => (
-            <Anchor key={number} component={Link} href={toHref(formatIssuePath(number))} inherit>
-              {`#${number} ${title}`}
-            </Anchor>
-          ))}
-        </Stack>
-      ),
-    },
-    file.tenderId === null
-      ? { label: "Added", value: `${formatDay(file.addedOn)} by ${file.addedBy ?? "someone"}` }
-      : {
-          label: "Bid for",
-          value: (
-            <Anchor component={Link} href={toHref(formatTenderPath(file.tenderId))} inherit>
-              See the tender
-            </Anchor>
-          ),
-        },
-    // A bid is added on the day it opens.
-    {
-      label: file.lockedUntil === null ? "Opened" : "Opens",
-      value: file.tenderId !== null && formatDay(file.addedOn),
-    },
-  ],
-];
+const getFacts = (file: FileRow, vendor: ReactNode) => {
+  // The ones in a project are over the tags, with it.
+  const issues = file.issues.filter(({ project }) => project === null);
+
+  return [
+    [
+      { label: "Vendor", value: vendor },
+      { label: "Signed", value: file.signedOn && formatDay(file.signedOn) },
+      {
+        label: issues.length === 1 ? "Issue" : "Issues",
+        value: issues.length > 0 && (
+          <Stack gap={2}>
+            {issues.map(({ number, title }) => (
+              <Anchor key={number} component={Link} href={toHref(formatIssuePath(number))} inherit>
+                {`#${number} ${title}`}
+              </Anchor>
+            ))}
+          </Stack>
+        ),
+      },
+      file.tenderId === null
+        ? { label: "Added", value: `${formatDay(file.addedOn)} by ${file.addedBy ?? "someone"}` }
+        : {
+            label: "Bid for",
+            value: (
+              <Anchor component={Link} href={toHref(formatTenderPath(file.tenderId))} inherit>
+                See the tender
+              </Anchor>
+            ),
+          },
+      // A bid is added on the day it opens.
+      {
+        label: file.lockedUntil === null ? "Opened" : "Opens",
+        value: file.tenderId !== null && formatDay(file.addedOn),
+      },
+    ],
+  ];
+};

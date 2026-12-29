@@ -76,6 +76,11 @@
     padding: 12px 14px 0;
   }
 
+  .projectPicker {
+    padding: 10px 6px 0;
+  }
+
+  /* On a row, under its latest news. */
   .inbox {
     padding-bottom: 16px;
   }

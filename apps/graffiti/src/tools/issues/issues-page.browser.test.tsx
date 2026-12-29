@@ -1002,12 +1002,13 @@ it("puts a vendor picked by name on the issue, and takes it off again", async ()
   await page.getByRole("combobox", { name: "Vendor" }).fill("up");
   await page.getByRole("option", { name: "Up Example" }).click();
   await page.getByRole("button", { name: "Add", exact: true }).click();
+  await issue.getByRole("button", { name: "Up Example" }).click();
   await expect
-    .element(issue.getByRole("link", { name: "Up Example" }))
+    .element(page.getByRole("link", { name: "Up Example" }))
     .toHaveAttribute("href", "/vendors?vendor=up");
 
   await page.getByRole("button", { name: "Remove Up Example" }).click();
-  await expect.element(issue.getByRole("link", { name: "Up Example" })).not.toBeInTheDocument();
+  await expect.element(issue.getByRole("button", { name: "Up Example" })).not.toBeInTheDocument();
 });
 
 const withVendors = (vendors: IssueRow["vendors"]) => ({
@@ -1061,7 +1062,7 @@ it("says what a vendor will see before it's shared, then that they see it, until
   });
 
   const issue = page.getByRole("article", { name: LIFT.title });
-  const note = issue.getByText("Up Example can see this");
+  const note = issue.getByText(/Up Example can see this$/);
   const canGiveToContractor = async () => {
     await issue.getByRole("button", { name: "Owner: Casey Example" }).click();
     await expect.element(page.getByRole("menuitem", { name: /Casey Example/ })).toBeVisible();
@@ -1088,8 +1089,9 @@ it("says what a vendor will see before it's shared, then that they see it, until
   await expect.element(note).toBeVisible();
   expect(await canGiveToContractor()).toBe(true);
 
-  await issue.getByRole("button", { name: "Up Example" }).click();
-  await page.getByRole("menuitem", { name: "Stop sharing…" }).click();
+  // The first is among its vendors, the second under Shared with.
+  await issue.getByRole("button", { name: "Up Example" }).nth(1).click();
+  await page.getByRole("button", { name: "Stop sharing with Up Example" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Stop sharing" }).click();
   await expect.element(note).not.toBeInTheDocument();
 });
@@ -1133,10 +1135,10 @@ it("lists a project's issues, and says who will see one before it moves in", asy
     },
   });
 
-  await expect
-    .element(page.getByText("Up Example and Down Example can see every issue here"))
-    .toBeVisible();
+  await expect.element(page.getByText(/2 vendors can see every issue here$/)).toBeVisible();
   await expect.element(page.getByText("Paint the ramp")).toBeVisible();
+  // Only the project over the list says it, not every row under it as well.
+  expect(page.getByText("Repainting", { exact: true }).elements()).toHaveLength(1);
   await expect.element(page.getByText(LIFT.title)).not.toBeInTheDocument();
   await page.getByRole("textbox", { name: /New issue/ }).fill("New");
   await userEvent.keyboard("{Enter}");
@@ -1144,6 +1146,7 @@ it("lists a project's issues, and says who will see one before it moves in", asy
 
   await page.getByRole("button", { name: "Showing: Repainting" }).click();
   await page.getByRole("menuitem", { name: "All issues" }).click();
+  await expect.element(page.getByText("Repainting", { exact: true })).toBeVisible();
   await page.getByText(LIFT.title).click();
 
   const article = page.getByRole("article", { name: LIFT.title });
@@ -1158,7 +1161,7 @@ it("lists a project's issues, and says who will see one before it moves in", asy
   expect(writes).toHaveLength(1);
   await dialog.getByRole("button", { name: "Move", exact: true }).click();
 
-  await expect.element(article.getByText("Up Example and Down Example can see this")).toBeVisible();
+  await expect.element(article.getByText(/2 vendors can see this$/)).toBeVisible();
   expect(writes.at(-1)).toEqual({ id: "lift", projectId: "paint" });
 });
 
@@ -1253,8 +1256,8 @@ it("gives a contractor on a phone only the status to change, and whoever is on t
 
   await expect.element(issue.getByRole("link", { name: "Lift plan" })).toBeVisible();
   await expect.element(issue.getByText("It opens on its own.")).toBeVisible();
-  await expect.element(issue.getByText("Down Example and Up Example can see this")).toBeVisible();
-  await expect.element(issue.getByText(/^Down Example · /)).toBeVisible();
+  await expect.element(issue.getByText(/2 vendors can see this$/)).toBeVisible();
+  await expect.element(issue.getByText("Down Example", { exact: true })).toBeVisible();
   await expect.element(issue.getByText("Jan 20, 2027")).toBeVisible();
   await expect.element(issue.getByText("Lifts", { exact: true })).toBeVisible();
   expect(readButtons(issue.element())).toEqual([
@@ -1263,6 +1266,7 @@ it("gives a contractor on a phone only the status to change, and whoever is on t
     "Copy issue link",
     "Status: To do",
     "Attach",
+    "2 vendors: Down Example and Up Example",
     "Post update",
   ]);
 
@@ -1325,7 +1329,7 @@ it("lets a contractor open an issue for a project's vendors or for only the esta
   };
 
   await expect.element(page.getByRole("button", { name: "Edit project" })).not.toBeInTheDocument();
-  await expect.element(page.getByText("Down Example and Up Example will see it")).toBeVisible();
+  await expect.element(page.getByText(/2 vendors will see it$/)).toBeVisible();
   await add("Damp");
   await expect.poll(() => writes).toEqual([{ title: "Damp", projectId: "paint" }]);
 
@@ -1344,7 +1348,9 @@ it("lets a contractor open an issue for a project's vendors or for only the esta
   await expect.element(page.getByRole("button", { name: "Showing: All issues" })).toBeVisible();
   await expect.element(page.getByText("No other vendor will see it")).toBeVisible();
   await page.getByText("Peeling paint").click();
-  await expect.element(page.getByText("Only the estate and Up Example can see this")).toBeVisible();
+  await expect
+    .element(page.getByText(/^Only the estate and .*Up Example can see this$/))
+    .toBeVisible();
 });
 
 const readButtons = (within: Element) =>
