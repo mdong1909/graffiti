@@ -1,6 +1,7 @@
 import { useDictation } from "@graffiti/client/audio/useDictation.ts";
 import { IssueStatus } from "@graffiti/shared/records/enums.ts";
 import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
+import { IssueAudience } from "@graffiti/ui/issues/IssueAudience";
 import { IssueCategoryPicker } from "@graffiti/ui/issues/IssueCategoryPicker";
 import { IssueDueMenu } from "@graffiti/ui/issues/IssueDueMenu";
 import {
@@ -139,7 +140,12 @@ export function Issues() {
         from="@graffiti/ui/issues/SharedNote"
         purpose="Says who else reads what is written, by every box for a comment and wherever a file is attached."
       >
-        <SharedNote names={["Example Consultants"]} />
+        <Stack>
+          <SharedNote names={["Example Consultants"]} />
+          <Variant label="To a vendor, when no other sees it">
+            <SharedNote names={["Example Consultants"]} isForVendor />
+          </Variant>
+        </Stack>
       </Entry>
       <Entry
         name="IssuePasteDialog"
@@ -179,6 +185,13 @@ export function Issues() {
         purpose="The project whose issues are listed, or the one an issue is in. A ProjectDialog names it and picks its vendors, and an IssueProjectDialog says who starts or stops seeing an issue before it moves."
       >
         <ProjectDemo />
+      </Entry>
+      <Entry
+        name="IssueAudience"
+        from="@graffiti/ui/issues/IssueAudience"
+        purpose="Under a vendor’s NewIssueLine: whether the issue goes in a project, which its other vendors see, or only to the estate."
+      >
+        <AudienceDemo />
       </Entry>
       <Entry
         name="NewIssueLine"
@@ -366,6 +379,18 @@ const ProjectDemo = () => {
         />
       )}
     </Group>
+  );
+};
+
+const AudienceDemo = () => {
+  const [projectId, setProjectId] = useState<string | null>("repainting");
+
+  return (
+    <IssueAudience
+      projects={[{ id: "repainting", name: "Repainting", vendors: PAINTERS.map(toCategory) }]}
+      projectId={projectId}
+      onChange={setProjectId}
+    />
   );
 };
 

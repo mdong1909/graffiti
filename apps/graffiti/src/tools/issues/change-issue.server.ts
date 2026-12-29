@@ -40,15 +40,9 @@ export const createIssue = async (
   const member = await requireIssuesMembership(userId, CHANGE_ISSUES);
   const { estateId, vendorId } = member;
 
-  if (projectId !== undefined && !hasPermission(member, "issues.update")) {
-    throw new AppError(AppErrorCode.UNAUTHORIZED, {
-      message: "Not authorized to perform this action.",
-    });
-  }
-
   return await db.transaction(async (tx) => {
     if (projectId !== undefined) {
-      await lockOpenProject(tx, estateId, projectId);
+      await lockOpenProject(tx, member, projectId);
     }
 
     const id = await insertIssue(tx, {

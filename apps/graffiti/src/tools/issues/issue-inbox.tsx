@@ -4,6 +4,7 @@ import { IssueStatus } from "@graffiti/shared/records/enums.ts";
 import { ToolHomePage } from "@graffiti/shell/layouts/ToolHomePage.tsx";
 import { DayDivider } from "@graffiti/ui/DayDivider";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
+import { IssueAudience } from "@graffiti/ui/issues/IssueAudience";
 import { IssuePasteDialog } from "@graffiti/ui/issues/IssuePasteDialog";
 import { IssueSpeakDialog } from "@graffiti/ui/issues/IssueSpeakDialog";
 import { NewIssueLine } from "@graffiti/ui/issues/NewIssueLine";
@@ -81,6 +82,11 @@ export const IssueInbox = ({
   const [openNumber, setOpenNumber] = useLinkedId(OPEN_ISSUE_PARAM);
   const [projectId, setProjectId] = useLinkedId(OPEN_PROJECT_PARAM);
   const project = projects.find(({ id }) => id === projectId);
+  const openProjects = projects.filter(({ isClosed }) => !isClosed);
+  // Where a contractor's new issues go, or null for only the estate. It changes only when they pick something, so a
+  // project that is added meanwhile doesn't show what they're typing to more people.
+  const [audience, setAudience] = useState<string | null>((project ?? openProjects[0])?.id ?? null);
+  const newIssueProjectId = canChange ? project?.id : findOpen(openProjects, audience);
   const [editing, setEditing] = useState<"new" | "open" | null>(null);
   const [view, setView] = useState<View>("open");
   const [owners, setOwners] = useState<ReadonlyArray<string>>([]);
@@ -239,7 +245,7 @@ export const IssueInbox = ({
                   </>
                 }
               />
-              {canChange && (
+              {(canChange || projects.length > 0) && (
                 <div className={classes.project}>
                   <Group justify="space-between" wrap="nowrap" gap="xs">
                     <ProjectMenu
@@ -250,10 +256,11 @@ export const IssueInbox = ({
                       onPick={(id) => {
                         onOpen(null);
                         setProjectId(id);
+                        setAudience(id ?? openProjects[0]?.id ?? null);
                       }}
-                      onNew={() => setEditing("new")}
+                      onNew={canChange ? () => setEditing("new") : undefined}
                     />
-                    {project && (
+                    {canChange && project && (
                       <Button
                         variant="subtle"
                         color="gray"
@@ -279,17 +286,31 @@ export const IssueInbox = ({
                     maxLength={MAX_ISSUE_TITLE}
                     ownerName={members.find(({ isDefaultOwner }) => isDefaultOwner)?.name}
                     onCreate={async (title) => {
-                      const isCreated = await actions.create({ title, projectId: project?.id });
+                      const isCreated = await actions.create({
+                        title,
+                        projectId: newIssueProjectId,
+                      });
 
                       if (isCreated) {
                         // Shows it, whatever the list was showing.
                         setView("open");
                         clearFilters();
+
+                        if (project && newIssueProjectId !== project.id) {
+                          setProjectId(null);
+                        }
                       }
 
                       return isCreated;
                     }}
                   />
+                  {!canChange && openProjects.length > 0 && (
+                    <IssueAudience
+                      projects={openProjects}
+                      projectId={newIssueProjectId ?? null}
+                      onChange={setAudience}
+                    />
+                  )}
                 </div>
               )}
               {actions.error && !open && !isPasting && !isSpeaking && !editing && (
@@ -414,6 +435,10 @@ export const IssueInbox = ({
     </IssueMembersContext>
   );
 };
+
+/** Undefined once their vendor is off the project or it's closed, which leaves only the estate. */
+const findOpen = (projects: ReadonlyArray<ProjectRow>, id: string | null) =>
+  projects.find((project) => project.id === id)?.id;
 
 const describeProject = ({ isClosed, vendors }: ProjectRow) => {
   const seen =

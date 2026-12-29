@@ -227,7 +227,7 @@ export const IssuePane = ({
                   ),
                 },
               ]
-            : getReadOnlyFacts(issue)),
+            : getReadOnlyFacts(issue, projects)),
           {
             label: "Followers",
             isPlain: true,
@@ -249,6 +249,7 @@ export const IssuePane = ({
             canDictate={canChange}
             people={people}
             sharedWith={sharedWith}
+            isForVendor={!canChange}
             onSend={async (text, fileIds) => await actions.comment({ id, text, fileIds })}
           />
         }
@@ -302,7 +303,10 @@ const toReferred = ({ number, title }: Pick<IssueRow, "number" | "title">) => ({
 });
 
 /** For someone who can't change them. */
-const getReadOnlyFacts = ({ ownerId, ownerName, dueOn, isOverdue, categories }: IssueRow) => [
+const getReadOnlyFacts = (
+  { ownerId, ownerName, dueOn, isOverdue, categories, projectId }: IssueRow,
+  projects: ReadonlyArray<ProjectRow>,
+) => [
   {
     label: "Owner",
     isPlain: true,
@@ -332,6 +336,11 @@ const getReadOnlyFacts = ({ ownerId, ownerName, dueOn, isOverdue, categories }: 
         ))}
       </Group>
     ),
+  },
+  {
+    label: "Project",
+    isPlain: true,
+    value: projectId && <Text size="sm">{projects.find(({ id }) => id === projectId)?.name}</Text>,
   },
 ];
 

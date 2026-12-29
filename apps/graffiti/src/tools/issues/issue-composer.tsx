@@ -36,6 +36,8 @@ type IssueComposerProps = {
   people: ReadonlyArray<TaggablePerson>;
   /** The vendors whose people will read it. */
   sharedWith?: ReadonlyArray<string>;
+  /** Whether the viewer is from one of them. */
+  isForVendor?: boolean;
   /** Can say it, for the AI to write down. */
   canDictate?: boolean;
   /** Uploads one and gives its id. */
@@ -50,6 +52,7 @@ export const IssueComposer = ({
   onSend,
   people,
   sharedWith = [],
+  isForVendor = false,
   canDictate = true,
   sendFile = sendEstateFile,
   writeDown = sendRecording,
@@ -163,7 +166,7 @@ export const IssueComposer = ({
             <RecordingStrip dictation={dictation} />
           </>
         )}
-        <SharedNote names={sharedWith} />
+        <SharedNote names={sharedWith} isForVendor={isForVendor} />
       </Stack>
       {canDictate && (
         <ActionIcon
