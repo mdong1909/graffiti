@@ -19,7 +19,9 @@ import {
   SidePanel,
   SidePanelContent,
   SidePanelForm,
+  SidePanelReader,
   SidePanelSubmit,
+  SidePanelTop,
 } from "@graffiti/ui/SidePanel";
 import { ActionIcon, Avatar, Button, Group, Stack, Text, TextInput } from "@mantine/core";
 import { CheckIcon, DotsThreeVerticalIcon, LockSimpleIcon, UsersIcon } from "@phosphor-icons/react";
@@ -102,7 +104,7 @@ export function Files() {
       <Entry
         name="SidePanel"
         from="@graffiti/ui/SidePanel"
-        purpose="What’s open from a page of tiles, beside them or over the whole window. A click outside or Esc closes it unless a dialog or feedback panel is open above it. For a form it dims the page, and once something is typed a click outside no longer closes it, nor does Esc unless closesOnEscape is set, for a form that keeps what was typed: `SidePanelForm` scrolls the fields over an `OverlayFooter`. Press Ctrl+Enter or ⌘+Enter in a field to submit."
+        purpose="What’s open from a page of tiles, beside them or over the whole window. A click outside or Esc closes it unless a dialog or feedback panel is open above it. `SidePanelTop` holds tabs and tags, and `SidePanelReader` a document under its bar: on a phone all of that moves up as the document is scrolled down, and comes back as it’s scrolled up. For a form it dims the page, and once something is typed a click outside no longer closes it, nor does Esc unless closesOnEscape is set, for a form that keeps what was typed: `SidePanelForm` scrolls the fields over an `OverlayFooter`. Press Ctrl+Enter or ⌘+Enter in a field to submit."
       >
         <PanelDemo />
       </Entry>
@@ -223,13 +225,16 @@ function TilesDemo() {
 }
 
 function PanelDemo() {
-  const [opened, setOpened] = useState<"beside" | "form" | null>(null);
+  const [opened, setOpened] = useState<"beside" | "document" | "form" | null>(null);
   const onClose = () => setOpened(null);
 
   return (
     <Group>
       <Button variant="default" onClick={() => setOpened("beside")}>
         Beside the page
+      </Button>
+      <Button variant="default" onClick={() => setOpened("document")}>
+        With a document
       </Button>
       <Button variant="default" onClick={() => setOpened("form")}>
         For a form
@@ -258,6 +263,21 @@ function PanelDemo() {
                 <TextInput label="Title" required />
               </FormSection>
             </SidePanelForm>
+          ) : opened === "document" ? (
+            <>
+              <SidePanelTop>
+                <Text mx="md" mb="sm" size="sm">
+                  Tabs and tags go here
+                </Text>
+              </SidePanelTop>
+              <SidePanelReader bar={<Text size="xs">Its controls</Text>}>
+                <Stack>
+                  {Array.from({ length: 3 }, (_, index) => (
+                    <PdfPage key={index} path={getPdfPath({ id: "lifts" })} pageNumber={1} />
+                  ))}
+                </Stack>
+              </SidePanelReader>
+            </>
           ) : (
             <SidePanelContent>
               <Text size="sm">What it’s about goes here, and scrolls when it’s long.</Text>

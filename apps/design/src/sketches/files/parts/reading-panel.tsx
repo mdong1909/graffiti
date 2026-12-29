@@ -1,5 +1,5 @@
 import { Notice } from "@graffiti/ui/Notice";
-import { SidePanel, SidePanelContent } from "@graffiti/ui/SidePanel";
+import { SidePanel, SidePanelContent, SidePanelTop } from "@graffiti/ui/SidePanel";
 import { Box, Button, Group, SegmentedControl, Stack } from "@mantine/core";
 import { LockSimpleIcon } from "@phosphor-icons/react";
 import { useState } from "react";
@@ -48,30 +48,32 @@ export const ReadingPanel = ({
       onNext={onNext}
       onClose={onClose}
     >
-      <Group mx="md" mb="sm" gap="xs" justify="space-between">
-        <SegmentedControl<"file" | "details">
-          size="xs"
-          flex={actions ? undefined : 1}
-          aria-label="What to show"
-          data={[
-            { value: "file", label: file.photo === undefined ? "PDF" : "Photo" },
-            { value: "details", label: "Details" },
-          ]}
-          value={tab}
-          onChange={setTab}
-        />
-        {actions && <Group gap="xs">{actions}</Group>}
-      </Group>
-      {file.issue && (
-        <Box mx="md" mb="xs">
-          <FileProject issue={file.issue} />
-        </Box>
-      )}
-      {tags && (
-        <Box mx="md" mb="sm">
-          {tags}
-        </Box>
-      )}
+      <SidePanelTop>
+        <Group mx="md" mb="sm" gap="xs" justify="space-between">
+          <SegmentedControl<"file" | "details">
+            size="xs"
+            flex={actions ? undefined : 1}
+            aria-label="What to show"
+            data={[
+              { value: "file", label: file.photo === undefined ? "PDF" : "Photo" },
+              { value: "details", label: "Details" },
+            ]}
+            value={tab}
+            onChange={setTab}
+          />
+          {actions && <Group gap="xs">{actions}</Group>}
+        </Group>
+        {file.issue && (
+          <Box mx="md" mb="xs">
+            <FileProject issue={file.issue} />
+          </Box>
+        )}
+        {tags && (
+          <Box mx="md" mb="sm">
+            {tags}
+          </Box>
+        )}
+      </SidePanelTop>
       {tab === "file" ? (
         file.opensOn !== undefined ? (
           <SidePanelContent>

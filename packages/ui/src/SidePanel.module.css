@@ -46,3 +46,65 @@
 .lock {
   display: contents;
 }
+
+.top {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+}
+
+.reader {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--mantine-color-default-hover);
+}
+
+.bar {
+  flex: none;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--mantine-color-default-border);
+  background: var(--mantine-color-body);
+}
+
+.scroller {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 20px;
+}
+
+/*
+ * On a phone a document has the whole panel and starts below what's above it, which slides away over it as it's
+ * scrolled. `SidePanelReader` sets both lengths.
+ */
+@media (max-width: 640px) {
+  .panel[role="dialog"]:has(.reader) {
+    position: relative;
+    overflow: hidden;
+
+    & .header,
+    & .top,
+    & .bar {
+      z-index: 1;
+      background: var(--mantine-color-body);
+      translate: 0 calc(-1 * var(--side-panel-head-hidden, 0px));
+    }
+
+    & .top,
+    & .bar {
+      position: relative;
+    }
+  }
+
+  .scroller {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    padding: calc(10px + var(--side-panel-head-height, 0px)) 10px 10px;
+    scroll-padding-top: var(--side-panel-head-height, 0px);
+  }
+}
