@@ -105,10 +105,13 @@ export function Issues() {
       <Entry
         name="IssueLinkDialog"
         from="@graffiti/ui/issues/IssueLinkDialog"
-        purpose="The paperclip offers a new upload or a search for existing tenders, contracts and files."
+        purpose="The paperclip offers a new upload or a search for existing tenders, contracts and files. For a contractor, who can only upload, it opens the file picker."
       >
         <Group>
           <LinkDialogDemo />
+          <Variant label="For a contractor">
+            <IssueAttachmentMenu onUpload={() => {}} />
+          </Variant>
         </Group>
       </Entry>
       <Entry

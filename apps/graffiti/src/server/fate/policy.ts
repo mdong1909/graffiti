@@ -1,6 +1,7 @@
 import {
   CHANGE_ISSUES,
   hasSomePermission,
+  SEARCH_RECORDS,
   SEE_FILES,
   SEE_ISSUES,
 } from "@graffiti/shared/constants/permissions.ts";
@@ -35,8 +36,8 @@ export const TYPE_POLICY: Readonly<Record<string, PolicyRule>> = {
   TagOverview: "files.manage",
   Category: "files.view",
   RecordTags: "estate.view",
-  EstateSearch: "estate.view",
-  FileSearch: "files.view",
+  EstateSearch: SEARCH_RECORDS,
+  FileSearch: SEE_FILES,
   FileCopy: SEE_FILES,
 
   Tender: "tenders.view",
@@ -117,8 +118,9 @@ export const MUTATION_POLICY: Readonly<Record<string, PolicyRule>> = {
   "file.trash": "files.upload",
   "file.restore": "files.upload",
 
-  // Kept without who searched. Nothing in the app reads it back.
   "recordTags.change": "estate.view",
+  // Kept without who searched. Nothing in the app reads it back. Not for contractors: it answers whether the estate has
+  // the record that was picked.
   "search.log": "files.view",
 
   "tender.create": "tenders.manage",

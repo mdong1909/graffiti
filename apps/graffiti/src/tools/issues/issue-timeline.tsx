@@ -159,7 +159,7 @@ const CommentEntry = ({ entry, people, canErase, actions }: CommentEntryProps) =
         <Stack gap={6}>
           {text !== "" && (
             <Text size="sm" className={classes.description}>
-              <MentionedText text={text} people={members} />
+              <MentionedText text={text} people={[...members, ...people, user]} />
             </Text>
           )}
           <EarlierTexts texts={entry.earlierTexts} />

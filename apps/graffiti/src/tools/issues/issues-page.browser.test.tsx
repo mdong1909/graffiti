@@ -43,6 +43,8 @@ type DrawOptions = {
   entries?: IssueActivityRow["entries"];
   links?: Partial<IssueActivityRow>;
   isAdmin?: boolean;
+  /** Draws it for a contractor, who isn't sent the estate's people, tags or vendors. */
+  isContractor?: boolean;
   address?: string;
   answers?: Parameters<typeof createAnsweredFate>[0];
   /** Draws the app's header, sidebar and tabs around it. */
@@ -54,6 +56,7 @@ const drawIssuesPage = async ({
   entries = [],
   links = {},
   isAdmin = false,
+  isContractor = false,
   address = "/issues",
   answers = {},
   isFramed = false,
@@ -94,6 +97,7 @@ const drawIssuesPage = async ({
       categories: [{ id: "lifts", name: "Lifts" }],
       vendorNames: ["Up Example"],
       contractorVendors: [{ id: "up", name: "Up Example" }],
+      ...(isContractor && { members: [], categories: [], vendorNames: [], contractorVendors: [] }),
     }),
     issue: ({ id }) => readIssue(id),
     "issue.create": ({ title }) => {
@@ -128,6 +132,7 @@ const drawIssuesPage = async ({
     fate,
     address,
     isAdmin,
+    role: isContractor ? EstateMemberRole.CONTRACTOR : EstateMemberRole.COUNCIL,
     children: isFramed ? <FramedPage>{inbox}</FramedPage> : inbox,
   });
 
@@ -138,20 +143,22 @@ type DrawInAppOptions = {
   fate: ReturnType<typeof createAnsweredFate>;
   address?: string;
   isAdmin?: boolean;
+  role?: EstateMemberRole;
   children: ReactNode;
 };
 
-/** Draws `children` for a council member who is signed in. */
+/** Draws `children` for someone who is signed in, a council member unless `role` says otherwise. */
 const drawInApp = async ({
   fate,
   address = "/issues",
   isAdmin = false,
+  role = EstateMemberRole.COUNCIL,
   children,
 }: DrawInAppOptions) => {
   const team = {
     ...TEAM,
     access: {
-      role: EstateMemberRole.COUNCIL,
+      role,
       isAdmin,
     },
   };
@@ -1007,3 +1014,76 @@ it("says what a vendor will see before it's shared, then that they see it, until
   await page.getByRole("dialog").getByRole("button", { name: "Stop sharing" }).click();
   await expect.element(note).not.toBeInTheDocument();
 });
+
+it("gives a contractor on a phone only the status to change, and whoever is on the issue to tag", async () => {
+  const before = { width: window.innerWidth, height: window.innerHeight };
+
+  onTestFinished(async () => await page.viewport(before.width, before.height));
+  await page.viewport(390, 844);
+
+  const { writes } = await drawIssuesPage({
+    issues: [
+      {
+        ...LIFT,
+        description: "It opens on its own.",
+        dueOn: "2027-01-20",
+        categories: [{ id: "lifts", name: "Lifts" }],
+        vendors: [{ id: "up", name: "Up Example", isShared: true, isTheirs: false }],
+        followers: [{ userId: 55, name: "Dana Example" }],
+      },
+    ],
+    entries: [makeEntry({ text: "Ask @Dana Example" })],
+    links: {
+      files: [
+        {
+          id: "plan",
+          name: "Lift plan",
+          commentId: null,
+          isBid: false,
+          isPhoto: false,
+          previewId: null,
+        },
+      ],
+    },
+    isContractor: true,
+    isFramed: true,
+    address: "/issues?issue=42",
+  });
+
+  const issue = page.getByRole("article", { name: LIFT.title });
+
+  await expect.element(issue.getByRole("link", { name: "Lift plan" })).toBeVisible();
+  await expect.element(issue.getByText("It opens on its own.")).toBeVisible();
+  await expect.element(issue.getByText("Jan 20, 2027")).toBeVisible();
+  await expect.element(issue.getByText("Lifts", { exact: true })).toBeVisible();
+  expect(readButtons(issue.element())).toEqual([
+    "Back to Issues",
+    "Follow",
+    "Copy issue link",
+    "Status: To do",
+    "Attach",
+    "Post update",
+  ]);
+
+  await issue.getByRole("textbox", { name: "Update" }).fill("@");
+  await expect.element(page.getByRole("option", { name: /Dana Example/ })).toBeVisible();
+  expect(page.getByRole("option").elements()).toHaveLength(2);
+  await userEvent.keyboard("{Escape}");
+
+  await issue.getByRole("button", { name: "Status: To do" }).click();
+  await page.getByRole("menuitem", { name: "Done" }).click();
+  await expect.poll(() => writes).toEqual(['{"status":"DONE"}']);
+
+  await issue.getByRole("button", { name: "Back to Issues" }).click();
+  await expect.element(page.getByRole("textbox", { name: "New issue" })).toBeVisible();
+  await expect.element(page.getByRole("button", { name: "Mark all read" })).toBeVisible();
+
+  for (const name of ["Filter issues", "Say what’s new", "Paste an email or chat"]) {
+    expect(page.getByRole("button", { name }).query()).toBeNull();
+  }
+});
+
+const readButtons = (within: Element) =>
+  [...within.querySelectorAll("button")].flatMap((button) =>
+    button.checkVisibility() ? [button.getAttribute("aria-label") ?? button.textContent] : [],
+  );

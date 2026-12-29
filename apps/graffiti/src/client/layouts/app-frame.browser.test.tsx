@@ -1,3 +1,5 @@
+import type { MemberAccess } from "@graffiti/shared/constants/permissions.ts";
+import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { closeFeedback } from "@graffiti/shell/feedback/client/index.ts";
 import { renderPageInBrowser } from "@graffiti/ui/browser-testing";
 import { Dialog } from "@graffiti/ui/Dialog";
@@ -19,7 +21,10 @@ const drawFrame = async (
   { width, height }: { width: number; height: number },
   children: ReactNode = "The page",
   estateSearch?: () => Promise<object>,
+  team: Omit<typeof TEAM, "access"> & { access: MemberAccess } = TEAM,
 ) => {
+  const session = { ...SESSION, team };
+
   onTestFinished(closeFeedback);
   const before = { width: window.innerWidth, height: window.innerHeight };
 
@@ -67,9 +72,9 @@ const drawFrame = async (
       })}
     >
       <SessionProvider
-        initialSession={SESSION}
-        loadSession={async () => SESSION}
-        loadTeam={async () => TEAM}
+        initialSession={session}
+        loadSession={async () => session}
+        loadTeam={async () => team}
         pathname="/"
       >
         <FramedPage>{children}</FramedPage>
@@ -388,4 +393,23 @@ it("shows the feedback keys in a tooltip instead of on the header button", async
         .map((tip) => tip.textContent),
     )
     .toEqual(["F"]);
+});
+
+it("gives a contractor only Issues, Files and their settings, with the logo leading to Issues", async () => {
+  await drawFrame(PHONE, undefined, undefined, {
+    ...TEAM,
+    access: { role: EstateMemberRole.CONTRACTOR, isAdmin: false },
+  });
+
+  const tabs = page.getByRole("navigation", { name: "Main" }).last().getByRole("link");
+
+  await expect.element(tabs.first()).toBeVisible();
+  expect(tabs.elements().map((tab) => tab.getAttribute("href"))).toEqual([
+    "/files",
+    "/issues",
+    "/settings",
+  ]);
+  await expect
+    .element(page.getByRole("link", { name: "Graffiti, Home" }))
+    .toHaveAttribute("href", "/issues");
 });

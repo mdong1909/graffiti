@@ -14,7 +14,7 @@ type IssueFilesProps = {
   /** Photos by name too, where they're shown as pictures further down. */
   isSmall?: boolean;
   /** Takes one off the issue. */
-  onRemove?: (file: IssueFileRow) => void;
+  onRemove?: ((file: IssueFileRow) => void) | undefined;
 };
 
 /** Photos as pictures, and PDFs by name. Each opens in Files. */

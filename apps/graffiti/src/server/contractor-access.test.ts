@@ -2,18 +2,26 @@ import { setTimeout } from "node:timers/promises";
 
 import { setStorageProvider } from "@graffiti/server/upload/providers/index.ts";
 import { AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
+import {
+  EstateMemberRole,
+  FileCategoryStatus,
+  FiledValueSetBy,
+} from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
 
 import { db } from "../../db/client";
 import {
+  categories,
   envelopeItems,
   envelopes,
   estateMemberInvites,
   estateMembers,
+  fileCategories,
   files,
+  fileVersions,
+  issueCategories,
   issueComments,
   issues,
   notifications,
@@ -351,8 +359,10 @@ const findAllowed = async (policy: Readonly<Record<string, PolicyRule>>) => {
 // Whoever opens another to contractors adds it here, and a test below of what it hides from them.
 const OPEN_TYPES = [
   "AppVersion",
+  "EstateSearch",
   "File",
   "FileCopy",
+  "FileSearch",
   "FilesPage",
   "InvitingTeam",
   "Issue",
@@ -609,7 +619,7 @@ describe("what is open to a contractor", () => {
     expect(await getTeamSession(contractor.id)).toMatchObject({ teamEmail: null, hasMap: false });
   });
 
-  it("is only the pages of Issues and Files, and their account", async () => {
+  it("is only the pages of Issues, Files and search, and their account", async () => {
     const { contractor, council } = await seedEstate();
     const title = `${SECRET} dispute`;
 
@@ -619,7 +629,7 @@ describe("what is open to a contractor", () => {
       ["/", "/issues"],
       ["/issues", "/issues"],
       ["/files", "/files"],
-      ["/search", "/issues"],
+      ["/search?q=dispute", "/search?q=dispute"],
       ["/tenders", "/issues"],
       ["/vendors", "/issues"],
       ["/equipment", "/issues"],
@@ -963,6 +973,119 @@ describe("sharing an issue", () => {
   });
 });
 
+const searchAs = async (userId: number, query: string) => {
+  const everywhere = await callFateAs(userId, {
+    kind: "query",
+    name: "estateSearch",
+    args: { query },
+    select: ["hits", "tags", "total", "counts", "goTo"],
+  });
+  const inFiles = await callFateAs(userId, {
+    kind: "query",
+    name: "fileSearch",
+    args: { query },
+    select: ["fileIds"],
+  });
+
+  return {
+    ...z
+      .object({
+        hits: z.array(ZId.extend({ status: z.unknown().optional() })),
+        tags: z.array(z.unknown()),
+        total: z.number(),
+      })
+      .parse(everywhere.ok ? everywhere.data : everywhere.error),
+    ...z.object({ fileIds: z.array(z.string()) }).parse(inFiles.ok ? inFiles.data : inFiles.error),
+  };
+};
+
+const NOTHING = { hits: [], tags: [], total: 0, fileIds: [] };
+
+describe("what a contractor finds", () => {
+  it("is their issues and files, by name, by number and by what is inside", async () => {
+    const { council, contractor, colleague, rival, estateId, vendorId } = await seedEstate();
+    const shared = await openIssue(council.id, "Repaint the lobby");
+    const plan = await seedFile({ estateId, name: "Lobby plan", signedAt: null });
+    const hidden = await openIssue(council.id, "Lobby dispute");
+
+    await seedFile({ estateId, name: "Lobby minutes", signedAt: null });
+    await mutate(council.id, "issue.addFile", { id: shared, fileId: plan.id });
+    await db.update(fileVersions).set({ text: "primer and topcoat" });
+    await share(shared, vendorId, council.id);
+
+    for (const { id } of [contractor, colleague]) {
+      const { hits, total, fileIds } = await searchAs(id, "lobby");
+
+      expect(hits.map((hit) => hit.id).toSorted()).toEqual([shared, plan.id].toSorted());
+      expect(total).toBe(2);
+      expect(fileIds).toEqual([plan.id]);
+      expect(await searchAs(id, "topcoat")).toMatchObject({
+        hits: [{ id: plan.id }],
+        fileIds: [plan.id],
+      });
+      expect(await searchAs(id, "#1")).toMatchObject({ hits: [{ id: shared }] });
+      expect(await searchAs(id, "#2")).toEqual(NOTHING);
+    }
+
+    expect(await searchAs(rival.id, "lobby")).toEqual(NOTHING);
+    expect((await searchAs(council.id, "lobby")).hits.map((hit) => hit.id)).toContain(hidden);
+  });
+
+  it("doesn't say that a file is a contract, who signs it, whom it's about or what a tag is also called", async () => {
+    const { admin, council, contractor, estateId, vendorId } = await seedEstate();
+    const contract = await seedPendingDocument(admin, estateId, ["signer@example.com"], {
+      createDocumentOptions: { title: "Painting agreement" },
+    });
+    const { fileId } = assertFound(
+      await db.query.envelopeItems.findFirst({ where: eq(envelopeItems.envelopeId, contract.id) }),
+      "envelope item",
+    );
+    const [tag] = await db
+      .insert(categories)
+      .values({ estateId, name: "Works", description: "", aliases: ["Overruns"] })
+      .returning();
+    const id = await openIssue(council.id, "Pick a painter");
+
+    await db.insert(fileCategories).values({
+      fileId,
+      categoryId: tag.id,
+      status: FileCategoryStatus.APPLIED,
+      setBy: FiledValueSetBy.PERSON,
+    });
+    await db.insert(issueCategories).values({
+      issueId: id,
+      categoryId: tag.id,
+    });
+    await mutate(council.id, "file.update", { id: fileId, vendor: `${SECRET} Rival` });
+    await mutate(council.id, "issue.addFile", { id, fileId });
+    await share(id, vendorId, council.id);
+
+    expect(await searchAs(contractor.id, "painting agreement")).toMatchObject({
+      hits: [{ id: fileId, status: null }],
+    });
+
+    for (const words of ["signer@example.com", "waiting", SECRET, "overruns", "#works"]) {
+      expect((await searchAs(council.id, words)).fileIds, words).toContain(fileId);
+      expect(await searchAs(contractor.id, words), words).toEqual(NOTHING);
+    }
+  });
+
+  it("isn't logged, which would say whether a record exists", async () => {
+    const { contractor, council } = await seedEstate();
+    const hidden = await openIssue(council.id, "Dispute");
+
+    expect(
+      refusalCodeOf(
+        await mutate(contractor.id, "search.log", {
+          query: "dispute",
+          resultCount: 0,
+          picked: { kind: "issue", id: hidden },
+        }),
+      ),
+    ).toBe(AppErrorCode.UNAUTHORIZED);
+  });
+});
+
 describe("what a contractor changes", () => {
   it("is an issue's status, and nothing else about it", async () => {
     const { council, contractor, vendorId } = await seedEstate();
@@ -1047,6 +1170,27 @@ describe("what a contractor changes", () => {
         await db.query.notifications.findMany({ where: eq(notifications.userId, userId) }),
       ).toEqual([]);
     }
+  });
+});
+
+describe("tagging by a contractor", () => {
+  it("reaches whoever is on the issue, and nobody else at the estate", async () => {
+    const { admin, council, contractor } = await seedEstate();
+    const id = await openIssue(contractor.id, "Weekly updates");
+
+    await comment(contractor.id, id, "Ask @Council Example and @Admin Example");
+    expect(await isTold(council.id, "mentioned you")).toBe(false);
+    expect(await isTold(admin.id, "mentioned you")).toBe(true);
+
+    await mutate(council.id, "issue.follow", { id, isFollowing: true });
+
+    const [{ id: commentId }] = await db
+      .select()
+      .from(issueComments)
+      .where(eq(issueComments.issueId, id));
+
+    await mutate(contractor.id, "issue.editComment", { commentId, text: "So, @Council Example?" });
+    expect(await isTold(council.id, "mentioned you")).toBe(true);
   });
 });
 

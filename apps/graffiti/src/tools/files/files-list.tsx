@@ -1,4 +1,4 @@
-import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
+import { hasSomePermission, UPLOAD_FILES } from "@graffiti/shared/constants/permissions.ts";
 import { FILE_ORDERS, sortFiles } from "@graffiti/shared/files/sort-files.ts";
 import { requestedTags, selectTags } from "@graffiti/shared/tags/vocabulary.ts";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
@@ -31,7 +31,7 @@ type FilesListProps = {
 /** Every file as a tile, in the picked order, or the ones in any of the picked categories. With words in the address, only the files that match them, the best match first. */
 export const FilesList = ({ files, categories, onChanged }: FilesListProps) => {
   const team = useCurrentTeam();
-  const canUpload = hasPermission(team.access, "files.upload");
+  const canUpload = hasSomePermission(team.access, UPLOAD_FILES);
 
   const [searchParams, setSearchParams] = useSearchParams();
   const words = searchParams.get(SEARCH_PARAM)?.trim() ?? "";

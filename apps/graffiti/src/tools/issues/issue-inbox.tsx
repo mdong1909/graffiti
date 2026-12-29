@@ -1,4 +1,5 @@
 import { useRefreshWhileVisible } from "@graffiti/client/useRefreshWhileVisible.ts";
+import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { IssueStatus } from "@graffiti/shared/records/enums.ts";
 import { ToolHomePage } from "@graffiti/shell/layouts/ToolHomePage.tsx";
 import { DayDivider } from "@graffiti/ui/DayDivider";
@@ -21,6 +22,7 @@ import {
 } from "@phosphor-icons/react";
 import { Fragment, useState } from "react";
 
+import { useCurrentTeam } from "../../client/team/team-provider";
 import { useLinkedId } from "../../client/url/use-linked-id";
 import { groupIssues } from "./group-issues";
 import { IssueListRow } from "./issue-list-row";
@@ -61,6 +63,8 @@ export const IssueInbox = ({
   onRefresh,
 }: IssueInboxProps) => {
   const actions = useIssueActions(onRefresh);
+  // A contractor isn't sent the estate's people and tags to filter by, and gets no AI drafts.
+  const canChange = hasPermission(useCurrentTeam().access, "issues.update");
 
   useRefreshWhileVisible(onRefresh);
 
@@ -139,63 +143,71 @@ export const IssueInbox = ({
                   setView(next);
                   onOpen(null);
                 }}
-                filter={{
-                  title: "Filter issues",
-                  onClear: clearFilters,
-                  choices: [
-                    {
-                      title: "Owner",
-                      value: owners,
-                      onChange: setOwners,
-                      options: members.map(({ userId, name }) => ({
-                        value: String(userId),
-                        label: name,
-                        mark: <PersonFace userId={userId} name={name} size={16} />,
-                        count: unfinished.filter(({ ownerId }) => ownerId === userId).length,
-                      })),
-                    },
-                    {
-                      title: "Tag",
-                      value: picked,
-                      onChange: setPicked,
-                      options: categories.map(({ id, name }) => ({
-                        value: id,
-                        label: name,
-                        count: unfinished.filter((issue) =>
-                          issue.categories.some((category) => category.id === id),
-                        ).length,
-                      })),
-                    },
-                  ],
-                }}
+                filter={
+                  canChange
+                    ? {
+                        title: "Filter issues",
+                        onClear: clearFilters,
+                        choices: [
+                          {
+                            title: "Owner",
+                            value: owners,
+                            onChange: setOwners,
+                            options: members.map(({ userId, name }) => ({
+                              value: String(userId),
+                              label: name,
+                              mark: <PersonFace userId={userId} name={name} size={16} />,
+                              count: unfinished.filter(({ ownerId }) => ownerId === userId).length,
+                            })),
+                          },
+                          {
+                            title: "Tag",
+                            value: picked,
+                            onChange: setPicked,
+                            options: categories.map(({ id, name }) => ({
+                              value: id,
+                              label: name,
+                              count: unfinished.filter((issue) =>
+                                issue.categories.some((category) => category.id === id),
+                              ).length,
+                            })),
+                          },
+                        ],
+                      }
+                    : undefined
+                }
                 actions={
                   <>
-                    <Tooltip label="Say what’s new">
-                      <ActionIcon
-                        variant="subtle"
-                        color="gray"
-                        aria-label="Say what’s new"
-                        onClick={() => {
-                          actions.clearError();
-                          setIsSpeaking(true);
-                        }}
-                      >
-                        <MicrophoneIcon size={18} />
-                      </ActionIcon>
-                    </Tooltip>
-                    <Tooltip label="Paste an email or chat">
-                      <ActionIcon
-                        variant="subtle"
-                        color="gray"
-                        aria-label="Paste an email or chat"
-                        onClick={() => {
-                          actions.clearError();
-                          setIsPasting(true);
-                        }}
-                      >
-                        <ClipboardTextIcon size={18} />
-                      </ActionIcon>
-                    </Tooltip>
+                    {canChange && (
+                      <>
+                        <Tooltip label="Say what’s new">
+                          <ActionIcon
+                            variant="subtle"
+                            color="gray"
+                            aria-label="Say what’s new"
+                            onClick={() => {
+                              actions.clearError();
+                              setIsSpeaking(true);
+                            }}
+                          >
+                            <MicrophoneIcon size={18} />
+                          </ActionIcon>
+                        </Tooltip>
+                        <Tooltip label="Paste an email or chat">
+                          <ActionIcon
+                            variant="subtle"
+                            color="gray"
+                            aria-label="Paste an email or chat"
+                            onClick={() => {
+                              actions.clearError();
+                              setIsPasting(true);
+                            }}
+                          >
+                            <ClipboardTextIcon size={18} />
+                          </ActionIcon>
+                        </Tooltip>
+                      </>
+                    )}
                     <Tooltip label="Mark all read">
                       <ActionIcon
                         variant="subtle"

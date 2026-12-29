@@ -26,13 +26,16 @@ import { sendRecording } from "./send-recording";
 import classes from "./issues.module.css";
 
 type IssueComposerProps = {
+  /** Picks a file or tender the estate has already, for whoever may. */
+  onLink?: (() => void) | undefined;
   /** Resolves to whether it worked. */
-  onLink: () => void;
   onSend: (text: string, fileIds: Array<string>) => Promise<boolean>;
   /** Whoever `@` offers to tag. */
   people: ReadonlyArray<TaggablePerson>;
   /** The vendors whose people will read it. */
   sharedWith?: ReadonlyArray<string>;
+  /** Can say it, for the AI to write down. */
+  canDictate?: boolean;
   /** Uploads one and gives its id. */
   sendFile?: typeof sendEstateFile;
   /** Turns a recording into words. */
@@ -45,6 +48,7 @@ export const IssueComposer = ({
   onSend,
   people,
   sharedWith = [],
+  canDictate = true,
   sendFile = sendEstateFile,
   writeDown = sendRecording,
 }: IssueComposerProps) => {
@@ -152,15 +156,17 @@ export const IssueComposer = ({
         )}
         <SharedNote names={sharedWith} />
       </Stack>
-      <ActionIcon
-        size={36}
-        {...(isIdle && { variant: "subtle", color: "gray" })}
-        aria-label={isIdle ? "Say it" : "Stop and write it down"}
-        disabled={isSending || (!isIdle && dictation.state !== "recording")}
-        onClick={isIdle ? dictation.start : dictation.stop}
-      >
-        {isIdle ? <MicrophoneIcon size={18} /> : <CheckIcon size={18} />}
-      </ActionIcon>
+      {canDictate && (
+        <ActionIcon
+          size={36}
+          {...(isIdle && { variant: "subtle", color: "gray" })}
+          aria-label={isIdle ? "Say it" : "Stop and write it down"}
+          disabled={isSending || (!isIdle && dictation.state !== "recording")}
+          onClick={isIdle ? dictation.start : dictation.stop}
+        >
+          {isIdle ? <MicrophoneIcon size={18} /> : <CheckIcon size={18} />}
+        </ActionIcon>
+      )}
       {isIdle && (
         <ActionIcon
           type="submit"

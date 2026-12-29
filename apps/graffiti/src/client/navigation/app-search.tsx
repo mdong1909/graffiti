@@ -1,4 +1,5 @@
 import { useHeldRows } from "@graffiti/client/search/useHeldRows.ts";
+import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import type { SearchPickKind } from "@graffiti/shared/search/log.ts";
 import { describeSearch } from "@graffiti/shared/tags/vocabulary.ts";
 import type { TeamSession } from "@graffiti/shared/types/team/team-session.ts";
@@ -103,7 +104,8 @@ export const AppSearch = () => {
   const { onFocus, onBlur, onPick } = useSearchLog({
     words,
     resultCount: remoteCount + places.length + themes.length,
-    isAnswered: access !== null && !remote.loading && !remote.failed,
+    isAnswered:
+      access !== null && hasPermission(access, "files.view") && !remote.loading && !remote.failed,
   });
 
   const getPick = (id: string) => {

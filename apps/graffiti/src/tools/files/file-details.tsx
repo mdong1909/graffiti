@@ -75,7 +75,9 @@ export const FileDetails = ({ file, onChanged }: FileDetailsProps) => {
       <FactGrid
         groups={getFacts(
           file,
-          file.vendor !== null && file.vendorId !== null && (
+          file.vendor !== null &&
+            file.vendorId !== null &&
+            hasPermission(team.access, "vendors.view") ? (
             <FileVendor
               id={file.vendorId}
               name={file.vendor}
@@ -83,6 +85,8 @@ export const FileDetails = ({ file, onChanged }: FileDetailsProps) => {
                 canEdit ? async (vendor) => await save({ vendor: vendor || null }) : undefined
               }
             />
+          ) : (
+            file.vendor
           ),
         )}
       />

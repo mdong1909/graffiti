@@ -1,4 +1,4 @@
-import type { MemberAccess } from "@graffiti/shared/constants/permissions.ts";
+import { hasPermission, SEE_FILES } from "@graffiti/shared/constants/permissions.ts";
 import {
   tagTerms,
   requestedTags,
@@ -7,6 +7,7 @@ import {
 } from "@graffiti/shared/tags/vocabulary.ts";
 import { formatDay } from "@graffiti/shared/utils/format-day.ts";
 
+import type { ActiveMembership } from "../../server/team/get-active-team";
 import { findCategories } from "./categories.server";
 import { getShownStatus } from "./file-status";
 import { findFilesWithWords } from "./find-files-with-words.server";
@@ -19,14 +20,14 @@ import type { FoundFile } from "./search-results";
 
 type SearchFilesOptions = {
   /** The person's, or null when they belong to no estate. */
-  membership: (MemberAccess & { estateId: number }) | null;
+  membership: ActiveMembership | null;
   /** Every word has to be somewhere in the file's details, its signers or its pages. */
   words: string;
   now: Date;
   vocabulary?: Array<{ id: string; name: string; aliases: Array<string> }>;
 };
 
-/** The files of the person's estate that match, the best match first. Nothing in the trash. */
+/** The files the person may see that match, the best match first. Nothing in the trash. */
 export const searchFiles = async ({
   membership,
   words,
@@ -38,11 +39,12 @@ export const searchFiles = async ({
   ids: Array<string>;
   assigned: Map<string, Array<string>>;
 }> => {
-  const { estateId } = checkFilesPermission(membership, "files.view");
+  const member = checkFilesPermission(membership, SEE_FILES);
+  const { estateId } = member;
 
   const keys = requestedTags(words);
   const matches = keys.length
-    ? selectTags(vocabulary ?? (await findCategories(estateId)), keys)
+    ? selectTags(vocabulary ?? (await findSearchedTags(member)), keys)
     : null;
   const inside = matches
     ? new Map<string, Set<string>>()
@@ -60,7 +62,7 @@ export const searchFiles = async ({
         ),
     );
   const files = await findSearchedFiles(
-    estateId,
+    member,
     vocabulary
       ? {
           selected: findRequestedTags(vocabulary, keys).map((tags) => tags.map(({ id }) => id)),
@@ -97,6 +99,10 @@ export const searchFiles = async ({
     })),
   };
 };
+
+/** None for a contractor, whom a tag's name or other names would tell about the rest of the estate. */
+const findSearchedTags = async (member: ActiveMembership) =>
+  hasPermission(member, "files.view") ? await findCategories(member.estateId) : [];
 
 // Each is a part of its own in the query.
 const MAX_WORDS_INSIDE = 10;

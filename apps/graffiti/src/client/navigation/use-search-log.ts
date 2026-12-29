@@ -11,7 +11,7 @@ type UseSearchLogOptions = {
   /** Already trimmed. */
   words: string;
   resultCount: number;
-  /** Everything answered for these words, so the count is right. */
+  /** Everything answered for these words, so the count is right. Never, for someone whose searches aren't logged. */
   isAnswered: boolean;
 };
 

@@ -1,7 +1,9 @@
 import { useHydrated } from "@graffiti/client/useHydrated.ts";
+import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { IssueStatus } from "@graffiti/shared/records/enums.ts";
 import { formatDay } from "@graffiti/shared/utils/format-day.ts";
 import { PaneHeader } from "@graffiti/shell/PaneHeader.tsx";
+import { Badge } from "@graffiti/ui/Badge";
 import { CopyButton } from "@graffiti/ui/CopyButton";
 import { IssueCategoryPicker } from "@graffiti/ui/issues/IssueCategoryPicker";
 import { IssueDueMenu } from "@graffiti/ui/issues/IssueDueMenu";
@@ -19,12 +21,13 @@ import { Section } from "@graffiti/ui/Section";
 import { ShortcutPress } from "@graffiti/ui/ShortcutPress";
 import { ShortcutTooltip } from "@graffiti/ui/ShortcutTooltip";
 import { VendorsPicker } from "@graffiti/ui/vendors/VendorsPicker";
-import { ActionIcon, Button, Group } from "@mantine/core";
+import { ActionIcon, Button, Group, Text } from "@mantine/core";
 import { ArrowLeftIcon, LinkSimpleIcon, ListChecksIcon } from "@phosphor-icons/react";
 import { Suspense, use, useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { useSession } from "../../client/auth/session";
 import { useReadWhileOpen } from "../../client/notifications/notifications-provider";
+import { useCurrentTeam } from "../../client/team/team-provider";
 import { formatVendorPath } from "../vendors/paths";
 import { IssueComposer } from "./issue-composer";
 import { IssueFiles } from "./issue-files";
@@ -68,7 +71,9 @@ export const IssuePane = ({
 
   const [isLinking, setIsLinking] = useState(false);
   const people = useTaggablePeople(issue);
-  const sharedWith = getSharedWith(issue);
+  // A contractor changes only its status, and needn't be told that they can see it.
+  const canChange = hasPermission(useCurrentTeam().access, "issues.update");
+  const sharedWith = canChange ? getSharedWith(issue) : [];
   // The server sends the list alone, and a request it didn't answer fails while the page hydrates.
   const isHydrated = useHydrated();
 
@@ -89,11 +94,15 @@ export const IssuePane = ({
   return (
     <IssueTicket
       title={title}
-      edit={{
-        description,
-        maxTitle: MAX_ISSUE_TITLE,
-        onSave: (changes) => actions.update({ id, ...changes }),
-      }}
+      edit={
+        canChange
+          ? {
+              description,
+              maxTitle: MAX_ISSUE_TITLE,
+              onSave: (changes) => actions.update({ id, ...changes }),
+            }
+          : undefined
+      }
       header={
         <PaneHeader
           icon={ListChecksIcon}
@@ -134,59 +143,63 @@ export const IssuePane = ({
             />
           ),
         },
-        { label: "Owner", value: <OwnerFact issue={issue} actions={actions} /> },
-        {
-          label: "Due",
-          value: (issue.status !== IssueStatus.DONE || dueOn) && (
-            <IssueDueMenu
-              hasShortcut
-              dueOn={dueOn}
-              label={dueOn && formatDay(dueOn)}
-              isOverdue={issue.isOverdue}
-              onChange={(next) => void actions.update({ id, dueOn: next }, { dueOn: next })}
-            />
-          ),
-        },
-        {
-          label: "Tags",
-          isPlain: true,
-          value: (
-            <IssueCategoryPicker
-              hasShortcut
-              fields={[title, description]}
-              picked={issue.categories}
-              categories={categories}
-              onChange={(categoryIds) =>
-                void actions.update(
-                  { id, categoryIds },
-                  { categories: categories.filter((each) => categoryIds.includes(each.id)) },
-                )
-              }
-            />
-          ),
-        },
-        {
-          label: "Vendors",
-          isPlain: true,
-          value: (
-            <VendorsPicker
-              picked={issue.vendors}
-              vendors={vendorNames}
-              getHref={formatVendorPath}
-              onAdd={async (vendor) =>
-                (await actions.addVendor(id, vendor)) ? null : "Couldn’t add it"
-              }
-              onRemove={(vendorId) => void actions.removeVendor(id, vendorId)}
-            />
-          ),
-        },
-        {
-          label: "Shared with",
-          isPlain: true,
-          value: (sharedWith.length > 0 || contractorVendors.length > 0) && (
-            <SharingFact issue={issue} vendors={contractorVendors} actions={actions} />
-          ),
-        },
+        ...(canChange
+          ? [
+              { label: "Owner", value: <OwnerFact issue={issue} actions={actions} /> },
+              {
+                label: "Due",
+                value: (issue.status !== IssueStatus.DONE || dueOn) && (
+                  <IssueDueMenu
+                    hasShortcut
+                    dueOn={dueOn}
+                    label={dueOn && formatDay(dueOn)}
+                    isOverdue={issue.isOverdue}
+                    onChange={(next) => void actions.update({ id, dueOn: next }, { dueOn: next })}
+                  />
+                ),
+              },
+              {
+                label: "Tags",
+                isPlain: true,
+                value: (
+                  <IssueCategoryPicker
+                    hasShortcut
+                    fields={[title, description]}
+                    picked={issue.categories}
+                    categories={categories}
+                    onChange={(categoryIds) =>
+                      void actions.update(
+                        { id, categoryIds },
+                        { categories: categories.filter((each) => categoryIds.includes(each.id)) },
+                      )
+                    }
+                  />
+                ),
+              },
+              {
+                label: "Vendors",
+                isPlain: true,
+                value: (
+                  <VendorsPicker
+                    picked={issue.vendors}
+                    vendors={vendorNames}
+                    getHref={formatVendorPath}
+                    onAdd={async (vendor) =>
+                      (await actions.addVendor(id, vendor)) ? null : "Couldn’t add it"
+                    }
+                    onRemove={(vendorId) => void actions.removeVendor(id, vendorId)}
+                  />
+                ),
+              },
+              {
+                label: "Shared with",
+                isPlain: true,
+                value: (sharedWith.length > 0 || contractorVendors.length > 0) && (
+                  <SharingFact issue={issue} vendors={contractorVendors} actions={actions} />
+                ),
+              },
+            ]
+          : getReadOnlyFacts(issue)),
         {
           label: "Followers",
           isPlain: true,
@@ -204,13 +217,19 @@ export const IssuePane = ({
       ]}
       foot={
         <IssueComposer
-          onLink={() => setIsLinking(true)}
+          onLink={canChange ? () => setIsLinking(true) : undefined}
+          canDictate={canChange}
           people={people}
           sharedWith={sharedWith}
           onSend={async (text, fileIds) => await actions.comment({ id, text, fileIds })}
         />
       }
     >
+      {!canChange && description !== "" && (
+        <Text size="sm" className={classes.description}>
+          {description}
+        </Text>
+      )}
       {actions.error && <Notice tone="danger">{actions.error}</Notice>}
       {issue.quietDays !== null && (
         <Notice tone="warning">
@@ -222,6 +241,7 @@ export const IssuePane = ({
           <IssueActivity
             id={id}
             isDone={issue.status === IssueStatus.DONE}
+            canChange={canChange}
             people={people}
             actions={actions}
           />
@@ -245,6 +265,40 @@ export const IssuePane = ({
     </IssueTicket>
   );
 };
+
+/** For someone who can't change them. */
+const getReadOnlyFacts = ({ ownerId, ownerName, dueOn, isOverdue, categories }: IssueRow) => [
+  {
+    label: "Owner",
+    isPlain: true,
+    value: (
+      <Group gap={6} wrap="nowrap">
+        <PersonFace userId={ownerId} name={ownerName} size={20} />
+        <Text size="sm">{ownerName}</Text>
+      </Group>
+    ),
+  },
+  {
+    label: "Due",
+    isPlain: true,
+    value: dueOn && (
+      <Text size="sm" c={isOverdue ? "red" : undefined}>
+        {formatDay(dueOn)}
+      </Text>
+    ),
+  },
+  {
+    label: "Tags",
+    isPlain: true,
+    value: categories.length > 0 && (
+      <Group gap={6}>
+        {categories.map(({ id, name }) => (
+          <Badge key={id}>{name}</Badge>
+        ))}
+      </Group>
+    ),
+  },
+];
 
 /** The owner hears about it anyway. */
 const FollowButton = ({ issue, actions }: Pick<IssuePaneProps, "issue" | "actions">) => {
@@ -364,6 +418,8 @@ const ActivitySkeleton = () => (
 type IssueActivityProps = {
   id: string;
   isDone: boolean;
+  /** Can take what is attached off again. */
+  canChange: boolean;
   people: ReturnType<typeof useTaggablePeople>;
   actions: IssueActions;
 };
@@ -372,7 +428,7 @@ type IssueActivityProps = {
  * What it links, its files, and what was said and done. The viewer's own new entry comes into view; someone else's
  * doesn't, since it would move the page as they read.
  */
-const IssueActivity = ({ id, isDone, people, actions }: IssueActivityProps) => {
+const IssueActivity = ({ id, isDone, canChange, people, actions }: IssueActivityProps) => {
   const activity = useIssueActivity(id);
   const { user } = useSession();
   const ownCount = activity?.entries.filter(({ byId }) => byId === user.id).length ?? 0;
@@ -403,10 +459,13 @@ const IssueActivity = ({ id, isDone, people, actions }: IssueActivityProps) => {
           {links.length > 0 && (
             <IssueLinks
               links={links}
-              onUnlink={(link) =>
-                void (link.kind === "tender"
-                  ? actions.removeTender(id, link.id)
-                  : actions.removeFile(id, link.id))
+              onUnlink={
+                canChange
+                  ? (link) =>
+                      void (link.kind === "tender"
+                        ? actions.removeTender(id, link.id)
+                        : actions.removeFile(id, link.id))
+                  : undefined
               }
             />
           )}
@@ -414,7 +473,7 @@ const IssueActivity = ({ id, isDone, people, actions }: IssueActivityProps) => {
             <IssueFiles
               files={files}
               isSmall
-              onRemove={(file) => void actions.removeFile(id, file.id)}
+              onRemove={canChange ? (file) => void actions.removeFile(id, file.id) : undefined}
             />
           )}
         </Section>
