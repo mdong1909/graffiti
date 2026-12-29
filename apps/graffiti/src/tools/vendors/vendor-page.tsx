@@ -1,4 +1,5 @@
 import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
+import { usePictureColor } from "@graffiti/client/people/usePictureColor.ts";
 import { nameColor } from "@graffiti/shared/people/profile-color.ts";
 import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
 import { formatDay } from "@graffiti/shared/utils/format-day.ts";
@@ -58,6 +59,8 @@ export const VendorPage = ({
 }: VendorPageProps) => {
   const { id, name, uen, logoImageId, aliases, archivedOn, categories, contacts, history, access } =
     vendor;
+  const logoUrl = formatAvatarUrl(logoImageId);
+  const logoColor = usePictureColor(logoUrl);
   const same = findSameVendors(vendor, vendors);
   const showsProjects =
     actions !== undefined && canChangeProjects && (on.length > 0 || hasContractors);
@@ -69,10 +72,10 @@ export const VendorPage = ({
 
   return (
     <EntityPage
-      // The colour its initials have.
-      color={nameColor(name)}
+      // Its logo's colour, or the one its initials have.
+      color={logoColor ?? nameColor(name)}
       washOnly
-      mark={<AccountAvatar name={name} src={formatAvatarUrl(logoImageId)} size={56} />}
+      mark={<AccountAvatar name={name} src={logoUrl} size={56} />}
       title={name}
       badge={archivedOn !== null && <Badge>Archived</Badge>}
       facts={[

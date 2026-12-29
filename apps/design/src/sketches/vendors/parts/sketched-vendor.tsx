@@ -1,3 +1,4 @@
+import { usePictureColor } from "@graffiti/client/people/usePictureColor.ts";
 import { nameColor } from "@graffiti/shared/people/profile-color.ts";
 import { findSameVendors } from "@graffiti/shared/vendors/vendor.ts";
 import type { Vendor, VendorProject } from "@graffiti/shared/vendors/vendor.ts";
@@ -32,6 +33,8 @@ type SketchedVendorProps = {
  */
 export const SketchedVendor = ({ vendor, children }: SketchedVendorProps) => {
   const { name, uen, aliases, categories, contacts, access } = vendor;
+  const logoUrl = VENDOR_LOGOS[vendor.id];
+  const logoColor = usePictureColor(logoUrl);
   const [projects, setProjects] = useState(LIFTS_PROJECTS);
   const known = [...LIFTS_PROJECTS, ...OTHER_PROJECTS];
   const choices = known.filter(
@@ -48,9 +51,9 @@ export const SketchedVendor = ({ vendor, children }: SketchedVendorProps) => {
 
   return (
     <EntityPage
-      color={nameColor(name)}
+      color={logoColor ?? nameColor(name)}
       washOnly
-      mark={<AccountAvatar name={name} src={VENDOR_LOGOS[vendor.id]} size={56} />}
+      mark={<AccountAvatar name={name} src={logoUrl} size={56} />}
       title={name}
       facts={[
         [
