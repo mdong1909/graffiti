@@ -1,3 +1,4 @@
+import { askGemma, isGemmaOn } from "@graffiti/server/ai/gemma.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 
 import type { FateContext } from "../../server/fate/context";
@@ -89,7 +90,7 @@ export const filesMutations = {
     type: "Category",
     input: ZCreateCategoryInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
-      const id = await createCategory(viewer.id, input);
+      const id = await createCategory(viewer.id, input, isGemmaOn() ? askGemma : undefined);
 
       return await readCategoryRecord(ctx, id, selection);
     },

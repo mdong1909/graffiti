@@ -64,7 +64,7 @@ type FilesPageOptions = {
  */
 export const drawFilesPage = async ({
   files,
-  categories = [],
+  categories: firstCategories = [],
   vendorNames = [],
   requests = [],
   words = {},
@@ -74,6 +74,7 @@ export const drawFilesPage = async ({
 }: FilesPageOptions) => {
   let savedFiles = files.map(makeFile);
   let savedRequests = [...requests];
+  let categories = [...firstCategories];
   const resentIn = new Set<string>();
 
   const readFiles = () =>
@@ -139,6 +140,21 @@ export const drawFilesPage = async ({
         ...(typeof description === "string" && { description }),
         ...(typeof vendor === "string" && { vendor, vendorId: `vendor_${vendor}` }),
       }),
+    "category.create": ({ name }) => {
+      const category: CategoryRow = {
+        id: `category_${String(name)}`,
+        name: String(name),
+        description: `Documents about ${String(name)}`,
+        aliases: [],
+        filingRules: [],
+        rulesEnabled: true,
+        color: "blue",
+      };
+
+      categories = [...categories, category];
+
+      return category;
+    },
     "file.setCategories": ({ id, add, remove, undoToken }) => {
       const file = savedFiles.find((each) => each.id === id);
 

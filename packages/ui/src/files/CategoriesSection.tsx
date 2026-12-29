@@ -5,19 +5,19 @@ import {
   planTagMerge,
   tagVersion,
 } from "@graffiti/shared/tags/administration.ts";
-import { pickTagColor } from "@graffiti/shared/tags/colors.ts";
 import { tagTerms } from "@graffiti/shared/tags/vocabulary.ts";
-import { Button, Group, Select, Text, Stack, Checkbox } from "@mantine/core";
+import { Button, Group, Select, Text, TextInput, Stack, Checkbox } from "@mantine/core";
 import { PlusIcon, TagIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
 import { Dialog } from "../Dialog.tsx";
 import { EmptyNote } from "../EmptyNote.tsx";
 import { ListRow } from "../ListRow.tsx";
+import { LoadingButton } from "../LoadingButton.tsx";
 import { Mark } from "../Mark.tsx";
 import { RowList } from "../RowList.tsx";
 import { Section } from "../Section.tsx";
-import { CategoryDialog } from "./CategoryDialog.tsx";
+import { CategoryDialog, MAX_CATEGORY_NAME } from "./CategoryDialog.tsx";
 import type { Category, CategoryDraft } from "./CategoryDialog.tsx";
 
 type Restore = { id: string; expected: Array<string>; aliases: Array<string> };
@@ -48,7 +48,7 @@ type CategoriesSectionProps = {
   onRestore?: (input: Restore) => Promise<PendingActionOutcome>;
   categories: ReadonlyArray<Category>;
   /** Each resolves to why it didn't work, or nothing when it did. */
-  onCreate: (draft: CategoryDraft) => Promise<PendingActionOutcome>;
+  onCreate: (name: string) => Promise<PendingActionOutcome>;
   onUpdate: (id: string, draft: CategoryDraft) => Promise<PendingActionOutcome>;
 };
 
@@ -78,7 +78,8 @@ export const CategoriesSection = ({
     }
   });
   const usage = new Map(overview?.usage.map(({ id, total }) => [id, total]));
-  const [editing, setEditing] = useState<Category | "new" | null>(null);
+  const [editing, setEditing] = useState<Category | null>(null);
+  const [isAdding, setIsAdding] = useState(false);
   const onCloseEditor = () => setEditing(null);
 
   return (
@@ -93,7 +94,8 @@ export const CategoriesSection = ({
             variant="default"
             size="xs"
             leftSection={<PlusIcon size={14} />}
-            onClick={() => setEditing("new")}
+            disabled={isAdding}
+            onClick={() => setIsAdding(true)}
           >
             New tag
           </Button>
@@ -156,6 +158,7 @@ export const CategoriesSection = ({
             )}
           </Group>
         )}
+        {isAdding && <NewTag onCreate={onCreate} onClose={() => setIsAdding(false)} />}
         {categories.length === 0 ? (
           <EmptyNote icon={TagIcon} bordered>
             No tags yet
@@ -227,15 +230,7 @@ export const CategoriesSection = ({
         />
       )}
 
-      {editing === "new" && (
-        <CategoryDialog
-          canManageRules={Boolean(onMerge)}
-          newColor={pickTagColor(categories.flatMap(({ color }) => color ?? []))}
-          onSave={onCreate}
-          onClose={onCloseEditor}
-        />
-      )}
-      {editing !== null && editing !== "new" && (
+      {editing !== null && (
         <CategoryDialog
           canManageRules={Boolean(onMerge)}
           category={editing}
@@ -264,6 +259,71 @@ export const CategoriesSection = ({
         />
       )}
     </>
+  );
+};
+
+type NewTagProps = {
+  onCreate: CategoriesSectionProps["onCreate"];
+  onClose: () => void;
+};
+
+/** Not a form, because the settings page around it can be one. */
+const NewTag = ({ onCreate, onClose }: NewTagProps) => {
+  const [name, setName] = useState("");
+  const create = usePendingAction(async () => {
+    const error = await onCreate(name.trim());
+
+    if (!error) {
+      onClose();
+    }
+
+    return error;
+  });
+
+  return (
+    <Stack gap={6} mb="sm">
+      <Group gap="xs" wrap="nowrap">
+        <TextInput
+          flex={1}
+          autoFocus
+          aria-label="Name of the new tag"
+          placeholder="Name"
+          maxLength={MAX_CATEGORY_NAME}
+          value={name}
+          readOnly={create.pending}
+          onChange={(event) => setName(event.currentTarget.value)}
+          onKeyDown={(event) => {
+            if (event.nativeEvent.isComposing) {
+              return;
+            }
+
+            if (event.key === "Enter") {
+              event.preventDefault();
+
+              if (name.trim() !== "") {
+                create.run();
+              }
+            } else if (event.key === "Escape" && !create.pending) {
+              onClose();
+            }
+          }}
+        />
+        <LoadingButton
+          loading={create.pending}
+          loadingLabel="Creating…"
+          disabled={name.trim() === ""}
+          onClick={() => create.run()}
+        >
+          Create
+        </LoadingButton>
+        <Button variant="default" disabled={create.pending} onClick={onClose}>
+          Cancel
+        </Button>
+      </Group>
+      <Text size="xs" role={create.error ? "alert" : undefined} c={create.error ? "red" : "dimmed"}>
+        {create.error ?? "Its color, aliases and description are filled in for you."}
+      </Text>
+    </Stack>
   );
 };
 

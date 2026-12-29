@@ -286,7 +286,7 @@ describe("the panel of an open file", () => {
     await drawFilesPage({ files: [LIFT] });
     const panel = await openPanel(LIFT.name);
     await panel.getByRole("button", { name: "Add tag" }).click();
-    const input = page.getByPlaceholder("Find a tag");
+    const input = page.getByRole("textbox", { name: "Find a tag" });
     await input.fill("Lift");
     await userEvent.keyboard("{Escape}");
     await expect.element(input).not.toBeInTheDocument();
@@ -326,12 +326,30 @@ describe("the panel of an open file", () => {
     const panel = await openPanel(LIFT.name);
 
     await panel.getByRole("button", { name: "Add tag" }).click();
-    await page.getByPlaceholder("Find a tag").fill("accounts");
+    await page.getByRole("textbox", { name: "Find a tag" }).fill("accounts");
     await userEvent.keyboard("{Enter}");
     await expect.element(tileOf(LIFT.name).getByText("Finance")).toBeVisible();
 
     await panel.getByRole("button", { name: "Remove Finance" }).click();
     await expect.element(tileOf(LIFT.name).getByText("No tags")).toBeVisible();
+  });
+
+  it("creates a tag from the name typed to find one, and puts it on the file", async () => {
+    await drawFilesPage({ files: [LIFT], categories: [FINANCE] });
+
+    const panel = await openPanel(LIFT.name);
+    const input = page.getByRole("textbox", { name: "Find a tag" });
+
+    await panel.getByRole("button", { name: "Add tag" }).click();
+    // Another name for one there is.
+    await input.fill("accounts");
+    expect(page.getByRole("button", { name: /^Create/ }).query()).toBeNull();
+
+    await input.fill(" Pool ");
+    await expect.element(page.getByRole("button", { name: "Create “Pool”" })).toBeVisible();
+    await userEvent.keyboard("{Enter}");
+    await expect.element(panel.getByRole("button", { name: "Remove Pool" })).toBeVisible();
+    await expect.element(tileOf(LIFT.name).getByText("Pool")).toBeVisible();
   });
 
   it("takes a PDF dropped on it, and stays open when the notice about it is dismissed", async () => {

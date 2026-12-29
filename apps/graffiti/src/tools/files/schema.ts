@@ -24,11 +24,13 @@ export const ZCreateCategoryInputSchema = z.object({
   /** Left out for a new tag, it gets the one the fewest tags have. */
   color: z.enum(TAG_COLORS).optional(),
   name: z.string().trim().min(1).max(60),
-  description: z.string().trim().min(1).max(500),
+  /** Left out for a new tag, the AI writes it, and its aliases unless they're given. */
+  description: z.string().trim().min(1).max(500).optional(),
 });
 
 export const ZUpdateCategoryInputSchema = ZCreateCategoryInputSchema.extend({
   id: z.string(),
+  description: z.string().trim().min(1).max(500),
 });
 
 /** Only the categories the person changed, by id, so the others still count as whoever's they were. */

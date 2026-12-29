@@ -39,6 +39,8 @@ type AskGemmaOptions<Answer> = {
   text: string;
   pictures?: ReadonlyArray<string>;
   answer: z.ZodType<Answer>;
+  /** For each of the two tries. */
+  timeLimitMs?: number;
 };
 
 /** Has Gemma read a text and answer in the shape of `answer`. Tried twice, since an answer sometimes runs on. */
@@ -60,7 +62,7 @@ export type AskGemma = typeof askGemma;
 
 const askOnce = async <Answer>(
   run: Gemma["run"],
-  { instructions, text, pictures, answer }: AskGemmaOptions<Answer>,
+  { instructions, text, pictures, answer, timeLimitMs = TIME_LIMIT_MS }: AskGemmaOptions<Answer>,
 ) => {
   const reply = await run(
     {
@@ -84,7 +86,7 @@ const askOnce = async <Answer>(
         json_schema: { name: "answer", schema: z.toJSONSchema(answer), strict: true },
       },
     },
-    AbortSignal.timeout(TIME_LIMIT_MS),
+    AbortSignal.timeout(timeLimitMs),
   );
 
   const [choice] = ZReplySchema.parse(JSON.parse(reply)).choices;

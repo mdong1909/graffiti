@@ -1,3 +1,4 @@
+import type { AskGemma } from "@graffiti/server/ai/gemma.ts";
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { FileCategoryStatus, FiledValueSetBy } from "@graffiti/shared/records/enums.ts";
@@ -11,6 +12,7 @@ import { isUniqueViolation } from "../../../db/errors";
 import { categories, fileCategories, files } from "../../../db/schema/index";
 import { getActiveMembership } from "../../server/team/get-active-team";
 import { lockedTags, checkTerms } from "./administer-tags.server";
+import { describeNewTag, pickFreeAliases } from "./describe-new-tag.server";
 import { requireFilesTeam } from "./require-files-team.server";
 import { findNewestUpload, readSample, sampleFingerprint } from "./sample.server";
 import type { CreateCategoryInput, SetFileCategoriesInput, UpdateCategoryInput } from "./schema";
@@ -78,12 +80,22 @@ export const findFileCategoryNames = async (fileIds: ReadonlyArray<string> | SQL
   return names;
 };
 
-export const createCategory = async (userId: number, input: CreateCategoryInput) => {
+/** Adds a tag. It needs only a name: `ask` has the AI write the description and aliases that are left out. */
+export const createCategory = async (
+  userId: number,
+  input: CreateCategoryInput,
+  ask?: AskGemma,
+) => {
   const estateId = await requireFilesTeam(userId, "files.manage");
 
   if (input.filingRules?.length || input.rulesEnabled === false) {
     await requireRuleAdmin(userId, estateId);
   }
+  // Asked before the tags are locked, so nobody else's change waits for the AI.
+  const { description, aliases } =
+    input.description === undefined
+      ? await describe(estateId, input, ask)
+      : { description: input.description, aliases: [] };
   const [category] = await refuseTakenName(
     async () =>
       await db.transaction(async (tx) => {
@@ -94,6 +106,8 @@ export const createCategory = async (userId: number, input: CreateCategoryInput)
           .values({
             estateId,
             ...input,
+            description,
+            aliases: input.aliases ?? pickFreeAliases(input.name, aliases, tags),
             color: input.color ?? pickTagColor(tags.map(({ color }) => color)),
           })
           .returning({
@@ -323,6 +337,18 @@ export const setFileCategories = async (
 // Changing a rule affects future uploads. Do not start an estate-wide historical review.
 const getQuestion = ({ name, description }: Pick<CategoryDetails, "name" | "description">) =>
   JSON.stringify([name, description]);
+
+const describe = async (estateId: number, input: CreateCategoryInput, ask?: AskGemma) => {
+  const tags = await findCategories(estateId);
+  // Said now, not after a wait for the AI.
+  checkTerms(input, tags);
+
+  return await describeNewTag(
+    input.name,
+    tags.map(({ name }) => name),
+    ask,
+  );
+};
 
 const refuseTakenName = async <Result>(write: () => Promise<Result>) => {
   try {

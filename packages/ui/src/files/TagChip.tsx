@@ -1,6 +1,6 @@
 import { tagColorVars } from "@graffiti/shared/tags/colors.ts";
 import type { TagColor } from "@graffiti/shared/tags/colors.ts";
-import { UnstyledButton } from "@mantine/core";
+import { Loader, UnstyledButton } from "@mantine/core";
 import { CheckIcon, XIcon } from "@phosphor-icons/react";
 
 import classes from "./TagChip.module.css";
@@ -15,6 +15,8 @@ type TagChipProps = NamedTag & {
   /** `xs` sits on a tile. */
   size?: "xs" | "sm";
   isDisabled?: boolean;
+  /** It's being put on, so it isn't there yet. */
+  isPending?: boolean;
   /** Draws a × that takes it off. */
   onRemove?: (() => void) | undefined;
 };
@@ -25,6 +27,7 @@ export const TagChip = ({
   color,
   size = "sm",
   isDisabled = false,
+  isPending = false,
   onRemove,
 }: TagChipProps) => (
   <span
@@ -33,8 +36,10 @@ export const TagChip = ({
     data-removable={onRemove !== undefined || undefined}
     style={tagColorVars(color)}
     title={name}
+    aria-busy={isPending || undefined}
   >
     <span className={classes.label}>{name}</span>
+    {isPending && <Loader size={12} color="currentColor" aria-label={`Adding ${name}`} />}
     {onRemove && (
       <UnstyledButton
         className={classes.answer}

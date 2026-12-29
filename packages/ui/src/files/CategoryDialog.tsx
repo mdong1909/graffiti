@@ -35,34 +35,28 @@ const SWATCHES = TAG_COLORS.map((color) => ({
   label: `${color.charAt(0).toUpperCase()}${color.slice(1)}`,
 }));
 
-const MAX_NAME = 60;
+export const MAX_CATEGORY_NAME = 60;
 const MAX_DESCRIPTION = 500;
 
 type CategoryDialogProps = {
-  /** The one being changed. Leave it out for a new one. */
-  category?: Category;
-  initialName?: string;
-  /** What a new one starts in: `pickTagColor` of the colors the others have. */
-  newColor?: TagColor | undefined;
+  category: Category;
   canManageRules?: boolean;
   /** Resolves to why it wasn't saved, or nothing when it was, and then the dialog closes. */
   onSave: (draft: CategoryDraft) => Promise<PendingActionOutcome>;
   onClose: () => void;
 };
 
-/** Names a category and says which files belong in it. */
+/** Changes a category: its name, color and other names, and which files belong in it. */
 export const CategoryDialog = ({
   category,
-  initialName = "",
-  newColor,
   canManageRules = false,
   onSave,
   onClose,
 }: CategoryDialogProps) => {
-  const [name, setName] = useState(category?.name ?? initialName);
-  const [description, setDescription] = useState(category?.description ?? "");
-  const [color, setColor] = useState(category?.color ?? newColor);
-  const [synonyms, setSynonyms] = useState(category?.aliases?.join(", ") ?? "");
+  const [name, setName] = useState(category.name);
+  const [description, setDescription] = useState(category.description);
+  const [color, setColor] = useState(category.color);
+  const [synonyms, setSynonyms] = useState(category.aliases?.join(", ") ?? "");
   const aliases = [
     ...new Set(
       synonyms
@@ -72,8 +66,8 @@ export const CategoryDialog = ({
     ),
   ];
   const badAliases = aliases.length > 12 || aliases.some((term) => term.length > 60);
-  const [rules, setRules] = useState(category?.filingRules?.join("\n") ?? "");
-  const [rulesEnabled, setEnabled] = useState(category?.rulesEnabled ?? true);
+  const [rules, setRules] = useState(category.filingRules?.join("\n") ?? "");
+  const [rulesEnabled, setEnabled] = useState(category.rulesEnabled ?? true);
   const filingRules = [
     ...new Set(
       rules
@@ -106,7 +100,7 @@ export const CategoryDialog = ({
       opened
       onClose={onClose}
       icon={TagIcon}
-      title={category ? "Edit tag" : "New tag"}
+      title="Edit tag"
       error={save.error}
       footer={
         <>
@@ -116,7 +110,7 @@ export const CategoryDialog = ({
           <LoadingButton
             type="submit"
             loading={save.pending}
-            loadingLabel={category ? "Saving…" : "Creating…"}
+            loadingLabel="Saving…"
             disabled={
               invalid ||
               badAliases ||
@@ -125,7 +119,7 @@ export const CategoryDialog = ({
               draft.description.length > MAX_DESCRIPTION
             }
           >
-            {category ? "Save" : "Create"}
+            Save
           </LoadingButton>
         </>
       }
@@ -140,7 +134,7 @@ export const CategoryDialog = ({
         <Stack gap="md">
           <TextInput
             label="Name"
-            maxLength={MAX_NAME}
+            maxLength={MAX_CATEGORY_NAME}
             value={name}
             onChange={(event) => setName(event.currentTarget.value)}
           />

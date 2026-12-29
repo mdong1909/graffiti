@@ -34,8 +34,10 @@ export const useCategoryActions = (onChanged: () => Promise<void>) => {
       await settle(
         unwrapMutation(fate.mutations.category.restoreAliases({ input, view: CategoryView })),
       ),
-    create: async (input: CategoryDraft) =>
-      await settle(unwrapMutation(fate.mutations.category.create({ input, view: CategoryView }))),
+    create: async (name: string) =>
+      await settle(
+        unwrapMutation(fate.mutations.category.create({ input: { name }, view: CategoryView })),
+      ),
     update: async (id: string, draft: CategoryDraft) =>
       await settle(
         unwrapMutation(
