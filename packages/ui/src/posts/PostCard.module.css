@@ -30,50 +30,6 @@
   white-space: pre-wrap;
 }
 
-/* Edge to edge, as a photo is in a feed. */
-.picture {
-  position: relative;
-  display: block;
-  overflow: hidden;
-  width: 100%;
-  aspect-ratio: 1;
-  background: white;
-}
-
-.picture[data-wide] {
-  aspect-ratio: 2;
-  border-block: 1px solid var(--mantine-color-default-border);
-}
-
-/* A page shows its top, past the empty margin above its title. */
-.picture > img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 8%;
-}
-
-.picture > img[data-photo] {
-  object-position: center;
-}
-
-.picture:focus-visible {
-  outline: 2px solid var(--mantine-primary-color-filled);
-  outline-offset: -2px;
-}
-
-.more {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background: rgb(0 0 0 / 55%);
-  color: white;
-  font-size: var(--mantine-font-size-xl);
-  font-weight: 600;
-}
-
 .album {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -86,7 +42,7 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
-.album[data-count="1"] .picture {
+.album[data-count="1"] > * {
   aspect-ratio: 2;
 }
 

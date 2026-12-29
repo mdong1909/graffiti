@@ -418,7 +418,9 @@ const workWithConsultants = async ({ estateId, people }: Story) => {
     description: "What was done each week, and what comes next.",
   });
 
-  await comment(casey, updates, "Week 1: the ramp is washed. Painting starts on Monday.");
+  await comment(casey, updates, "Week 1: the ramp is washed. Painting starts on Monday.", [
+    await uploadPhoto(casey, "Ramp after washing", "ramp"),
+  ]);
   await comment(council, updates, "Thanks. Will the ramp stay open?");
 
   const tiles = await openIssue(marcus, { title: "Loose tiles by the block A lift" });
@@ -455,6 +457,10 @@ const workWithConsultants = async ({ estateId, people }: Story) => {
   await setIssueProject(council.id, { id: updates, projectId });
   await createIssue(painter.id, { title: "Damp patch behind the ramp", projectId });
   await createIssue(painter.id, { title: "Paint deliveries are being held at the gate" });
+  await comment(painter, updates, "", [
+    await uploadPhoto(painter, "First coat on the wall", "wall"),
+    await uploadPhoto(painter, "Ramp with two coats", "ramp"),
+  ]);
   await comment(painter, updates, "The third coat goes on this week, if it stays dry.");
 };
 

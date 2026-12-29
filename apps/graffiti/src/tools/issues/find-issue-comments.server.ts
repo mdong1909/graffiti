@@ -1,3 +1,4 @@
+import { isPhotoType } from "@graffiti/shared/files/file-types.ts";
 import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 
 import { db } from "../../../db/client";
@@ -11,6 +12,7 @@ import {
   vendors,
 } from "../../../db/schema/index";
 import type { ActiveMembership } from "../../server/team/get-active-team";
+import { findPreviewIds } from "../files/find-preview-ids.server";
 import { isVisibleFile } from "../files/visible-files.server";
 import { findCommentTexts } from "./comment-texts.server";
 import { isVisibleIssue } from "./visible-issues.server";
@@ -56,8 +58,10 @@ export const findIssueComments = async (
     findCommentTexts(ids),
     db
       .select({
+        id: files.id,
         commentId: issueFiles.commentId,
         name: files.name,
+        contentType: files.contentType,
       })
       .from(issueFiles)
       .innerJoin(files, eq(files.id, issueFiles.fileId))
@@ -67,6 +71,9 @@ export const findIssueComments = async (
       .orderBy(asc(files.name)),
   ]);
 
+  const photos = attached.filter(({ contentType }) => isPhotoType(contentType));
+  const previewIds = await findPreviewIds(photos.map(({ id }) => id));
+
   return rows.map(({ comment, authorName, authorEmail, ...author }) => ({
     id: comment.id,
     issueId: comment.issueId,
@@ -75,6 +82,11 @@ export const findIssueComments = async (
     ...author,
     text: texts.get(comment.id)?.at(-1) ?? "",
     fileNames: attached.flatMap(({ commentId, name }) => (commentId === comment.id ? name : [])),
+    photos: photos.flatMap(({ id, commentId, name }) => {
+      const previewId = previewIds.get(id);
+
+      return commentId === comment.id && previewId ? { id, name, previewId } : [];
+    }),
     at: comment.createdAt.getTime(),
   }));
 };

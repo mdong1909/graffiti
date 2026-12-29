@@ -13,6 +13,8 @@ import { useState } from "react";
 
 import { useSession } from "../../client/auth/session";
 import { getFilePicture } from "../files/file-picture";
+import { KeptPicture } from "../files/kept-picture";
+import { formatPreviewPath } from "../files/paths";
 import { getFilePreparation } from "../files/prepare-file";
 import type { BriefFileRow } from "../files/views";
 import { MAX_COMMENT } from "../issues/schema";
@@ -176,7 +178,13 @@ const FeedPostCard = ({
           : undefined
       }
     >
-      <FeedPostTalk post={post} draft={draft} onDraftChange={onDraftChange} onGone={onGone} />
+      <FeedPostTalk
+        post={post}
+        draft={draft}
+        onDraftChange={onDraftChange}
+        onGone={onGone}
+        onOpenFile={onOpenFile}
+      />
     </PostCard>
   );
 };
@@ -198,7 +206,8 @@ const FeedPostTalk = ({
   draft,
   onDraftChange,
   onGone,
-}: Pick<FeedPostCardProps, "post" | "draft" | "onDraftChange" | "onGone">) => {
+  onOpenFile,
+}: Pick<FeedPostCardProps, "post" | "draft" | "onDraftChange" | "onGone" | "onOpenFile">) => {
   const { user, team } = useSession();
   const { react, reactToComment, comment, deleteComment } = useFeedActions();
   const name = user.name || user.email;
@@ -221,10 +230,16 @@ const FeedPostTalk = ({
               return change && (await react(post.id, change));
             }
       }
-      comments={post.comments.map(({ authorImageId, fileNames, text, reactions, ...each }) => ({
+      comments={post.comments.map(({ authorImageId, photos = [], reactions, ...each }) => ({
         ...each,
         authorPicture: formatAvatarUrl(authorImageId),
-        text: text || `Added ${fileNames.length > 0 ? fileNames.join(", ") : "a file"}`,
+        text: writeComment({ ...each, photos }),
+        pictures: photos.map(({ id, name: label, previewId }) => ({
+          id,
+          label,
+          picture: <KeptPicture path={formatPreviewPath(previewId)} isPhoto />,
+          onOpen: () => onOpenFile(id),
+        })),
         reactions: groupReactions(reactions, user.id),
       }))}
       onReactToComment={async (commentId, picked) => {
@@ -260,6 +275,36 @@ const FeedPostTalk = ({
       isForVendor={team !== null && !hasPermission(team.access, "feed.view")}
     />
   );
+};
+
+/** What it says, or without words what came with it, besides the photos that are shown. */
+const writeComment = ({
+  text,
+  fileNames,
+  photos,
+}: Pick<FeedPostRow["comments"][number], "text" | "fileNames"> & {
+  photos: ReadonlyArray<{ name: string }>;
+}) => {
+  if (text !== "") {
+    return text;
+  }
+
+  const others = [...fileNames];
+
+  // One name for each photo, since a PDF can have the same.
+  for (const { name } of photos) {
+    const index = others.indexOf(name);
+
+    if (index !== -1) {
+      others.splice(index, 1);
+    }
+  }
+
+  if (others.length > 0) {
+    return `Added ${others.join(", ")}`;
+  }
+
+  return photos.length > 0 ? "" : "Added a file";
 };
 
 const isOnlyComments = ({ events: [lead] }: FeedPostRow) => lead.kind === "issues.commented";

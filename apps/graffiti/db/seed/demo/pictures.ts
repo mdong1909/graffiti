@@ -6,6 +6,25 @@ const HEIGHT = 1200;
 
 /** Drawn, since a real photo would need someone's permission. */
 const SCENES = {
+  ramp: (context) => {
+    fill(context, "#cfd8dc");
+    context.fillStyle = "#8d9499";
+    context.beginPath();
+    context.moveTo(0, HEIGHT);
+    context.lineTo(WIDTH, HEIGHT);
+    context.lineTo(WIDTH, 420);
+    context.closePath();
+    context.fill();
+    context.fillStyle = "#e8c547";
+    context.fillRect(1180, 260, 60, 420);
+  },
+  wall: (context) => {
+    fill(context, "#e9e2d0");
+    context.fillStyle = "#7fa99b";
+    context.fillRect(0, 0, 940, HEIGHT);
+    context.fillStyle = "#6b7075";
+    context.fillRect(0, 1040, WIDTH, 160);
+  },
   leak: (context) => {
     fill(context, "#d9d4c7");
     context.fillStyle = "#b9b3a3";

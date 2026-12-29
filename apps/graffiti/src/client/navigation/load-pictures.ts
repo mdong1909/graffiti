@@ -1,4 +1,4 @@
-import { ALBUM_SIZE } from "@graffiti/ui/posts/PostCard";
+import { ALBUM_SIZE } from "@graffiti/ui/posts/PostPicture";
 import type { useFateClient } from "react-fate";
 
 import { findPicturedFiles } from "~/tools/feed/pictured-files";

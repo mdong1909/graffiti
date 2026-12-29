@@ -1,6 +1,6 @@
 import { isPhotoType } from "@graffiti/shared/files/file-types.ts";
 import { lineText } from "@graffiti/shared/lines/lineSentence.ts";
-import { and, asc, desc, eq, inArray, isNull, notInArray } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, notInArray } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { z } from "zod";
 
@@ -9,7 +9,6 @@ import {
   estateMembers,
   events,
   files,
-  fileVersions,
   issueComments,
   issueFiles,
   issues,
@@ -18,6 +17,7 @@ import {
 } from "../../../db/schema/index";
 import type { ActiveMembership } from "../../server/team/get-active-team";
 import { findEventKind } from "../events";
+import { findPreviewIds } from "../files/find-preview-ids.server";
 import { isVisibleFile } from "../files/visible-files.server";
 import { findCommentTexts } from "./comment-texts.server";
 import { issuesEvents } from "./events";
@@ -292,34 +292,17 @@ const findAttachedFiles = async (
     return [];
   }
 
-  const versions = await db
-    .selectDistinctOn([fileVersions.fileId], {
-      id: fileVersions.id,
-      fileId: fileVersions.fileId,
-      previewKey: fileVersions.previewKey,
-    })
-    .from(fileVersions)
-    .where(
-      inArray(
-        fileVersions.fileId,
-        rows.map(({ id }) => id),
-      ),
-    )
-    .orderBy(fileVersions.fileId, desc(fileVersions.createdAt));
+  const previewIds = await findPreviewIds(rows.map(({ id }) => id));
 
-  return rows.map(({ id, name, contentType, signedAt, bidId, commentId }) => {
-    const version = versions.find(({ fileId }) => fileId === id);
-
-    return {
-      id,
-      name,
-      signedAt,
-      commentId,
-      isBid: bidId !== null,
-      isPhoto: isPhotoType(contentType),
-      previewId: version?.previewKey ? version.id : null,
-    };
-  });
+  return rows.map(({ id, name, contentType, signedAt, bidId, commentId }) => ({
+    id,
+    name,
+    signedAt,
+    commentId,
+    isBid: bidId !== null,
+    isPhoto: isPhotoType(contentType),
+    previewId: previewIds.get(id) ?? null,
+  }));
 };
 
 const deleters = alias(users, "deleters");
