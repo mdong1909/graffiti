@@ -7,8 +7,8 @@ import {
   CaretLeftIcon,
   CaretRightIcon,
 } from "@phosphor-icons/react";
-import { useState } from "react";
-import type { ReactNode } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import type { ReactNode, RefObject } from "react";
 
 import { hasFloatingPanelOverDialogs } from "./FloatingPanel.tsx";
 import { KeyCaps } from "./KeyCaps.tsx";
@@ -36,7 +36,7 @@ type SidePanelProps = {
   /** Esc closes it even when it's held, for a form that keeps what was typed (`createFormDraft`). */
   closesOnEscape?: boolean;
   onClose: () => void;
-  /** Fills what's under the header, and scrolls on its own: a PDF, or `SidePanelContent`. */
+  /** Fills what's under the header, and scrolls on its own: `SidePanelReader`, or `SidePanelContent`. */
   children: ReactNode;
 };
 
@@ -122,7 +122,7 @@ export const SidePanel = ({
         data-shortcut-layer={isModal ? undefined : "none"}
         data-fills-window={fillsWindow || undefined}
       >
-        <Drawer.Header>
+        <Drawer.Header className={classes.header}>
           <Stack gap={0} miw={0}>
             <Drawer.Title fw={600}>{title}</Drawer.Title>
             {description && (
@@ -157,6 +157,57 @@ export const SidePanel = ({
         <Drawer.Body className={classes.body}>{children}</Drawer.Body>
       </Drawer.Content>
     </Drawer.Root>
+  );
+};
+
+/** What stays above a panel's content, under its title: tabs, tags. It leaves with the title over a `SidePanelReader`. */
+export const SidePanelTop = ({ children }: { children: ReactNode }) => (
+  <div className={classes.top}>{children}</div>
+);
+
+type SidePanelReaderProps = {
+  /** Its controls, over what's read. */
+  bar: ReactNode;
+  /** The element that scrolls. */
+  scrollerRef?: RefObject<HTMLDivElement | null>;
+  children: ReactNode;
+};
+
+/**
+ * A document or photo that fills a panel, under a bar. On a phone everything above it moves up as it's scrolled down,
+ * and comes back as it's scrolled up.
+ */
+export const SidePanelReader = ({ bar, scrollerRef, children }: SidePanelReaderProps) => {
+  const isPhone = usePhone() === true;
+  const reader = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  const ownScroller = useRef<HTMLDivElement>(null);
+  const scroller = scrollerRef ?? ownScroller;
+
+  useLayoutEffect(() => {
+    const panel = reader.current?.closest<HTMLElement>("[role='dialog']");
+
+    if (!isPhone || !panel || !reader.current || !barRef.current || !scroller.current) {
+      return;
+    }
+
+    return moveHeadWithScroll({
+      panel,
+      reader: reader.current,
+      bar: barRef.current,
+      scroller: scroller.current,
+    });
+  }, [isPhone, scroller]);
+
+  return (
+    <div ref={reader} className={classes.reader}>
+      <div ref={barRef} className={classes.bar}>
+        {bar}
+      </div>
+      <div ref={scroller} className={classes.scroller}>
+        {children}
+      </div>
+    </div>
   );
 };
 
@@ -239,6 +290,79 @@ export const SidePanelSubmit = ({ loadingLabel, ...props }: SidePanelSubmitProps
     </Tooltip>
   );
 };
+
+type PanelParts = {
+  panel: HTMLElement;
+  reader: HTMLElement;
+  bar: HTMLElement;
+  scroller: HTMLElement;
+};
+
+/**
+ * Tells the panel's styles how tall everything above the document is, and how much of that is scrolled out of sight.
+ * The document lies under it all, so nothing in the document moves or resizes as it leaves.
+ */
+const moveHeadWithScroll = ({ panel, reader, bar, scroller }: PanelParts) => {
+  let height = 0;
+  let hidden = 0;
+  let lastTop = scroller.scrollTop;
+  let lastLength = scroller.scrollHeight;
+
+  const hide = (wanted: number, top: number) => {
+    // Never more than is scrolled, which would leave a gap over the first page.
+    hidden = Math.max(0, Math.min(wanted, height, top));
+    panel.style.setProperty(HEAD_HIDDEN, `${hidden}px`);
+  };
+
+  const measure = () => {
+    height = bar.getBoundingClientRect().bottom - panel.getBoundingClientRect().top + hidden;
+    panel.style.setProperty(HEAD_HEIGHT, `${height}px`);
+    hide(hidden, lastTop);
+    // The document starts lower under a taller head.
+    lastLength = scroller.scrollHeight;
+  };
+
+  const follow = () => {
+    // An iPhone scrolls past both ends and springs back, which isn't scrolling up.
+    const end = scroller.scrollHeight - scroller.clientHeight;
+    const top = Math.max(0, Math.min(scroller.scrollTop, end));
+
+    // Zooming keeps the same words in view by scrolling to them, which nobody did by hand.
+    const isResized = scroller.scrollHeight !== lastLength;
+
+    hide(isResized ? hidden : hidden + top - lastTop, top);
+    lastTop = top;
+    lastLength = scroller.scrollHeight;
+  };
+
+  // A keyboard can reach its buttons while they're out of sight.
+  const showFocused = ({ target }: FocusEvent) => {
+    if (target instanceof Node && !scroller.contains(target)) {
+      hide(0, lastTop);
+    }
+  };
+
+  // The reader gives way to whatever grows above it, such as tags on another line.
+  const observer = new ResizeObserver(measure);
+
+  measure();
+  observer.observe(reader);
+  observer.observe(bar);
+  scroller.addEventListener("scroll", follow, { passive: true });
+  panel.addEventListener("focusin", showFocused);
+
+  return () => {
+    observer.disconnect();
+    scroller.removeEventListener("scroll", follow);
+    panel.removeEventListener("focusin", showFocused);
+    panel.style.removeProperty(HEAD_HEIGHT);
+    panel.style.removeProperty(HEAD_HIDDEN);
+  };
+};
+
+const HEAD_HEIGHT = "--side-panel-head-height";
+
+const HEAD_HIDDEN = "--side-panel-head-hidden";
 
 const MENUS_AND_POPOVERS = "[role='menu'], .mantine-Popover-dropdown";
 

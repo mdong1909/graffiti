@@ -1,3 +1,4 @@
+import { SidePanelReader } from "@graffiti/ui/SidePanel";
 import { ActionIcon, Group, SegmentedControl, Text, Tooltip } from "@mantine/core";
 import {
   DownloadSimpleIcon,
@@ -82,57 +83,58 @@ const Reader = ({ src, downloadName, start, children }: ReaderProps) => {
   const [zoom, setZoom] = useState(1);
 
   return (
-    <div className={classes.reader}>
-      <Group className={classes.bar} gap="xs" justify="space-between">
-        {start}
-        <Group gap={2} wrap="nowrap" ml="auto">
-          <Tooltip label="Zoom out">
-            <ActionIcon
-              variant="subtle"
-              color="gray"
-              aria-label="Zoom out"
-              disabled={zoom <= ZOOM.min}
-              onClick={() => setZoom(zoom - ZOOM.step)}
-            >
-              <MagnifyingGlassMinusIcon size={16} />
-            </ActionIcon>
-          </Tooltip>
-          <Text size="xs" c="dimmed" w={36} ta="center">
-            {Math.round(zoom * 100)}%
-          </Text>
-          <Tooltip label="Zoom in">
-            <ActionIcon
-              variant="subtle"
-              color="gray"
-              aria-label="Zoom in"
-              disabled={zoom >= ZOOM.max}
-              onClick={() => setZoom(zoom + ZOOM.step)}
-            >
-              <MagnifyingGlassPlusIcon size={16} />
-            </ActionIcon>
-          </Tooltip>
-          <Tooltip label="Download">
-            <ActionIcon
-              component="a"
-              href={src}
-              download={downloadName}
-              variant="subtle"
-              color="gray"
-              aria-label="Download"
-            >
-              <DownloadSimpleIcon size={16} />
-            </ActionIcon>
-          </Tooltip>
+    // A new file starts at its top.
+    <SidePanelReader
+      key={src}
+      bar={
+        <Group gap="xs" justify="space-between">
+          {start}
+          <Group gap={2} wrap="nowrap" ml="auto">
+            <Tooltip label="Zoom out">
+              <ActionIcon
+                variant="subtle"
+                color="gray"
+                aria-label="Zoom out"
+                disabled={zoom <= ZOOM.min}
+                onClick={() => setZoom(zoom - ZOOM.step)}
+              >
+                <MagnifyingGlassMinusIcon size={16} />
+              </ActionIcon>
+            </Tooltip>
+            <Text size="xs" c="dimmed" w={36} ta="center">
+              {Math.round(zoom * 100)}%
+            </Text>
+            <Tooltip label="Zoom in">
+              <ActionIcon
+                variant="subtle"
+                color="gray"
+                aria-label="Zoom in"
+                disabled={zoom >= ZOOM.max}
+                onClick={() => setZoom(zoom + ZOOM.step)}
+              >
+                <MagnifyingGlassPlusIcon size={16} />
+              </ActionIcon>
+            </Tooltip>
+            <Tooltip label="Download">
+              <ActionIcon
+                component="a"
+                href={src}
+                download={downloadName}
+                variant="subtle"
+                color="gray"
+                aria-label="Download"
+              >
+                <DownloadSimpleIcon size={16} />
+              </ActionIcon>
+            </Tooltip>
+          </Group>
         </Group>
-      </Group>
-
-      {/* A new file starts at its top. */}
-      <div key={src} className={classes.scroller}>
-        <div className={classes.pages} style={{ width: `calc(min(100%, 780px) * ${zoom})` }}>
-          {children}
-        </div>
+      }
+    >
+      <div className={classes.pages} style={{ width: `calc(min(100%, 780px) * ${zoom})` }}>
+        {children}
       </div>
-    </div>
+    </SidePanelReader>
   );
 };
 

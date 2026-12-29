@@ -1,3 +1,4 @@
+import { SidePanelReader } from "@graffiti/ui/SidePanel";
 import { ActionIcon, Group, Text, Tooltip } from "@mantine/core";
 import {
   DownloadSimpleIcon,
@@ -66,55 +67,56 @@ const Reader = ({ downloadUrl, children }: ReaderProps) => {
   const [zoom, setZoom] = useState(1);
 
   return (
-    <div className={classes.reader}>
-      <Group className={classes.bar} gap="xs" justify="flex-end" wrap="nowrap">
-        <Group gap={2} wrap="nowrap">
-          <Tooltip label="Zoom out">
-            <ActionIcon
-              variant="subtle"
-              color="gray"
-              aria-label="Zoom out"
-              disabled={zoom <= ZOOM.min}
-              onClick={() => setZoom(zoom - ZOOM.step)}
-            >
-              <MagnifyingGlassMinusIcon size={16} />
-            </ActionIcon>
-          </Tooltip>
-          <Text size="xs" c="dimmed" w={36} ta="center">
-            {Math.round(zoom * 100)}%
-          </Text>
-          <Tooltip label="Zoom in">
-            <ActionIcon
-              variant="subtle"
-              color="gray"
-              aria-label="Zoom in"
-              disabled={zoom >= ZOOM.max}
-              onClick={() => setZoom(zoom + ZOOM.step)}
-            >
-              <MagnifyingGlassPlusIcon size={16} />
-            </ActionIcon>
-          </Tooltip>
-          {downloadUrl && (
-            <Tooltip label="Download">
+    <SidePanelReader
+      scrollerRef={scroller}
+      bar={
+        <Group gap="xs" justify="flex-end" wrap="nowrap">
+          <Group gap={2} wrap="nowrap">
+            <Tooltip label="Zoom out">
               <ActionIcon
-                component="a"
-                href={downloadUrl}
-                download
                 variant="subtle"
                 color="gray"
-                aria-label="Download"
+                aria-label="Zoom out"
+                disabled={zoom <= ZOOM.min}
+                onClick={() => setZoom(zoom - ZOOM.step)}
               >
-                <DownloadSimpleIcon size={16} />
+                <MagnifyingGlassMinusIcon size={16} />
               </ActionIcon>
             </Tooltip>
-          )}
+            <Text size="xs" c="dimmed" w={36} ta="center">
+              {Math.round(zoom * 100)}%
+            </Text>
+            <Tooltip label="Zoom in">
+              <ActionIcon
+                variant="subtle"
+                color="gray"
+                aria-label="Zoom in"
+                disabled={zoom >= ZOOM.max}
+                onClick={() => setZoom(zoom + ZOOM.step)}
+              >
+                <MagnifyingGlassPlusIcon size={16} />
+              </ActionIcon>
+            </Tooltip>
+            {downloadUrl && (
+              <Tooltip label="Download">
+                <ActionIcon
+                  component="a"
+                  href={downloadUrl}
+                  download
+                  variant="subtle"
+                  color="gray"
+                  aria-label="Download"
+                >
+                  <DownloadSimpleIcon size={16} />
+                </ActionIcon>
+              </Tooltip>
+            )}
+          </Group>
         </Group>
-      </Group>
-
-      <div ref={scroller} className={classes.scroller}>
-        {children({ zoom, scroller })}
-      </div>
-    </div>
+      }
+    >
+      {children({ zoom, scroller })}
+    </SidePanelReader>
   );
 };
 

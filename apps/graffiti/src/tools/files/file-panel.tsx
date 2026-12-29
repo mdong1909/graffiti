@@ -1,5 +1,5 @@
 import { FileProjectLine } from "@graffiti/ui/files/FileProjectLine";
-import { SidePanel, SidePanelContent } from "@graffiti/ui/SidePanel";
+import { SidePanel, SidePanelContent, SidePanelTop } from "@graffiti/ui/SidePanel";
 import { Box, Group, SegmentedControl, Stack } from "@mantine/core";
 import { useState } from "react";
 import type { ReactNode } from "react";
@@ -67,36 +67,38 @@ export const FilePanel = ({
       onNext={onNext}
       onClose={onClose}
     >
-      <Group mx="md" mb="sm" gap="xs" justify="space-between">
-        <SegmentedControl<PanelTab>
-          size="xs"
-          flex={actions ? undefined : 1}
-          aria-label="What to show"
-          data={[
-            { value: "file", label: file.isPhoto ? "Photo" : "PDF" },
-            { value: "details", label: "Details" },
-          ]}
-          value={tab}
-          onChange={setTab}
-        />
-        {actions && <Group gap="xs">{actions}</Group>}
-      </Group>
-      {inProjects.length > 0 && (
-        <Stack mx="md" mb="xs" gap={4}>
-          {inProjects.map(({ number, title, project }) => (
-            <FileProjectLine
-              key={number}
-              project={{ name: project.name, href: formatProjectPath(project.id) }}
-              issue={{ number, title, href: formatIssuePath(number) }}
-            />
-          ))}
-        </Stack>
-      )}
-      {tags && (
-        <Box mx="md" mb="sm">
-          {tags}
-        </Box>
-      )}
+      <SidePanelTop>
+        <Group mx="md" mb="sm" gap="xs" justify="space-between">
+          <SegmentedControl<PanelTab>
+            size="xs"
+            flex={actions ? undefined : 1}
+            aria-label="What to show"
+            data={[
+              { value: "file", label: file.isPhoto ? "Photo" : "PDF" },
+              { value: "details", label: "Details" },
+            ]}
+            value={tab}
+            onChange={setTab}
+          />
+          {actions && <Group gap="xs">{actions}</Group>}
+        </Group>
+        {inProjects.length > 0 && (
+          <Stack mx="md" mb="xs" gap={4}>
+            {inProjects.map(({ number, title, project }) => (
+              <FileProjectLine
+                key={number}
+                project={{ name: project.name, href: formatProjectPath(project.id) }}
+                issue={{ number, title, href: formatIssuePath(number) }}
+              />
+            ))}
+          </Stack>
+        )}
+        {tags && (
+          <Box mx="md" mb="sm">
+            {tags}
+          </Box>
+        )}
+      </SidePanelTop>
       {tab === "file" ? (
         file.lockedUntil !== null ? (
           <LockedBid until={file.lockedUntil} tenderId={file.tenderId} />

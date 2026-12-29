@@ -4,7 +4,7 @@ import { Badge } from "@graffiti/ui/Badge";
 import { FactGrid } from "@graffiti/ui/FactGrid";
 import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Notice } from "@graffiti/ui/Notice";
-import { SidePanel, SidePanelContent } from "@graffiti/ui/SidePanel";
+import { SidePanel, SidePanelContent, SidePanelTop } from "@graffiti/ui/SidePanel";
 import { useTimeClock } from "@graffiti/ui/TimeProvider";
 import { Box, Button, Group, SegmentedControl, Stack, Text } from "@mantine/core";
 import {
@@ -107,31 +107,33 @@ export const TenderPanel = ({
       >
         {reading?.bid ? (
           <>
-            <Group mx="md" mb="sm" gap="xs" wrap="nowrap">
-              <Button
-                size="compact-sm"
-                variant="default"
-                leftSection={<ArrowLeftIcon size={14} />}
-                onClick={() => setOpenBidId(null)}
-              >
-                All bids
-              </Button>
-              <Text size="sm" fw={500} truncate>
-                {reading.name}
-              </Text>
-              {downloadAll}
-            </Group>
-            {downloadProblem}
-            {reading.bid.uen && (
-              <Text mx="md" size="sm">
-                {formatBidCompany(reading.bid)}
-              </Text>
-            )}
-            {reading.bid.sha256 && (
-              <Box mx="md" mb="sm">
-                <Fingerprint sha256={reading.bid.sha256} />
-              </Box>
-            )}
+            <SidePanelTop>
+              <Group mx="md" mb="sm" gap="xs" wrap="nowrap">
+                <Button
+                  size="compact-sm"
+                  variant="default"
+                  leftSection={<ArrowLeftIcon size={14} />}
+                  onClick={() => setOpenBidId(null)}
+                >
+                  All bids
+                </Button>
+                <Text size="sm" fw={500} truncate>
+                  {reading.name}
+                </Text>
+                {downloadAll}
+              </Group>
+              {downloadProblem}
+              {reading.bid.uen && (
+                <Text mx="md" size="sm">
+                  {formatBidCompany(reading.bid)}
+                </Text>
+              )}
+              {reading.bid.sha256 && (
+                <Box mx="md" mb="sm">
+                  <Fingerprint sha256={reading.bid.sha256} />
+                </Box>
+              )}
+            </SidePanelTop>
             <PdfReader key={reading.bid.id} url={formatBidPdfPath(reading.bid.id)} />
           </>
         ) : (
