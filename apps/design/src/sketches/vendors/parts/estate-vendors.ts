@@ -83,6 +83,16 @@ export const LIFTS_PROJECTS: ReadonlyArray<VendorProject> = [
 export const OTHER_PROJECTS: ReadonlyArray<VendorProject> = [
   { id: "roof", name: "Roof repairs", isClosed: false, issueCount: 4 },
   { id: "gate", name: "New side gate", isClosed: false, issueCount: 0 },
+  { id: "carpark", name: "Car park resurfacing", isClosed: false, issueCount: 7 },
+  { id: "pumps", name: "Water pump replacement", isClosed: false, issueCount: 5 },
+  { id: "playground", name: "Playground upgrade", isClosed: false, issueCount: 9 },
+  { id: "lights", name: "Corridor lights to LED", isClosed: false, issueCount: 12 },
+  { id: "pool", name: "Pool retiling", isClosed: false, issueCount: 3 },
+  { id: "cctv", name: "CCTV renewal", isClosed: false, issueCount: 8 },
+  { id: "facade", name: "Facade inspection 2027", isClosed: false, issueCount: 2 },
+  { id: "drains", name: "Drain clearing, blocks A to D", isClosed: false, issueCount: 6 },
+  { id: "gym", name: "Gym refit", isClosed: false, issueCount: 1 },
+  { id: "garden", name: "Rooftop garden", isClosed: false, issueCount: 0 },
 ];
 
 /** From A to Z, with what each did from the latest. */

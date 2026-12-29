@@ -1,6 +1,6 @@
 import { nameColor } from "@graffiti/shared/people/profile-color.ts";
 import { findSameVendors } from "@graffiti/shared/vendors/vendor.ts";
-import type { Vendor } from "@graffiti/shared/vendors/vendor.ts";
+import type { Vendor, VendorProject } from "@graffiti/shared/vendors/vendor.ts";
 import { EntityPage } from "@graffiti/shell/layouts/EntityPage.tsx";
 import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
 import { AppLink } from "@graffiti/ui/AppLink";
@@ -13,20 +13,37 @@ import { VendorProjects } from "@graffiti/ui/vendors/VendorProjects";
 import { VendorProjectsFact } from "@graffiti/ui/vendors/VendorProjectsFact";
 import { Anchor, Button, Group } from "@mantine/core";
 import { PencilSimpleIcon, ProhibitIcon } from "@phosphor-icons/react";
+import { useState } from "react";
 import type { ReactNode } from "react";
 
 import { ESTATE_VENDORS, LIFTS_PROJECTS, OTHER_PROJECTS, VENDOR_HREF } from "./estate-vendors";
 import { VENDOR_LOGOS } from "./vendor-logos";
-import { VENDOR_PEOPLE_ACTIONS, VENDOR_PROJECT_ACTIONS } from "./vendor-people-actions";
+import { VENDOR_PEOPLE_ACTIONS } from "./vendor-people-actions";
 
 type SketchedVendorProps = {
   vendor: Vendor;
   children: ReactNode;
 };
 
-/** A vendor's page around its sections, as the app's admin sees it. Its actions do nothing here. */
+/**
+ * A vendor's page around its sections, as the app's admin sees it. Its projects change until the page is reloaded; its
+ * other actions do nothing here.
+ */
 export const SketchedVendor = ({ vendor, children }: SketchedVendorProps) => {
   const { name, uen, aliases, categories, contacts, access } = vendor;
+  const [projects, setProjects] = useState(LIFTS_PROJECTS);
+  const known = [...LIFTS_PROJECTS, ...OTHER_PROJECTS];
+  const choices = known.filter(
+    (project) => !project.isClosed && !projects.some(({ id }) => id === project.id),
+  );
+
+  const add = async (project: VendorProject | undefined) => {
+    if (project) {
+      setProjects((current) => [...current, project]);
+    }
+
+    return await Promise.resolve(undefined);
+  };
 
   return (
     <EntityPage
@@ -37,7 +54,10 @@ export const SketchedVendor = ({ vendor, children }: SketchedVendorProps) => {
       facts={[
         [
           access && { label: "People", value: <VendorPeopleFact people={access.people} /> },
-          { label: "Projects", value: <VendorProjectsFact projects={LIFTS_PROJECTS} /> },
+          projects.length > 0 && {
+            label: "Projects",
+            value: <VendorProjectsFact projects={projects} />,
+          },
         ],
         [
           { label: "UEN", value: uen },
@@ -99,11 +119,19 @@ export const SketchedVendor = ({ vendor, children }: SketchedVendorProps) => {
       )}
       <VendorProjects
         vendorName={name}
-        projects={LIFTS_PROJECTS.map((project) => ({ ...project, href: "/tools/issues" }))}
-        choices={OTHER_PROJECTS}
+        projects={projects.map((project) => ({ ...project, href: "/tools/issues" }))}
+        choices={choices}
         canAdd
         maxName={100}
-        {...VENDOR_PROJECT_ACTIONS}
+        onAdd={async (projectId) => await add(known.find(({ id }) => id === projectId))}
+        onCreate={async (projectName) =>
+          await add({ id: projectName, name: projectName, isClosed: false, issueCount: 0 })
+        }
+        onTakeOff={async (projectId) => {
+          setProjects((current) => current.filter(({ id }) => id !== projectId));
+
+          return await Promise.resolve(undefined);
+        }}
       />
       {children}
     </EntityPage>
