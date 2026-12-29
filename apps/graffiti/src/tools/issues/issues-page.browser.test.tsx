@@ -396,6 +396,68 @@ it("shows no keys on a phone, even after someone types on it", async () => {
   expect(countKeys()).toBe(0);
 });
 
+it("keeps an update and its buttons over a phone's keyboard, until someone taps the issue or goes back", async () => {
+  const before = { width: window.innerWidth, height: window.innerHeight };
+  const screen = Object.assign(new EventTarget(), { height: 844, offsetTop: 0, scale: 1 });
+  const setKeyboard = (isOpen: boolean) =>
+    act(() => {
+      // An iPhone slides the page up as well.
+      Object.assign(
+        screen,
+        isOpen ? { height: 508, offsetTop: 90 } : { height: 844, offsetTop: 0 },
+      );
+      screen.dispatchEvent(new Event("resize"));
+    });
+
+  onTestFinished(async () => await page.viewport(before.width, before.height));
+  await page.viewport(390, 844);
+  vi.stubGlobal("visualViewport", screen);
+  await drawIssuesPage({ issues: [LIFT], isFramed: true, address: "/issues?issue=42" });
+
+  const update = page.getByRole("textbox", { name: "Update" });
+  const post = page.getByRole("button", { name: "Post update" });
+  const around = page.getByRole("article").getByText("Status", { exact: true });
+  const press = (type: string) =>
+    around.element().dispatchEvent(new PointerEvent(type, { bubbles: true }));
+  const tabs = page.getByRole("link", { name: "Files" });
+  const readHeight = () => update.element().getBoundingClientRect().height;
+
+  await expect.element(tabs).toBeVisible();
+  const restingHeight = readHeight();
+
+  await update.click();
+  setKeyboard(true);
+  await expect.poll(readHeight).toBeGreaterThan(restingHeight * 2);
+  await expect.element(tabs).not.toBeInTheDocument();
+  await expect.element(page.getByTestId("app-bar")).not.toBeVisible();
+
+  // Far more than fits.
+  await update.fill("The vendor came this morning.\n".repeat(30));
+  await expect
+    .poll(() => post.element().getBoundingClientRect().bottom)
+    .toBeLessThanOrEqual(90 + 508);
+  expect(page.getByRole("article").element().getBoundingClientRect().top).toBe(90);
+
+  // The end of the tap that opened the keyboard, then a drag, which scrolls the issue.
+  press("pointerup");
+  press("pointerdown");
+  press("pointercancel");
+  await expect.element(update).toHaveFocus();
+  press("pointerdown");
+  press("pointerup");
+  await expect.element(update).not.toHaveFocus();
+  await expect.element(update).toHaveValue("The vendor came this morning.\n".repeat(30));
+
+  await update.fill("They called.");
+  await update.click();
+  await expect.poll(readHeight).toBeGreaterThan(restingHeight * 2);
+  // Android's Back closes the keyboard and leaves the field focused.
+  setKeyboard(false);
+  await expect.element(tabs).toBeVisible();
+  await expect.element(update).toHaveFocus();
+  await expect.poll(readHeight).toBe(restingHeight);
+});
+
 it("says how a tender and a contract stand, and leaves the contract out of the files", async () => {
   await drawIssuesPage({
     issues: [LIFT],
