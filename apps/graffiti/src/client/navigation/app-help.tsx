@@ -1,3 +1,5 @@
+import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
+import type { MemberAccess } from "@graffiti/shared/constants/permissions.ts";
 import { FEEDBACK_SHORTCUT_LIST } from "@graffiti/shell/feedback/client/index.ts";
 import { createHelpStore, HelpPanel, OPEN_HELP } from "@graffiti/shell/help/index.ts";
 import type { HelpTopics } from "@graffiti/shell/help/index.ts";
@@ -11,7 +13,6 @@ import { KeyboardIcon } from "@phosphor-icons/react";
 import { useMemo } from "react";
 
 import { useSession } from "~/client/auth/session";
-import type { Tool } from "~/tools/define";
 import { SEND_FEEDBACK } from "~/tools/feedback/send-feedback";
 import { getVisibleTools } from "~/tools/registry";
 
@@ -33,7 +34,7 @@ export const AppHelp = () => {
 
   useShortcutKeymap(useMemo(() => ({ overrides: {}, singleKey: isSingleKeyOn }), [isSingleKeyOn]));
 
-  const shortcuts = listShortcuts(getVisibleTools(team?.access ?? null));
+  const shortcuts = listShortcuts(team?.access ?? null);
 
   return (
     <HelpPanel store={HELP} topics={TOPICS}>
@@ -52,13 +53,17 @@ export const AppHelp = () => {
   );
 };
 
-/** Every shortcut someone with these tools can use, in the order Help lists them. */
-export const listShortcuts = (tools: ReadonlyArray<Tool>): ReadonlyArray<Shortcut> => [
+/** Every shortcut someone can use, in the order Help lists them. */
+export const listShortcuts = (access: MemberAccess | null): ReadonlyArray<Shortcut> => [
   SEARCH,
-  ...[...tools, ...APP_PLACES].flatMap(({ shortcut }) => shortcut ?? []),
+  ...[...getVisibleTools(access), ...APP_PLACES].flatMap(({ shortcut }) => shortcut ?? []),
   SEND_FEEDBACK,
   OPEN_HELP,
-  ...tools.flatMap(({ pageShortcuts }) => pageShortcuts ?? []),
+  ...getVisibleTools(access).flatMap(({ pageShortcuts = [], limitedShortcuts: limited }) =>
+    limited && access && hasPermission(access, limited.permission)
+      ? [...pageShortcuts, ...limited.shortcuts]
+      : pageShortcuts,
+  ),
   ...FEEDBACK_SHORTCUT_LIST,
 ];
 

@@ -9,7 +9,6 @@ import { EstateMemberRole, SuggestionStatus } from "@graffiti/shared/records/enu
 import { eq, sql } from "drizzle-orm";
 
 import { newAnonymousApi } from "../fixtures/api-contexts";
-import { apiSignInAs } from "../fixtures/api-seeds";
 import { apiSignin } from "../fixtures/authentication";
 import { callFate } from "../fixtures/fate";
 import { waitForHydration } from "../fixtures/hydration";
@@ -81,8 +80,9 @@ test("[ISSUES]: a council member opens one and updates it with a photo, and it's
   await expect(issue.getByText("Someone comes tomorrow")).toBeVisible();
 });
 
-test("[ISSUES]: an issue shared with a vendor is theirs to see until it's stopped", async ({
+test("[ISSUES]: an issue shared with a vendor is theirs to work on until it's stopped", async ({
   page,
+  browser,
 }) => {
   const { user: admin, team } = await seedUser({ name: "Admin Example" });
   const [vendor] = await db
@@ -120,16 +120,51 @@ test("[ISSUES]: an issue shared with a vendor is theirs to see until it's stoppe
   await page.getByRole("dialog").getByRole("button", { name: "Share", exact: true }).click();
   await expect(issue.getByText("Example Consultants can see this")).toBeVisible();
 
-  const theirs = await apiSignInAs(contractor);
+  const context = await browser.newContext({
+    viewport: {
+      width: 390,
+      height: 844,
+    },
+  });
+  const theirs = await context.newPage();
 
-  expect(await findIssueTitles(theirs)).toEqual(["Lobby tiles"]);
+  await apiSignin({ page: theirs, email: contractor.email });
+  await expect(theirs).toHaveURL(/\/issues$/);
+  await waitForHydration(theirs, "main h1");
+  await theirs.getByRole("button", { name: /Lobby tiles.*#1/ }).click();
+
+  const shared = theirs.getByRole("article", { name: "Lobby tiles" });
+
+  await shared.locator('input[type="file"]').setInputFiles({
+    name: "Lobby floor.png",
+    mimeType: "image/png",
+    buffer: await theirs.screenshot(),
+  });
+  await shared.getByRole("textbox", { name: "Update" }).fill("Half of the tiles are in");
+  await shared.getByRole("button", { name: "Post update" }).click();
+  await expect(shared.getByRole("img", { name: "Lobby floor" })).toBeVisible();
+
+  await theirs.getByRole("link", { name: "Files", exact: true }).last().click();
+  await expect(theirs.getByRole("article", { name: "Lobby floor" })).toBeVisible();
+
+  // The logo, which leads anyone else to Home.
+  await theirs.getByRole("link", { name: "Graffiti, Home" }).click();
+  await expect(theirs).toHaveURL(/\/issues/);
+
+  await theirs.getByRole("combobox", { name: "Search" }).fill("lobby");
+  await expect(theirs.getByRole("option", { name: /Lobby tiles/ })).toBeVisible();
+  await theirs.getByRole("option", { name: /Show all results/ }).click();
+  await expect(theirs.getByRole("heading", { name: "2 results for “lobby”" })).toBeVisible();
 
   await issue.getByRole("button", { name: "Example Consultants" }).click();
   await page.getByRole("menuitem", { name: "Stop sharing…" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Stop sharing" }).click();
   await expect(issue.getByText("Example Consultants can see this")).toBeHidden();
 
-  expect(await findIssueTitles(theirs)).toEqual([]);
+  await theirs.goto("/issues?issue=1");
+  await expect(theirs.getByText("No issues yet")).toBeVisible();
+  await expect(theirs.getByText("Lobby tiles")).toBeHidden();
+  await context.close();
 });
 
 test("[ISSUES]: a tender and a contract from the estate's own are linked, and show how they stand", async ({
@@ -269,15 +304,3 @@ test("[ISSUES]: a contract refused as it's taken off an issue is no news to the 
     }),
   ).toMatchObject({ lastUpdateAt });
 });
-
-const findIssueTitles = async (api: Parameters<typeof callFate>[0]) => {
-  const result = await callFate(api, {
-    kind: "query",
-    name: "issues",
-    select: ["issues.title"],
-  });
-
-  expect(result.ok).toBe(true);
-
-  return JSON.stringify(result).match(/(?<="title":")[^"]*/g) ?? [];
-};

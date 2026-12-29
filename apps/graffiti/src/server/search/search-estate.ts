@@ -1,5 +1,9 @@
-import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
-import type { MemberAccess } from "@graffiti/shared/constants/permissions.ts";
+import {
+  hasPermission,
+  hasSomePermission,
+  SEE_FILES,
+  SEE_ISSUES,
+} from "@graffiti/shared/constants/permissions.ts";
 import { matchTier } from "@graffiti/shared/search/rank.ts";
 import {
   findRequestedTags,
@@ -28,16 +32,22 @@ import { findCategories } from "../../tools/files/categories.server";
 import { splitWords } from "../../tools/files/matches-words";
 import { searchFiles } from "../../tools/files/search-files.server";
 import { formatIssuePath } from "../../tools/issues/paths";
+import { isVisibleIssue } from "../../tools/issues/visible-issues.server";
 import { formatVendorPath } from "../../tools/vendors/paths";
 import { searchVendors } from "../../tools/vendors/search-vendors.server";
+import type { ActiveMembership } from "../team/get-active-team";
 import { searchSubjects } from "./record-tags";
-type Membership = MemberAccess & { estateId: number };
 type Tag = { id: string; name: string; aliases: Array<string> };
 type Match = Hit & { tagIds: Array<string>; identifier?: string; recordId?: string };
 
-export const searchEstate = async (membership: Membership, { query, tool, page }: SearchArgs) => {
+/** What a member may see that matches. A contractor finds only their own issues and files, and none of the estate's tags. */
+export const searchEstate = async (
+  membership: ActiveMembership,
+  { query, tool, page }: SearchArgs,
+) => {
   const { estateId } = membership;
-  const vocabulary = await findCategories(estateId);
+  const seesAll = hasPermission(membership, "files.view");
+  const vocabulary = seesAll ? await findCategories(estateId) : [];
   const keys = requestedTags(query);
   const selected = findRequestedTags(vocabulary, keys).map((tags) => tags.map(({ id }) => id));
   const typed = tagKey(query);
@@ -70,13 +80,18 @@ export const searchEstate = async (membership: Membership, { query, tool, page }
   };
   const [fileResults, vendorResults, issueRows, equipmentRows, tenderRows, mapRows] =
     await Promise.all([
-      hasPermission(membership, "files.view")
-        ? searchFiles({ membership, words: query, now: new Date(), vocabulary })
+      hasSomePermission(membership, SEE_FILES)
+        ? searchFiles({
+            membership,
+            words: query,
+            now: new Date(),
+            vocabulary: seesAll ? vocabulary : undefined,
+          })
         : null,
       hasPermission(membership, "vendors.view")
         ? searchVendors({ estateId, words: query, vocabulary })
         : null,
-      hasPermission(membership, "issues.view")
+      hasSomePermission(membership, SEE_ISSUES)
         ? db
             .select({
               id: issues.id,
@@ -90,7 +105,7 @@ export const searchEstate = async (membership: Membership, { query, tool, page }
             .from(issues)
             .where(
               and(
-                eq(issues.estateId, estateId),
+                isVisibleIssue(membership),
                 or(
                   issueNumber === null ? undefined : eq(issues.number, issueNumber),
                   matches(

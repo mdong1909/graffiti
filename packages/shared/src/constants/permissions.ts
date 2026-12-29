@@ -141,6 +141,9 @@ export const UPLOAD_FILES = [
   "files.uploadShared",
 ] as const satisfies Array<Permission>;
 
+/** Whoever sees any issue or file can search for the ones they see. */
+export const SEARCH_RECORDS = [...SEE_ISSUES, ...SEE_FILES] as const satisfies Array<Permission>;
+
 /** The roles that hold a permission without being an admin. None, for what only admins may do. */
 export const getRolesWithPermission = (permission: Permission) =>
   Object.values(EstateMemberRole).filter((role) => roleHasPermission(role, permission));

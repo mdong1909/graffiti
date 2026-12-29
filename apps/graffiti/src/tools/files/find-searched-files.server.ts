@@ -1,3 +1,4 @@
+import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { DEFAULT_DOCUMENT_TIME_ZONE } from "@graffiti/shared/constants/time-zones.ts";
 import { isPhotoType } from "@graffiti/shared/files/file-types.ts";
 import type { TagTerm } from "@graffiti/shared/tags/vocabulary.ts";
@@ -19,19 +20,22 @@ import {
   users,
   vendors,
 } from "../../../db/schema/index";
+import type { ActiveMembership } from "../../server/team/get-active-team";
 import { findFileEnvelopes } from "../esignature/documents/find-file-envelopes.server";
 import { findFileSigners } from "../esignature/documents/find-file-signers.server";
 import { findSigningProgress } from "../esignature/documents/find-signing-progress.server";
 import { findFileCategoryNames } from "./categories.server";
 import { getDay } from "./file-status";
 import type { SearchedFile } from "./views";
+import { isVisibleFile } from "./visible-files.server";
 
 /**
- * The team's files outside the trash, the last added first, with only what a search reads and shows of them. The rest
- * of what `findFiles` answers with is most of its work, and a search runs on every pause in typing.
+ * The files outside the trash that a member may see, the last added first, with only what a search reads and shows of them. The rest
+ * of what `findFiles` answers with is most of its work, and a search runs on every pause in typing. A contractor's search
+ * knows nothing of signing, other vendors or a tag's other names, or what it finds would give them away.
  */
 export const findSearchedFiles = async (
-  estateId: number,
+  member: ActiveMembership,
   /** Set by the estate-wide search, which leaves out every bid, opened or not: bids are read in their tender. */
   candidates?: {
     /** For each tag asked for, the ids it can be. */
@@ -41,6 +45,8 @@ export const findSearchedFiles = async (
     tags: Array<string>;
   },
 ): Promise<Array<SearchedFile & { id: string; isPhoto: boolean; tags: Array<TagTerm> }>> => {
+  const { estateId } = member;
+  const seesAll = hasPermission(member, "files.view");
   const word = candidates?.word;
   const filter = candidates?.selected.length
     ? and(...candidates.selected.map(tagged))
@@ -72,6 +78,7 @@ export const findSearchedFiles = async (
       createdAt: files.createdAt,
       signedAt: files.signedAt,
       vendor: vendors.name,
+      vendorId: files.vendorId,
       addedBy: ADDED_BY,
       estateTimeZone: estateGlobalSettings.documentTimezone,
     })
@@ -85,7 +92,7 @@ export const findSearchedFiles = async (
     .leftJoin(tenders, eq(tenders.id, tenderInvites.tenderId))
     .where(
       and(
-        eq(files.estateId, estateId),
+        isVisibleFile(member),
         isNull(files.deletedAt),
         candidates ? isNull(files.bidId) : undefined,
         filter,
@@ -114,14 +121,14 @@ export const findSearchedFiles = async (
           .from(files)
           .where(
             and(
-              eq(files.estateId, estateId),
+              isVisibleFile(member),
               isNull(files.deletedAt),
               candidates ? isNull(files.bidId) : undefined,
             ),
           );
   const [requests, signers, categoryNames] = await Promise.all([
-    findFileEnvelopes(fileIds),
-    findFileSigners(fileIds),
+    seesAll ? findFileEnvelopes(fileIds) : new Map<string, never>(),
+    seesAll ? findFileSigners(fileIds) : new Map<string, never>(),
     findFileCategoryNames(fileIds),
   ]);
   // How many have signed says something only while a request is out.
@@ -134,21 +141,25 @@ export const findSearchedFiles = async (
   });
   const timeZone = rows.at(0)?.estateTimeZone ?? DEFAULT_DOCUMENT_TIME_ZONE;
 
-  return rows.map(({ contentType, createdAt, signedAt, estateTimeZone: _, ...file }) => {
+  return rows.map(({ contentType, createdAt, estateTimeZone: _, vendorId, signedAt, ...file }) => {
     const request = requests.get(file.id);
+    const categories = categoryNames.get(file.id)?.applied ?? [];
     const signing = request && progress.get(request.envelopeId);
 
     return {
       ...file,
+      vendor: seesAll || vendorId === member.vendorId ? file.vendor : null,
       isPhoto: isPhotoType(contentType),
-      tags: categoryNames.get(file.id)?.terms ?? [],
-      categories: categoryNames.get(file.id)?.applied ?? [],
+      tags: seesAll
+        ? (categoryNames.get(file.id)?.terms ?? [])
+        : categories.map((name) => ({ name })),
+      categories,
       // Worked out when read, because most searches need the days of none of the files.
       get addedOn() {
         return getDay(createdAt, timeZone);
       },
       get signedOn() {
-        return signedAt && getDay(signedAt, timeZone);
+        return seesAll && signedAt ? getDay(signedAt, timeZone) : null;
       },
       envelopeStatus: request?.status ?? null,
       signedCount: signing?.signedCount ?? 0,

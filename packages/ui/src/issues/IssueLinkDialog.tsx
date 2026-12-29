@@ -7,7 +7,7 @@ import {
   UploadSimpleIcon,
 } from "@phosphor-icons/react";
 import { useState } from "react";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 import { Dialog } from "../Dialog.tsx";
 import { EmptyNote } from "../EmptyNote.tsx";
@@ -18,46 +18,50 @@ import { IssueLinkMark } from "./IssueLinks.tsx";
 import type { IssueLinkKind } from "./IssueLinks.tsx";
 import { SharedNote } from "./SharedNote.tsx";
 
+/** Puts files on an issue. Without `onLink` there is only uploading, so it goes straight to the file picker. */
 export const IssueAttachmentMenu = ({
   onLink,
   onUpload,
   disabled,
   uploadDisabled,
 }: {
-  onLink: () => void;
+  /** Picks one the estate has already. */
+  onLink?: (() => void) | undefined;
   onUpload: (files: File[]) => void;
   disabled?: boolean;
   uploadDisabled?: boolean;
 }) => (
   <FileButton multiple accept={UPLOAD_ACCEPT} onChange={onUpload}>
-    {({ onClick }) => (
-      <Menu position="top-start">
-        <Menu.Target>
-          <ActionIcon
-            size={36}
-            variant="subtle"
-            color="gray"
-            aria-label="Attach"
-            disabled={disabled}
-          >
-            <PaperclipIcon size={18} />
-          </ActionIcon>
-        </Menu.Target>
-        <Menu.Dropdown>
-          <Menu.Item
-            leftSection={<UploadSimpleIcon size={14} />}
-            disabled={uploadDisabled}
-            onClick={onClick}
-          >
-            Upload new
-          </Menu.Item>
-          <Menu.Item leftSection={<PlusIcon size={14} />} onClick={onLink}>
-            Add existing
-          </Menu.Item>
-        </Menu.Dropdown>
-      </Menu>
-    )}
+    {({ onClick }) =>
+      onLink ? (
+        <Menu position="top-start">
+          <Menu.Target>
+            <AttachButton disabled={disabled} />
+          </Menu.Target>
+          <Menu.Dropdown>
+            <Menu.Item
+              leftSection={<UploadSimpleIcon size={14} />}
+              disabled={uploadDisabled}
+              onClick={onClick}
+            >
+              Upload new
+            </Menu.Item>
+            <Menu.Item leftSection={<PlusIcon size={14} />} onClick={onLink}>
+              Add existing
+            </Menu.Item>
+          </Menu.Dropdown>
+        </Menu>
+      ) : (
+        <AttachButton disabled={disabled || uploadDisabled} onClick={onClick} />
+      )
+    }
   </FileButton>
+);
+
+const AttachButton = (props: ComponentProps<"button">) => (
+  <ActionIcon size={36} variant="subtle" color="gray" aria-label="Attach" {...props}>
+    <PaperclipIcon size={18} />
+  </ActionIcon>
 );
 
 type IssueLinkDialogProps = {

@@ -822,3 +822,22 @@ describe("a photo", () => {
     await expect.element(panel.getByText("125%")).toBeVisible();
   });
 });
+
+it("lets a contractor upload, read and download, and change nothing", async () => {
+  await drawFilesPage({
+    files: [{ ...LIFT, vendor: "Up Example", vendorId: "up", canDelete: false }],
+    role: EstateMemberRole.CONTRACTOR,
+  });
+
+  await expect.element(page.getByRole("button", { name: "Upload" })).toBeVisible();
+  await page.getByRole("button", { name: `More for ${LIFT.name}` }).click();
+  await expect.element(page.getByRole("menuitem", { name: "Download" })).toBeVisible();
+  expect(readMenu()).toEqual(["Download"]);
+  await userEvent.keyboard("{Escape}");
+
+  const panel = await openDetails(LIFT.name);
+
+  await expect.element(panel.getByText("Up Example").last()).toBeVisible();
+  expect(panel.getByRole("link").elements()).toEqual([]);
+  expect(panel.getByRole("button", { name: /Edit|Add/ }).elements()).toEqual([]);
+});

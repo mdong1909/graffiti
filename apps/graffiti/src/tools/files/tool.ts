@@ -1,3 +1,4 @@
+import { SEE_FILES } from "@graffiti/shared/constants/permissions.ts";
 import { FILE_SHORTCUTS } from "@graffiti/ui/files/shortcuts";
 import { FIELD_EDITOR_SHORTCUTS } from "@graffiti/ui/signing/shortcuts";
 import { FolderIcon } from "@phosphor-icons/react";
@@ -12,7 +13,11 @@ export default defineTool({
   icon: FolderIcon,
   color: "orange",
   description: "The estate’s files and contracts.",
-  permission: "files.view",
+  permission: SEE_FILES,
   shortcut: defineGoToShortcut({ id: "files", name: "Files", icon: FolderIcon, key: "F" }),
-  pageShortcuts: [...FILE_SHORTCUTS, ...FIELD_EDITOR_SHORTCUTS],
+  pageShortcuts: FILE_SHORTCUTS,
+  limitedShortcuts: {
+    permission: "esignature.send",
+    shortcuts: FIELD_EDITOR_SHORTCUTS,
+  },
 });

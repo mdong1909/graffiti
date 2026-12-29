@@ -4,7 +4,9 @@ import { GraffitiMark } from "@graffiti/ui/GraffitiMark";
 import { useNavigation } from "@void/react";
 
 import { SendFeedback } from "~/tools/feedback/send-feedback";
+import { getHomePath } from "~/tools/registry";
 
+import { useSession } from "../auth/session";
 import { AccountMenu } from "../navigation/account-menu";
 import { AppHelp } from "../navigation/app-help";
 import { AppSearch } from "../navigation/app-search";
@@ -22,6 +24,7 @@ type AppBarProps = {
 
 /** The bar across the top of every signed-in page: the mark, where the page is, search and the account menu. */
 export const AppBar = ({ tool }: AppBarProps) => {
+  const { team } = useSession();
   const isLoading = useNavigation().state === "loading";
 
   return (
@@ -31,7 +34,7 @@ export const AppBar = ({ tool }: AppBarProps) => {
       <AppHelp />
 
       <AppHeader
-        app={APP}
+        app={{ name: "Graffiti", home: getHomePath(team?.access ?? null) }}
         brand={<GraffitiMark swayOnHover />}
         tool={tool ?? undefined}
         toolAside={tool && <ToolStageBadge tool={tool} />}
@@ -62,5 +65,3 @@ export const AppBar = ({ tool }: AppBarProps) => {
     </div>
   );
 };
-
-const APP = { name: "Graffiti" };

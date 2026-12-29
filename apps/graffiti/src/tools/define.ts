@@ -20,9 +20,9 @@ export type Tool = {
   description: string;
 
   /**
-   * What a person must hold to see the tool. Its pages and data check for themselves; this only decides who is shown it.
+   * What a person must hold to see the tool, or a list to hold any one of. Its pages and data check for themselves; this only decides who is shown it.
    */
-  permission: Permission;
+  permission: Permission | ReadonlyArray<Permission>;
 
   /**
    * What the estate's settings have to have first. Until then the tool is listed with a lock, and says so when it's
@@ -44,6 +44,14 @@ export type Tool = {
    * What works on its own pages, for Help's list. The pages bind them.
    */
   pageShortcuts?: ReadonlyArray<Shortcut>;
+
+  /**
+   * More of them, which only work for whoever holds the permission.
+   */
+  limitedShortcuts?: {
+    permission: Permission;
+    shortcuts: ReadonlyArray<Shortcut>;
+  };
 };
 
 /**
