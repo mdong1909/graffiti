@@ -195,7 +195,11 @@ test.describe("Settings", () => {
     await expect(page.getByRole("radio", { name: "Estate", exact: true })).toBeEnabled();
 
     await page.goto("/settings/estate");
-    await expect(page.getByRole("button", { name: "New tag" })).toBeVisible();
+    await page.getByRole("button", { name: "New tag" }).click();
+    await page.getByLabel("Name of the new tag").fill("Pool");
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("button", { name: "Edit Pool" })).toBeVisible();
+    await expect(page.getByLabel("Name of the new tag")).toHaveCount(0);
     await expect(page.getByRole("region", { name: "Members" })).toHaveCount(0);
   });
 

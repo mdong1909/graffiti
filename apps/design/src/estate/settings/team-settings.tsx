@@ -10,7 +10,11 @@ import { Button } from "@mantine/core";
 import { MapTrifoldIcon, TagIcon, UserPlusIcon, UsersIcon } from "@phosphor-icons/react";
 import { Fragment, useState } from "react";
 
-import { changeCategory, ESTATE_CATEGORIES } from "../../sketches/files/parts/estate-categories";
+import {
+  addCategory,
+  changeCategory,
+  ESTATE_CATEGORIES,
+} from "../../sketches/files/parts/estate-categories";
 import { KESTREL_GARDENS } from "../../sketches/map/parts/kestrel-gardens";
 import type { MemberChanges } from "./member-list";
 import { applyMemberChanges, MemberList } from "./member-list";
@@ -142,12 +146,8 @@ const Categories = () => {
         }
       }}
       categories={categories}
-      onCreate={async (draft) => {
-        setCategories((every) =>
-          [...every, { id: crypto.randomUUID(), ...draft }].toSorted((a, b) =>
-            a.name.localeCompare(b.name),
-          ),
-        );
+      onCreate={async (name) => {
+        setCategories((every) => addCategory(every, name));
       }}
       onUpdate={async (id, draft) => setCategories((every) => changeCategory(every, id, draft))}
     />

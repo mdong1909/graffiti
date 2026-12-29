@@ -34,6 +34,29 @@ export const aliasesAfterRename = (
     : [...aliases, oldName];
 };
 
+/** The suggested aliases that can be saved: none that another tag has, or that the AI uses for a starter tag. */
+export const pickFreeAliases = (
+  name: string,
+  suggested: ReadonlyArray<string>,
+  tags: ReadonlyArray<TagTerm>,
+) => {
+  const ownStarter = resolveTag(starterTags, name);
+  const taken = [...tags, ...starterTags.filter((starter) => starter !== ownStarter)];
+  const seen = new Set(tagTerms({ name }).map(tagKey));
+  const free: Array<string> = [];
+
+  for (const alias of suggested.map((each) => each.trim())) {
+    const isValid = alias !== "" && alias.length <= MAX_ALIAS_LENGTH && !alias.includes(",");
+
+    if (isValid && !seen.has(tagKey(alias)) && !aliasConflict({ name: alias }, taken)) {
+      seen.add(tagKey(alias));
+      free.push(alias);
+    }
+  }
+
+  return free.slice(0, MAX_SUGGESTED_ALIASES);
+};
+
 export const tagVersion = (tag: Tag) =>
   JSON.stringify([
     tag.id,
@@ -79,3 +102,5 @@ export const planTagMerge = (source: Tag, target: Tag, all: ReadonlyArray<Tag>) 
 };
 
 const MAX_ALIASES = 12;
+const MAX_SUGGESTED_ALIASES = 5;
+const MAX_ALIAS_LENGTH = 60;

@@ -65,7 +65,7 @@ test("[FILES]: a tag added by its alias can be undone, and what's left is kept a
   await tileOf(page, "Bundle").click();
 
   const panel = page.getByRole("dialog", { name: "Bundle" });
-  const picker = page.getByPlaceholder("Find a tag");
+  const picker = page.getByLabel("Find a tag");
 
   await panel.getByRole("button", { name: "Add tag" }).click();
   await picker.fill("Elevator");
@@ -106,14 +106,8 @@ test("[FILES]: an agent adds a tag from a file, and renames it in the settings",
   );
 
   await panel.getByRole("button", { name: "Add tag" }).click();
-  await page.getByRole("button", { name: "New tag" }).click();
-
-  const creator = page.getByRole("dialog", { name: "New tag" });
-
-  await creator.getByLabel("Name").fill("Repainting");
-  await creator.getByLabel("What belongs in it").fill("The project to repaint the estate");
-  await creator.getByRole("button", { name: "Create" }).click();
-  await expect(creator).toHaveCount(0);
+  await page.getByLabel("Find a tag").fill("Repainting");
+  await page.getByRole("button", { name: "Create “Repainting”" }).click();
   await expect(panel.getByRole("button", { name: "Remove Repainting" })).toBeVisible();
 
   await page.goto("/settings/estate");

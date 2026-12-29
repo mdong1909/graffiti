@@ -1,4 +1,5 @@
 import { aliasesAfterRename } from "@graffiti/shared/tags/administration.ts";
+import { pickTagColor } from "@graffiti/shared/tags/colors.ts";
 import type { Category, CategoryDraft } from "@graffiti/ui/files/CategoryDialog";
 
 export const ESTATE_CATEGORIES: ReadonlyArray<Category> = [
@@ -75,6 +76,18 @@ export const ESTATE_CATEGORIES: ReadonlyArray<Category> = [
     color: "indigo",
   },
 ];
+
+/** The tags with a new one, filled in from its name as the app does when the AI is off. */
+export const addCategory = (categories: ReadonlyArray<Category>, name: string): Array<Category> =>
+  [
+    ...categories,
+    {
+      id: crypto.randomUUID(),
+      name,
+      description: `Documents about ${name}`,
+      color: pickTagColor(categories.flatMap(({ color }) => color ?? [])),
+    },
+  ].toSorted((a, b) => a.name.localeCompare(b.name));
 
 /** The tags with one changed as the app saves it, so a renamed starter tag keeps its old name as an alias. */
 export const changeCategory = (

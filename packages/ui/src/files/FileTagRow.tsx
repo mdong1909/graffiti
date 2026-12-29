@@ -1,7 +1,7 @@
 import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
 import type { PendingActionOutcome } from "@graffiti/client/loading/usePendingAction.ts";
-import { pickTagColor, tagColorVars } from "@graffiti/shared/tags/colors.ts";
-import { tagKey, tagTerms } from "@graffiti/shared/tags/vocabulary.ts";
+import { tagColorVars } from "@graffiti/shared/tags/colors.ts";
+import { resolveTag, tagKey, tagTerms } from "@graffiti/shared/tags/vocabulary.ts";
 import {
   Button,
   Group,
@@ -16,8 +16,8 @@ import { MagnifyingGlassIcon, PlusIcon, TagIcon } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 
-import { CategoryDialog } from "./CategoryDialog.tsx";
-import type { Category, CategoryDraft } from "./CategoryDialog.tsx";
+import { MAX_CATEGORY_NAME } from "./CategoryDialog.tsx";
+import type { Category } from "./CategoryDialog.tsx";
 import { SuggestedTag, TagChip } from "./TagChip.tsx";
 
 import classes from "./FileTagRow.module.css";
@@ -43,7 +43,7 @@ type FileTagRowProps = {
   edit?:
     | {
         onSave: (changes: FileTagChanges) => Promise<PendingActionOutcome>;
-        onCreate: (draft: CategoryDraft) => Promise<PendingActionOutcome>;
+        onCreate: (name: string) => Promise<PendingActionOutcome>;
       }
     | undefined;
 };
@@ -52,7 +52,18 @@ type FileTagRowProps = {
 export const FileTagRow = ({ categories, current, suggested, edit }: FileTagRowProps) => {
   const [undoToken, setUndoToken] = useState<string>();
   const [created, setCreated] = useState<string>();
+  const create = usePendingAction(async (name: string) => {
+    save.clearError();
+    const error = await edit?.onCreate(name);
+
+    if (!error) {
+      setCreated(name);
+    }
+
+    return error;
+  });
   const save = usePendingAction(async (changes: FileTagChanges) => {
+    create.clearError();
     const editToken = changes.undoToken ? undefined : crypto.randomUUID();
     const error = await edit?.onSave({ ...changes, ...(editToken && { editToken }) });
 
@@ -74,6 +85,12 @@ export const FileTagRow = ({ categories, current, suggested, edit }: FileTagRowP
     }
   }, [categories, created, run]);
 
+  const isBusy = save.pending || create.pending || created !== undefined;
+  const error = save.error ?? create.error;
+  const arriving = [
+    create.running?.[0] ?? created,
+    ...categories.filter(({ id }) => save.running?.[0].add.includes(id)).map(({ name }) => name),
+  ].filter((name) => name !== undefined && !current.includes(name) && !suggested.includes(name));
   const known = new Map(categories.map((tag) => [tag.name, tag]));
   const add = (id: string) => run({ add: [id], remove: [] });
   const remove = (id: string) => run({ add: [], remove: [id] });
@@ -86,7 +103,7 @@ export const FileTagRow = ({ categories, current, suggested, edit }: FileTagRowP
         key={name}
         name={name}
         color={tag?.color}
-        isDisabled={save.pending}
+        isDisabled={isBusy}
         onRemove={edit && tag && (() => remove(tag.id))}
       />
     );
@@ -100,7 +117,7 @@ export const FileTagRow = ({ categories, current, suggested, edit }: FileTagRowP
         key={name}
         name={name}
         color={tag?.color}
-        isDisabled={save.pending}
+        isDisabled={isBusy}
         answer={edit && tag && { onAccept: () => add(tag.id), onDismiss: () => remove(tag.id) }}
       />
     );
@@ -111,6 +128,10 @@ export const FileTagRow = ({ categories, current, suggested, edit }: FileTagRowP
       <TagLine>
         {current.map(renderTag)}
         {suggested.map(renderSuggestion)}
+        {arriving.map(
+          (name) =>
+            name && <TagChip key={name} name={name} color={known.get(name)?.color} isPending />,
+        )}
         {!edit && current.length + suggested.length === 0 && (
           <Text size="sm" c="dimmed">
             No tags
@@ -118,36 +139,28 @@ export const FileTagRow = ({ categories, current, suggested, edit }: FileTagRowP
         )}
         {edit && (
           <AddTag
-            tags={categories.filter(({ name }) => !current.includes(name))}
+            categories={categories}
+            current={current}
             suggested={suggested}
-            newColor={pickTagColor(categories.flatMap(({ color }) => color ?? []))}
-            isDisabled={save.pending}
+            isDisabled={isBusy}
             onAdd={add}
-            onCreate={async (draft) => {
-              const error = await edit.onCreate(draft);
-
-              if (!error) {
-                setCreated(draft.name);
-              }
-
-              return error;
-            }}
+            onCreate={create.run}
           />
         )}
         {undoToken && (
           <Button
             size="compact-xs"
             variant="subtle"
-            disabled={save.pending}
+            disabled={isBusy}
             onClick={() => run({ add: [], remove: [], undoToken })}
           >
             Undo
           </Button>
         )}
       </TagLine>
-      {save.error && (
+      {error && (
         <Text size="xs" role="alert" c="red">
-          {save.error}
+          {error}
         </Text>
       )}
     </Stack>
@@ -169,19 +182,24 @@ const TagLine = ({ children }: { children: ReactNode }) => (
 );
 
 type AddTagProps = {
-  tags: ReadonlyArray<Category>;
+  categories: ReadonlyArray<Category>;
+  current: ReadonlyArray<string>;
   suggested: ReadonlyArray<string>;
-  newColor: NonNullable<Category["color"]>;
   isDisabled: boolean;
   onAdd: (id: string) => void;
-  onCreate: (draft: CategoryDraft) => Promise<PendingActionOutcome>;
+  onCreate: (name: string) => void;
 };
 
-const AddTag = ({ tags, suggested, newColor, isDisabled, onAdd, onCreate }: AddTagProps) => {
+const AddTag = ({ categories, current, suggested, isDisabled, onAdd, onCreate }: AddTagProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [newName, setNewName] = useState<string | null>(null);
-  const found = findTags(tags, suggested, query);
+  const found = findTags(
+    categories.filter(({ name }) => !current.includes(name)),
+    suggested,
+    query,
+  );
+  const newName = query.trim();
+  const canCreate = newName !== "" && !resolveTag(categories, newName);
 
   const setOpen = (open: boolean) => {
     setIsOpen(open);
@@ -193,85 +211,87 @@ const AddTag = ({ tags, suggested, newColor, isDisabled, onAdd, onCreate }: AddT
     onAdd(id);
   };
 
+  const create = () => {
+    setOpen(false);
+    onCreate(newName);
+  };
+
   return (
-    <>
-      <Popover opened={isOpen} onChange={setOpen} position="bottom-start" width={240} trapFocus>
-        <Popover.Target>
-          <UnstyledButton
-            className={classes.add}
-            aria-label="Add tag"
-            disabled={isDisabled}
-            onClick={() => setOpen(!isOpen)}
-          >
-            <PlusIcon size={14} />
-            <span className={classes.addLabel}>Add tag</span>
-          </UnstyledButton>
-        </Popover.Target>
-        <Popover.Dropdown p={8} data-handles-escape>
-          <Stack gap={6}>
-            <TextInput
-              size="xs"
-              data-autofocus
-              aria-label="Find a tag"
-              placeholder="Find a tag"
-              leftSection={<MagnifyingGlassIcon size={14} />}
-              value={query}
-              onChange={(event) => setQuery(event.currentTarget.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" && !event.nativeEvent.isComposing && found[0]) {
-                  event.preventDefault();
-                  pick(found[0].id);
+    <Popover opened={isOpen} onChange={setOpen} position="bottom-start" width={240} trapFocus>
+      <Popover.Target>
+        <UnstyledButton
+          className={classes.add}
+          aria-label="Add tag"
+          disabled={isDisabled}
+          onClick={() => setOpen(!isOpen)}
+        >
+          <PlusIcon size={14} />
+          <span className={classes.addLabel}>Add tag</span>
+        </UnstyledButton>
+      </Popover.Target>
+      <Popover.Dropdown p={8} data-handles-escape>
+        <Stack gap={6}>
+          <TextInput
+            size="xs"
+            data-autofocus
+            aria-label="Find a tag"
+            placeholder="Find or create a tag"
+            maxLength={MAX_CATEGORY_NAME}
+            leftSection={<MagnifyingGlassIcon size={14} />}
+            value={query}
+            onChange={(event) => setQuery(event.currentTarget.value)}
+            onKeyDown={(event) => {
+              if (event.key !== "Enter" || event.nativeEvent.isComposing) {
+                return;
+              }
+
+              event.preventDefault();
+
+              if (found[0]) {
+                pick(found[0].id);
+              } else if (canCreate) {
+                create();
+              }
+            }}
+          />
+          <ScrollArea.Autosize mah={220}>
+            {found.map(({ id, name, color }) => (
+              <Button
+                key={id}
+                fullWidth
+                justify="flex-start"
+                variant="subtle"
+                color="gray"
+                size="compact-sm"
+                leftSection={
+                  <TagIcon size={14} weight="fill" color={tagColorVars(color)["--tool-color"]} />
                 }
-              }}
-            />
-            <ScrollArea.Autosize mah={220}>
-              {found.map(({ id, name, color }) => (
-                <Button
-                  key={id}
-                  fullWidth
-                  justify="flex-start"
-                  variant="subtle"
-                  color="gray"
-                  size="compact-sm"
-                  leftSection={
-                    <TagIcon size={14} weight="fill" color={tagColorVars(color)["--tool-color"]} />
-                  }
-                  onClick={() => pick(id)}
-                >
-                  {name}
-                </Button>
-              ))}
-              {found.length === 0 && (
-                <Text size="xs" c="dimmed" p={6}>
-                  No tag like that
-                </Text>
-              )}
-            </ScrollArea.Autosize>
+                onClick={() => pick(id)}
+              >
+                {name}
+              </Button>
+            ))}
+            {found.length === 0 && !canCreate && (
+              <Text size="xs" c="dimmed" p={6}>
+                {newName === "" ? "No more tags" : "The file has this tag"}
+              </Text>
+            )}
+          </ScrollArea.Autosize>
+          {canCreate && (
             <Button
               fullWidth
               justify="flex-start"
               variant="subtle"
               size="compact-sm"
               leftSection={<PlusIcon size={14} />}
-              onClick={() => {
-                setNewName(query.trim().slice(0, 60));
-                setOpen(false);
-              }}
+              onClick={create}
             >
-              New tag
+              Create “{newName}”
             </Button>
-          </Stack>
-        </Popover.Dropdown>
-      </Popover>
-      {newName !== null && (
-        <CategoryDialog
-          initialName={newName}
-          newColor={newColor}
-          onSave={onCreate}
-          onClose={() => setNewName(null)}
-        />
-      )}
-    </>
+          )}
+        </Stack>
+      </Popover.Dropdown>
+    </Popover>
   );
 };
 

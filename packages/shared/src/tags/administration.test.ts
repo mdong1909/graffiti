@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { aliasesAfterRename, planTagMerge } from "./administration.ts";
+import { aliasesAfterRename, planTagMerge, pickFreeAliases } from "./administration.ts";
 
 describe("aliasesAfterRename", () => {
   it("keeps a starter tag's old name once, and no other tag's", () => {
@@ -41,5 +41,31 @@ describe("planTagMerge", () => {
     ).toBeNull();
     expect(planTagMerge({ ...source, aliases: ["Extra"] }, full, []).error).toContain("12");
     expect(planTagMerge({ ...source, filingRules: ["Extra"] }, full, []).error).toContain("eight");
+  });
+});
+
+describe("pickFreeAliases", () => {
+  it("leaves out the tag's own name, repeats, and what can't be typed as an alias", () => {
+    expect(
+      pickFreeAliases(
+        "Pool",
+        ["pool", " Swimming pool ", "swimming  POOL", "", "Pool, spa", "a".repeat(61)],
+        [],
+      ),
+    ).toEqual(["Swimming pool"]);
+  });
+
+  it("leaves out another tag's names and a starter tag's the estate doesn't have", () => {
+    expect(
+      pickFreeAliases(
+        "Pool",
+        ["Aquatics", "Water", "Janitorial", "Swimming pool"],
+        [{ name: "Leaks", aliases: ["Water"] }],
+      ),
+    ).toEqual(["Aquatics", "Swimming pool"]);
+  });
+
+  it("keeps the starter tag that the new one is another name for", () => {
+    expect(pickFreeAliases("Elevators", ["Lifts"], [])).toEqual(["Lifts"]);
   });
 });

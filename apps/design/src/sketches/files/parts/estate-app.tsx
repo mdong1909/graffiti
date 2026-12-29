@@ -4,7 +4,6 @@ import { sortFiles } from "@graffiti/shared/files/sort-files.ts";
 import type { FileOrder } from "@graffiti/shared/files/sort-files.ts";
 import { ConfirmModal } from "@graffiti/ui/ConfirmModal";
 import { CornerNotice } from "@graffiti/ui/CornerNotice";
-import type { CategoryDraft } from "@graffiti/ui/files/CategoryDialog";
 import { FileDetailsWaiting } from "@graffiti/ui/files/FileDetailsWaiting";
 import { FileTagRow } from "@graffiti/ui/files/FileTagRow";
 import type { FileTagChanges } from "@graffiti/ui/files/FileTagRow";
@@ -23,7 +22,7 @@ import { useState } from "react";
 import { AppSigningActions } from "./app-signing";
 import type { MenuItem } from "./app-signing";
 import { CopiedFile } from "./copied-file";
-import { ESTATE_CATEGORIES } from "./estate-categories";
+import { addCategory, ESTATE_CATEGORIES } from "./estate-categories";
 import { ESTATE_FILES, makeUpload, matchesFile, signAsYou } from "./estate-files";
 import type { EstateFile } from "./estate-files";
 import { EstateShell } from "./estate-shell";
@@ -87,12 +86,8 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
       every.map((each) => (ids.includes(each.id) ? { ...each, ...changes } : each)),
     );
 
-  const createCategory = async (draft: CategoryDraft) => {
-    setCategories((every) =>
-      [...every, { id: crypto.randomUUID(), ...draft }].toSorted((a, b) =>
-        a.name.localeCompare(b.name),
-      ),
-    );
+  const createCategory = async (name: string) => {
+    setCategories((every) => addCategory(every, name));
   };
 
   const namesOf = (ids: ReadonlyArray<string>) =>

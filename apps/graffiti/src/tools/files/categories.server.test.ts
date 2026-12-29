@@ -1,3 +1,4 @@
+import type { AskGemma } from "@graffiti/server/ai/gemma.ts";
 import { AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { tagVersion } from "@graffiti/shared/tags/administration.ts";
@@ -13,6 +14,7 @@ import { seedUser } from "../../../db/seed/users";
 import { assertFound } from "../../../db/seed/utils";
 import { createTestDb } from "../../../db/testing/test-db";
 import { callFateAs, refusalCodeOf } from "../../server/fate/call-fate-as";
+import { createCategory, findCategories } from "./categories.server";
 
 let testDb: Awaited<ReturnType<typeof createTestDb>>;
 
@@ -73,6 +75,12 @@ const findDecisions = async (fileId: string) =>
 
 const version = async (id: string) =>
   tagVersion((await db.select().from(categories).where(eq(categories.id, id)))[0]);
+
+const describePool: AskGemma = async ({ answer }) =>
+  answer.parse({
+    description: "Pool upkeep and safety",
+    aliases: ["Swimming pool", "Elevator"],
+  });
 
 const RR = { name: "R&R", description: "The repairs and repainting project" };
 
@@ -172,6 +180,43 @@ describe("the list of categories", () => {
     expect(await setOnFile(agent.id, fileId, {})).toMatchObject({
       data: { categories: ["Repairs and repainting"] },
     });
+  });
+
+  it("needs only a name for a new one, and fills in the rest", async () => {
+    const { owner, team, idOf } = await seedEstate();
+    await createCategory(owner.id, { name: "Pool" }, describePool);
+
+    const added = (await findCategories(team.id)).find(({ name }) => name === "Pool");
+
+    // An elevator is another name for the estate's lifts.
+    expect(added).toMatchObject({
+      description: "Pool upkeep and safety",
+      aliases: ["Swimming pool"],
+      color: "blue",
+    });
+
+    // The AI is off in this server.
+    expect(await save(owner.id, "create", { name: "Gym" })).toMatchObject({
+      ok: true,
+      data: { description: "Documents about Gym" },
+    });
+    expect(await save(owner.id, "update", { id: await idOf("Gym"), name: "Gyms" })).toMatchObject({
+      ok: false,
+    });
+  });
+
+  it("refuses a taken name without asking the AI", async () => {
+    const { owner } = await seedEstate();
+    let isAsked = false;
+    const ask: AskGemma = async () => {
+      isAsked = true;
+      throw new Error("Asked");
+    };
+
+    await expect(createCategory(owner.id, { name: "elevator" }, ask)).rejects.toMatchObject({
+      code: AppErrorCode.ALREADY_EXISTS,
+    });
+    expect(isAsked).toBe(false);
   });
 
   it("refuses a name that is taken, however it is typed, and an empty description", async () => {

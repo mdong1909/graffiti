@@ -26,7 +26,11 @@ import { CheckIcon, DotsThreeVerticalIcon, LockSimpleIcon, UsersIcon } from "@ph
 import { useState } from "react";
 import type { ReactNode } from "react";
 
-import { changeCategory, ESTATE_CATEGORIES } from "../../sketches/files/parts/estate-categories";
+import {
+  addCategory,
+  changeCategory,
+  ESTATE_CATEGORIES,
+} from "../../sketches/files/parts/estate-categories";
 import { getPdfPath } from "../../sketches/files/parts/filed-contracts";
 import { PdfPage } from "../../sketches/files/parts/pdf-page";
 import { Entry, SectionHeader, Variant } from "../Reference.tsx";
@@ -157,14 +161,14 @@ export function Files() {
       <Entry
         name="FileTagRow"
         from="@graffiti/ui/files/FileTagRow"
-        purpose="An open file’s tags, to take off, add and undo, and to accept or dismiss what the AI suggests. Without `edit` they’re only read. FileTagRowWaiting holds its place while they load."
+        purpose="An open file’s tags, to take off, add and undo, to create by typing a name, and to accept or dismiss what the AI suggests. Without `edit` they’re only read. FileTagRowWaiting holds its place while they load."
       >
         <TagRowDemo />
       </Entry>
       <Entry
         name="CategoryDialog"
         from="@graffiti/ui/files/CategoryDialog"
-        purpose="One tag, with its color. A new one starts with the color the fewest others have."
+        purpose="Changes one tag: its name, color, aliases and what belongs in it."
       >
         <CategoryDemo />
       </Entry>
@@ -178,7 +182,7 @@ export function Files() {
       <Entry
         name="CategoriesSection"
         from="@graffiti/ui/files/CategoriesSection"
-        purpose="Edit tags and content-based filing rules for this estate. Each tag saves separately. Rename Cleaning or Finance, and the old name stays as an alias, because the AI still suggests it."
+        purpose="Add tags by name, and edit them and their content-based filing rules. Each tag saves separately. Rename Cleaning or Finance, and the old name stays as an alias, because the AI still suggests it."
       >
         <TagsDemo />
       </Entry>
@@ -281,9 +285,7 @@ function TagRowDemo() {
           current={state.current}
           suggested={state.suggested}
           edit={{
-            onCreate: async (draft) => {
-              setTags([...tags, { ...draft, id: crypto.randomUUID() }]);
-            },
+            onCreate: async (name) => setTags(addCategory(tags, name)),
             onSave: async ({ add, remove, undoToken }) => {
               const added = namesOf(add);
               const changed = [...added, ...namesOf(remove)];
@@ -455,7 +457,7 @@ const TagsDemo = () => {
         return null;
       }}
       categories={categories}
-      onCreate={saveNothing}
+      onCreate={async (name) => setCategories((every) => addCategory(every, name))}
       onUpdate={async (id, draft) => {
         setCategories((every) => changeCategory(every, id, draft));
         return null;
