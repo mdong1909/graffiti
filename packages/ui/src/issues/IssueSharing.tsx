@@ -153,7 +153,7 @@ export const IssueShareDialog = ({
         </>
       }
     >
-      <WhatTheySee who="Their" commentCount={commentCount} fileNames={fileNames} />
+      <WhatTheySee who="Their people" commentCount={commentCount} fileNames={fileNames} />
     </Dialog>
   );
 };

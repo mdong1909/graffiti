@@ -1091,7 +1091,7 @@ it("lists a project's issues, and says who will see one before it moves in", asy
 
   const dialog = page.getByRole("dialog", { name: "Move to Repainting?" });
 
-  await expect.element(dialog.getByText(/^Down Example’s people will see/)).toBeVisible();
+  await expect.element(dialog.getByText(/^People from Down Example will see/)).toBeVisible();
   await expect.element(dialog.getByText(/^Old Example won’t see this issue/)).toBeVisible();
   expect(writes).toHaveLength(1);
   await dialog.getByRole("button", { name: "Move", exact: true }).click();

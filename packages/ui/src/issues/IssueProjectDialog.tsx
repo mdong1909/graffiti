@@ -64,7 +64,7 @@ export const IssueProjectDialog = ({
     >
       {gaining.length > 0 && (
         <WhatTheySee
-          who={`${LIST.format(gaining)}’s`}
+          who={`People from ${LIST.format(gaining)}`}
           commentCount={commentCount}
           fileNames={fileNames}
         />
