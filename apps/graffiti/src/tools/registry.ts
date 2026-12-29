@@ -4,9 +4,10 @@ import type { TeamSession } from "@graffiti/shared/types/team/team-session.ts";
 
 import type { Tool } from "./define";
 import { FILES_PATH } from "./files/paths";
+import { ISSUES_PATH } from "./issues/paths";
 
 /** The tools listed before the rest, in this order. */
-const FIRST_HREFS: ReadonlyArray<Tool["href"]> = ["/", FILES_PATH];
+const FIRST_HREFS: ReadonlyArray<Tool["href"]> = ["/", FILES_PATH, ISSUES_PATH];
 
 const getRank = ({ href }: Tool) => {
   const index = FIRST_HREFS.indexOf(href);
@@ -22,7 +23,7 @@ const TOOLS: ReadonlyArray<Tool> = Object.values(
 ).sort((a, b) => getRank(a) - getRank(b) || a.name.localeCompare(b.name));
 
 /**
- * Every tool: home, files, then the rest by name. A folder in `src/tools/` with a `tool.ts` is one; there is no list to add it to.
+ * Every tool: home, files, issues, then the rest by name. A folder in `src/tools/` with a `tool.ts` is one; there is no list to add it to.
  */
 export const getTools = () => TOOLS;
 

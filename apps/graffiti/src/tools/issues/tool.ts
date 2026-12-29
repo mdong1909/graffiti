@@ -13,7 +13,6 @@ export default defineTool({
   color: "indigo",
   description: "What needs following up, and who has it.",
   permission: SEE_ISSUES,
-  alpha: true,
   shortcut: defineGoToShortcut({ id: "issues", name: "Issues", icon: ListChecksIcon, key: "I" }),
   pageShortcuts: ISSUE_SHORTCUTS,
   limitedShortcuts: {

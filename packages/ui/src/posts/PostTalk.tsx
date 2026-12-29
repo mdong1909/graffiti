@@ -13,6 +13,8 @@ import { SharedNote } from "../issues/SharedNote.tsx";
 import { ReactionAddButton } from "../ReactionAddButton.tsx";
 import { ReactionChips } from "../ReactionChips.tsx";
 import { RelativeTime } from "../RelativeTime.tsx";
+import { ALBUM_SIZE, Picture } from "./PostPicture.tsx";
+import type { PostPicture } from "./PostPicture.tsx";
 
 import classes from "./PostTalk.module.css";
 
@@ -22,7 +24,10 @@ export type PostComment = {
   /** Who they work for, when it isn't the estate. */
   authorVendor?: string | null | undefined;
   authorPicture?: string | undefined;
+  /** Empty for one that is only pictures. */
   text: string;
+  /** The photos that came with it, of which `ALBUM_SIZE` show. */
+  pictures?: ReadonlyArray<PostPicture> | undefined;
   at: number;
   canDelete: boolean;
   reactions: ReadonlyArray<ReactionGroup>;
@@ -217,7 +222,16 @@ type CommentBubbleProps = Pick<ReactionsProps, "viewer" | "emoji" | "onReact"> &
 };
 
 function CommentBubble({ comment, viewer, emoji, onReact, onDelete }: CommentBubbleProps) {
-  const { authorName, authorVendor, authorPicture, text, at, canDelete, reactions } = comment;
+  const {
+    authorName,
+    authorVendor,
+    authorPicture,
+    text,
+    pictures = [],
+    at,
+    canDelete,
+    reactions,
+  } = comment;
 
   return (
     <div className={classes.comment}>
@@ -232,10 +246,23 @@ function CommentBubble({ comment, viewer, emoji, onReact, onDelete }: CommentBub
               </Text>
             )}
           </Text>
-          <Text size="sm" className={classes.words}>
-            {text}
-          </Text>
+          {text !== "" && (
+            <Text size="sm" className={classes.words}>
+              {text}
+            </Text>
+          )}
         </div>
+        {pictures.length > 0 && (
+          <div className={classes.pictures} data-count={Math.min(pictures.length, ALBUM_SIZE)}>
+            {pictures.slice(0, ALBUM_SIZE).map((picture, index) => (
+              <Picture
+                key={picture.id}
+                {...picture}
+                more={index === ALBUM_SIZE - 1 ? pictures.length - ALBUM_SIZE : 0}
+              />
+            ))}
+          </div>
+        )}
         <Text component="div" size="xs" c="dimmed" className={classes.under}>
           <RelativeTime at={at} />
           {canDelete && (

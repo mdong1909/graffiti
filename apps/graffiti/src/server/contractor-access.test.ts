@@ -1036,7 +1036,13 @@ const ZFeed = z.object({
             z.object({ kind: z.string(), title: z.string(), actorVendor: z.string().nullable() }),
           ),
           reactions: z.array(z.object({ name: z.string() })),
-          comments: z.array(z.object({ id: z.string(), text: z.string() })),
+          comments: z.array(
+            z.object({
+              id: z.string(),
+              text: z.string(),
+              photos: z.array(z.object({ name: z.string() })).default([]),
+            }),
+          ),
           canComment: z.boolean(),
           isReadOnly: z.boolean(),
           files: z.object({ items: z.array(z.object({ node: ZId })) }),
@@ -1091,6 +1097,10 @@ const respond = async (userId: number, name: string, input: object) =>
     select: ["id", "reactions", "comments"],
   });
 
+const readPhotos = async (userId: number) =>
+  (await readHome(userId)).posts.flatMap(({ comments }) =>
+    comments.flatMap((each) => each.photos.map(({ name }) => name)),
+  );
 const linkInIssue = async ({
   estateId,
   userId,
@@ -1310,6 +1320,41 @@ describe("a contractor's home", () => {
     expect(posts[0].comments).toHaveLength(2);
     expect(sent).not.toContain("@");
     expect(sent).not.toContain("Rival again");
+  });
+
+  it("shows the photos of a comment, but no bid's and none in the trash", async () => {
+    const estate = await seedEstate();
+    const { council, contractor, vendorId } = estate;
+    const { bidFileId: bid } = await seedBid(estate);
+    const id = await openIssue(council.id, "Weekly updates");
+    const ramp = await uploadFile(council.id);
+    const wall = await uploadFile(council.id);
+
+    for (const [fileId, name] of [
+      [ramp, "Ramp"],
+      [wall, "Wall"],
+      [bid, "Bid"],
+    ] as const) {
+      await db.update(files).set({ name, contentType: "image/jpeg" }).where(eq(files.id, fileId));
+      await db
+        .update(fileVersions)
+        .set({ previewKey: `previews/${name}` })
+        .where(eq(fileVersions.fileId, fileId));
+    }
+
+    await comment(council.id, id, "", [ramp, wall, bid]);
+    await share(id, vendorId, council.id);
+
+    expect((await readPhotos(council.id)).toSorted()).toEqual(["Bid", "Ramp", "Wall"]);
+    expect((await readPhotos(contractor.id)).toSorted()).toEqual(["Ramp", "Wall"]);
+
+    await db
+      .update(files)
+      .set({ deletedAt: new Date(), deletedById: council.id })
+      .where(eq(files.id, ramp));
+
+    expect((await readPhotos(council.id)).toSorted()).toEqual(["Bid", "Wall"]);
+    expect(await readPhotos(contractor.id)).toEqual(["Wall"]);
   });
 
   it("takes their comment on an issue's post as one on the issue, and their reactions", async () => {

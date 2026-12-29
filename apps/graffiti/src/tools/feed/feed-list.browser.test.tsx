@@ -78,6 +78,7 @@ type DrawOptions = {
   answers?: Parameters<typeof createAnsweredFate>[0];
   files?: ReadonlyArray<FileRow>;
   linked?: FeedPostRow | null;
+  onOpenFile?: (id: string) => void;
 };
 
 /** The feed a page of posts at a time, and what it told the server was read. */
@@ -88,6 +89,7 @@ const drawFeed = ({
   answers = {},
   files = [],
   linked = null,
+  onOpenFile = () => {},
 }: DrawOptions) => {
   const read: Array<unknown> = [];
   const session = { ...SESSION, team: TEAM };
@@ -110,7 +112,7 @@ const drawFeed = ({
         loadMore={count < posts.length ? async () => setCount(count + PAGE_SIZE) : null}
         reading={{ loadedAt: NOW, readAt, newCount }}
         files={files}
-        onOpenFile={() => {}}
+        onOpenFile={onOpenFile}
       />
     );
   };
@@ -196,6 +198,38 @@ describe("FeedList", () => {
     expect(page.getByRole("article").elements()).toHaveLength(2);
     expect(page.getByText("New", { exact: true }).query()).toBeNull();
     expect(page.getByRole("button", { name: /new post/ }).query()).toBeNull();
+  });
+
+  it("shows a comment's photos and opens one, and names only what isn't shown", async () => {
+    const opened: Array<string> = [];
+
+    drawFeed({
+      onOpenFile: (id) => opened.push(id),
+      posts: [
+        makePost({
+          id: "photos",
+          comments: [
+            {
+              ...makeComment("mixed", ""),
+              fileNames: ["Ramp", "Report"],
+              photos: [{ id: "file_ramp", name: "Ramp", previewId: "version_ramp" }],
+            },
+            {
+              ...makeComment("only", ""),
+              fileNames: ["Wall"],
+              photos: [{ id: "file_wall", name: "Wall", previewId: "version_wall" }],
+            },
+          ],
+        }),
+      ],
+      readAt: null,
+      newCount: 0,
+    });
+
+    await expect.element(page.getByText("Added Report", { exact: true })).toBeVisible();
+    expect(page.getByText(/^Added/).elements()).toHaveLength(1);
+    await page.getByRole("button", { name: "Open Wall" }).click();
+    expect(opened).toEqual(["file_wall"]);
   });
 
   it("offers nothing to say on a post that's only to read", async () => {

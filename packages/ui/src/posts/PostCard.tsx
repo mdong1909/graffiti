@@ -9,20 +9,10 @@ import { Badge } from "../Badge.tsx";
 import { Mark } from "../Mark.tsx";
 import type { MarkColor } from "../Mark.tsx";
 import { RelativeTime } from "../RelativeTime.tsx";
+import { ALBUM_SIZE, Picture } from "./PostPicture.tsx";
+import type { PostPicture } from "./PostPicture.tsx";
 
 import classes from "./PostCard.module.css";
-
-export type PostPicture = {
-  id: string;
-  /** What it's a picture of. */
-  label: string;
-  /** An `img`, with `data-photo` when it's a photo rather than a page. */
-  picture: ReactNode;
-  /** Left out when it can't be opened. */
-  onOpen?: (() => void) | undefined;
-  /** The pointer rests on it or presses it, so what it opens can start loading. */
-  onAboutToOpen?: (() => void) | undefined;
-};
 
 export type PostThing = {
   icon: Icon;
@@ -61,7 +51,6 @@ type PostCardProps = {
 };
 
 export const POST_FACE_SIZE = 40;
-export const ALBUM_SIZE = 4;
 
 /** Something that happened, as a card in a feed: who did it, a picture from edge to edge, and what people made of it. */
 export function PostCard({
@@ -116,45 +105,6 @@ export function PostCard({
 
       {children}
     </article>
-  );
-}
-
-type PictureProps = Omit<PostPicture, "id"> & {
-  isWide?: boolean;
-  /** How many more there are than the album shows. */
-  more?: number;
-};
-
-function Picture({
-  label,
-  picture,
-  onOpen,
-  onAboutToOpen,
-  isWide = false,
-  more = 0,
-}: PictureProps) {
-  const rest = usePointerRest(onAboutToOpen);
-  const content = (
-    <>
-      {picture}
-      {more > 0 && <span className={classes.more}>+{more}</span>}
-    </>
-  );
-
-  return onOpen ? (
-    <UnstyledButton
-      className={classes.picture}
-      data-wide={isWide || undefined}
-      aria-label={`Open ${label}`}
-      onClick={onOpen}
-      {...rest}
-    >
-      {content}
-    </UnstyledButton>
-  ) : (
-    <div className={classes.picture} data-wide={isWide || undefined} role="img" aria-label={label}>
-      {content}
-    </div>
   );
 }
 
