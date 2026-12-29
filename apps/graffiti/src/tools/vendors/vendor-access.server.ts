@@ -11,6 +11,8 @@ import { isActiveMember } from "../../server/team/active-member";
 import { replaceInvites, sendInviteEmails } from "../../server/team/create-team-member-invites";
 import { endMembershipsIn, tellAdminsByEmail } from "../../server/team/end-memberships";
 import { isPendingInvite } from "../../server/team/pending-invite";
+import { joinProjects } from "../issues/change-project.server";
+import { requireIssuesMembership } from "../issues/require-issues-team.server";
 import { stopSharingWithVendor } from "../issues/stop-sharing-with-vendor.server";
 import { refuse } from "./change-vendor.server";
 import { hasContractors } from "./contractor-vendors.server";
@@ -19,13 +21,17 @@ import { requireVendorsTeam } from "./require-vendors-team.server";
 
 /**
  * Invites people who work for a vendor. Someone whose access ended gets their account back by accepting, and sees the
- * files the vendor uploaded, but none of the issues it was part of.
+ * files the vendor uploaded, but none of the issues it was part of. The vendor goes on `projectIds` in the same
+ * transaction, so nobody is invited without the projects they were invited for.
  */
 export const inviteContractors = async (
   user: { id: number; name: string },
-  { id, emails }: InviteContractorsInput,
+  { id, emails, projectIds }: InviteContractorsInput,
 ) => {
   const estateId = await requireVendorsTeam(user.id, "people.manage");
+
+  const projectMember =
+    projectIds.length > 0 ? await requireIssuesMembership(user.id, "issues.update") : null;
 
   const { team, invites } = await db.transaction(async (tx) => {
     const estate = await findEstate(tx, estateId);
@@ -42,18 +48,30 @@ export const inviteContractors = async (
       await stopSharingWithVendor(tx, { estateId, vendorId: id, userId: user.id });
     }
 
+    const created = await replaceInvites(
+      tx,
+      estateId,
+      emails.map((email) => ({
+        email,
+        role: EstateMemberRole.CONTRACTOR,
+        isAdmin: false,
+        vendorId: id,
+      })),
+    );
+
+    // Only a vendor with someone invited can be on one.
+    if (projectMember) {
+      await joinProjects(tx, {
+        member: projectMember,
+        userId: user.id,
+        vendorId: id,
+        projectIds,
+      });
+    }
+
     return {
       team: estate,
-      invites: await replaceInvites(
-        tx,
-        estateId,
-        emails.map((email) => ({
-          email,
-          role: EstateMemberRole.CONTRACTOR,
-          isAdmin: false,
-          vendorId: id,
-        })),
-      ),
+      invites: created,
     };
   });
 

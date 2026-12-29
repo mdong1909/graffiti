@@ -153,6 +153,8 @@ export const ZInviteContractorsInputSchema = z.object({
     .min(1)
     .max(20)
     .transform((emails) => [...new Set(emails)]),
+  /** The vendor goes on these, so its people see every issue in them. */
+  projectIds: z.array(z.string()).max(50).default([]),
 });
 
 export const ZEndVendorAccessInputSchema = z.object({

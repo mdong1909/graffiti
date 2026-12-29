@@ -438,7 +438,11 @@ const workWithConsultants = async ({ estateId, people }: Story) => {
 
   await shareIssue(council.id, { id: colour, vendorId });
   await stopSharingIssue(council.id, { id: colour, vendorId });
-  await inviteContractors(admin, { id: vendorId, emails: ["sam@graffiti.test"] });
+  await inviteContractors(admin, {
+    id: vendorId,
+    emails: ["sam@graffiti.test"],
+    projectIds: [],
+  });
 
   const painters = await createVendor(admin.id, {
     name: "Second Coat Example Painters",

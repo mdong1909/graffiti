@@ -443,6 +443,7 @@
     "./vendors/VendorField": "./src/vendors/VendorField.tsx",
     "./vendors/VendorHistory": "./src/vendors/VendorHistory.tsx",
     "./vendors/VendorPeople": "./src/vendors/VendorPeople.tsx",
+    "./vendors/VendorProjects": "./src/vendors/VendorProjects.tsx",
     "./vendors/VendorTiles": "./src/vendors/VendorTiles.tsx",
     "./vendors/VendorsPicker": "./src/vendors/VendorsPicker.tsx",
     "./WhyOff": "./src/WhyOff.tsx",

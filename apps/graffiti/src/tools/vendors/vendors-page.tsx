@@ -1,5 +1,5 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
-import type { Vendor } from "@graffiti/shared/vendors/vendor.ts";
+import type { Vendor, VendorProject } from "@graffiti/shared/vendors/vendor.ts";
 import { useState } from "react";
 
 import { useCurrentTeam } from "../../client/team/team-provider";
@@ -16,15 +16,26 @@ type VendorsPageProps = {
   vendors: ReadonlyArray<Vendor>;
   /** The estate's own list. */
   categories: ReadonlyArray<{ id: string; name: string }>;
+  /** The ones the viewer may see, with the vendors on each now. */
+  projects: ReadonlyArray<VendorProject & { vendorIds: ReadonlyArray<string> }>;
+  /** The vendors that can go on a project. */
+  contractorVendorIds: ReadonlyArray<string>;
   onChanged: () => Promise<void>;
 };
 
 type Task = { kind: "add" } | { kind: "edit" } | { kind: "merge"; withId: string | null };
 
 /** Every vendor, or the one the address names, with the forms that change them. */
-export const VendorsPage = ({ vendors, categories, onChanged }: VendorsPageProps) => {
+export const VendorsPage = ({
+  vendors,
+  categories,
+  projects,
+  contractorVendorIds,
+  onChanged,
+}: VendorsPageProps) => {
   const { access } = useCurrentTeam();
   const canUpdate = hasPermission(access, "vendors.update");
+  const canChangeProjects = hasPermission(access, "issues.update");
   const canMerge = hasPermission(access, "vendors.merge");
   const [searchParams, setSearchParams] = useSearchParams();
   const [task, setTask] = useState<Task | null>(null);
@@ -45,6 +56,9 @@ export const VendorsPage = ({ vendors, categories, onChanged }: VendorsPageProps
           key={open.id}
           vendor={open}
           vendors={vendors}
+          projects={projects}
+          hasContractors={contractorVendorIds.includes(open.id)}
+          canChangeProjects={canChangeProjects}
           actions={canUpdate ? actions : undefined}
           onEdit={() => setTask({ kind: "edit" })}
           onMerge={canMerge ? (withId) => setTask({ kind: "merge", withId }) : undefined}

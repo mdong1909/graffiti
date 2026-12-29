@@ -45,6 +45,15 @@ export type VendorAccess = {
   }>;
 };
 
+/** A project a vendor is on, or could be. */
+export type VendorProject = {
+  id: string;
+  name: string;
+  isClosed: boolean;
+  /** Finished ones too. */
+  issueCount: number;
+};
+
 /** A company the estate has dealt with, or asked to bid. */
 export type Vendor = {
   id: string;

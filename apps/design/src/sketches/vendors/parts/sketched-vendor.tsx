@@ -7,13 +7,14 @@ import { Badge } from "@graffiti/ui/Badge";
 import { Notice } from "@graffiti/ui/Notice";
 import { VendorContacts } from "@graffiti/ui/vendors/VendorContacts";
 import { VendorPeople } from "@graffiti/ui/vendors/VendorPeople";
+import { VendorProjects } from "@graffiti/ui/vendors/VendorProjects";
 import { Anchor, Button, Group } from "@mantine/core";
 import { PencilSimpleIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 
-import { ESTATE_VENDORS, VENDOR_HREF } from "./estate-vendors";
+import { ESTATE_VENDORS, LIFTS_PROJECTS, OTHER_PROJECTS, VENDOR_HREF } from "./estate-vendors";
 import { VENDOR_LOGOS } from "./vendor-logos";
-import { VENDOR_PEOPLE_ACTIONS } from "./vendor-people-actions";
+import { VENDOR_PEOPLE_ACTIONS, VENDOR_PROJECT_ACTIONS } from "./vendor-people-actions";
 
 type SketchedVendorProps = {
   vendor: Vendor;
@@ -70,9 +71,19 @@ export const SketchedVendor = ({ vendor, children }: SketchedVendorProps) => {
           contacts={contacts}
           access={access}
           canInvite
+          projects={LIFTS_PROJECTS}
+          projectChoices={OTHER_PROJECTS}
           {...VENDOR_PEOPLE_ACTIONS}
         />
       )}
+      <VendorProjects
+        vendorName={name}
+        projects={LIFTS_PROJECTS.map((project) => ({ ...project, href: "/tools/issues" }))}
+        choices={OTHER_PROJECTS}
+        canAdd
+        maxName={100}
+        {...VENDOR_PROJECT_ACTIONS}
+      />
       {children}
     </EntityPage>
   );

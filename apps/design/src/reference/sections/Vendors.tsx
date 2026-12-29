@@ -2,6 +2,7 @@ import { findSameVendors } from "@graffiti/shared/vendors/vendor.ts";
 import { VendorContacts } from "@graffiti/ui/vendors/VendorContacts";
 import { VendorHistory } from "@graffiti/ui/vendors/VendorHistory";
 import { VendorPeople } from "@graffiti/ui/vendors/VendorPeople";
+import { VendorProjects } from "@graffiti/ui/vendors/VendorProjects";
 import { VendorTiles } from "@graffiti/ui/vendors/VendorTiles";
 import { Stack } from "@mantine/core";
 
@@ -9,10 +10,15 @@ import {
   ESTATE_VENDORS,
   findVendor,
   LIFTS_ID,
+  LIFTS_PROJECTS,
+  OTHER_PROJECTS,
   VENDOR_HREF,
 } from "../../sketches/vendors/parts/estate-vendors";
 import { VENDOR_LOGOS } from "../../sketches/vendors/parts/vendor-logos";
-import { VENDOR_PEOPLE_ACTIONS } from "../../sketches/vendors/parts/vendor-people-actions";
+import {
+  VENDOR_PEOPLE_ACTIONS,
+  VENDOR_PROJECT_ACTIONS,
+} from "../../sketches/vendors/parts/vendor-people-actions";
 import { Entry, SectionHeader } from "../Reference.tsx";
 
 export const Vendors = () => (
@@ -20,7 +26,7 @@ export const Vendors = () => (
     <SectionHeader
       title="Vendors"
       description="Who to reach at a company the estate deals with, and what it was part of."
-      entries={["VendorTiles", "VendorContacts", "VendorPeople", "VendorHistory"]}
+      entries={["VendorTiles", "VendorContacts", "VendorPeople", "VendorProjects", "VendorHistory"]}
     />
     <Entry
       name="VendorTiles"
@@ -56,6 +62,7 @@ export const Vendors = () => (
         ["access", "the people, the invites not taken up yet, and the issues shared before"],
         ["contacts", "offered when inviting"],
         ["canInvite", "false for an archived vendor"],
+        ["projects, projectChoices", "the ones it’s on, and the open ones offered when inviting"],
         ["onInvite, onResend, onWithdraw", "each resolves to why it didn’t work"],
         ["onEndPerson, onEndAll, onShareAgain", "each resolves to why it didn’t work"],
       ]}
@@ -65,7 +72,29 @@ export const Vendors = () => (
         contacts={VENDOR.contacts}
         access={ACCESS}
         canInvite
+        projects={LIFTS_PROJECTS}
+        projectChoices={OTHER_PROJECTS}
         {...VENDOR_PEOPLE_ACTIONS}
+      />
+    </Entry>
+    <Entry
+      name="VendorProjects"
+      from="@graffiti/ui/vendors/VendorProjects"
+      purpose="The projects whose issues a vendor’s people see. It says what they will see before it’s put on another, and what they stop seeing before it’s taken off."
+      props={[
+        ["projects", "the ones it’s on, each with its link and how many issues it has"],
+        ["choices", "the open ones it isn’t on"],
+        ["canAdd", "false while nobody from the vendor has access"],
+        ["onAdd, onCreate, onTakeOff", "each resolves to why it didn’t work"],
+      ]}
+    >
+      <VendorProjects
+        vendorName={VENDOR.name}
+        projects={LIFTS_PROJECTS.map((project) => ({ ...project, href: "/tools/issues" }))}
+        choices={OTHER_PROJECTS}
+        canAdd
+        maxName={100}
+        {...VENDOR_PROJECT_ACTIONS}
       />
     </Entry>
     <Entry

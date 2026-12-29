@@ -102,3 +102,10 @@ export type IssueEntryRow = IssueActivityRow["entries"][number];
 export type IssueFileRow = IssueActivityRow["files"][number];
 export type IssueMemberRow = IssuesPage["members"][number];
 export type ProjectRow = IssuesPage["projects"][number];
+
+export const PROJECT_SELECTION = {
+  id: true,
+  name: true,
+  isClosed: true,
+  vendors: true,
+} as const;

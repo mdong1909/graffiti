@@ -4,6 +4,7 @@ import type {
   VendorContact,
   VendorHistoryEntry,
   VendorHistoryKind,
+  VendorProject,
 } from "@graffiti/shared/vendors/vendor.ts";
 
 import { ESTATE_CATEGORIES } from "../../files/parts/estate-categories";
@@ -72,6 +73,17 @@ const make = ({ categoryIds, ...vendor }: Made): Vendor => ({
 
 /** The vendor its page's sketches open. */
 export const LIFTS_ID = "up-and-down";
+
+/** The ones it's on. */
+export const LIFTS_PROJECTS: ReadonlyArray<VendorProject> = [
+  { id: "lobby", name: "Lift lobby repainting", isClosed: false, issueCount: 6 },
+  { id: "interiors", name: "New lift interiors", isClosed: true, issueCount: 3 },
+];
+
+export const OTHER_PROJECTS: ReadonlyArray<VendorProject> = [
+  { id: "roof", name: "Roof repairs", isClosed: false, issueCount: 4 },
+  { id: "gate", name: "New side gate", isClosed: false, issueCount: 0 },
+];
 
 /** From A to Z, with what each did from the latest. */
 export const ESTATE_VENDORS: ReadonlyArray<Vendor> = [
@@ -148,6 +160,11 @@ export const ESTATE_VENDORS: ReadonlyArray<Vendor> = [
     name: "Up and Down Lifts Example",
     uen: "200000007U",
     aliases: ["Upward Lifts Example"],
+    access: {
+      people: [{ id: "namey", name: "Namey McFakerson", email: "namey@updown.example" }],
+      invites: [],
+      pastIssues: [],
+    },
     categoryIds: ["lifts"],
     contacts: [
       reach("Namey McFakerson", "Account manager", "namey@updown.example", "+65 5550 0101"),

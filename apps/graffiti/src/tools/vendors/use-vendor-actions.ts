@@ -12,6 +12,7 @@ import { postAccountRoute } from "../../client/account/account-route";
 import { unwrapMutation } from "../../client/fate/unwrap-mutation";
 import { useCurrentTeam } from "../../client/team/team-provider";
 import { TeamIdView } from "../../client/team/views";
+import { PROJECT_SELECTION } from "../issues/views";
 import { VendorsPageView, VendorView } from "./views";
 
 /** What people do to vendors. Each resolves to why it didn't work, or nothing when it did. */
@@ -23,7 +24,7 @@ export const useVendorActions = ({
   onChanged: () => Promise<void>;
   onOpen: (id: string | null) => void;
 }) => {
-  const { team, vendor } = useFateClient().mutations;
+  const { project, team, vendor } = useFateClient().mutations;
   const { id: estateId } = useCurrentTeam();
 
   return {
@@ -55,6 +56,7 @@ export const useVendorActions = ({
     setArchived: async (input: SetVendorArchivedInput) =>
       await save(async () => {
         await unwrapMutation(vendor.setArchived({ input, view: VendorView }));
+        await onChanged();
       }),
     remove: async (id: string) =>
       await save(async () => {
@@ -69,7 +71,7 @@ export const useVendorActions = ({
         onOpen(null);
         await onChanged();
       }),
-    invite: async (id: string, emails: ReadonlyArray<string>) =>
+    invite: async (id: string, emails: ReadonlyArray<string>, projectIds: ReadonlyArray<string>) =>
       await save(async () => {
         try {
           await unwrapMutation(
@@ -77,14 +79,14 @@ export const useVendorActions = ({
               input: {
                 id,
                 emails: [...emails],
+                projectIds: [...projectIds],
               },
               view: VendorView,
             }),
           );
-        } catch (error) {
+        } finally {
           // The invites are saved even when their emails couldn't be sent.
           await onChanged();
-          throw error;
         }
       }),
     endAccess: async (id: string) =>
@@ -97,6 +99,7 @@ export const useVendorActions = ({
             view: VendorView,
           }),
         );
+        await onChanged();
       }),
     shareAgain: async (id: string, issueIds: ReadonlyArray<string>) =>
       await save(async () => {
@@ -109,6 +112,47 @@ export const useVendorActions = ({
             view: VendorView,
           }),
         );
+      }),
+    addToProject: async (id: string, projectId: string) =>
+      await save(async () => {
+        await unwrapMutation(
+          project.update({
+            input: {
+              id: projectId,
+              addVendorIds: [id],
+              removeVendorIds: [],
+            },
+            view: PROJECT_SELECTION,
+          }),
+        );
+        await onChanged();
+      }),
+    takeOffProject: async (id: string, projectId: string) =>
+      await save(async () => {
+        await unwrapMutation(
+          project.update({
+            input: {
+              id: projectId,
+              addVendorIds: [],
+              removeVendorIds: [id],
+            },
+            view: PROJECT_SELECTION,
+          }),
+        );
+        await onChanged();
+      }),
+    createProject: async (id: string, name: string) =>
+      await save(async () => {
+        await unwrapMutation(
+          project.create({
+            input: {
+              name,
+              vendorIds: [id],
+            },
+            view: PROJECT_SELECTION,
+          }),
+        );
+        await onChanged();
       }),
     endPerson: async (memberId: string) =>
       await save(async () => {

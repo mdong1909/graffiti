@@ -28,6 +28,8 @@ export const VendorsPageView = view<VendorsPage>()({
   id: true,
   vendors: VendorListView,
   categories: true,
+  projects: true,
+  contractorVendorIds: true,
 });
 
 export const vendorsRequest = () =>

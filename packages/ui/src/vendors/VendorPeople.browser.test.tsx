@@ -28,6 +28,8 @@ const draw = (access: Partial<VendorAccess> = {}) => {
       ]}
       access={{ people: [], invites: [], pastIssues: [], ...access }}
       canInvite
+      projects={[]}
+      projectChoices={[{ id: "paint", name: "Repainting", isClosed: false, issueCount: 3 }]}
       {...actions}
     />,
   );
@@ -39,18 +41,20 @@ const button = (name: string) => page.getByRole("button", { name, exact: true })
 const dialog = page.getByRole("dialog");
 const CASEY = { id: "member_1", name: "Casey Example", email: "casey@example.com" };
 
-it("invites the contacts who have no access yet, and a typed address", async () => {
+it("invites the contacts who have no access yet and a typed address, onto the picked projects", async () => {
   const { onInvite } = draw({ people: [CASEY] });
 
   await button("Invite…").click();
-  await expect.poll(() => dialog.getByRole("checkbox").elements().length).toBe(1);
+  await expect.poll(() => dialog.getByRole("checkbox").elements().length).toBe(2);
   await dialog.getByRole("checkbox", { name: "Robin Example" }).click();
   await dialog.getByRole("textbox", { name: "Someone else’s email" }).fill("sam@example.com");
+  await dialog.getByRole("checkbox", { name: "Repainting" }).click();
+  await expect.element(dialog.getByText(/will see all 3 issues there/)).toBeVisible();
   await dialog.getByRole("button", { name: "Invite", exact: true }).click();
 
   await expect
     .poll(() => onInvite.mock.calls)
-    .toEqual([[["robin@example.com", "sam@example.com"]]]);
+    .toEqual([[["robin@example.com", "sam@example.com"], ["paint"]]]);
   await expect.element(dialog).not.toBeInTheDocument();
 });
 

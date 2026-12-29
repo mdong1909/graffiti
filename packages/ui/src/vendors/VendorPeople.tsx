@@ -1,6 +1,10 @@
 import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
 import type { PendingActionOutcome } from "@graffiti/client/loading/usePendingAction.ts";
-import type { VendorAccess, VendorContact } from "@graffiti/shared/vendors/vendor.ts";
+import type {
+  VendorAccess,
+  VendorContact,
+  VendorProject,
+} from "@graffiti/shared/vendors/vendor.ts";
 import { Button, Group } from "@mantine/core";
 import {
   EnvelopeSimpleIcon,
@@ -31,8 +35,15 @@ type VendorPeopleProps = {
   access: VendorAccess;
   /** An archived vendor's people can't be invited. */
   canInvite: boolean;
+  /** The ones its people see already. */
+  projects: ReadonlyArray<VendorProject>;
+  /** The open ones it isn't on, offered when inviting. */
+  projectChoices: ReadonlyArray<VendorProject>;
   /** Each resolves to why it didn't work, or nothing when it did. */
-  onInvite: (emails: ReadonlyArray<string>) => Promise<PendingActionOutcome>;
+  onInvite: (
+    emails: ReadonlyArray<string>,
+    projectIds: ReadonlyArray<string>,
+  ) => Promise<PendingActionOutcome>;
   onResend: (inviteId: string) => Promise<PendingActionOutcome>;
   onWithdraw: (inviteId: string) => Promise<PendingActionOutcome>;
   onEndPerson: (memberId: string) => Promise<PendingActionOutcome>;
@@ -46,6 +57,8 @@ export const VendorPeople = ({
   contacts,
   access: { people, invites, pastIssues },
   canInvite,
+  projects,
+  projectChoices,
   onInvite,
   onResend,
   onWithdraw,
@@ -62,7 +75,7 @@ export const VendorPeople = ({
   const confirmEndAll = () =>
     setConfirming({
       title: `End access for ${vendorName}?`,
-      body: `Everyone from ${vendorName} is signed out at once, invites stop working, and no issue is shared with them any more. What they wrote and uploaded stays.`,
+      body: `Everyone from ${vendorName} is signed out at once, invites stop working, and they come off every project and stop seeing every issue. What they wrote and uploaded stays.`,
       action: "End access",
       loadingLabel: "Ending…",
       onConfirm: onEndAll,
@@ -71,7 +84,7 @@ export const VendorPeople = ({
   return (
     <Section
       title="People with access"
-      description="They see only the issues shared with them and the files they upload."
+      description="They see only the issues in their projects or shared with them, and the files they upload."
       action={
         <Group gap="xs">
           {hasAccess && (
@@ -114,7 +127,7 @@ export const VendorPeople = ({
                           title: `End access for ${name || email}?`,
                           body:
                             people.length + invites.length === 1
-                              ? `They are signed out at once. Nobody else from ${vendorName} has access, so no issue is shared with it any more.`
+                              ? `They are signed out at once. Nobody else from ${vendorName} has access, so it comes off every project and no issue is shared with it any more.`
                               : "They are signed out at once. What they wrote and uploaded stays.",
                           action: "End access",
                           loadingLabel: "Ending…",
@@ -193,6 +206,8 @@ export const VendorPeople = ({
                 (known) => known.email.toLowerCase() === email.toLowerCase(),
               ),
           )}
+          projects={projects}
+          projectChoices={projectChoices}
           onInvite={onInvite}
           onClose={close}
         />

@@ -1,8 +1,8 @@
-import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import { groupBy } from "remeda";
 
 import { db } from "../../../db/client";
-import { projects, projectVendors, vendors } from "../../../db/schema/index";
+import { issues, projects, projectVendors, vendors } from "../../../db/schema/index";
 import type { ActiveMembership } from "../../server/team/get-active-team";
 import { isVisibleProject } from "./visible-projects.server";
 
@@ -44,6 +44,20 @@ export const findProjects = async (member: ActiveMembership, ids?: ReadonlyArray
     /** The ones whose people see every issue in it. */
     vendors: (vendorsOf[id] ?? []).map((vendor) => ({ id: vendor.id, name: vendor.name })),
   }));
+};
+
+/** How many issues are in each of the estate's projects, finished ones too. One with none is left out. */
+export const countProjectIssues = async (estateId: number) => {
+  const rows = await db
+    .select({
+      projectId: issues.projectId,
+      count: count(),
+    })
+    .from(issues)
+    .where(and(eq(issues.estateId, estateId), isNotNull(issues.projectId)))
+    .groupBy(issues.projectId);
+
+  return new Map(rows.map((row) => [row.projectId, row.count]));
 };
 
 export type ProjectDetails = Awaited<ReturnType<typeof findProjects>>[number];
