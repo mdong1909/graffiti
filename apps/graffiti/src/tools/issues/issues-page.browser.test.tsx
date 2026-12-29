@@ -1222,6 +1222,69 @@ it("gives a contractor on a phone only the status to change, and whoever is on t
   }
 });
 
+it("lets a contractor open an issue for a project's vendors or for only the estate", async () => {
+  const writes: Array<unknown> = [];
+  const concern = {
+    id: "new",
+    number: 50,
+    title: "Peeling paint",
+    sharedWith: [{ id: "up", name: "Up Example" }],
+  };
+
+  await drawIssuesPage({
+    issues: [{ ...LIFT, projectId: "paint" }, concern],
+    projects: [
+      {
+        id: "paint",
+        name: "Repainting",
+        isClosed: false,
+        vendors: [
+          { id: "down", name: "Down Example" },
+          { id: "up", name: "Up Example" },
+        ],
+      },
+      { id: "past", name: "Old job", isClosed: true, vendors: [{ id: "up", name: "Up Example" }] },
+    ],
+    isContractor: true,
+    address: "/issues?project=paint",
+    answers: {
+      "issue.create": (input) => {
+        writes.push(input);
+
+        return makeIssue(concern);
+      },
+    },
+  });
+
+  const line = page.getByRole("textbox", { name: "New issue" });
+  const add = async (title: string) => {
+    await line.fill(title);
+    await userEvent.keyboard("{Enter}");
+  };
+
+  await expect.element(page.getByRole("button", { name: "Edit project" })).not.toBeInTheDocument();
+  await expect.element(page.getByText("Down Example and Up Example will see it")).toBeVisible();
+  await add("Damp");
+  await expect.poll(() => writes).toEqual([{ title: "Damp", projectId: "paint" }]);
+
+  await page.getByRole("button", { name: "Open in: Repainting" }).click();
+  await expect.element(page.getByRole("menuitem", { name: "Old job" })).not.toBeInTheDocument();
+  await expect
+    .element(page.getByRole("menuitem", { name: "New project…" }))
+    .not.toBeInTheDocument();
+  await page.getByRole("menuitem", { name: "Only the estate" }).click();
+  await expect.element(page.getByText("No other vendor will see it")).toBeVisible();
+  await add("A concern");
+  await expect.poll(() => writes).toHaveLength(2);
+  expect(writes[1]).toEqual({ title: "A concern" });
+
+  // It isn't in the project that was listed, so all of them are, and the next one isn't shown to more people.
+  await expect.element(page.getByRole("button", { name: "Showing: All issues" })).toBeVisible();
+  await expect.element(page.getByText("No other vendor will see it")).toBeVisible();
+  await page.getByText("Peeling paint").click();
+  await expect.element(page.getByText("Only the estate and Up Example can see this")).toBeVisible();
+});
+
 const readButtons = (within: Element) =>
   [...within.querySelectorAll("button")].flatMap((button) =>
     button.checkVisibility() ? [button.getAttribute("aria-label") ?? button.textContent] : [],

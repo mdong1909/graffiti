@@ -60,7 +60,7 @@ type IssuesPageRecord = {
   vendorNames: Array<string>;
   /** The ones an issue can be shared with, whose people have access. */
   contractorVendors: Array<{ id: string; name: string }>;
-  /** The newest first. */
+  /** The ones the viewer may see, the newest first. */
   projects: Array<ProjectDetails>;
 };
 
@@ -194,7 +194,7 @@ export const findIssuesPageRecord = async (ctx: FateContext): Promise<IssuesPage
       categories: [],
       vendorNames: [],
       contractorVendors: [],
-      projects: [],
+      projects: await findProjects(membership),
     };
   }
 
@@ -205,7 +205,7 @@ export const findIssuesPageRecord = async (ctx: FateContext): Promise<IssuesPage
       findCategories(estateId),
       findVendorChoices(estateId),
       findContractorVendors(db, estateId),
-      findProjects(estateId),
+      findProjects(membership),
     ]);
 
   return {

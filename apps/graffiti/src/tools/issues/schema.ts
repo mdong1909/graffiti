@@ -15,7 +15,7 @@ const ZDescriptionSchema = z.string().trim().max(5000);
 export const ZCreateIssueSchema = z.object({
   title: ZTitleSchema,
   description: ZDescriptionSchema.optional(),
-  /** Only for staff. */
+  /** Its vendors see it. Without one, only the estate does, and the vendor of a contractor who opens it. */
   projectId: z.string().optional(),
 });
 
