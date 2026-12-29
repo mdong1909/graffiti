@@ -7,7 +7,7 @@ import { SketchedVendor } from "./parts/sketched-vendor";
 export const sketch: SketchInfo = {
   title: "In the app",
   summary:
-    "Who to call stays in view in the side column. Beside it, what’s open now, then what’s finished under the year it started. Edit is the only button, and archiving, deleting and merging by hand are in it.",
+    "Laid out like gravity’s team page, in the vendor’s colour. Who to call stays in view in the side column. Beside it, who can use the app for it as a grid of people and the projects they see, then what’s open now, then what’s finished under the year it started. Edit is the only button, ending everyone’s access is in the ⋯ beside it, and the panel it opens has every action.",
   tradeOff: "To see only the contracts you read down the years, as there is no filter.",
   status: "mirror",
   alternativesFor: "A vendor’s page",

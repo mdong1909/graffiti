@@ -14,7 +14,6 @@ const draw = (access: Partial<VendorAccess> = {}) => {
     onResend: vi.fn(async () => await Promise.resolve("The email couldn’t be sent.")),
     onWithdraw: vi.fn(succeed),
     onEndPerson: vi.fn(succeed),
-    onEndAll: vi.fn(succeed),
     onShareAgain: vi.fn(succeed),
   };
 
@@ -39,7 +38,7 @@ const button = (name: string) => page.getByRole("button", { name, exact: true })
 const dialog = page.getByRole("dialog");
 const CASEY = { id: "member_1", name: "Casey Example", email: "casey@example.com" };
 
-it("invites the contacts who have no access yet, and a typed address", async () => {
+it("invites the contacts who have no access yet and a typed address", async () => {
   const { onInvite } = draw({ people: [CASEY] });
 
   await button("Invite…").click();
@@ -54,14 +53,15 @@ it("invites the contacts who have no access yet, and a typed address", async () 
   await expect.element(dialog).not.toBeInTheDocument();
 });
 
-it("asks before it ends everyone's access", async () => {
-  const { onEndAll } = draw({ people: [CASEY] });
+it("asks before it ends someone's access", async () => {
+  const { onEndPerson } = draw({ people: [CASEY] });
 
-  await button("End access…").click();
-  expect(onEndAll).not.toHaveBeenCalled();
+  await button("More for Casey Example").click();
+  await page.getByRole("menuitem", { name: "End access…" }).click();
+  expect(onEndPerson).not.toHaveBeenCalled();
   await dialog.getByRole("button", { name: "End access", exact: true }).click();
 
-  await expect.poll(() => onEndAll.mock.calls).toHaveLength(1);
+  await expect.poll(() => onEndPerson.mock.calls).toEqual([["member_1"]]);
 });
 
 it("says why an invite couldn't be sent again", async () => {

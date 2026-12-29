@@ -1,21 +1,28 @@
 import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
+import { nameColor } from "@graffiti/shared/people/profile-color.ts";
 import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
 import { formatDay } from "@graffiti/shared/utils/format-day.ts";
-import { findSameVendors } from "@graffiti/shared/vendors/vendor.ts";
-import type { Vendor } from "@graffiti/shared/vendors/vendor.ts";
+import { findSameVendors, hasVendorAccess } from "@graffiti/shared/vendors/vendor.ts";
+import type { Vendor, VendorProject } from "@graffiti/shared/vendors/vendor.ts";
 import { EntityPage } from "@graffiti/shell/layouts/EntityPage.tsx";
 import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
 import { AppLink } from "@graffiti/ui/AppLink";
 import { Badge } from "@graffiti/ui/Badge";
 import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Notice } from "@graffiti/ui/Notice";
-import { NoValue } from "@graffiti/ui/tables/NoValue";
+import { confirmEndVendorAccess } from "@graffiti/ui/vendors/end-vendor-access";
 import { VendorContacts } from "@graffiti/ui/vendors/VendorContacts";
 import { VendorHistory } from "@graffiti/ui/vendors/VendorHistory";
 import { VendorPeople } from "@graffiti/ui/vendors/VendorPeople";
+import { VendorPeopleFact } from "@graffiti/ui/vendors/VendorPeopleFact";
+import { VendorProjects } from "@graffiti/ui/vendors/VendorProjects";
+import { VendorProjectsFact } from "@graffiti/ui/vendors/VendorProjectsFact";
 import { Anchor, Button, Group, Stack } from "@mantine/core";
-import { ArchiveIcon, PencilSimpleIcon } from "@phosphor-icons/react";
+import { ArchiveIcon, PencilSimpleIcon, ProhibitIcon } from "@phosphor-icons/react";
 
+import { toHref } from "../../client/url/href";
+import { formatProjectPath } from "../issues/paths";
+import { MAX_PROJECT_NAME } from "../issues/schema";
 import { formatVendorPath } from "./paths";
 import type { VendorActions } from "./use-vendor-actions";
 
@@ -23,6 +30,13 @@ type VendorPageProps = {
   vendor: Vendor;
   /** Every one, to say which may be the same company. */
   vendors: ReadonlyArray<Vendor>;
+  /** The ones it's on, closed ones too. */
+  projects: ReadonlyArray<VendorProject>;
+  /** The open ones it isn't on. */
+  projectChoices: ReadonlyArray<VendorProject>;
+  /** Someone who works for it has access or is invited, so it can go on a project. */
+  hasContractors: boolean;
+  canChangeProjects: boolean;
   /** Left out for someone who can't change it. */
   actions: VendorActions | undefined;
   onEdit: () => void;
@@ -31,10 +45,22 @@ type VendorPageProps = {
 };
 
 /** One vendor: how to reach it, what it's doing now, and everything it was part of. */
-export const VendorPage = ({ vendor, vendors, actions, onEdit, onMerge }: VendorPageProps) => {
+export const VendorPage = ({
+  vendor,
+  vendors,
+  projects: on,
+  projectChoices,
+  hasContractors,
+  canChangeProjects,
+  actions,
+  onEdit,
+  onMerge,
+}: VendorPageProps) => {
   const { id, name, uen, logoImageId, aliases, archivedOn, categories, contacts, history, access } =
     vendor;
   const same = findSameVendors(vendor, vendors);
+  const showsProjects =
+    actions !== undefined && canChangeProjects && (on.length > 0 || hasContractors);
 
   const change = usePendingAction(
     async (run: (actions: VendorActions) => Promise<string | undefined>) =>
@@ -43,12 +69,23 @@ export const VendorPage = ({ vendor, vendors, actions, onEdit, onMerge }: Vendor
 
   return (
     <EntityPage
+      // The colour its initials have.
+      color={nameColor(name)}
+      washOnly
       mark={<AccountAvatar name={name} src={formatAvatarUrl(logoImageId)} size={56} />}
       title={name}
       badge={archivedOn !== null && <Badge>Archived</Badge>}
       facts={[
         [
-          { label: "UEN", value: uen ?? <NoValue>Not known</NoValue> },
+          access !== null &&
+            access.people.length > 0 && {
+              label: "People",
+              value: <VendorPeopleFact people={access.people} />,
+            },
+          on.length > 0 && { label: "Projects", value: <VendorProjectsFact projects={on} /> },
+        ],
+        [
+          { label: "UEN", value: uen },
           {
             label: "Tags",
             value: categories.length > 0 && (
@@ -64,17 +101,20 @@ export const VendorPage = ({ vendor, vendors, actions, onEdit, onMerge }: Vendor
         [
           {
             label: "Contacts",
-            value:
-              contacts.length > 0 ? (
-                <VendorContacts contacts={contacts} />
-              ) : (
-                <NoValue>None yet</NoValue>
-              ),
+            value: contacts.length > 0 && <VendorContacts contacts={contacts} />,
           },
         ],
       ]}
       actions={
-        actions && [{ label: "Edit", icon: PencilSimpleIcon, group: "primary", onSelect: onEdit }]
+        actions && [
+          { label: "Edit", icon: PencilSimpleIcon, group: "primary", onSelect: onEdit },
+          hasVendorAccess(vendor) && {
+            label: "End everyone’s access",
+            icon: ProhibitIcon,
+            group: "destructive",
+            confirm: confirmEndVendorAccess(name, async () => await actions.endAccess(id)),
+          },
+        ]
       }
     >
       <VendorNotices
@@ -99,12 +139,36 @@ export const VendorPage = ({ vendor, vendors, actions, onEdit, onMerge }: Vendor
           onResend={actions.resendInvite}
           onWithdraw={actions.withdrawInvite}
           onEndPerson={actions.endPerson}
-          onEndAll={async () => await actions.endAccess(id)}
           onShareAgain={async (issueIds) => await actions.shareAgain(id, issueIds)}
         />
       )}
 
-      <VendorHistory history={history} />
+      {showsProjects && (
+        <VendorProjects
+          vendorName={name}
+          projects={on.map((project) => ({
+            ...project,
+            href: toHref(formatProjectPath(project.id)),
+          }))}
+          choices={projectChoices}
+          canAdd={hasContractors}
+          maxName={MAX_PROJECT_NAME}
+          onAdd={async (projectId) => await actions.addToProject(id, projectId)}
+          onCreate={async (projectName) => await actions.createProject(id, projectName)}
+          onTakeOff={async (projectId) => await actions.takeOffProject(id, projectId)}
+        />
+      )}
+
+      <VendorHistory
+        history={
+          showsProjects
+            ? history.filter(
+                (entry) =>
+                  entry.kind !== "project" || !on.some((project) => project.id === entry.id),
+              )
+            : history
+        }
+      />
     </EntityPage>
   );
 };

@@ -53,7 +53,7 @@ export const VendorInviteDialog = ({
       onClose={onClose}
       icon={UserPlusIcon}
       title={`Invite people from ${vendorName}`}
-      description="Each gets an email with a link that works for 7 days."
+      description="Each gets an email with a link that works for 7 days. They see every issue in the vendor’s projects, any shared with them, and the files they upload."
       error={invite.error}
       footer={
         <>
@@ -71,7 +71,7 @@ export const VendorInviteDialog = ({
       }}
     >
       {contacts.length > 0 && (
-        <FormSection title="Contacts">
+        <FormSection title="Saved contacts">
           <Checkbox.Group value={[...picked]} onChange={setPicked}>
             <Stack gap="sm">
               {contacts.map(({ id, name, email }) => (

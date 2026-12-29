@@ -49,6 +49,8 @@ const VendorsContent = ({ mode }: { mode: FatePageMode }) => {
     <VendorsPage
       vendors={rows}
       categories={page.categories}
+      projects={page.projects}
+      contractorVendorIds={page.contractorVendorIds}
       onChanged={async () => {
         await refetch();
       }}

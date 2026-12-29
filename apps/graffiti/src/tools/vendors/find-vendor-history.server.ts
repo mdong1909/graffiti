@@ -83,9 +83,7 @@ export const findVendorHistory = async ({ estateId, viewer, timeZone }: FindHist
         day: getDay(addedAt, timeZone),
         href: formatProjectPath(projectId),
         status:
-          closedAt || endedAt
-            ? { label: closedAt ? "Closed" : "Taken off", tone: "neutral" }
-            : null,
+          closedAt || endedAt ? { label: closedAt ? "Closed" : "Removed", tone: "neutral" } : null,
         isOpen: closedAt === null && endedAt === null,
       }),
     })),

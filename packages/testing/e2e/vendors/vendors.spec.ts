@@ -42,9 +42,7 @@ test("[VENDORS]: one listed twice is merged, with its contract and contacts, and
   await expect(page.getByRole("link", { name: /Runwell/ })).toHaveCount(1);
 });
 
-test("[VENDORS]: one made by mistake is archived, put back and deleted from its edit panel", async ({
-  page,
-}) => {
+test("[VENDORS]: one made by mistake is deleted from its edit panel", async ({ page }) => {
   const { user } = await seedUser();
 
   await apiSignin({ page, email: user.email, redirectPath: "/vendors" });
@@ -58,10 +56,6 @@ test("[VENDORS]: one made by mistake is archived, put back and deleted from its 
   await page.getByRole("button", { name: "Edit", exact: true }).click();
 
   const edit = page.getByRole("dialog", { name: "Edit Mistake Example" });
-
-  await edit.getByRole("button", { name: "Archive", exact: true }).click();
-  await edit.getByRole("button", { name: "Put back in the list" }).click();
-  await expect(edit.getByRole("button", { name: "Archive", exact: true })).toBeVisible();
 
   await edit.getByRole("button", { name: "Delete…" }).click();
   await page

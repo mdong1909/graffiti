@@ -4,6 +4,7 @@ import type {
   VendorContact,
   VendorHistoryEntry,
   VendorHistoryKind,
+  VendorProject,
 } from "@graffiti/shared/vendors/vendor.ts";
 
 import { ESTATE_CATEGORIES } from "../../files/parts/estate-categories";
@@ -72,6 +73,27 @@ const make = ({ categoryIds, ...vendor }: Made): Vendor => ({
 
 /** The vendor its page's sketches open. */
 export const LIFTS_ID = "up-and-down";
+
+/** The ones it's on. */
+export const LIFTS_PROJECTS: ReadonlyArray<VendorProject> = [
+  { id: "lobby", name: "Lift lobby repainting", isClosed: false, issueCount: 6 },
+  { id: "interiors", name: "New lift interiors", isClosed: true, issueCount: 3 },
+];
+
+export const OTHER_PROJECTS: ReadonlyArray<VendorProject> = [
+  { id: "roof", name: "Roof repairs", isClosed: false, issueCount: 4 },
+  { id: "gate", name: "New side gate", isClosed: false, issueCount: 0 },
+  { id: "carpark", name: "Car park resurfacing", isClosed: false, issueCount: 7 },
+  { id: "pumps", name: "Water pump replacement", isClosed: false, issueCount: 5 },
+  { id: "playground", name: "Playground upgrade", isClosed: false, issueCount: 9 },
+  { id: "lights", name: "Corridor lights to LED", isClosed: false, issueCount: 12 },
+  { id: "pool", name: "Pool retiling", isClosed: false, issueCount: 3 },
+  { id: "cctv", name: "CCTV renewal", isClosed: false, issueCount: 8 },
+  { id: "facade", name: "Facade inspection 2027", isClosed: false, issueCount: 2 },
+  { id: "drains", name: "Drain clearing, blocks A to D", isClosed: false, issueCount: 6 },
+  { id: "gym", name: "Gym refit", isClosed: false, issueCount: 1 },
+  { id: "garden", name: "Rooftop garden", isClosed: false, issueCount: 0 },
+];
 
 /** From A to Z, with what each did from the latest. */
 export const ESTATE_VENDORS: ReadonlyArray<Vendor> = [
@@ -148,6 +170,11 @@ export const ESTATE_VENDORS: ReadonlyArray<Vendor> = [
     name: "Up and Down Lifts Example",
     uen: "200000007U",
     aliases: ["Upward Lifts Example"],
+    access: {
+      people: [{ id: "namey", name: "Namey McFakerson", email: "namey@updown.example" }],
+      invites: [],
+      pastIssues: [],
+    },
     categoryIds: ["lifts"],
     contacts: [
       reach("Namey McFakerson", "Account manager", "namey@updown.example", "+65 5550 0101"),

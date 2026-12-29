@@ -84,15 +84,13 @@ export const ZVendorFormSchema = z
     }
 
     for (const [index, contact] of contacts.entries()) {
-      const problem = isBlank(contact)
-        ? undefined
-        : ZContactInputSchema.safeParse(contact).error?.issues[0];
+      const problem = findContactProblem(contact);
 
       if (problem) {
         context.addIssue({
           code: "custom",
           message: problem.message,
-          path: ["contacts", index, ...problem.path],
+          path: ["contacts", index, problem.part],
         });
       }
     }
@@ -107,7 +105,7 @@ export const toVendorInput = ({ name, uen, categoryIds, contacts }: VendorFormVa
   uen: uen.trim() === "" ? null : uen,
   categoryIds,
   contacts: contacts
-    .filter((contact) => !isBlank(contact))
+    .filter((contact) => !isBlankContact(contact))
     .map(({ name: contactName, role, email, phone }) => ({
       name: contactName,
       role,
@@ -116,8 +114,18 @@ export const toVendorInput = ({ name, uen, categoryIds, contacts }: VendorFormVa
     })),
 });
 
-const isBlank = ({ name, role, email, phone }: Omit<ContactEntry, "id">) =>
+/** Nothing is typed in it, so it's left out when the vendor is saved. */
+export const isBlankContact = ({ name, role, email, phone }: Omit<ContactEntry, "id">) =>
   [name, role, email, phone].every((part) => part.trim() === "");
+
+/** Why a contact can't be saved as it's typed, and the part to change. */
+export const findContactProblem = (contact: Omit<ContactEntry, "id">) => {
+  const problem = isBlankContact(contact)
+    ? undefined
+    : ZContactInputSchema.safeParse(contact).error?.issues[0];
+
+  return problem && { part: problem.path[0], message: problem.message };
+};
 
 /** Only what is given changes. Contacts and categories take the place of the ones there. */
 export const ZUpdateVendorInputSchema = ZCreateVendorInputSchema.partial().extend({

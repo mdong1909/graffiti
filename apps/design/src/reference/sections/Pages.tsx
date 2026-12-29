@@ -1745,6 +1745,7 @@ export function Pages() {
           ],
           ["editing", "the fields that take the facts’ place while it’s edited"],
           ["color", "the page’s accent, with a wash of it from the top"],
+          ["washOnly", "keeps the app’s own accent on controls, so color is only the wash"],
         ]}
         insteadOf="a side column, a list of facts, or a back link of your own"
       >
@@ -2022,6 +2023,7 @@ export function Pages() {
         purpose="A page about one thing in its color, as a profile and a team page are. The color is the page’s accent (PageAccent), so its controls take it, and a wash of it fades down from the top of the window under the header, gone by the end of the page’s heading. The app’s scroller paints the wash, so it stays fixed at full strength however far the page scrolls, and reaches under the scrollbar to the window’s edge. An EditVeil sets the wash back with the rest of the page. Use it instead of PageAccent on such a page, once. A page in a scrolling box of its own, like these, gives the box PAGE_ACCENT_WASH_CLASS and pageAccentWashStyle(color) instead. Scroll the boxes below."
         props={[
           ["color", "any #rrggbb, a person’s or a team’s, or an accent’s name, like cyan"],
+          ["washOnly", "leaves controls in the accent they have elsewhere"],
           [
             "PAGE_ACCENT_WASH_CLASS, pageAccentWashStyle",
             "a scrolling box of your own that paints the wash",

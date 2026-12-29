@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { findSameVendors, matchesVendor, sortVendors, toPlainName } from "./vendor.ts";
-import type { Vendor } from "./vendor.ts";
+import {
+  findSameVendors,
+  matchesVendor,
+  sortVendors,
+  summarizeVendor,
+  toPlainName,
+} from "./vendor.ts";
+import type { Vendor, VendorHistoryKind } from "./vendor.ts";
 
 const makeVendor = (id: string, changes: Partial<Vendor> = {}): Vendor => ({
   id,
@@ -19,10 +25,39 @@ const makeVendor = (id: string, changes: Partial<Vendor> = {}): Vendor => ({
   ...changes,
 });
 
+const makeEntry = (kind: VendorHistoryKind, isOpen: boolean) => ({
+  id: `${kind} ${isOpen}`,
+  kind,
+  title: "Lift 2 stops",
+  day: "2026-12-19",
+  href: "/issues",
+  status: null,
+  isOpen,
+});
+
 const makeContact = (email: string) => ({ id: email, name: "", role: "", email, phone: "" });
 
 const findIds = (vendor: Vendor, others: ReadonlyArray<Vendor>) =>
   findSameVendors(vendor, others).map(({ id }) => id);
+
+describe("summarizeVendor", () => {
+  const lifts = [{ id: "lifts", name: "Lifts" }];
+  const history = [
+    makeEntry("issue", true),
+    makeEntry("issue", false),
+    makeEntry("contract", true),
+    makeEntry("project", true),
+  ];
+
+  it.each([
+    [{ categories: lifts, history }, "Lifts · 2 open"],
+    [{ categories: [], history }, "2 open"],
+    [{ categories: lifts, history: [] }, "Lifts"],
+    [{ categories: [], history: [] }, ""],
+  ])("says only what is known (%#)", (vendor, expected) => {
+    expect(summarizeVendor(vendor)).toBe(expected);
+  });
+});
 
 describe("toPlainName", () => {
   it.each([

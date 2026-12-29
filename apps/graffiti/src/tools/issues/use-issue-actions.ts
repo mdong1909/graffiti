@@ -14,7 +14,7 @@ import type {
   UpdateIssueInput,
   UpdateProjectInput,
 } from "./schema";
-import { IssueRowView, IssuesPageView, IssueView } from "./views";
+import { IssueRowView, IssuesPageView, IssueView, PROJECT_SELECTION } from "./views";
 import type { IssueMemberRow } from "./views";
 
 /**
@@ -297,11 +297,4 @@ export type IssueActions = ReturnType<typeof useIssueActions>;
 const DRAFTS_SELECTION = {
   id: true,
   drafts: true,
-} as const;
-
-const PROJECT_SELECTION = {
-  id: true,
-  name: true,
-  isClosed: true,
-  vendors: true,
 } as const;

@@ -1,4 +1,5 @@
 import { AppHeader } from "@graffiti/shell/AppHeader.tsx";
+import { PAGE_ACCENT_WASH_CLASS } from "@graffiti/shell/layouts/PageAccentWash.tsx";
 import { useShownUrl } from "@graffiti/shell/navigation.ts";
 import { Sidebar, SidebarLink, useSidebarExpanded } from "@graffiti/shell/Sidebar.tsx";
 import { TabBar, TabBarLink } from "@graffiti/shell/TabBar.tsx";
@@ -87,7 +88,10 @@ export const DesignShell = ({ children }: { children: ReactNode }) => {
           ))}
         </Sidebar>
 
-        <main className={classes.main} aria-busy={isLoading || undefined}>
+        <main
+          className={`${classes.main} ${PAGE_ACCENT_WASH_CLASS}`}
+          aria-busy={isLoading || undefined}
+        >
           {children}
         </main>
       </div>

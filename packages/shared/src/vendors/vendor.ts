@@ -45,6 +45,15 @@ export type VendorAccess = {
   }>;
 };
 
+/** A project a vendor is on, or could be. */
+export type VendorProject = {
+  id: string;
+  name: string;
+  isClosed: boolean;
+  /** Finished ones too. */
+  issueCount: number;
+};
+
 /** A company the estate has dealt with, or asked to bid. */
 export type Vendor = {
   id: string;
@@ -71,6 +80,36 @@ export type Vendor = {
 /** Whether anyone can use the app for it, or is invited to. */
 export const hasVendorAccess = ({ access }: Pick<Vendor, "access">) =>
   access !== null && access.people.length + access.invites.length > 0;
+
+/** The contacts who can be invited: with an email, and without access or an invite that still works. */
+export const findInvitableContacts = ({
+  contacts,
+  access,
+}: {
+  contacts: ReadonlyArray<VendorContact>;
+  access: Pick<VendorAccess, "people" | "invites">;
+}) => {
+  const known = new Set(
+    [...access.people, ...access.invites.filter(({ isExpired }) => !isExpired)].map(({ email }) =>
+      email.toLowerCase(),
+    ),
+  );
+
+  return contacts.filter(({ email }) => email !== "" && !known.has(email.toLowerCase()));
+};
+
+/** What a vendor does and how much is open with it, in a line for lists: "Lifts · 2 open". Empty when neither is known. */
+export const summarizeVendor = ({
+  categories,
+  history,
+}: Pick<Vendor, "categories" | "history">) => {
+  // A project only holds issues, which are counted themselves.
+  const openCount = history.filter(({ kind, isOpen }) => isOpen && kind !== "project").length;
+
+  return [categories.map(({ name }) => name).join(", "), openCount > 0 ? `${openCount} open` : ""]
+    .filter(Boolean)
+    .join(" · ");
+};
 
 /** Whether every one of `words` is in one of its names, its UEN, a category or a contact. */
 export const matchesVendor = (

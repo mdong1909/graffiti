@@ -6,7 +6,7 @@ import { z } from "zod";
 import { db } from "../../../db/client";
 import { estateMembers, issueFollowers, issues } from "../../../db/schema/index";
 import { seedTeamMember } from "../../../db/seed/teams";
-import { seedUser } from "../../../db/seed/users";
+import { seedTestEmail, seedUser } from "../../../db/seed/users";
 import { createTestDb } from "../../../db/testing/test-db";
 import { callFateAs, refusalCodeOf } from "../../server/fate/call-fate-as";
 import { runJobsInProcess } from "../../server/jobs/run-jobs-in-process";
@@ -293,4 +293,47 @@ it("is changed by staff alone, with an issue and project of their own estate", a
     ),
   ).toBe("INVALID_REQUEST");
   expect(await sees(painters.person.id, id)).toBe(false);
+});
+
+const readPage = async (userId: number) => {
+  const result = await callFateAs(userId, {
+    kind: "query",
+    name: "vendors",
+    select: ["projects", "contractorVendorIds"],
+  });
+
+  return ZVendorsPage.parse(result.ok ? result.data : null);
+};
+
+describe("a vendor's page", () => {
+  it("counts what its people will see once it's on a project", async () => {
+    const { admin, council, projectId } = await seedJob();
+    const gardeners = await createVendor(admin.id, {
+      name: "Example Gardeners",
+      uen: null,
+      categoryIds: [],
+      contacts: [],
+    });
+
+    await openIssue(council.id, "Weekly updates", projectId);
+    expect((await readPage(council.id)).contractorVendorIds).not.toContain(gardeners);
+    await create(admin.id, "vendor.invite", {
+      id: gardeners,
+      emails: [seedTestEmail()],
+    });
+    await create(council.id, "project.update", { id: projectId, addVendorIds: [gardeners] });
+
+    const { projects, contractorVendorIds } = await readPage(council.id);
+
+    expect(contractorVendorIds).toContain(gardeners);
+    expect(projects).toMatchObject([{ id: projectId, issueCount: 1 }]);
+    expect(projects[0].vendorIds).toContain(gardeners);
+  });
+});
+
+const ZVendorsPage = z.object({
+  projects: z.array(
+    z.object({ id: z.string(), issueCount: z.number(), vendorIds: z.array(z.string()) }),
+  ),
+  contractorVendorIds: z.array(z.string()),
 });

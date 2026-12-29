@@ -42,6 +42,7 @@ Settled with the owner on 2026-12-29. Don't reopen these without them.
 - A project has a name, its vendors and its issues. An issue is in one project or none.
 - **A project's page** lists its latest updates, its open and finished issues, and the vendors on it. Staff and the project's vendors can open it. It's reached from Issues, so there is no new tool in the navigation.
 - Agents and council members create projects, add and take off vendors, and move issues in and out. Contractors do none of these.
+- **A vendor's page** lists the projects it's on, and puts it on another or takes it off. Everyone invited for a vendor sees every issue in its projects, so inviting doesn't ask which.
 - Closing a project takes it out of the list to choose from. It hides nothing: ending a vendor's access does that.
 
 ### Opening an issue

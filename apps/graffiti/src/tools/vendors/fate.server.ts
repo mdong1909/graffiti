@@ -1,10 +1,13 @@
-import type { Vendor as VendorDetails } from "@graffiti/shared/vendors/vendor.ts";
+import type { Vendor as VendorDetails, VendorProject } from "@graffiti/shared/vendors/vendor.ts";
 import { dataView, list } from "@nkzw/fate/server";
 import type { Entity } from "@nkzw/fate/server";
 
+import { db } from "../../../db/client";
 import type { FateContext } from "../../server/fate/context";
 import { fateType } from "../../server/fate/define";
 import { findCategories } from "../files/categories.server";
+import { countProjectIssues, findProjects } from "../issues/find-projects.server";
+import { findContractorVendors } from "./contractor-vendors.server";
 import { findVendors } from "./find-vendors.server";
 
 /** Days are `YYYY-MM-DD`, in the estate's time zone. */
@@ -31,12 +34,18 @@ type VendorsPageRecord = {
   vendors: Array<VendorDetails>;
   /** The kinds of work a vendor can do, from the estate's own list. */
   categories: Array<{ id: string; name: string; aliases: Array<string> }>;
+  /** The ones the viewer may see, the newest first, with the vendors on each now. */
+  projects: Array<VendorProject & { vendorIds: Array<string> }>;
+  /** The vendors that can go on a project, as someone who works for them has access or is invited. */
+  contractorVendorIds: Array<string>;
 };
 
 export const vendorsPageDataView = dataView<VendorsPageRecord>("VendorsPage")({
   id: true,
   vendors: list(vendorDataView),
   categories: true,
+  projects: true,
+  contractorVendorIds: true,
 });
 
 export type VendorsPage = Entity<
@@ -71,15 +80,26 @@ export const findVendorsPageRecord = async (
     return null;
   }
 
-  const [vendors, categories] = await Promise.all([
+  const [vendors, categories, projects, issueCounts, contractorVendors] = await Promise.all([
     findVendorRecords(ctx),
     findCategories(membership.estateId),
+    findProjects(membership),
+    countProjectIssues(membership.estateId),
+    findContractorVendors(db, membership.estateId),
   ]);
 
   return {
     id: String(membership.estateId),
     vendors,
     categories: categories.map(({ id, name, aliases }) => ({ id, name, aliases })),
+    projects: projects.map(({ id, name, isClosed, vendors: on }) => ({
+      id,
+      name,
+      isClosed,
+      issueCount: issueCounts.get(id) ?? 0,
+      vendorIds: on.map((vendor) => vendor.id),
+    })),
+    contractorVendorIds: contractorVendors.map(({ id }) => id),
   };
 };
 
