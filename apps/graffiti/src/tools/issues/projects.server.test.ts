@@ -50,7 +50,7 @@ const seedJob = async () => {
     vendorIds: [consultants.vendorId, painters.vendorId],
   });
 
-  return { admin, council, consultants, painters, others, projectId };
+  return { estateId, admin, council, consultants, painters, others, projectId };
 };
 
 const mutate = async (userId: number, name: string, input: unknown) =>
@@ -176,9 +176,8 @@ it("tells the vendors on it who else reads an issue, and who each other works fo
   expect(seen).toContain('"byVendor":"Example Painters"');
   expect(seen).toContain(consultants.vendorId);
   expect(seen).toContain(painters.vendorId);
-  // Only named on it, and which project it's in is the estate's business until vendors have a page for theirs.
+  // Only named on it.
   expect(seen).not.toContain(others.vendorId);
-  expect(seen).not.toContain(projectId);
 
   await create(council.id, "project.update", {
     id: projectId,
@@ -220,6 +219,52 @@ it("takes a vendor off when its access ends, and leaves it off once it's hired a
   expect(await sees(again.id, id)).toBe(false);
 });
 
+it("shows a vendor only the projects it's on, and lets it open an issue only in those", async () => {
+  const { estateId, council, consultants, painters, others, projectId } = await seedJob();
+  const shared = await openIssue(council.id, "Weekly updates", projectId);
+
+  await create(council.id, "issue.share", { id: shared, vendorId: others.vendorId });
+
+  const read = async (userId: number) =>
+    JSON.stringify([
+      await callFateAs(userId, {
+        kind: "byId",
+        type: "IssuesPage",
+        ids: [String(estateId)],
+        select: ["projects"],
+      }),
+      await callFateAs(userId, {
+        kind: "byId",
+        type: "Issue",
+        ids: [shared],
+        select: ["projectId"],
+      }),
+    ]);
+
+  expect(await read(consultants.person.id)).toContain("Example Painters");
+  // They see one of its issues, but not that it's in a project.
+  expect(await read(others.person.id)).not.toContain(projectId);
+  expect(
+    refusalCodeOf(await mutate(others.person.id, "issue.create", { title: "Mine", projectId })),
+  ).toBe("NOT_FOUND");
+
+  const inside = await create(painters.person.id, "issue.create", { title: "Damp", projectId });
+  const outside = await create(painters.person.id, "issue.create", { title: "A concern" });
+
+  expect(await sees(consultants.person.id, inside)).toBe(true);
+  expect(await sees(consultants.person.id, outside)).toBe(false);
+
+  await create(council.id, "project.update", {
+    id: projectId,
+    removeVendorIds: [painters.vendorId],
+  });
+  expect(await sees(painters.person.id, inside)).toBe(true);
+  expect(await read(painters.person.id)).not.toContain(projectId);
+  expect(
+    refusalCodeOf(await mutate(painters.person.id, "issue.create", { title: "Late", projectId })),
+  ).toBe("NOT_FOUND");
+});
+
 it("is changed by staff alone, with an issue and project of their own estate", async () => {
   const { council, painters, projectId } = await seedJob();
   const elsewhere = await seedJob();
@@ -229,7 +274,6 @@ it("is changed by staff alone, with an issue and project of their own estate", a
     ["project.create", { name: "Mine", vendorIds: [] }],
     ["project.update", { id: projectId, name: "Mine" }],
     ["project.update", { id: projectId, addVendorIds: [painters.vendorId] }],
-    ["issue.create", { title: "Mine", projectId }],
     ["issue.setProject", { id, projectId }],
   ] as const) {
     expect(refusalCodeOf(await mutate(painters.person.id, name, input))).toBe("UNAUTHORIZED");

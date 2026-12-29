@@ -23,7 +23,7 @@ export const TicketPane = ({ issue, desk, onBack }: IssuePaneProps) => (
             <CopyButton
               label="Copy issue link"
               icon={LinkSimpleIcon}
-              value={() => window.location.href}
+              value={() => new URL(`?issue=${issue.number}`, window.location.href).href}
             />
           </Group>
         }

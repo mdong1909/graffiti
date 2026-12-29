@@ -1,0 +1,24 @@
+.field {
+  position: relative;
+}
+
+/* Over the field rather than under it, so the field keeps its own background, and clicks go through. */
+.tints {
+  position: absolute;
+  overflow: hidden;
+  color: transparent;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* The margins give back what the padding takes, so each letter stays over the field's own. */
+.chip {
+  margin-inline: -3px;
+  padding: 1px 3px;
+  border-radius: 0.4em;
+  background: color-mix(in srgb, var(--mantine-color-indigo-6) 14%, transparent);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}

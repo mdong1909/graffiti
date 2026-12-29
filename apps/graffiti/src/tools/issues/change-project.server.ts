@@ -49,10 +49,11 @@ export const updateProject = async (
   userId: number,
   { id, name, isClosed, addVendorIds, removeVendorIds }: UpdateProjectInput,
 ) => {
-  const { estateId } = await requireIssuesMembership(userId, "issues.update");
+  const member = await requireIssuesMembership(userId, "issues.update");
+  const { estateId } = member;
 
   await db.transaction(async (tx) => {
-    const project = await lockProject(tx, estateId, id);
+    const project = await lockProject(tx, member, id);
 
     await tx
       .update(projects)
@@ -126,7 +127,7 @@ export const setIssueProject = async (userId: number, { id, projectId }: SetIssu
       return;
     }
 
-    const project = projectId === null ? null : await lockOpenProject(tx, estateId, projectId);
+    const project = projectId === null ? null : await lockOpenProject(tx, member, projectId);
 
     await tx
       .update(issues)

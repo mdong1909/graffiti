@@ -453,6 +453,8 @@ const workWithConsultants = async ({ estateId, people }: Story) => {
   });
 
   await setIssueProject(council.id, { id: updates, projectId });
+  await createIssue(painter.id, { title: "Damp patch behind the ramp", projectId });
+  await createIssue(painter.id, { title: "Paint deliveries are being held at the gate" });
   await comment(painter, updates, "The third coat goes on this week, if it stays dry.");
 };
 

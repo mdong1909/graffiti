@@ -9,7 +9,7 @@ import { apiSignin, apiSignout } from "../fixtures/authentication";
 import { waitForHydration } from "../fixtures/hydration";
 import { expect, test } from "../fixtures/test";
 
-test("[PROJECTS]: a vendor put on a project reads its issues, and none of the others", async ({
+test("[PROJECTS]: a vendor put on a project works in it, and opens issues for only the estate", async ({
   page,
 }) => {
   const { user: admin, team } = await seedUser();
@@ -56,6 +56,26 @@ test("[PROJECTS]: a vendor put on a project reads its issues, and none of the ot
 
   await apiSignout({ page });
   await apiSignin({ page, email: painter.email, redirectPath: "/issues" });
+  await waitForHydration(page, "main h1");
   await expect(page.getByText("Weekly updates")).toBeVisible();
   await expect(page.getByText("Talk about the fees")).toHaveCount(0);
+
+  await newIssue.fill("Damp patch");
+  await newIssue.press("Enter");
+  await expect(page.getByText("Damp patch")).toBeVisible();
+  await page.getByRole("button", { name: "Open in: Repainting" }).click();
+  await page.getByRole("menuitem", { name: "Only the estate" }).click();
+  await newIssue.fill("Late payment");
+  await newIssue.press("Enter");
+  await page.getByText("Late payment").click();
+  await expect(page.getByText("Only the estate and Example Painters can see this")).toBeVisible();
+
+  await apiSignout({ page });
+  await apiSignin({ page, email: admin.email, redirectPath: "/issues" });
+  await waitForHydration(page, "main h1");
+  await expect(page.getByText("Late payment")).toBeVisible();
+  await page.getByRole("button", { name: "Showing: All issues" }).click();
+  await page.getByRole("menuitem", { name: "Repainting" }).click();
+  await expect(page.getByText("Damp patch")).toBeVisible();
+  await expect(page.getByText("Late payment")).toHaveCount(0);
 });

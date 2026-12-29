@@ -37,6 +37,8 @@ type Props = {
    * reads as a name the page draws, like the message's author above it.
    */
   mention?: boolean | undefined;
+  /** In a tinted box that keeps to one line, for one that people put there to be opened. */
+  chip?: boolean | undefined;
   /** The icon's color, like a state's. Dimmed unless `ready`. */
   markColor?: string | undefined;
   /** The mark is a photo, drawn a little larger than an icon. */
@@ -67,6 +69,7 @@ export function InlineReference({
   markColor,
   photo = false,
   mention = false,
+  chip = false,
   label,
   qualifier,
   short,
@@ -90,6 +93,7 @@ export function InlineReference({
       data-length={compact ? "compact" : undefined}
       data-reference=""
       data-mention={mention ? "" : undefined}
+      data-chip={chip ? "" : undefined}
     >
       {mention ? (
         <span className={classes.at} aria-hidden>

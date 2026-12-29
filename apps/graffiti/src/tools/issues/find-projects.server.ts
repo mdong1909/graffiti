@@ -3,9 +3,11 @@ import { groupBy } from "remeda";
 
 import { db } from "../../../db/client";
 import { projects, projectVendors, vendors } from "../../../db/schema/index";
+import type { ActiveMembership } from "../../server/team/get-active-team";
+import { isVisibleProject } from "./visible-projects.server";
 
-/** The estate's projects, the newest first, with the vendors on each now. */
-export const findProjects = async (estateId: number, ids?: ReadonlyArray<string>) => {
+/** The projects a member may see, the newest first, with the vendors on each now. */
+export const findProjects = async (member: ActiveMembership, ids?: ReadonlyArray<string>) => {
   const rows = await db
     .select({
       id: projects.id,
@@ -13,7 +15,7 @@ export const findProjects = async (estateId: number, ids?: ReadonlyArray<string>
       closedAt: projects.closedAt,
     })
     .from(projects)
-    .where(and(eq(projects.estateId, estateId), ids && inArray(projects.id, [...ids])))
+    .where(and(isVisibleProject(member), ids && inArray(projects.id, [...ids])))
     .orderBy(desc(projects.createdAt), desc(projects.id));
   const on = await db
     .select({
