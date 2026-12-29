@@ -9,7 +9,7 @@ type FateClient = ReturnType<typeof useFateClient>;
 
 /**
  * Reads the signed-in user's team through fate for `SessionProvider`'s background refresh. Throws when the request
- * fails, which the provider tells apart from a network error.
+ * fails, which the provider tells apart from having no team.
  */
 export const loadTeam = async (fate: FateClient): Promise<TeamSession | null> => {
   const { viewer } = await fate.request(viewerTeamSessionRequest(), {
