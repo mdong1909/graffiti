@@ -1,6 +1,7 @@
 import { useDictation } from "@graffiti/client/audio/useDictation.ts";
 import { AttachmentChip } from "@graffiti/ui/AttachmentChip";
 import { IssueAttachmentMenu } from "@graffiti/ui/issues/IssueLinkDialog";
+import { SharedNote } from "@graffiti/ui/issues/SharedNote";
 import { WRITE_ISSUE_UPDATE } from "@graffiti/ui/issues/shortcuts";
 import { MentionTextarea } from "@graffiti/ui/people/MentionTextarea";
 import { RecordingStrip } from "@graffiti/ui/RecordingStrip";
@@ -17,12 +18,14 @@ import { TAGGABLE } from "./owner-face";
 import classes from "./issues.module.css";
 
 type ComposerProps = {
+  /** The vendors whose people see the issue. */
+  sharedWith: ReadonlyArray<string>;
   onLink: () => void;
   onSend: (text: string, files: ReadonlyArray<string>) => void;
 };
 
 /** An update in one line, with photos and PDFs, always in reach at the foot of an issue. */
-export const Composer = ({ onLink, onSend }: ComposerProps) => {
+export const Composer = ({ sharedWith, onLink, onSend }: ComposerProps) => {
   const [text, setText] = useState("");
   const input = useRef<HTMLTextAreaElement>(null);
   const [files, setFiles] = useState<ReadonlyArray<string>>([]);
@@ -95,6 +98,7 @@ export const Composer = ({ onLink, onSend }: ComposerProps) => {
             <RecordingStrip dictation={dictation} />
           </>
         )}
+        <SharedNote names={sharedWith} />
       </Stack>
       <ActionIcon
         size={36}

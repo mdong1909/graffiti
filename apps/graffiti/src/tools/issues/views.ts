@@ -67,6 +67,7 @@ export const IssuesPageView = view<IssuesPage>()({
   members: true,
   categories: true,
   vendorNames: true,
+  contractorVendors: true,
 });
 
 export const issuesRequest = () =>

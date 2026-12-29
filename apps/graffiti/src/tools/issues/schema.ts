@@ -75,7 +75,7 @@ export const ZAddIssueVendorSchema = z.object({
   vendor: ZVendorNameSchema,
 });
 
-export const ZRemoveIssueVendorSchema = z.object({
+export const ZIssueVendorSchema = z.object({
   id: z.string(),
   vendorId: z.string(),
 });
@@ -111,4 +111,4 @@ export type EditCommentInput = z.infer<typeof ZEditCommentSchema>;
 export type IssueFileInput = z.infer<typeof ZIssueFileSchema>;
 export type IssueTenderInput = z.infer<typeof ZIssueTenderSchema>;
 export type AddIssueVendorInput = z.infer<typeof ZAddIssueVendorSchema>;
-export type RemoveIssueVendorInput = z.infer<typeof ZRemoveIssueVendorSchema>;
+export type IssueVendorInput = z.infer<typeof ZIssueVendorSchema>;

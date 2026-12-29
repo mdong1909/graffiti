@@ -131,38 +131,7 @@ export const updateIssue = async (
     }
 
     if (ownerId !== undefined && ownerId !== issue.ownerId) {
-      const owner = await giveIssue(tx, { estateId, issueId: id, ownerId });
-
-      if (ownerId === userId) {
-        await recordEvent(tx, {
-          ...about,
-          kind: "issues.taken",
-          data,
-        });
-      } else {
-        // News to them, however often they have opened it.
-        await tx
-          .insert(issueReads)
-          .values({
-            issueId: id,
-            userId: ownerId,
-            readAt: NEVER,
-          })
-          .onConflictDoUpdate({
-            target: [issueReads.issueId, issueReads.userId],
-            set: {
-              readAt: NEVER,
-            },
-          });
-        await recordEvent(tx, {
-          ...about,
-          kind: "issues.assigned",
-          data: {
-            ...data,
-            owner,
-          },
-        });
-      }
+      await changeOwner(tx, { estateId, userId, issueId: id, ownerId, title: data.title });
     } else if (isStatusNew && issue.status === IssueStatus.DONE) {
       await replaceOwnerWhoLeft(tx, estateId, issue);
     }
@@ -241,6 +210,65 @@ export const lockIssue = async (tx: Tx, member: ActiveMembership, id: string) =>
   }
 
   return issue;
+};
+
+type ChangeOwnerOptions = {
+  estateId: number;
+  /** Who does it. */
+  userId: number;
+  issueId: string;
+  ownerId: number;
+  title: string;
+};
+
+/** Gives an issue to someone, and says so. */
+export const changeOwner = async (
+  tx: Tx,
+  { estateId, userId, issueId, ownerId, title }: ChangeOwnerOptions,
+) => {
+  const owner = await giveIssue(tx, { estateId, issueId, ownerId });
+  const about = {
+    estateId,
+    actor: {
+      userId,
+    },
+    thingId: issueId,
+  };
+
+  if (ownerId === userId) {
+    await recordEvent(tx, {
+      ...about,
+      kind: "issues.taken",
+      data: {
+        title,
+      },
+    });
+
+    return;
+  }
+
+  // News to them, however often they have opened it.
+  await tx
+    .insert(issueReads)
+    .values({
+      issueId,
+      userId: ownerId,
+      readAt: NEVER,
+    })
+    .onConflictDoUpdate({
+      target: [issueReads.issueId, issueReads.userId],
+      set: {
+        readAt: NEVER,
+      },
+    });
+  await recordEvent(tx, {
+    ...about,
+    kind: "issues.assigned",
+    data: {
+      title,
+      owner,
+    },
+  });
 };
 
 type GiveIssueOptions = {
@@ -350,4 +378,5 @@ const setCategories = async (tx: Tx, { estateId, issueId, categoryIds }: SetCate
   }
 };
 
-const NEVER = new Date(0);
+/** When someone last read what is news to them, whatever they had read. */
+export const NEVER = new Date(0);

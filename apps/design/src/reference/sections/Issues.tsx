@@ -12,10 +12,12 @@ import { IssueLinks } from "@graffiti/ui/issues/IssueLinks";
 import type { IssueLink } from "@graffiti/ui/issues/IssueLinks";
 import { IssueOwnerMenu } from "@graffiti/ui/issues/IssueOwnerMenu";
 import { IssuePasteDialog } from "@graffiti/ui/issues/IssuePasteDialog";
+import { IssueShareDialog, IssueSharing } from "@graffiti/ui/issues/IssueSharing";
 import { IssueSpeakDialog } from "@graffiti/ui/issues/IssueSpeakDialog";
 import { IssueStatusMark, IssueStatusPicker } from "@graffiti/ui/issues/IssueStatusPicker";
 import { IssueTicket } from "@graffiti/ui/issues/IssueTicket";
 import { NewIssueLine } from "@graffiti/ui/issues/NewIssueLine";
+import { SharedNote } from "@graffiti/ui/issues/SharedNote";
 import { RecordingStrip } from "@graffiti/ui/RecordingStrip";
 import { RecordTagPicker } from "@graffiti/ui/RecordTagPicker";
 import { Box, Button, Group, Stack, Text } from "@mantine/core";
@@ -108,6 +110,20 @@ export function Issues() {
         <Group>
           <LinkDialogDemo />
         </Group>
+      </Entry>
+      <Entry
+        name="IssueSharing"
+        from="@graffiti/ui/issues/IssueSharing"
+        purpose="The vendors whose people see an issue. Sharing asks first, with what they will see. One that a vendor opened can’t be taken back."
+      >
+        <SharingDemo />
+      </Entry>
+      <Entry
+        name="SharedNote"
+        from="@graffiti/ui/issues/SharedNote"
+        purpose="Says who else reads what is written, by every box for a comment and wherever a file is attached."
+      >
+        <SharedNote names={["Example Consultants"]} />
       </Entry>
       <Entry
         name="IssuePasteDialog"
@@ -276,6 +292,41 @@ const LinkDialogDemo = () => {
             onPick={() => setIsOpen(false)}
           />
         </IssueLinkDialog>
+      )}
+    </>
+  );
+};
+
+const SharingDemo = () => {
+  const [shared, setShared] = useState([
+    { id: "Placeholder Painters", name: "Placeholder Painters", isTheirs: true },
+  ]);
+  const [picked, setPicked] = useState<string | null>(null);
+
+  return (
+    <>
+      <IssueSharing
+        shared={shared}
+        vendors={["Example Consultants", "Placeholder Painters"].map(toCategory)}
+        onShare={({ name }) => setPicked(name)}
+        onStop={async (id) => {
+          setShared((all) => all.filter((each) => each.id !== id));
+
+          return await Promise.resolve(null);
+        }}
+      />
+      {picked !== null && (
+        <IssueShareDialog
+          vendorName={picked}
+          fileNames={["Lobby floor plan", "Quote for the tiles"]}
+          commentCount={5}
+          onShare={async () => {
+            setShared((all) => [...all, { ...toCategory(picked), isTheirs: false }]);
+
+            return await Promise.resolve(null);
+          }}
+          onClose={() => setPicked(null)}
+        />
       )}
     </>
   );

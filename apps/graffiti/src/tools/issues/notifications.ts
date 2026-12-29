@@ -1,3 +1,4 @@
+import { SEE_ISSUES } from "@graffiti/shared/constants/permissions.ts";
 import { LINE_ACTOR, LINE_TARGET } from "@graffiti/shared/lines/lineSentence.ts";
 import { z } from "zod";
 
@@ -12,7 +13,8 @@ const ZIssueSchema = z.object({
 
 /** What the bell says about issues. */
 export const issuesNotifications = defineToolEvents({
-  permission: issuesEvents.permission,
+  // Which issues is asked again as the bell is read.
+  permission: SEE_ISSUES,
   thingType: issuesEvents.thingType,
   kinds: {
     "issues.opened": defineEvent(ZIssueSchema, () => ({
@@ -30,6 +32,9 @@ export const issuesNotifications = defineToolEvents({
     })),
     "issues.mentioned": defineEvent(ZIssueSchema, () => ({
       sentence: `${LINE_ACTOR} mentioned you on ${LINE_TARGET}`,
+    })),
+    "issues.shared": defineEvent(ZIssueSchema, () => ({
+      sentence: `${LINE_ACTOR} shared ${LINE_TARGET} with you`,
     })),
     "issues.started": kinds["issues.started"],
     "issues.paused": kinds["issues.paused"],

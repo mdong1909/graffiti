@@ -28,6 +28,7 @@ const makePost = (post: Partial<FeedPostRow> & Pick<FeedPostRow, "id">): FeedPos
       id: 1,
       kind: "issues.opened",
       actorName: "Ann",
+      actorVendor: null,
       actorImageId: null,
       title: `Lease ${post.id}`,
       sentence: "{actor} opened {target}",
@@ -39,12 +40,14 @@ const makePost = (post: Partial<FeedPostRow> & Pick<FeedPostRow, "id">): FeedPos
   reactions: [],
   comments: [],
   canComment: true,
+  sharedWith: [],
   ...post,
 });
 
 const makeComment = (id: string, text: string): FeedPostRow["comments"][number] => ({
   id,
   authorName: "Ann",
+  authorVendor: null,
   authorImageId: null,
   text,
   fileNames: [],
@@ -349,5 +352,26 @@ describe("FeedList", () => {
         }),
       )
       .toHaveAttribute("href", "/issues?issue=1");
+  });
+
+  it("says who a contractor works for, and which vendor reads a comment", async () => {
+    const post = makePost({ id: "tiles" });
+
+    drawFeed({
+      posts: [
+        {
+          ...post,
+          events: post.events.map((event) => ({ ...event, actorVendor: "Example Consultants" })),
+          comments: [{ ...makeComment("one", "Week one"), authorVendor: "Example Consultants" }],
+          sharedWith: ["Example Consultants"],
+        },
+      ],
+      readAt: null,
+      newCount: 0,
+    });
+
+    await expect.element(page.getByText(/\(Example Consultants\)/)).toBeVisible();
+    await expect.element(page.getByText(/^Ann Example Consultants$/)).toBeVisible();
+    await expect.element(page.getByText("Example Consultants can see this")).toBeVisible();
   });
 });

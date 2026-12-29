@@ -4,15 +4,21 @@ import { reactToComment, reactToPost } from "../../../src/tools/feed/respond.ser
 import { setFileCategories } from "../../../src/tools/files/categories.server";
 import { updateFile } from "../../../src/tools/files/change-file.server";
 import { trashFile } from "../../../src/tools/files/trash.server";
-import { followIssue, updateIssue } from "../../../src/tools/issues/change-issue.server";
+import {
+  createIssue,
+  followIssue,
+  updateIssue,
+} from "../../../src/tools/issues/change-issue.server";
 import { deleteComment, editComment } from "../../../src/tools/issues/comments.server";
 import { linkTender } from "../../../src/tools/issues/link-things.server";
+import { shareIssue, stopSharingIssue } from "../../../src/tools/issues/share.server";
 import { declineToBid, submitBid } from "../../../src/tools/tenders/bids.server";
 import {
   createTender,
   inviteVendors,
   resendInvite,
 } from "../../../src/tools/tenders/invite-vendors.server";
+import { createVendor } from "../../../src/tools/vendors/change-vendor.server";
 import { db } from "../../client";
 import {
   cancelContract,
@@ -28,7 +34,7 @@ import { comment, findPostId, openIssue } from "./issues";
 import { printPaper } from "./paper";
 import type { Paper } from "./paper";
 import { PAPERS, writeBid } from "./papers";
-import { endMembership, fillInEstate, invite, signInAndOut } from "./people";
+import { addConsultants, endMembership, fillInEstate, invite, signInAndOut } from "./people";
 import type { People } from "./people";
 import { addMoreEquipment, changeEquipment, markMap } from "./things";
 import { addTags, addVendors, search, tagRecords } from "./vendors-and-tags";
@@ -61,6 +67,7 @@ export const tellStory = async (story: Story) => {
   await letDaysPass(4);
 
   await workOnIssues(story);
+  await workWithConsultants(story);
   await catchUp(story.people.agent);
   await letDaysPass(1);
 
@@ -385,6 +392,37 @@ const workOnIssues = async ({ estateId, people }: Story) => {
   const flyer = await uploadPaper(agent, PAPERS.flyer);
 
   await trashFile(agent.id, flyer);
+};
+
+/** One issue they opened, one shared with them and given to one of them, and one that no longer is. */
+const workWithConsultants = async ({ estateId, people }: Story) => {
+  const { admin, council, marcus } = people;
+  const vendorId = await createVendor(admin.id, {
+    name: "Straight Edge Example Consultants",
+    uen: null,
+    categoryIds: [],
+    contacts: [],
+  });
+  const [casey, robin] = await addConsultants(estateId, vendorId);
+  const updates = await createIssue(casey.id, {
+    title: "Weekly updates on the repainting",
+    description: "What was done each week, and what comes next.",
+  });
+
+  await comment(casey, updates, "Week 1: the ramp is washed. Painting starts on Monday.");
+  await comment(council, updates, "Thanks. Will the ramp stay open?");
+
+  const tiles = await openIssue(marcus, { title: "Loose tiles by the block A lift" });
+
+  await comment(marcus, tiles, "Three are loose, and one is cracked.");
+  await shareIssue(marcus.id, { id: tiles, vendorId });
+  await updateIssue(marcus.id, { id: tiles, ownerId: robin.id });
+  await comment(robin, tiles, "We’ll look at it during Thursday’s inspection.");
+
+  const colour = await openIssue(council, { title: "Pick a colour for the lobby" });
+
+  await shareIssue(council.id, { id: colour, vendorId });
+  await stopSharingIssue(council.id, { id: colour, vendorId });
 };
 
 const askForSignatures = async ({ estateId, people }: Story) => {

@@ -72,8 +72,8 @@ export const defineEvent = <Schema extends z.ZodType<EventData>>(
 });
 
 type ToolEvents = {
-  /** What someone must hold to see them. */
-  permission: Permission;
+  /** What someone must hold to see them, or any one of several. */
+  permission: Permission | ReadonlyArray<Permission>;
   /** What every one of them is about. */
   thingType: string;
   /** By name: the tool, then what happened. */

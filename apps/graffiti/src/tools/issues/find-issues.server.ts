@@ -26,7 +26,12 @@ import { readActivityText, readLinkedText, readSharedText } from "./find-issue-a
 import { findLinkedEvents } from "./linked-events.server";
 import { getQuietDays, isOverdue } from "./quiet";
 import { isSharedEvent } from "./shared-events.server";
-import { hideEmails, isVisibleIssue, seesWholeIssue } from "./visible-issues.server";
+import {
+  hideEmails,
+  isSharedByVendor,
+  isVisibleIssue,
+  seesWholeIssue,
+} from "./visible-issues.server";
 
 type FindIssuesOptions = {
   /** What the person asking is, for which issues they may see and how much of each. */
@@ -102,7 +107,7 @@ export const findIssues = async ({ member, viewerId, ids, now }: FindIssuesOptio
       updatedAt: lastUpdateAt.getTime(),
       isUnread: isUnread({ lastUpdateAt, readAt, memberSince }),
       categories: categoriesOf.get(id) ?? [],
-      /** The ones involved. */
+      /** The ones involved, and whether their people see it. */
       vendors: (vendorsOf.get(id) ?? []).filter(
         (vendor) => seesAll || vendor.id === member.vendorId,
       ),
@@ -218,13 +223,22 @@ const findVendorsOf = async (issueIds: ReadonlyArray<string>) => {
       issueId: issueVendors.issueId,
       id: vendors.id,
       name: vendors.name,
+      isShared: sql<boolean>`${issueVendors.sharedAt} is not null and ${issueVendors.unsharedAt} is null`,
+      openerId: estateMembers.id,
     })
     .from(issueVendors)
     .innerJoin(vendors, eq(vendors.id, issueVendors.vendorId))
+    .leftJoin(estateMembers, isSharedByVendor())
     .where(inArray(issueVendors.issueId, [...issueIds]))
     .orderBy(asc(vendors.name));
 
-  return groupByIssue(rows);
+  return groupByIssue(
+    rows.map(({ openerId, ...vendor }) => ({
+      ...vendor,
+      /** Its people opened it, so they see it for as long as they have access. */
+      isTheirs: openerId !== null,
+    })),
+  );
 };
 
 const findFollowersOf = async (issueIds: ReadonlyArray<string>) => {

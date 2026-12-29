@@ -29,6 +29,7 @@ import { OPEN_ISSUE_PARAM } from "./paths";
 import { IssueMembersContext, PersonFace } from "./person-face";
 import { MAX_COMMENT, MAX_ISSUE_TITLE, MAX_PASTE, MAX_ROUND_SECONDS } from "./schema";
 import type { IssueDraft } from "./schema";
+import { getSharedWith } from "./sees-issue";
 import { sendRecording } from "./send-recording";
 import { useIssueActions } from "./use-issue-actions";
 import type { IssueMemberRow, IssueRow } from "./views";
@@ -42,6 +43,8 @@ type IssueInboxProps = {
   categories: ReadonlyArray<{ id: string; name: string }>;
   /** The names of the vendors there are to pick from. */
   vendorNames: ReadonlyArray<string>;
+  /** The ones an issue can be shared with. */
+  contractorVendors: ReadonlyArray<{ id: string; name: string }>;
   /** Reads the list again: after one is opened here, and for what other people did. */
   onRefresh: () => Promise<void>;
 };
@@ -54,6 +57,7 @@ export const IssueInbox = ({
   members,
   categories,
   vendorNames,
+  contractorVendors,
   onRefresh,
 }: IssueInboxProps) => {
   const actions = useIssueActions(onRefresh);
@@ -66,6 +70,7 @@ export const IssueInbox = ({
   const [picked, setPicked] = useState<ReadonlyArray<string>>([]);
 
   const unfinished = issues.filter(({ status }) => status !== IssueStatus.DONE);
+  const draftIssues = unfinished.map((issue) => ({ ...issue, sharedWith: getSharedWith(issue) }));
   const unreadCount = unfinished.filter(({ isUnread }) => isUnread).length;
 
   const groups = groupIssues(
@@ -261,6 +266,7 @@ export const IssueInbox = ({
                 issue={open}
                 categories={categories}
                 vendorNames={vendorNames}
+                contractorVendors={contractorVendors}
                 actions={actions}
                 onBack={() => onOpen(null)}
               />
@@ -270,7 +276,7 @@ export const IssueInbox = ({
       </ToolHomePage>
       {isPasting && (
         <IssuePasteDialog
-          issues={unfinished}
+          issues={draftIssues}
           maxPaste={MAX_PASTE}
           maxTitle={MAX_ISSUE_TITLE}
           maxText={MAX_COMMENT}
@@ -285,7 +291,7 @@ export const IssueInbox = ({
       )}
       {isSpeaking && (
         <IssueSpeakDialog
-          issues={unfinished}
+          issues={draftIssues}
           maxSeconds={MAX_ROUND_SECONDS}
           maxTitle={MAX_ISSUE_TITLE}
           maxText={MAX_COMMENT}

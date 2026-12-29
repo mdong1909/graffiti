@@ -16,6 +16,7 @@ import { ListRow } from "../ListRow.tsx";
 import { RowList } from "../RowList.tsx";
 import { IssueLinkMark } from "./IssueLinks.tsx";
 import type { IssueLinkKind } from "./IssueLinks.tsx";
+import { SharedNote } from "./SharedNote.tsx";
 
 export const IssueAttachmentMenu = ({
   onLink,
@@ -60,13 +61,15 @@ export const IssueAttachmentMenu = ({
 );
 
 type IssueLinkDialogProps = {
+  /** The vendors whose people will see what is added. */
+  sharedWith?: ReadonlyArray<string> | undefined;
   onClose: () => void;
   /** `IssueLinkChoices`, or what stands in for them while they load. */
   children: ReactNode;
 };
 
 /** Where a tender, a contract or another file is put on an issue. */
-export const IssueLinkDialog = ({ onClose, children }: IssueLinkDialogProps) => (
+export const IssueLinkDialog = ({ sharedWith = [], onClose, children }: IssueLinkDialogProps) => (
   <Dialog
     opened
     onClose={onClose}
@@ -74,6 +77,11 @@ export const IssueLinkDialog = ({ onClose, children }: IssueLinkDialogProps) => 
     title="Add to this issue"
     description="A contract closes the issue once everyone has signed."
   >
+    {sharedWith.length > 0 && (
+      <FormSection>
+        <SharedNote names={sharedWith} />
+      </FormSection>
+    )}
     {children}
   </Dialog>
 );

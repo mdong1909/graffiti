@@ -52,6 +52,8 @@ export const findPostComments = async (reader: FeedReader, posts: ReadonlyArray<
             .map(({ comment, authorName, authorEmail, authorImageId }) => ({
               id: comment.id,
               authorName: authorName || authorEmail,
+              // Only the estate's own people write on a post that isn't about an issue.
+              authorVendor: null,
               authorImageId,
               text: comment.text,
               fileNames: [],

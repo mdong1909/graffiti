@@ -2,10 +2,12 @@ import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { dataView, list } from "@nkzw/fate/server";
 import type { Entity } from "@nkzw/fate/server";
 
+import { db } from "../../../db/client";
 import type { FateContext } from "../../server/fate/context";
 import { fateType } from "../../server/fate/define";
 import type { ActiveMembership } from "../../server/team/get-active-team";
 import { findCategories } from "../files/categories.server";
+import { findContractorVendors } from "../vendors/contractor-vendors.server";
 import { findVendorChoices } from "../vendors/find-or-create-vendor.server";
 import { findIssueActivity } from "./find-issue-activity.server";
 import type { IssueActivity } from "./find-issue-activity.server";
@@ -52,6 +54,8 @@ type IssuesPageRecord = {
   categories: Array<{ id: string; name: string; aliases: Array<string> }>;
   /** The vendors there are to pick from. */
   vendorNames: Array<string>;
+  /** The ones an issue can be shared with, whose people have access. */
+  contractorVendors: Array<{ id: string; name: string }>;
 };
 
 export const issuesPageDataView = dataView<IssuesPageRecord>("IssuesPage")({
@@ -60,6 +64,7 @@ export const issuesPageDataView = dataView<IssuesPageRecord>("IssuesPage")({
   members: true,
   categories: true,
   vendorNames: true,
+  contractorVendors: true,
 });
 
 export type IssuesPage = Entity<typeof issuesPageDataView, "IssuesPage", { issues: Array<Issue> }>;
@@ -181,14 +186,16 @@ export const findIssuesPageRecord = async (ctx: FateContext): Promise<IssuesPage
       members: [],
       categories: [],
       vendorNames: [],
+      contractorVendors: [],
     };
   }
 
-  const [issues, members, categories, vendorChoices] = await Promise.all([
+  const [issues, members, categories, vendorChoices, contractorVendors] = await Promise.all([
     findIssueRecords(ctx, { withActivity: false }),
     findIssueMembers(estateId),
     findCategories(estateId),
     findVendorChoices(estateId),
+    findContractorVendors(db, estateId),
   ]);
 
   return {
@@ -197,6 +204,7 @@ export const findIssuesPageRecord = async (ctx: FateContext): Promise<IssuesPage
     members,
     categories: categories.map(({ id, name, aliases }) => ({ id, name, aliases })),
     vendorNames: vendorChoices.map(({ name }) => name),
+    contractorVendors,
   };
 };
 

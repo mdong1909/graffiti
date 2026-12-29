@@ -57,7 +57,7 @@ export const feedMutations = {
         return await readRecord(
           ctx,
           postTalkDataView,
-          { id: input.id, reactions: [], comments: [] },
+          { id: input.id, reactions: [], comments: [], sharedWith: [] },
           selection,
         );
       }
@@ -133,6 +133,7 @@ const postTalkDataView = dataView<PostTalk>("FeedPost")({
   id: true,
   reactions: true,
   comments: true,
+  sharedWith: true,
 });
 
 /** The browser also names what is inside a field it has already shown, as in `reactions.emoji`. */

@@ -7,6 +7,7 @@ import {
   CircleHalfIcon,
   CircleIcon,
   ClockCounterClockwiseIcon,
+  EyeSlashIcon,
   FolderIcon,
   GavelIcon,
   MapTrifoldIcon,
@@ -15,6 +16,7 @@ import {
   PaperclipIcon,
   PlusCircleIcon,
   ProhibitIcon,
+  ShareNetworkIcon,
   SignatureIcon,
   StorefrontIcon,
   TagIcon,
@@ -142,6 +144,14 @@ const EVENT_LOOKS: Record<EventKind, EventLook> = {
   "issues.linked": {
     icon: PaperclipIcon,
     color: "indigo",
+  },
+  "issues.shared": {
+    icon: ShareNetworkIcon,
+    color: "indigo",
+  },
+  "issues.unshared": {
+    icon: EyeSlashIcon,
+    color: "gray",
   },
   "issues.signed": closedIssue,
   "issues.signingRefused": closedIssue,

@@ -1,9 +1,9 @@
-import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
+import { hasSomePermission } from "@graffiti/shared/constants/permissions.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { and, desc, eq, gte, inArray, isNull, lte, sql } from "drizzle-orm";
 
 import { db } from "../../../db/client";
-import { feedComments, notifications, users } from "../../../db/schema/index";
+import { feedComments, issues, notifications, users } from "../../../db/schema/index";
 import { ESTATE_SETTINGS_PATH } from "../../shared/estate-settings";
 import { TOOL_ASKS } from "../../tools/asks.server";
 import { findReadablePosts } from "../../tools/feed/find-posts.server";
@@ -11,6 +11,11 @@ import type { FeedReader } from "../../tools/feed/find-posts.server";
 import { formatPostPath } from "../../tools/feed/paths";
 import { findThings } from "../../tools/find-things.server";
 import { findCommentTexts } from "../../tools/issues/comment-texts.server";
+import {
+  hideEmails,
+  isVisibleIssue,
+  seesWholeIssue,
+} from "../../tools/issues/visible-issues.server";
 import { findNotificationKind } from "../../tools/notifications";
 import type { NotificationSource } from "../../tools/notifications";
 import { groupNotifications } from "./group-notifications";
@@ -38,7 +43,10 @@ export const findNotifications = async (reader: FeedReader) => {
     .where(and(isTold(reader), gte(notifications.at, sql`${DATABASE_NOW} - interval '30 days'`)))
     .orderBy(desc(notifications.at), desc(notifications.id))
     .limit(MOST_READ);
-  const readable = found.flatMap((row) => readNotification(reader, row));
+  const readable = await leaveOutHidden(
+    reader,
+    found.flatMap((row) => readNotification(reader, row)),
+  );
   // What someone was told to do shows only as long as it waits for them.
   const told = readable.filter(isAsk);
   const news = readable.filter((each) => !isAsk(each));
@@ -100,7 +108,7 @@ const readNotification = (reader: FeedReader, { notification, actorImageId }: Fo
     return [];
   }
 
-  if (!hasPermission(reader, found.permission)) {
+  if (!hasSomePermission(reader, found.permission)) {
     return [];
   }
 
@@ -123,6 +131,26 @@ const readNotification = (reader: FeedReader, { notification, actorImageId }: Fo
 
 type Readable = ReadonlyArray<ReturnType<typeof readNotification>[number]>;
 
+/** Without the issues that a contractor was told about while they were shared, and with no address as a name. */
+const leaveOutHidden = async (reader: FeedReader, readable: Readable): Promise<Readable> => {
+  if (seesWholeIssue(reader)) {
+    return readable;
+  }
+
+  const issueIds = readable.flatMap(({ source, thingId }) => (source === "issues" ? thingId : []));
+  const visible = await db
+    .select({
+      id: issues.id,
+    })
+    .from(issues)
+    .where(and(isVisibleIssue(reader), inArray(issues.id, issueIds)));
+  const visibleIds = new Set(visible.map(({ id }) => id));
+
+  return readable
+    .filter(({ source, thingId }) => source !== "issues" || visibleIds.has(thingId))
+    .map((each) => ({ ...each, actorName: each.actorName && hideEmails(each.actorName) }));
+};
+
 const isAsk = ({ kind }: Readable[number]) => TOOL_ASKS.some((asks) => asks.kind === kind);
 
 /** What waits for the person in each tool they may use, the last to come first. */
@@ -131,7 +159,7 @@ const findAsks = async (reader: FeedReader, told: Readable): Promise<Array<AskRo
     TOOL_ASKS.map(async ({ kind, find }) => {
       const tool = findNotificationKind(kind);
 
-      if (!tool || !hasPermission(reader, tool.permission)) {
+      if (!tool || !hasSomePermission(reader, tool.permission)) {
         return [];
       }
 

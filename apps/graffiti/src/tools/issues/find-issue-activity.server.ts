@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import { db } from "../../../db/client";
 import {
+  estateMembers,
   events,
   files,
   fileVersions,
@@ -13,6 +14,7 @@ import {
   issueFiles,
   issues,
   users,
+  vendors,
 } from "../../../db/schema/index";
 import type { ActiveMembership } from "../../server/team/get-active-team";
 import { findEventKind } from "../events";
@@ -61,15 +63,32 @@ export const findIssueActivity = async ({
         authorEmail: users.email,
         deleterName: deleters.name,
         deleterEmail: deleters.email,
+        byVendor: vendors.name,
       })
       .from(issueComments)
       .innerJoin(issues, eq(issues.id, issueComments.issueId))
       .innerJoin(users, eq(users.id, issueComments.authorId))
       .leftJoin(deleters, eq(deleters.id, issueComments.deletedById))
+      .leftJoin(
+        estateMembers,
+        and(
+          eq(estateMembers.userId, issueComments.authorId),
+          eq(estateMembers.estateId, issues.estateId),
+        ),
+      )
+      .leftJoin(vendors, eq(vendors.id, estateMembers.vendorId))
       .where(and(eq(issueComments.issueId, issueId), eq(issues.estateId, estateId))),
     db
-      .select()
+      .select({
+        event: events,
+        byVendor: vendors.name,
+      })
       .from(events)
+      .leftJoin(
+        estateMembers,
+        and(eq(estateMembers.userId, events.actorId), eq(estateMembers.estateId, events.estateId)),
+      )
+      .leftJoin(vendors, eq(vendors.id, estateMembers.vendorId))
       .where(
         and(
           eq(events.estateId, estateId),
@@ -97,7 +116,7 @@ export const findIssueActivity = async ({
   ]);
 
   const entries: Array<IssueEntry> = [
-    ...comments.map(({ comment, authorName, authorEmail, deleterName, deleterEmail }) => {
+    ...comments.map(({ comment, authorName, authorEmail, deleterName, deleterEmail, byVendor }) => {
       const all = texts.get(comment.id) ?? [];
       const isDeleted = comment.deletedAt !== null;
       const isErased = comment.erasedAt !== null;
@@ -108,6 +127,7 @@ export const findIssueActivity = async ({
         at: comment.createdAt.getTime(),
         byId: comment.authorId,
         by: nameOf(authorName, authorEmail) || "",
+        byVendor: seesAll ? byVendor : null,
         text: isDeleted && !canErase ? "" : (all.at(-1) ?? ""),
         earlierTexts: canErase && !isErased ? all.slice(0, -1) : [],
         isEdited: comment.editedAt !== null,
@@ -121,9 +141,9 @@ export const findIssueActivity = async ({
       };
     }),
     ...[
-      ...happened.map((event) => ({
+      ...happened.map(({ event, byVendor }) => ({
         event,
-        text: seesAll ? readActivityText(event) : readSharedText(event),
+        text: seesAll ? readActivityText(nameVendor(event, byVendor)) : readSharedText(event),
       })),
       ...linked.map(({ event }) => ({ event, text: readLinkedText(event) })),
     ].flatMap(({ event, text }) =>
@@ -134,6 +154,7 @@ export const findIssueActivity = async ({
             at: event.createdAt.getTime(),
             byId: event.actorId,
             by: nameOf(event.actorName, event.actorEmail) || "",
+            byVendor: null,
             text,
             earlierTexts: [],
             isEdited: false,
@@ -166,6 +187,8 @@ type IssueEntry = {
   at: number;
   byId: number | null;
   by: string;
+  /** Who they work for, on a contractor's comment. Only the estate's own people are told. */
+  byVendor: string | null;
   /** Empty for a deleted comment, unless the viewer may read it. */
   text: string;
   /** What an edited comment said before, for whoever may read it. */
@@ -182,12 +205,20 @@ type IssueAttachment = {
   id: string;
   name: string;
   commentId: string | null;
+  /** It came with a bid, which no contractor sees. */
+  isBid: boolean;
   isPhoto: boolean;
   /** The version whose picture shows it, or null without one. */
   previewId: string | null;
 };
 
 type ActivityEvent = Pick<typeof events.$inferSelect, "kind" | "data" | "actorName" | "actorEmail">;
+
+/** With who a contractor works for after their name. */
+const nameVendor = (event: ActivityEvent, vendor: string | null) =>
+  vendor === null
+    ? event
+    : { ...event, actorName: `${event.actorName || event.actorEmail} (${vendor})` };
 
 /** An event as it reads on its own issue: "Casey Example finished it". Null when it can't be read. */
 export const readActivityText = (event: ActivityEvent) => readEventText(event, "it");
@@ -233,6 +264,7 @@ const findAttachedFiles = async (
       name: files.name,
       contentType: files.contentType,
       signedAt: files.signedAt,
+      bidId: files.bidId,
       commentId: issueFiles.commentId,
     })
     .from(issueFiles)
@@ -259,7 +291,7 @@ const findAttachedFiles = async (
     )
     .orderBy(fileVersions.fileId, desc(fileVersions.createdAt));
 
-  return rows.map(({ id, name, contentType, signedAt, commentId }) => {
+  return rows.map(({ id, name, contentType, signedAt, bidId, commentId }) => {
     const version = versions.find(({ fileId }) => fileId === id);
 
     return {
@@ -267,6 +299,7 @@ const findAttachedFiles = async (
       name,
       signedAt,
       commentId,
+      isBid: bidId !== null,
       isPhoto: isPhotoType(contentType),
       previewId: version?.previewKey ? version.id : null,
     };

@@ -1,6 +1,6 @@
 import { CHANGE_ISSUES } from "@graffiti/shared/constants/permissions.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNotNull, isNull } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import type { Tx } from "../../../db/client";
@@ -16,6 +16,7 @@ import { recordEvent } from "../../server/events/record-event";
 import { RECORDING_TIME } from "../../server/events/recording-time";
 import type { ActiveMembership } from "../../server/team/get-active-team";
 import { isAttachableFile } from "../files/visible-files.server";
+import { refuse } from "../vendors/change-vendor.server";
 import { findOrCreateVendor, lockVendorNames } from "../vendors/find-or-create-vendor.server";
 import { lockIssue } from "./change-issue.server";
 import { markRead } from "./insert-issue.server";
@@ -24,7 +25,7 @@ import type {
   AddIssueVendorInput,
   IssueFileInput,
   IssueTenderInput,
-  RemoveIssueVendorInput,
+  IssueVendorInput,
 } from "./schema";
 
 /** Puts a file the person may see on an issue, a contract or not. One signed before this closes nothing. */
@@ -129,11 +130,20 @@ export const linkVendor = async (userId: number, { id, vendor }: AddIssueVendorI
     lockVendorNames,
   );
 
-export const unlinkVendor = async (userId: number, { id, vendorId }: RemoveIssueVendorInput) =>
+export const unlinkVendor = async (userId: number, { id, vendorId }: IssueVendorInput) =>
   await unlink(userId, id, async (tx) => {
-    await tx
-      .delete(issueVendors)
-      .where(and(eq(issueVendors.issueId, id), eq(issueVendors.vendorId, vendorId)));
+    const isVendor = and(eq(issueVendors.issueId, id), eq(issueVendors.vendorId, vendorId));
+    const [shared] = await tx
+      .select()
+      .from(issueVendors)
+      .where(and(isVendor, isNotNull(issueVendors.sharedAt), isNull(issueVendors.unsharedAt)));
+
+    // Taking the name off would hide the issue from them without saying so.
+    if (shared) {
+      throw refuse("This issue is shared with them. Stop sharing it first.");
+    }
+
+    await tx.delete(issueVendors).where(isVendor);
   });
 
 type Linked = {

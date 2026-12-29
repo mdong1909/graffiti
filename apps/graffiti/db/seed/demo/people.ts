@@ -88,6 +88,26 @@ export const addPeople = async (estateId: number): Promise<People> => {
   return { admin, agent, council, priya, marcus, daniel };
 };
 
+/** Two people from a consultant, who see only what is shared with it. */
+export const addConsultants = async (estateId: number, vendorId: string): Promise<Array<Person>> =>
+  await seedTeamMembers({
+    estateId,
+    members: [
+      {
+        name: "Casey Example",
+        email: "casey@graffiti.test",
+        role: EstateMemberRole.CONTRACTOR,
+        vendorId,
+      },
+      {
+        name: "Robin Example",
+        email: "robin@graffiti.test",
+        role: EstateMemberRole.CONTRACTOR,
+        vendorId,
+      },
+    ],
+  });
+
 /** The estate's own details, and that new issues go to Marcus. */
 export const fillInEstate = async (estateId: number, { admin, marcus }: People) => {
   await updateTeamSettings({

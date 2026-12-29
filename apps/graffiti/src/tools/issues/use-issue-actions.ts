@@ -209,6 +209,30 @@ export const useIssueActions = (onCreated: () => Promise<void>) => {
           }),
         );
       }),
+    share: async (id: string, vendorId: string) =>
+      await settle(async () => {
+        await unwrapMutation(
+          fate.mutations.issue.share({
+            input: {
+              id,
+              vendorId,
+            },
+            view: IssueView,
+          }),
+        );
+      }),
+    stopSharing: async (id: string, vendorId: string) =>
+      await settle(async () => {
+        await unwrapMutation(
+          fate.mutations.issue.stopSharing({
+            input: {
+              id,
+              vendorId,
+            },
+            view: IssueView,
+          }),
+        );
+      }),
     removeTender: async (id: string, tenderId: string) =>
       await settle(async () => {
         await unwrapMutation(

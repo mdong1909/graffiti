@@ -1,14 +1,15 @@
 import { db } from "@db/client";
-import { envelopeItems, issueFiles, issues, tenders } from "@db/schema/index";
+import { envelopeItems, issueFiles, issues, tenders, vendors } from "@db/schema/index";
 import { seedPendingDocument, seedPendingDocumentWithFullFields } from "@db/seed/documents";
 import { seedTeamMember } from "@db/seed/teams";
 import { seedTestEmail, seedUser } from "@db/seed/users";
 import { assertFound } from "@db/seed/utils";
 import { SIGNATURE_DISCLOSURE_VERSION } from "@graffiti/shared/constants/signature-disclosure.ts";
-import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberRole, SuggestionStatus } from "@graffiti/shared/records/enums.ts";
 import { eq, sql } from "drizzle-orm";
 
 import { newAnonymousApi } from "../fixtures/api-contexts";
+import { apiSignInAs } from "../fixtures/api-seeds";
 import { apiSignin } from "../fixtures/authentication";
 import { callFate } from "../fixtures/fate";
 import { waitForHydration } from "../fixtures/hydration";
@@ -78,6 +79,57 @@ test("[ISSUES]: a council member opens one and updates it with a photo, and it's
   await post.getByRole("link", { name: /Fix the pool gate.*started on it/ }).click();
   await expect(page).toHaveURL(/\/issues\?issue=1/);
   await expect(issue.getByText("Someone comes tomorrow")).toBeVisible();
+});
+
+test("[ISSUES]: an issue shared with a vendor is theirs to see until it's stopped", async ({
+  page,
+}) => {
+  const { user: admin, team } = await seedUser({ name: "Admin Example" });
+  const [vendor] = await db
+    .insert(vendors)
+    .values({
+      estateId: team.id,
+      name: "Example Consultants",
+      status: SuggestionStatus.APPROVED,
+    })
+    .returning();
+  const contractor = await seedTeamMember({
+    estateId: team.id,
+    name: "Casey Example",
+    role: EstateMemberRole.CONTRACTOR,
+    vendorId: vendor.id,
+  });
+
+  await db.insert(issues).values({
+    estateId: team.id,
+    number: 1,
+    title: "Lobby tiles",
+    createdById: admin.id,
+    ownerId: admin.id,
+    lastUpdateAt: new Date(),
+    createdAt: new Date(),
+  });
+
+  await apiSignin({ page, email: admin.email, redirectPath: "/issues?issue=1" });
+  await waitForHydration(page, "main h1");
+
+  const issue = page.getByRole("article", { name: "Lobby tiles" });
+
+  await issue.getByRole("button", { name: "Share with a vendor" }).click();
+  await page.getByRole("menuitem", { name: "Example Consultants" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Share", exact: true }).click();
+  await expect(issue.getByText("Example Consultants can see this")).toBeVisible();
+
+  const theirs = await apiSignInAs(contractor);
+
+  expect(await findIssueTitles(theirs)).toEqual(["Lobby tiles"]);
+
+  await issue.getByRole("button", { name: "Example Consultants" }).click();
+  await page.getByRole("menuitem", { name: "Stop sharing…" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Stop sharing" }).click();
+  await expect(issue.getByText("Example Consultants can see this")).toBeHidden();
+
+  expect(await findIssueTitles(theirs)).toEqual([]);
 });
 
 test("[ISSUES]: a tender and a contract from the estate's own are linked, and show how they stand", async ({
@@ -217,3 +269,15 @@ test("[ISSUES]: a contract refused as it's taken off an issue is no news to the 
     }),
   ).toMatchObject({ lastUpdateAt });
 });
+
+const findIssueTitles = async (api: Parameters<typeof callFate>[0]) => {
+  const result = await callFate(api, {
+    kind: "query",
+    name: "issues",
+    select: ["issues.title"],
+  });
+
+  expect(result.ok).toBe(true);
+
+  return JSON.stringify(result).match(/(?<="title":")[^"]*/g) ?? [];
+};
