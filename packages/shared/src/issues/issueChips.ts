@@ -96,7 +96,10 @@ export const drawChips = (
 
     at = end;
 
-    if (!issue || isDrawn || end === caret) {
+    // It may still become #42, or a unit, an amount or a version: #4-03, #4,000, #4.5.
+    const isTyping = caret !== null && /^[-‐‑–/.,]?$/.test(text.slice(end, Math.max(caret, end)));
+
+    if (!issue || isDrawn || (isTyping && caret >= end)) {
       drawn += part.text;
       continue;
     }

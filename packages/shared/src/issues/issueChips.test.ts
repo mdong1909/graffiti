@@ -53,6 +53,34 @@ const edit = (before: string, text: string, caret: number) => {
   return [read(edited.text), edited.caret];
 };
 
+/** Types it one key at a time. */
+const typeOut = (typed: string) =>
+  typed
+    .split("")
+    .reduce(
+      (before, letter) =>
+        drawChips(
+          editAroundChips(
+            before.text,
+            { text: before.text + letter, caret: before.text.length + 1 },
+            ISSUES,
+          ),
+          ISSUES,
+        ),
+      { text: "", caret: 0 } as ReturnType<typeof drawChips>,
+    ).text;
+
+describe("drawChips while typing", () => {
+  it.each(["#4-03 ", "#4,000 ", "#4.5 ", "#4/2 "])("leaves %s as it's typed", (typed) => {
+    expect(typeOut(typed)).toBe(typed);
+  });
+
+  it("draws one once what follows can't be part of a number", () => {
+    expect(read(typeOut("#4, then #42. "))).toBe("#4~Gate, then #42~Same~as~#4. ");
+    expect(read(typeOut("#4-a"))).toBe("#4~Gate-a");
+  });
+});
+
 describe("editAroundChips", () => {
   it("takes a whole chip out when part of it goes", () => {
     expect(edit("See #4~Gate now", "See #4~Gat now", 10)).toEqual(["See  now", 4]);

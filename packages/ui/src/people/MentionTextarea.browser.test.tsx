@@ -180,6 +180,13 @@ it("offers nothing for a # or @ in a chip's own title", async () => {
   await expect.poll(readSaved).toBe("#8\n");
 });
 
+it("leaves a unit's number alone when it starts with an issue's", async () => {
+  renderInBrowser(<Field />);
+  await field.click();
+  await userEvent.keyboard("At #7-03 ");
+  await expect.element(field).toHaveValue("At #7-03 ");
+});
+
 it("counts only the number towards the longest it can be", async () => {
   renderInBrowser(<Field start="#42" maxLength={6} />);
   await field.click();
