@@ -110,6 +110,24 @@
   color: var(--mantine-color-dimmed);
 }
 
+/* An issue named in text. The tint is the one its field draws over it (`MentionTextarea`). */
+.reference[data-chip] {
+  display: inline-block;
+  max-width: 100%;
+  margin: 0;
+  padding: 0 0.35em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+  background: color-mix(in srgb, var(--mantine-color-indigo-6) 14%, transparent);
+}
+
+.reference[data-chip]:any-link:hover,
+.reference[data-chip][aria-expanded="true"] {
+  background: color-mix(in srgb, var(--mantine-color-indigo-6) 24%, transparent);
+}
+
 .at {
   margin-right: 0.04em;
 }

@@ -491,5 +491,5 @@ export const ISSUES: ReadonlyArray<Issue> = [
 export const REFERRED = ISSUES.map(({ number, title }) => ({
   number,
   title,
-  href: "/tools/issues/page",
+  href: `/tools/issues/page?issue=${number}`,
 }));
