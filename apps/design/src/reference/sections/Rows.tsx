@@ -1133,7 +1133,7 @@ export function Rows() {
           <Entry
             name="PostList"
             from="@graffiti/ui/posts/PostList"
-            purpose="A feed of what happened, as posts to react to and comment on. Each is a PostCard, with a PostTalk under it, where each comment takes reactions too. A PostTalk without onReact and onComment is only to read, as a vendor’s is on a post about a file. A line shows where the reader left off, and until they get there a pill over the page says how many posts are new, and goes to it. Rest the pointer on a post’s picture or the row under it, or press one, and it says so, for what it opens to start loading."
+            purpose="A feed of what happened, as posts to react to and comment on. Each is a PostCard, with a PostTalk under it, where each comment takes reactions too and shows the photos that came with it. A PostTalk without onReact and onComment is only to read, as a vendor’s is on a post about a file. A line shows where the reader left off, and until they get there a pill over the page says how many posts are new, and goes to it. Rest the pointer on a post’s picture or the row under it, or press one, and it says so, for what it opens to start loading."
             props={[
               ["posts", "the last active first; isOwn ones aren’t news to the reader"],
               ["readAt", "up to when they had read as the page opened, where the line goes"],
@@ -1387,6 +1387,14 @@ function PostsDemo({ now }: { now: number }) {
       id: "1",
       authorName: "Casey Example",
       text: "They come on Tuesday.",
+      pictures: [
+        {
+          id: "lifts",
+          label: "Example photo",
+          picture: <PdfPage path={getPdfPath({ id: "lifts" })} pageNumber={1} pixelsPerPoint={1} />,
+          onOpen: () => {},
+        },
+      ],
       at: now - 5 * 60_000,
       canDelete: false,
       reactions: [

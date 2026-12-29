@@ -285,6 +285,7 @@
     "./popoverEscape": "./src/popoverEscape.ts",
     "./PopoverPanel": "./src/PopoverPanel.tsx",
     "./posts/PostCard": "./src/posts/PostCard.tsx",
+    "./posts/PostPicture": "./src/posts/PostPicture.tsx",
     "./posts/PostList": "./src/posts/PostList.tsx",
     "./posts/PostTalk": "./src/posts/PostTalk.tsx",
     "./presence/AvatarPresence": "./src/presence/AvatarPresence.tsx",

@@ -251,15 +251,17 @@ it("gives a phone tabs instead of the sidebar", async () => {
   await expect.element(address).toHaveTextContent("/settings");
 });
 
-it("puts home, then files, first in a phone's tabs and settings last, and marks the alpha tools", async () => {
+it("puts home, files, then issues first in a phone's tabs and settings last, and marks the alpha tools", async () => {
   await drawFrame(PHONE);
 
   const tabs = page.getByRole("navigation", { name: "Main" });
 
   await expect.element(tabs.getByRole("link").nth(0)).toHaveTextContent("Home");
   await expect.element(tabs.getByRole("link").nth(1)).toHaveTextContent("Files");
+  await expect.element(tabs.getByRole("link").nth(2)).toHaveTextContent("Issues");
   await expect.element(tabs.getByRole("link").last()).toHaveTextContent("Settings");
-  await expect.element(tabs.getByRole("link", { name: "Alpha Issues" })).toBeVisible();
+  await expect.element(tabs.getByRole("link", { name: "Issues", exact: true })).toBeVisible();
+  await expect.element(tabs.getByRole("link", { name: "Alpha Equipment" })).toBeVisible();
 
   const letter = tabs.getByText("α", { exact: true }).first().element();
   const labelWidth = letter.parentElement?.getBoundingClientRect().width;

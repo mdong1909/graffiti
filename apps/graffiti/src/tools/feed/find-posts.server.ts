@@ -360,6 +360,14 @@ export type PostComment = {
   text: string;
   /** The names of what came with it. */
   fileNames: Array<string>;
+  /** The photos among them that have a picture. Left out by a server from before it sent them. */
+  photos?: Array<{
+    /** The file's. */
+    id: string;
+    name: string;
+    /** The version whose picture shows it. */
+    previewId: string;
+  }>;
   at: number;
   canDelete: boolean;
   /** The earliest first. */
