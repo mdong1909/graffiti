@@ -1,7 +1,7 @@
-import type { AskGemma } from "@graffiti/server/ai/gemma.ts";
 import { describe, expect, it } from "vite-plus/test";
 
-import { describeNewTag, pickFreeAliases } from "./describe-new-tag.server";
+import type { AskGemma } from "../ai/gemma.ts";
+import { describeNewTag } from "./describe-new-tag.ts";
 
 const answerWith =
   (answer: unknown): AskGemma =>
@@ -34,31 +34,5 @@ describe("describeNewTag", () => {
     expect(await describeNewTag("Pool", [], answerWith({ description: " ", aliases: [] }))).toEqual(
       plain,
     );
-  });
-});
-
-describe("pickFreeAliases", () => {
-  it("leaves out the tag's own name, repeats, and what can't be typed as an alias", () => {
-    expect(
-      pickFreeAliases(
-        "Pool",
-        ["pool", " Swimming pool ", "swimming  POOL", "", "Pool, spa", "a".repeat(61)],
-        [],
-      ),
-    ).toEqual(["Swimming pool"]);
-  });
-
-  it("leaves out another tag's names and a starter tag's the estate doesn't have", () => {
-    expect(
-      pickFreeAliases(
-        "Pool",
-        ["Aquatics", "Water", "Janitorial", "Swimming pool"],
-        [{ name: "Leaks", aliases: ["Water"] }],
-      ),
-    ).toEqual(["Aquatics", "Swimming pool"]);
-  });
-
-  it("keeps the starter tag that the new one is another name for", () => {
-    expect(pickFreeAliases("Elevators", ["Lifts"], [])).toEqual(["Lifts"]);
   });
 });

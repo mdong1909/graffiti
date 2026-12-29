@@ -1,9 +1,7 @@
-import type { AskGemma } from "@graffiti/server/ai/gemma.ts";
-import { aliasConflict } from "@graffiti/shared/tags/administration.ts";
-import { resolveTag, starterTags, tagKey, tagTerms } from "@graffiti/shared/tags/vocabulary.ts";
-import type { TagTerm } from "@graffiti/shared/tags/vocabulary.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { z } from "zod";
+
+import type { AskGemma } from "../ai/gemma.ts";
 
 type NewTagDetails = {
   description: string;
@@ -47,29 +45,6 @@ export const describeNewTag = async (
   }
 };
 
-/** The suggested aliases that can be saved: none that another tag has, or that the AI uses for a starter tag. */
-export const pickFreeAliases = (
-  name: string,
-  suggested: ReadonlyArray<string>,
-  tags: ReadonlyArray<TagTerm>,
-) => {
-  const ownStarter = resolveTag(starterTags, name);
-  const taken = [...tags, ...starterTags.filter((starter) => starter !== ownStarter)];
-  const seen = new Set(tagTerms({ name }).map(tagKey));
-  const free: Array<string> = [];
-
-  for (const alias of suggested.map((each) => each.trim())) {
-    const isValid = alias !== "" && alias.length <= MAX_ALIAS && !alias.includes(",");
-
-    if (isValid && !seen.has(tagKey(alias)) && !aliasConflict({ name: alias }, taken)) {
-      seen.add(tagKey(alias));
-      free.push(alias);
-    }
-  }
-
-  return free.slice(0, MAX_ALIASES);
-};
-
 const INSTRUCTIONS = `You help the people who run a condo organize their files, issues, equipment and vendors with tags. You are given the name of a new tag and the names of the other tags.
 
 - "description" says what belongs in the new tag, in one phrase of at most 20 words, like "Lift maintenance, repair and inspection". Don't start with "This tag" or "Documents about", and don't invent names, dates or places.
@@ -84,7 +59,5 @@ const ZNewTagSchema = z.object({
 
 const MAX_OTHERS = 80;
 const MAX_DESCRIPTION = 500;
-const MAX_ALIAS = 60;
-const MAX_ALIASES = 5;
 /** Someone is waiting for the tag, and the AI is asked twice at most. */
 const TIME_LIMIT_MS = 8000;

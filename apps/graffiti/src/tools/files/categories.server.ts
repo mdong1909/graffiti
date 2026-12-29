@@ -1,8 +1,9 @@
 import type { AskGemma } from "@graffiti/server/ai/gemma.ts";
+import { describeNewTag } from "@graffiti/server/tags/describe-new-tag.ts";
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { FileCategoryStatus, FiledValueSetBy } from "@graffiti/shared/records/enums.ts";
-import { aliasesAfterRename } from "@graffiti/shared/tags/administration.ts";
+import { aliasesAfterRename, pickFreeAliases } from "@graffiti/shared/tags/administration.ts";
 import { pickTagColor } from "@graffiti/shared/tags/colors.ts";
 import { and, asc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import type { SQLWrapper } from "drizzle-orm";
@@ -12,7 +13,6 @@ import { isUniqueViolation } from "../../../db/errors";
 import { categories, fileCategories, files } from "../../../db/schema/index";
 import { getActiveMembership } from "../../server/team/get-active-team";
 import { lockedTags, checkTerms } from "./administer-tags.server";
-import { describeNewTag, pickFreeAliases } from "./describe-new-tag.server";
 import { requireFilesTeam } from "./require-files-team.server";
 import { findNewestUpload, readSample, sampleFingerprint } from "./sample.server";
 import type { CreateCategoryInput, SetFileCategoriesInput, UpdateCategoryInput } from "./schema";
