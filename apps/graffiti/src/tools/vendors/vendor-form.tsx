@@ -1,20 +1,22 @@
 import { settleAction } from "@graffiti/client/loading/usePendingAction.ts";
 import { createFormDraft } from "@graffiti/shared/formDraft.ts";
 import { MAX_CONTACTS, toVendorInput, ZVendorFormSchema } from "@graffiti/shared/vendors/inputs.ts";
-import type { ContactEntry, VendorFormValues } from "@graffiti/shared/vendors/inputs.ts";
+import type { VendorFormValues } from "@graffiti/shared/vendors/inputs.ts";
 import type { Vendor } from "@graffiti/shared/vendors/vendor.ts";
-import { EntryList } from "@graffiti/ui/forms/EntryList";
 import { FormSection } from "@graffiti/ui/FormSection";
 import { OverlayFooter } from "@graffiti/ui/OverlayFooter";
 import { SidePanel, SidePanelForm, SidePanelSubmit } from "@graffiti/ui/SidePanel";
 import { TagSuggestions } from "@graffiti/ui/TagSuggestions";
+import { VendorActionRows } from "@graffiti/ui/vendors/VendorActionRows";
+import type { VendorActionRowsProps } from "@graffiti/ui/vendors/VendorActionRows";
+import { makeContact, VendorContactsField } from "@graffiti/ui/vendors/VendorContactsField";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, MultiSelect, Stack, TextInput } from "@mantine/core";
 import { useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 
+import { MAX_PROJECT_NAME } from "../issues/schema";
 import type { VendorActions } from "./use-vendor-actions";
-import { VendorFormActions } from "./vendor-form-actions";
 import { VendorLogoField } from "./vendor-logo-field";
 
 type VendorFormProps = {
@@ -22,13 +24,24 @@ type VendorFormProps = {
   vendor: Vendor | undefined;
   categories: ReadonlyArray<{ id: string; name: string }>;
   actions: VendorActions;
-  /** Left out for someone who can't merge vendors, or when there is no other. */
-  onMerge?: (() => void) | undefined;
+  /** Left out for someone who can't change projects. */
+  projects?:
+    | Pick<NonNullable<VendorActionRowsProps["projects"]>, "onCount" | "choices" | "canAdd">
+    | undefined;
+  /** Left out for someone who can't merge vendors. */
+  merge?: VendorActionRowsProps["merge"];
   onClose: () => void;
 };
 
 /** What a vendor is called, what it does and who to reach there. */
-export const VendorForm = ({ vendor, categories, actions, onMerge, onClose }: VendorFormProps) => {
+export const VendorForm = ({
+  vendor,
+  categories,
+  actions,
+  projects,
+  merge,
+  onClose,
+}: VendorFormProps) => {
   const isNew = vendor === undefined;
   const [draft] = useState(() => (isNew ? NEW_VENDOR.read() : undefined));
   const [before] = useState(() => draft ?? readVendorForm(vendor));
@@ -162,72 +175,56 @@ export const VendorForm = ({ vendor, categories, actions, onMerge, onClose }: Ve
             control={control}
             name="contacts"
             render={({ field: { value, onChange } }) => (
-              <EntryList
-                noun="contact"
-                entries={value}
+              <VendorContactsField
+                contacts={value}
                 onChange={onChange}
-                onAdd={() => onChange([...value, newContact()])}
-                min={0}
                 max={MAX_CONTACTS}
-                columns="1fr 1fr"
-                isUnordered
-              >
-                {(entry, index) =>
-                  CONTACT_FIELDS.map(({ part, label, type, maxLength }) => (
-                    <TextInput
-                      key={part}
-                      type={type}
-                      aria-label={`Contact ${index + 1} ${label.toLowerCase()}`}
-                      placeholder={label}
-                      maxLength={maxLength}
-                      value={entry[part]}
-                      error={errors.contacts?.[index]?.[part]?.message}
-                      onChange={(event) => {
-                        const changed = { ...entry, [part]: event.currentTarget.value };
-
-                        onChange(value.map((each) => (each.id === entry.id ? changed : each)));
-                      }}
-                    />
-                  ))
-                }
-              </EntryList>
+                showsProblems={errors.contacts !== undefined}
+              />
             )}
           />
         </FormSection>
         {vendor && (
-          <VendorFormActions
-            vendor={vendor}
-            actions={actions}
-            hasChanges={isDirty}
-            onMerge={onMerge}
-            onClose={onClose}
-          />
+          <FormSection title="Actions" divider>
+            <VendorActionRows
+              vendor={vendor}
+              hasChanges={isDirty}
+              onInvite={async (emails) => await actions.invite(vendor.id, emails)}
+              onEndAccess={async () => await actions.endAccess(vendor.id)}
+              projects={
+                projects && {
+                  ...projects,
+                  maxName: MAX_PROJECT_NAME,
+                  onAdd: async (projectId) => await actions.addToProject(vendor.id, projectId),
+                  onCreate: async (name) => await actions.createProject(vendor.id, name),
+                }
+              }
+              merge={merge}
+              onPutBack={async () =>
+                await actions.setArchived({ id: vendor.id, isArchived: false })
+              }
+              onDelete={async () => {
+                const problem = await actions.remove(vendor.id);
+
+                if (!problem) {
+                  onClose();
+                }
+
+                return problem;
+              }}
+            />
+          </FormSection>
         )}
       </SidePanelForm>
     </SidePanel>
   );
 };
 
-const CONTACT_FIELDS = [
-  { part: "name", label: "Name", type: "text", maxLength: 255 },
-  { part: "role", label: "Role", type: "text", maxLength: 255 },
-  { part: "email", label: "Email", type: "email", maxLength: 254 },
-  { part: "phone", label: "Phone", type: "tel", maxLength: 50 },
-] as const;
-
-const newContact = (): ContactEntry => ({
-  id: crypto.randomUUID(),
-  name: "",
-  role: "",
-  email: "",
-  phone: "",
-});
-
 const readVendorForm = (vendor: Vendor | undefined): VendorFormValues => ({
   name: vendor?.name ?? "",
   uen: vendor?.uen ?? "",
   categoryIds: vendor?.categories.map(({ id }) => id) ?? [],
-  contacts: vendor ? [...vendor.contacts] : [newContact()],
+  contacts: vendor ? [...vendor.contacts] : [makeContact()],
 });
 
 const NEW_VENDOR = createFormDraft<VendorFormValues>();

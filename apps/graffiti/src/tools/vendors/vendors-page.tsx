@@ -42,6 +42,10 @@ export const VendorsPage = ({
   const openId = searchParams.get(OPEN_VENDOR_PARAM);
   const open = vendors.find(({ id }) => id === openId);
 
+  const on = projects.filter(({ vendorIds }) => open && vendorIds.includes(open.id));
+  const projectChoices = projects.filter((project) => !project.isClosed && !on.includes(project));
+  const hasContractors = open !== undefined && contractorVendorIds.includes(open.id);
+
   const actions = useVendorActions({
     onChanged,
     onOpen: (id) => void setSearchParams(id === null ? {} : { [OPEN_VENDOR_PARAM]: id }),
@@ -56,8 +60,9 @@ export const VendorsPage = ({
           key={open.id}
           vendor={open}
           vendors={vendors}
-          projects={projects}
-          hasContractors={contractorVendorIds.includes(open.id)}
+          projects={on}
+          projectChoices={projectChoices}
+          hasContractors={hasContractors}
           canChangeProjects={canChangeProjects}
           actions={canUpdate ? actions : undefined}
           onEdit={() => setTask({ kind: "edit" })}
@@ -75,9 +80,17 @@ export const VendorsPage = ({
           vendor={task.kind === "edit" ? open : undefined}
           categories={categories}
           actions={actions}
-          onMerge={
-            canMerge && vendors.length > 1
-              ? () => setTask({ kind: "merge", withId: null })
+          projects={
+            canChangeProjects
+              ? { onCount: on.length, choices: projectChoices, canAdd: hasContractors }
+              : undefined
+          }
+          merge={
+            canMerge
+              ? {
+                  hasOthers: vendors.length > 1,
+                  onOpen: () => setTask({ kind: "merge", withId: null }),
+                }
               : undefined
           }
           onClose={close}

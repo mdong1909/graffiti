@@ -541,7 +541,13 @@ export const SECTION_GROUPS = [
       {
         id: "vendors",
         label: "Vendors",
-        entries: ["VendorGrid", "VendorContacts", "VendorHistory"],
+        entries: [
+          "VendorGrid",
+          "VendorContacts",
+          "VendorContactsField",
+          "VendorActionRows",
+          "VendorHistory",
+        ],
       },
       {
         id: "files",

@@ -81,6 +81,23 @@ export type Vendor = {
 export const hasVendorAccess = ({ access }: Pick<Vendor, "access">) =>
   access !== null && access.people.length + access.invites.length > 0;
 
+/** The contacts who can be invited: with an email, and without access or an invite that still works. */
+export const findInvitableContacts = ({
+  contacts,
+  access,
+}: {
+  contacts: ReadonlyArray<VendorContact>;
+  access: Pick<VendorAccess, "people" | "invites">;
+}) => {
+  const known = new Set(
+    [...access.people, ...access.invites.filter(({ isExpired }) => !isExpired)].map(({ email }) =>
+      email.toLowerCase(),
+    ),
+  );
+
+  return contacts.filter(({ email }) => email !== "" && !known.has(email.toLowerCase()));
+};
+
 /** What a vendor does and how much is open with it, in a line for lists: "Lifts · 2 open". Empty when neither is known. */
 export const summarizeVendor = ({
   categories,

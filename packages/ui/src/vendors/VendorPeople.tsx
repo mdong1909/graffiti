@@ -1,5 +1,6 @@
 import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
 import type { PendingActionOutcome } from "@graffiti/client/loading/usePendingAction.ts";
+import { findInvitableContacts } from "@graffiti/shared/vendors/vendor.ts";
 import type { VendorAccess, VendorContact } from "@graffiti/shared/vendors/vendor.ts";
 import { Button, SimpleGrid } from "@mantine/core";
 import {
@@ -156,13 +157,7 @@ export const VendorPeople = ({
       {open === "invite" && (
         <VendorInviteDialog
           vendorName={vendorName}
-          contacts={contacts.filter(
-            ({ email }) =>
-              email !== "" &&
-              ![...people, ...invites.filter(({ isExpired }) => !isExpired)].some(
-                (known) => known.email.toLowerCase() === email.toLowerCase(),
-              ),
-          )}
+          contacts={findInvitableContacts({ contacts, access: { people, invites } })}
           onInvite={onInvite}
           onClose={close}
         />

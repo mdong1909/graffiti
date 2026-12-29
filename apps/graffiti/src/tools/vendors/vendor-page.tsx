@@ -10,6 +10,7 @@ import { AppLink } from "@graffiti/ui/AppLink";
 import { Badge } from "@graffiti/ui/Badge";
 import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Notice } from "@graffiti/ui/Notice";
+import { confirmEndVendorAccess } from "@graffiti/ui/vendors/end-vendor-access";
 import { VendorContacts } from "@graffiti/ui/vendors/VendorContacts";
 import { VendorHistory } from "@graffiti/ui/vendors/VendorHistory";
 import { VendorPeople } from "@graffiti/ui/vendors/VendorPeople";
@@ -29,8 +30,10 @@ type VendorPageProps = {
   vendor: Vendor;
   /** Every one, to say which may be the same company. */
   vendors: ReadonlyArray<Vendor>;
-  /** The estate's, with the vendors on each now. */
-  projects: ReadonlyArray<VendorProject & { vendorIds: ReadonlyArray<string> }>;
+  /** The ones it's on, closed ones too. */
+  projects: ReadonlyArray<VendorProject>;
+  /** The open ones it isn't on. */
+  projectChoices: ReadonlyArray<VendorProject>;
   /** Someone who works for it has access or is invited, so it can go on a project. */
   hasContractors: boolean;
   canChangeProjects: boolean;
@@ -45,7 +48,8 @@ type VendorPageProps = {
 export const VendorPage = ({
   vendor,
   vendors,
-  projects,
+  projects: on,
+  projectChoices,
   hasContractors,
   canChangeProjects,
   actions,
@@ -55,8 +59,6 @@ export const VendorPage = ({
   const { id, name, uen, logoImageId, aliases, archivedOn, categories, contacts, history, access } =
     vendor;
   const same = findSameVendors(vendor, vendors);
-  const on = projects.filter(({ vendorIds }) => vendorIds.includes(id));
-  const choices = projects.filter((project) => !project.isClosed && !on.includes(project));
   const showsProjects =
     actions !== undefined && canChangeProjects && (on.length > 0 || hasContractors);
 
@@ -110,13 +112,7 @@ export const VendorPage = ({
             label: "End everyone’s access",
             icon: ProhibitIcon,
             group: "destructive",
-            confirm: {
-              title: `End access for ${name}?`,
-              body: `Everyone from ${name} is signed out at once, invites stop working, and they come off every project and stop seeing every issue. What they wrote and uploaded stays.`,
-              action: "End access",
-              loadingLabel: "Ending…",
-              onConfirm: async () => await actions.endAccess(id),
-            },
+            confirm: confirmEndVendorAccess(name, async () => await actions.endAccess(id)),
           },
         ]
       }
@@ -154,7 +150,7 @@ export const VendorPage = ({
             ...project,
             href: toHref(formatProjectPath(project.id)),
           }))}
-          choices={choices}
+          choices={projectChoices}
           canAdd={hasContractors}
           maxName={MAX_PROJECT_NAME}
           onAdd={async (projectId) => await actions.addToProject(id, projectId)}

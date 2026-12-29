@@ -1,6 +1,8 @@
 import { findSameVendors, summarizeVendor } from "@graffiti/shared/vendors/vendor.ts";
 import { FactGrid } from "@graffiti/ui/FactGrid";
+import { VendorActionRows } from "@graffiti/ui/vendors/VendorActionRows";
 import { VendorContacts } from "@graffiti/ui/vendors/VendorContacts";
+import { VendorContactsField } from "@graffiti/ui/vendors/VendorContactsField";
 import { VendorGrid } from "@graffiti/ui/vendors/VendorGrid";
 import { VendorHistory } from "@graffiti/ui/vendors/VendorHistory";
 import { VendorPeople } from "@graffiti/ui/vendors/VendorPeople";
@@ -8,6 +10,7 @@ import { VendorPeopleFact } from "@graffiti/ui/vendors/VendorPeopleFact";
 import { VendorProjects } from "@graffiti/ui/vendors/VendorProjects";
 import { VendorProjectsFact } from "@graffiti/ui/vendors/VendorProjectsFact";
 import { Stack } from "@mantine/core";
+import { useState } from "react";
 
 import {
   ESTATE_VENDORS,
@@ -32,6 +35,8 @@ export const Vendors = () => (
       entries={[
         "VendorGrid",
         "VendorContacts",
+        "VendorContactsField",
+        "VendorActionRows",
         "VendorPeople",
         "VendorProjects",
         "VendorPeopleFact",
@@ -66,6 +71,47 @@ export const Vendors = () => (
       ]}
     >
       <VendorContacts contacts={VENDOR.contacts} />
+    </Entry>
+    <Entry
+      name="VendorContactsField"
+      from="@graffiti/ui/vendors/VendorContactsField"
+      purpose="A vendor’s contacts in a form: rows to read, each opening its own fields, one at a time. An empty one is dropped when it’s closed, and one that can’t be saved stays open and says why."
+      props={[
+        ["contacts, onChange", "the whole list, with each change"],
+        ["max", "how many it can have"],
+        ["showsProblems", "saving was tried, so each one that can’t be saved opens"],
+      ]}
+    >
+      <ContactsFieldDemo />
+    </Entry>
+    <Entry
+      name="VendorActionRows"
+      from="@graffiti/ui/vendors/VendorActionRows"
+      purpose="Everything that can be done to a vendor, a row each, for the end of the form that changes it. One that can’t be done yet stays and says why."
+      props={[
+        ["vendor", "what it’s called, who has access and whether anything links to it"],
+        ["hasChanges", "true while something typed isn’t saved, which holds back a merge"],
+        ["projects, merge", "left out for someone who may not"],
+        ["onInvite, onEndAccess, onPutBack, onDelete", "each resolves to why it didn’t work"],
+      ]}
+    >
+      <VendorActionRows
+        vendor={{ ...VENDOR, access: ACCESS }}
+        hasChanges={false}
+        onInvite={VENDOR_PEOPLE_ACTIONS.onInvite}
+        onEndAccess={async () => await Promise.resolve(undefined)}
+        projects={{
+          onCount: LIFTS_PROJECTS.length,
+          choices: OTHER_PROJECTS,
+          canAdd: true,
+          maxName: 100,
+          onAdd: VENDOR_PROJECT_ACTIONS.onAdd,
+          onCreate: VENDOR_PROJECT_ACTIONS.onCreate,
+        }}
+        merge={{ hasOthers: true, onOpen: () => undefined }}
+        onPutBack={async () => await Promise.resolve(undefined)}
+        onDelete={async () => await Promise.resolve(undefined)}
+      />
     </Entry>
     <Entry
       name="VendorPeople"
@@ -135,6 +181,12 @@ export const Vendors = () => (
     </Entry>
   </Stack>
 );
+
+const ContactsFieldDemo = () => {
+  const [contacts, setContacts] = useState(VENDOR.contacts);
+
+  return <VendorContactsField contacts={contacts} onChange={setContacts} max={500} />;
+};
 
 const VENDOR = findVendor(LIFTS_ID);
 
