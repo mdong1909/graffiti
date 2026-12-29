@@ -92,7 +92,7 @@ test("[ISSUES]: a council member opens one and updates it with a photo, and it's
   await update.pressSequentially("Fixed #gate");
   await expect(page.getByRole("option", { name: /Fix the pool gate/ })).toBeVisible();
   await page.keyboard.press("Enter");
-  await expect(update).toHaveValue("Fixed #1 ");
+  await expect(update).toHaveValue("Fixed #1\u00A0Fix\u00A0the\u00A0pool\u00A0gate ");
   await updates.getByRole("button", { name: "Post update" }).click();
   await updates.getByRole("link", { name: /#1.*Fix the pool gate/ }).click();
   await expect(

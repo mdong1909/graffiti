@@ -33,6 +33,33 @@ export const findIssueNumbers = (text: string) => [
   ...new Set(splitIssueReferences(text).flatMap(({ number }) => number ?? [])),
 ];
 
+// Without the full stop or bracket after it, which belong to the sentence.
+const WEB_ADDRESS = /(?<![\p{L}\p{N}_])https?:\/\/[^\s<>"]*[^\s<>"'.,;:!?()[\]{}]/giu;
+
+/** The text with `#42` in place of each link to one of `issues`. `page` is the address of the page it's read on. */
+export const shortenIssueLinks = (
+  text: string,
+  issues: ReadonlyArray<ReferredIssue>,
+  page: string,
+) =>
+  text.replaceAll(WEB_ADDRESS, (address) => {
+    const issue = issues.find(({ href }) => opensSame(address, new URL(href, page)));
+
+    return issue ? `#${issue.number}` : address;
+  });
+
+/** Whether `address` opens `target`, whatever else it also says, such as how the list beside it is filtered. */
+const opensSame = (address: string, target: URL) => {
+  const url = URL.parse(address);
+
+  return (
+    url !== null &&
+    url.origin === target.origin &&
+    url.pathname === target.pathname &&
+    [...target.searchParams].every(([name, value]) => url.searchParams.get(name) === value)
+  );
+};
+
 type TypedReference = {
   /** Where its `#` is. */
   start: number;

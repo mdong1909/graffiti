@@ -4,6 +4,7 @@ import {
   findIssueNumbers,
   findTypedReference,
   rankIssues,
+  shortenIssueLinks,
   splitIssueReferences,
 } from "./issueReferences.ts";
 
@@ -32,6 +33,34 @@ describe("findIssueNumbers", () => {
     ["a number no issue can have", "#0, #007 and #99999999999"],
   ])("doesn't read %s as an issue", (_what, text) => {
     expect(findIssueNumbers(text)).toEqual([]);
+  });
+});
+
+describe("shortenIssueLinks", () => {
+  const ISSUES = [42, 4].map((number) => ({
+    number,
+    title: "Replace the pump",
+    href: `/issues?issue=${number}`,
+  }));
+  const shorten = (text: string) =>
+    shortenIssueLinks(text, ISSUES, "https://estate.example/issues?issue=7");
+
+  it("puts the number in place of each link, and keeps the words around it", () => {
+    expect(
+      shorten(
+        "See https://estate.example/issues?issue=42.\n(https://estate.example/issues?status=open&issue=4)",
+      ),
+    ).toBe("See #42.\n(#4)");
+  });
+
+  it.each([
+    ["another site", "https://other.example/issues?issue=42"],
+    ["another page", "https://estate.example/files?issue=42"],
+    ["the list", "https://estate.example/issues"],
+    ["an issue that isn't among them", "https://estate.example/issues?issue=421"],
+    ["an address that isn't one", "https://[issue=42"],
+  ])("leaves a link to %s", (_what, text) => {
+    expect(shorten(text)).toBe(text);
   });
 });
 
