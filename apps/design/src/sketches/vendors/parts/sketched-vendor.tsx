@@ -2,6 +2,7 @@ import { nameColor } from "@graffiti/shared/people/profile-color.ts";
 import { findSameVendors } from "@graffiti/shared/vendors/vendor.ts";
 import type { Vendor, VendorProject } from "@graffiti/shared/vendors/vendor.ts";
 import { EntityPage } from "@graffiti/shell/layouts/EntityPage.tsx";
+import type { EntityPageAction } from "@graffiti/shell/layouts/EntityPageActions.tsx";
 import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
 import { AppLink } from "@graffiti/ui/AppLink";
 import { Badge } from "@graffiti/ui/Badge";
@@ -22,6 +23,9 @@ import { VENDOR_PEOPLE_ACTIONS } from "./vendor-people-actions";
 
 type SketchedVendorProps = {
   vendor: Vendor;
+  /** For the ⋯ beside Edit, before the one that ends access. */
+  moreActions?: ReadonlyArray<EntityPageAction>;
+  onEdit?: () => void;
   children: ReactNode;
 };
 
@@ -29,7 +33,12 @@ type SketchedVendorProps = {
  * A vendor's page around its sections, as the app's admin sees it. Its projects change until the page is reloaded; its
  * other actions do nothing here.
  */
-export const SketchedVendor = ({ vendor, children }: SketchedVendorProps) => {
+export const SketchedVendor = ({
+  vendor,
+  moreActions = [],
+  onEdit = () => undefined,
+  children,
+}: SketchedVendorProps) => {
   const { name, uen, aliases, categories, contacts, access } = vendor;
   const [projects, setProjects] = useState(LIFTS_PROJECTS);
   const known = [...LIFTS_PROJECTS, ...OTHER_PROJECTS];
@@ -76,7 +85,8 @@ export const SketchedVendor = ({ vendor, children }: SketchedVendorProps) => {
         [{ label: "Contacts", value: <VendorContacts contacts={contacts} /> }],
       ]}
       actions={[
-        { label: "Edit", icon: PencilSimpleIcon, group: "primary", onSelect: () => {} },
+        { label: "Edit", icon: PencilSimpleIcon, group: "primary", onSelect: onEdit },
+        ...moreActions,
         {
           label: "End everyone’s access",
           icon: ProhibitIcon,
