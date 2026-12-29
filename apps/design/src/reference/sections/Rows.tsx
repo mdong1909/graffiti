@@ -1138,7 +1138,8 @@ export function Rows() {
               ["posts", "the last active first; isOwn ones aren’t news to the reader"],
               ["readAt", "up to when they had read as the page opened, where the line goes"],
               ["newCount", "how many are new, the ones that haven’t loaded included"],
-              ["onRead", "told once they get to the line"],
+              ["onRead", "told once they get to the line, or it’s cleared"],
+              ["isCleared", "they said they’ve seen it all, so the pill and the line go"],
               ["loadMore", "loads earlier posts, null once there are none"],
               ["first", "a post the reader came for, before the rest"],
             ]}

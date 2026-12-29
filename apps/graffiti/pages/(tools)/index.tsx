@@ -64,7 +64,7 @@ const HomeContent = ({ mode }: { mode: FatePageMode }) => {
         await refetch();
       }}
     >
-      {(openFile) =>
+      {(openFile, isCleared) =>
         feedView && (
           <FeedList
             linked={linked}
@@ -73,6 +73,7 @@ const HomeContent = ({ mode }: { mode: FatePageMode }) => {
             reading={feedView}
             files={files}
             onOpenFile={openFile}
+            isCleared={isCleared}
           />
         )
       }

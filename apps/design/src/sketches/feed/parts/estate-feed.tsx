@@ -22,10 +22,11 @@ import type { Talk } from "./post-talks";
 type EstateFeedProps = {
   files: ReadonlyArray<EstateFile>;
   onOpenFile: (id: string) => void;
+  isCleared: boolean;
 };
 
 /** What happened as posts, the last active first. Earlier ones load as the end comes near. */
-export const EstateFeed = ({ files, onOpenFile }: EstateFeedProps) => {
+export const EstateFeed = ({ files, onOpenFile, isCleared }: EstateFeedProps) => {
   const now = useNow() ?? 0;
   const { timeZone } = useTimeClock();
   const [shown, setShown] = useState(PAGE_SIZE);
@@ -58,6 +59,7 @@ export const EstateFeed = ({ files, onOpenFile }: EstateFeedProps) => {
       readAt={readAt}
       newCount={posts.filter(({ activeAt, isOwn }) => activeAt > readAt && !isOwn).length}
       onRead={() => {}}
+      isCleared={isCleared}
     >
       {(post) => {
         const { reactions, comments } = talks[post.id] ?? NO_TALK;
@@ -127,7 +129,7 @@ export const EstateFeed = ({ files, onOpenFile }: EstateFeedProps) => {
   );
 };
 
-type EstatePostProps = EstateFeedProps & {
+type EstatePostProps = Omit<EstateFeedProps, "isCleared"> & {
   post: Post;
   now: number;
   children: ReactNode;

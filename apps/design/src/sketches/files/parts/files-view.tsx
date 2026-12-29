@@ -8,6 +8,7 @@ import { UploadFilesButton } from "@graffiti/ui/files/UploadFilesButton";
 import { SortMenu } from "@graffiti/ui/SortMenu";
 import { Box, Button, Group, Stack, Text, VisuallyHidden } from "@mantine/core";
 import { FolderIcon, LockSimpleIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
+import { useState } from "react";
 
 import { EstateFeed } from "../../feed/parts/estate-feed";
 import { getFileStatus } from "./estate-files";
@@ -54,6 +55,7 @@ export const FilesView = ({
   onOpenTrash,
   onClearSearch,
 }: FilesViewProps) => {
+  const [isCleared, setIsCleared] = useState(false);
   const isSearch = searched !== "";
   const isHome = place === "home";
 
@@ -92,12 +94,12 @@ export const FilesView = ({
 
   return (
     <TilesPage>
-      {isHome && <EstateWordmark />}
+      {isHome && <EstateWordmark onSnapBack={() => setIsCleared(true)} />}
 
       <Stack gap="var(--graffiti-section-gap)">
         {isHome ? (
           <Box component="section" aria-label="Activity">
-            <EstateFeed files={files} onOpenFile={onOpen} />
+            <EstateFeed files={files} onOpenFile={onOpen} isCleared={isCleared} />
           </Box>
         ) : (
           <Stack gap="lg">

@@ -14,12 +14,16 @@ export const useEstatePull = (
   heading: RefObject<HTMLElement | null>,
   enabled: boolean,
   preview?: { tree: Tree },
+  /** A pull let go at full bloom starts to snap back. */
+  onSnapBack?: () => void,
 ) => {
   const previous = useRef<Tree | undefined>(undefined);
   const frame = useRef(0);
   const hold = useRef(0);
   const drag = useRef<Growth | undefined>(undefined);
   const [growth, setGrowth] = useState<Growth>();
+
+  const tellSnapBack = useEffectEvent(() => onSnapBack?.());
 
   const settle = useEffectEvent(({ tree, depth, hasBloomed = false }: Growth, demo = false) => {
     cancelAnimationFrame(frame.current);
@@ -35,6 +39,7 @@ export const useEstatePull = (
       } else if (elapsed < releaseAt) {
         setGrowth({ tree, depth, hasBloomed: true });
         hold.current = window.setTimeout(() => {
+          tellSnapBack();
           frame.current = requestAnimationFrame(animate);
         }, releaseAt - elapsed);
         return;
