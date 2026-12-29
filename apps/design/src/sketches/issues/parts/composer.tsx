@@ -12,6 +12,7 @@ import { CheckIcon, MicrophoneIcon, PaperPlaneRightIcon } from "@phosphor-icons/
 import { useRef, useState } from "react";
 
 import { recordMadeUp, writeMadeUp } from "../../../estate/made-up-microphone";
+import { REFERRED } from "./estate-issues";
 import { getFileIcon } from "./file-rows";
 import { TAGGABLE } from "./owner-face";
 
@@ -82,11 +83,12 @@ export const Composer = ({ sharedWith, onLink, onSend }: ComposerProps) => {
             {...shortcutProps}
             rightSection={text === "" && <ShortcutHint shortcut={WRITE_ISSUE_UPDATE} />}
             aria-label="Update"
-            placeholder="What’s the latest? @ to tag"
+            placeholder="What’s new? @ person, # issue"
             autosize
             minRows={1}
             maxRows={6}
             people={TAGGABLE}
+            issues={REFERRED}
             value={text}
             onChange={setText}
           />

@@ -24,6 +24,7 @@ import { lockIssue } from "./change-issue.server";
 import { PROGRESS_KINDS } from "./events";
 import { markRead } from "./insert-issue.server";
 import { findLinkedEvents } from "./linked-events.server";
+import { saveReferences } from "./references.server";
 import { requireIssuesMembership } from "./require-issues-team.server";
 import type { CommentIssueInput, EditCommentInput } from "./schema";
 import { tellOfEdit } from "./tell.server";
@@ -56,6 +57,7 @@ export const commentOnIssue = async (userId: number, { id, text, fileIds }: Comm
       text,
       createdAt: now,
     });
+    await saveReferences(tx, { estateId, issueId: id, commentId: comment.id, text });
 
     if (fileIds.length > 0) {
       await tx
@@ -131,12 +133,13 @@ export const editComment = async (userId: number, { commentId, text }: EditComme
         editedAt: now,
       })
       .where(eq(issueComments.id, commentId));
+    await saveReferences(tx, { estateId: issue.estateId, issueId: issue.id, commentId, text });
     await tellOfEdit(tx, { id: commentId, authorId: userId, issue, text });
   });
 
 /** Deletes one's own comment, or anyone's with `issues.erase`. A line stays in its place. */
 export const deleteComment = async (userId: number, commentId: string) =>
-  await changeComment(userId, commentId, async (tx, { comment, canErase }) => {
+  await changeComment(userId, commentId, async (tx, { comment, issue, canErase }) => {
     if (comment.authorId !== userId && !canErase) {
       throw refused();
     }
@@ -152,6 +155,7 @@ export const deleteComment = async (userId: number, commentId: string) =>
         deletedById: userId,
       })
       .where(eq(issueComments.id, commentId));
+    await saveReferences(tx, { estateId: issue.estateId, issueId: issue.id, commentId, text: "" });
     await takeBack(tx, commentId);
     await dropCommentReactions(tx, commentId);
     await dropIssueComment(tx, { issueId: comment.issueId, commentId });
@@ -160,7 +164,7 @@ export const deleteComment = async (userId: number, commentId: string) =>
 
 /** Removes every text a comment has had, for good, and deletes it if it wasn't. */
 export const eraseComment = async (userId: number, commentId: string) =>
-  await changeComment(userId, commentId, async (tx, { comment, canErase }) => {
+  await changeComment(userId, commentId, async (tx, { comment, issue, canErase }) => {
     if (!canErase) {
       throw refused();
     }
@@ -182,6 +186,7 @@ export const eraseComment = async (userId: number, commentId: string) =>
         erasedById: comment.erasedById ?? userId,
       })
       .where(eq(issueComments.id, commentId));
+    await saveReferences(tx, { estateId: issue.estateId, issueId: issue.id, commentId, text: "" });
     await takeBack(tx, commentId);
     await dropCommentReactions(tx, commentId);
     await dropIssueComment(tx, { issueId: comment.issueId, commentId });

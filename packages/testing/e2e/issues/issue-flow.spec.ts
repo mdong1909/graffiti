@@ -78,6 +78,26 @@ test("[ISSUES]: a council member opens one and updates it with a photo, and it's
   await post.getByRole("link", { name: /Fix the pool gate.*started on it/ }).click();
   await expect(page).toHaveURL(/\/issues\?issue=1/);
   await expect(issue.getByText("Someone comes tomorrow")).toBeVisible();
+
+  await page.getByRole("textbox", { name: "New issue" }).fill("Weekly updates");
+  await page.keyboard.press("Enter");
+  await page
+    .getByRole("button", { name: /Weekly updates/ })
+    .last()
+    .click();
+
+  const updates = page.getByRole("article", { name: "Weekly updates" });
+  const update = updates.getByRole("textbox", { name: "Update" });
+
+  await update.pressSequentially("Fixed #gate");
+  await expect(page.getByRole("option", { name: /Fix the pool gate/ })).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(update).toHaveValue("Fixed #1 ");
+  await updates.getByRole("button", { name: "Post update" }).click();
+  await updates.getByRole("link", { name: /#1.*Fix the pool gate/ }).click();
+  await expect(
+    issue.getByRole("list", { name: "Mentioned in" }).getByText("Weekly updates"),
+  ).toBeVisible();
 });
 
 test("[ISSUES]: an issue shared with a vendor is theirs to work on until it's stopped", async ({

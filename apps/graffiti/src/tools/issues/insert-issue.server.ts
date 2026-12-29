@@ -4,6 +4,7 @@ import { eq, max, sql } from "drizzle-orm";
 import type { Tx } from "../../../db/client";
 import { issueFollowers, issueReads, issues, estates } from "../../../db/schema/index";
 import { findDefaultOwner } from "./default-owner.server";
+import { saveReferences } from "./references.server";
 
 type InsertIssueOptions = {
   estateId: number;
@@ -55,6 +56,10 @@ export const insertIssue = async (
       issueId: id,
       userId: createdById,
     });
+  }
+
+  if (description) {
+    await saveReferences(tx, { estateId, issueId: id, commentId: null, text: description });
   }
 
   await markRead(tx, createdById, [id], now);

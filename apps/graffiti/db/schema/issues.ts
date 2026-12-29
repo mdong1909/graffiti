@@ -153,6 +153,32 @@ export const issueCategories = pgTable(
   ],
 );
 
+/** Text on an issue that names another by its number, as `#42`: a comment, or its description. */
+export const issueReferences = pgTable(
+  "IssueReference",
+  {
+    id: text()
+      .primaryKey()
+      .$defaultFn(() => generateDatabaseId("issue_reference")),
+    issueId: text()
+      .notNull()
+      .references(() => issues.id, { onDelete: "cascade", onUpdate: "cascade" }),
+    mentionedId: text()
+      .notNull()
+      .references(() => issues.id, { onDelete: "cascade", onUpdate: "cascade" }),
+    // Null when it's the description.
+    commentId: text().references(() => issueComments.id, {
+      onDelete: "cascade",
+      onUpdate: "cascade",
+    }),
+  },
+  (t) => [
+    index("IssueReference_issueId_idx").on(t.issueId),
+    index("IssueReference_mentionedId_idx").on(t.mentionedId),
+    index("IssueReference_commentId_idx").on(t.commentId),
+  ],
+);
+
 /** A file an issue is about. The file stays in Files whatever happens here. */
 export const issueFiles = pgTable(
   "IssueFile",

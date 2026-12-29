@@ -139,6 +139,13 @@ const share = async (issueId: string, vendorId: string, userId: number) => {
 const stopSharing = async (issueId: string, vendorId: string, userId: number) =>
   await mutate(userId, "issue.stopSharing", { id: issueId, vendorId });
 
+/** The numbers of the issues that say this one's. */
+const findMentionsOf = async (userId: number, id: string) =>
+  z
+    .object({ activity: z.object({ mentionedIn: z.array(z.object({ number: z.number() })) }) })
+    .parse(await readIssue(userId, id))
+    .activity.mentionedIn.map(({ number }) => number);
+
 const ZBell = z.object({
   rows: z.array(z.object({ sentence: z.string(), actorName: z.string().nullable() })),
 });
@@ -1191,6 +1198,41 @@ describe("tagging by a contractor", () => {
 
     await mutate(contractor.id, "issue.editComment", { commentId, text: "So, @Council Example?" });
     expect(await isTold(council.id, "mentioned you")).toBe(true);
+  });
+});
+
+describe("the issues that name one another", () => {
+  it("shows each reader only the ones they see", async () => {
+    const { council, contractor, colleague, rival, vendorId } = await seedEstate();
+    const tiles = await openIssue(council.id, "Lobby tiles");
+    const dispute = await openIssue(council.id, `${SECRET} dispute`);
+    const weekly = await openIssue(contractor.id, "Weekly updates");
+
+    await share(tiles, vendorId, council.id);
+    await comment(council.id, dispute, "They were late with #1");
+    await comment(contractor.id, weekly, "Fixed #1. We can’t see #2 or #99");
+
+    for (const { id } of [contractor, colleague]) {
+      expect(await findMentionsOf(id, tiles)).toEqual([3]);
+      expect(JSON.stringify(await readIssue(id, weekly))).not.toContain(SECRET);
+    }
+
+    expect(await findMentionsOf(council.id, tiles)).toEqual([3, 2]);
+    expect(await findMentionsOf(council.id, dispute)).toEqual([3]);
+    expect(await readIssue(rival.id, tiles)).toBeNull();
+  });
+
+  it("answers a contractor the same for a number that's hidden as for one that isn't used", async () => {
+    const { council, contractor } = await seedEstate();
+
+    await openIssue(council.id, "Dispute");
+
+    const weekly = await openIssue(contractor.id, "Weekly updates");
+    const hidden = await comment(contractor.id, weekly, "See #1");
+    const unused = await comment(contractor.id, weekly, "See #99");
+
+    expect(hidden.ok).toBe(true);
+    expect(unused).toEqual(hidden);
   });
 });
 

@@ -72,7 +72,7 @@ const StatusMenu = ({
   </Menu>
 );
 
-const StatusGlyph = ({ status, size = 14 }: { status: IssueStatus; size?: number }) => {
+export const StatusGlyph = ({ status, size = 14 }: { status: IssueStatus; size?: number }) => {
   const { icon: Glyph, color } = STATUS_LOOKS[status];
 
   return (

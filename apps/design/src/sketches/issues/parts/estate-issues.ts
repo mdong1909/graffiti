@@ -485,3 +485,10 @@ export const ISSUES: ReadonlyArray<Issue> = [
     ],
   },
 ];
+
+/** What `#` offers. Each leads to the page here, which starts from its list. */
+export const REFERRED = ISSUES.map(({ number, title }) => ({
+  number,
+  title,
+  href: "/tools/issues/page",
+}));

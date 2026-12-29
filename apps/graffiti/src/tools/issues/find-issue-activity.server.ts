@@ -23,6 +23,7 @@ import { findCommentTexts } from "./comment-texts.server";
 import { issuesEvents } from "./events";
 import { findIssueContracts, findIssueTenders } from "./find-issue-links.server";
 import { findLinkedEvents } from "./linked-events.server";
+import { findMentions } from "./references.server";
 import { isSharedEvent } from "./shared-events.server";
 import { hideEmails, seesWholeIssue } from "./visible-issues.server";
 
@@ -55,7 +56,7 @@ export const findIssueActivity = async ({
   const seesAll = seesWholeIssue(member);
   const nameOf = (name: string | null, email: string | null) =>
     seesAll ? name || email : hideEmails(name || email || "");
-  const [comments, happened, linked, attached, tenders] = await Promise.all([
+  const [comments, happened, linked, attached, tenders, mentionedIn] = await Promise.all([
     db
       .select({
         comment: issueComments,
@@ -102,6 +103,7 @@ export const findIssueActivity = async ({
     seesAll ? findLinkedEvents(db, estateId, [issueId]) : [],
     findAttachedFiles(member, issueId),
     seesAll ? findIssueTenders({ estateId, issueId, timeZone }) : [],
+    findMentions(member, issueId),
   ]);
   const [texts, contracts] = await Promise.all([
     findCommentTexts(comments.map(({ comment }) => comment.id)),
@@ -174,6 +176,8 @@ export const findIssueActivity = async ({
     tenders,
     /** Which of the files are contracts, and how their signing stands. */
     contracts,
+    /** The issues whose words name this one. */
+    mentionedIn,
   };
 };
 

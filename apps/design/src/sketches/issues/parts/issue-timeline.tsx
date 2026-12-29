@@ -22,6 +22,7 @@ import { useState } from "react";
 import { formatAge } from "../../../estate/days";
 import { PEOPLE, VIEWER } from "../../../estate/settings/people";
 import { TODAY } from "../../files/parts/filed-contracts";
+import { REFERRED } from "./estate-issues";
 import type { IssueEntry } from "./estate-issues";
 import { FileChips } from "./file-rows";
 import { TAGGABLE } from "./owner-face";
@@ -104,7 +105,7 @@ export const IssueTimeline = ({ entries, onEdit, onDelete }: IssueTimelineProps)
               <Stack gap={6}>
                 {text !== "" && (
                   <Text size="sm" className={classes.description}>
-                    <MentionedText text={text} people={PEOPLE} />
+                    <MentionedText text={text} people={PEOPLE} issues={REFERRED} />
                   </Text>
                 )}
                 {files.length > 0 && <FileChips names={files} />}
@@ -133,6 +134,7 @@ const EditComment = ({ text, onSave, onCancel }: EditCommentProps) => {
         autosize
         data-autofocus
         people={TAGGABLE}
+        issues={REFERRED}
         value={edited}
         onChange={setEdited}
       />

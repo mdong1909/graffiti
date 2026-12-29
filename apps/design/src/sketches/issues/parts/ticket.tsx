@@ -15,7 +15,7 @@ import { joinNames } from "../../../estate/days";
 import { VIEWER } from "../../../estate/settings/people";
 import { EQUIPMENT, findEquipment } from "../../equipment/parts/estate-equipment";
 import { Composer } from "./composer";
-import { ISSUES } from "./estate-issues";
+import { ISSUES, REFERRED } from "./estate-issues";
 import { FileChips } from "./file-rows";
 import {
   DueFact,
@@ -59,6 +59,7 @@ export const Ticket = ({ issue, desk, onFoundProblem, header }: TicketProps) => 
           : {
               description,
               maxTitle: 255,
+              issues: REFERRED,
               onSave: (changes) => {
                 desk.edit(number, changes);
                 return true;

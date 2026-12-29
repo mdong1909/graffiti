@@ -1,4 +1,5 @@
 import { useEditInPlace } from "@graffiti/client/hooks/use-edit-in-place.ts";
+import type { ReferredIssue } from "@graffiti/shared/issues/issueReferences.ts";
 import { TextInput, Title, Stack, UnstyledButton } from "@mantine/core";
 import type { ReactNode } from "react";
 
@@ -22,6 +23,8 @@ type IssueTicketProps = {
     | {
         description: string;
         maxTitle: number;
+        /** The ones the description can name by number. */
+        issues?: ReadonlyArray<ReferredIssue> | undefined;
         onSave: (
           changes: { title: string } | { description: string },
         ) => boolean | Promise<boolean>;
@@ -72,6 +75,7 @@ export const IssueTicket = ({ title, edit, header, facts, foot, children }: Issu
             <EditableDescription
               value={edit.description}
               maxLength={5000}
+              issues={edit.issues}
               onSave={async (description) => await edit.onSave({ description })}
             />
           )}

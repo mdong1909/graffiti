@@ -77,9 +77,13 @@ export const findTypedMention = (
       };
 };
 
-/** Puts someone's whole name where their mention was being typed, with the caret after it. */
-export const completeMention = (text: string, { start, end }: TypedMention, name: string) => {
-  const before = `${text.slice(0, start)}@${name} `;
+/** Puts the whole mention, such as `@Casey Example` or `#42`, where it was being typed, with the caret after it. */
+export const completeMention = (
+  text: string,
+  { start, end }: Pick<TypedMention, "start" | "end">,
+  mention: string,
+) => {
+  const before = `${text.slice(0, start)}${mention} `;
 
   return {
     text: before + text.slice(end).replace(/^ /, ""),
