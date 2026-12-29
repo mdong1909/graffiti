@@ -306,7 +306,7 @@ const readPage = async (userId: number) => {
 };
 
 describe("a vendor's page", () => {
-  it("invites someone onto a project in one step, and counts what they'll see there", async () => {
+  it("counts what its people will see once it's on a project", async () => {
     const { admin, council, projectId } = await seedJob();
     const gardeners = await createVendor(admin.id, {
       name: "Example Gardeners",
@@ -320,39 +320,14 @@ describe("a vendor's page", () => {
     await create(admin.id, "vendor.invite", {
       id: gardeners,
       emails: [seedTestEmail()],
-      projectIds: [projectId],
     });
+    await create(council.id, "project.update", { id: projectId, addVendorIds: [gardeners] });
 
     const { projects, contractorVendorIds } = await readPage(council.id);
 
     expect(contractorVendorIds).toContain(gardeners);
     expect(projects).toMatchObject([{ id: projectId, issueCount: 1 }]);
     expect(projects[0].vendorIds).toContain(gardeners);
-  });
-
-  it("invites nobody when the project is closed or another estate's", async () => {
-    const { admin, council, projectId } = await seedJob();
-    const elsewhere = await seedJob();
-    const gardeners = await createVendor(admin.id, {
-      name: "Example Gardeners",
-      uen: null,
-      categoryIds: [],
-      contacts: [],
-    });
-
-    await create(council.id, "project.update", { id: projectId, isClosed: true });
-
-    for (const refused of [projectId, elsewhere.projectId]) {
-      expect(
-        await mutate(admin.id, "vendor.invite", {
-          id: gardeners,
-          emails: [seedTestEmail()],
-          projectIds: [refused],
-        }),
-      ).toMatchObject({ ok: false });
-    }
-
-    expect((await readPage(council.id)).contractorVendorIds).not.toContain(gardeners);
   });
 });
 

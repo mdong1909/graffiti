@@ -69,6 +69,7 @@ export const VendorPage = ({
     <EntityPage
       // The colour its initials have.
       color={nameColor(name)}
+      washOnly
       mark={<AccountAvatar name={name} src={formatAvatarUrl(logoImageId)} size={56} />}
       title={name}
       badge={archivedOn !== null && <Badge>Archived</Badge>}
@@ -138,10 +139,7 @@ export const VendorPage = ({
           contacts={contacts}
           access={access}
           canInvite={archivedOn === null}
-          projects={hasContractors ? on : []}
-          // Inviting the first person takes the vendor off whatever it was on, so those are offered again.
-          projectChoices={hasContractors ? choices : projects.filter(({ isClosed }) => !isClosed)}
-          onInvite={async (emails, projectIds) => await actions.invite(id, emails, projectIds)}
+          onInvite={async (emails) => await actions.invite(id, emails)}
           onResend={actions.resendInvite}
           onWithdraw={actions.withdrawInvite}
           onEndPerson={actions.endPerson}

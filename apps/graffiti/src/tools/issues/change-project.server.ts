@@ -4,7 +4,6 @@ import { db } from "../../../db/client";
 import type { Tx } from "../../../db/client";
 import { issues, projects, projectVendors } from "../../../db/schema/index";
 import { recordEvent } from "../../server/events/record-event";
-import type { ActiveMembership } from "../../server/team/get-active-team";
 import { refuse } from "../vendors/change-vendor.server";
 import { findContractorVendors } from "../vendors/contractor-vendors.server";
 import { lockIssue } from "./change-issue.server";
@@ -92,18 +91,6 @@ export const updateProject = async (
   return id;
 };
 
-/** Puts a vendor on open projects, once someone who works for it has access or is invited. */
-export const joinProjects = async (
-  tx: Tx,
-  { member, userId, vendorId, projectIds }: JoinProjectsOptions,
-) => {
-  // In one order, so two people doing this at once can't wait on each other.
-  for (const id of [...new Set(projectIds)].toSorted()) {
-    await lockOpenProject(tx, member, id);
-    await putVendorOn(tx, { estateId: member.estateId, userId, id, vendorId });
-  }
-};
-
 /** Takes a vendor off every project, as its access ends. Whoever is hired later is on none. */
 export const leaveProjects = async (
   tx: Tx,
@@ -164,13 +151,6 @@ export const setIssueProject = async (userId: number, { id, projectId }: SetIssu
   });
 
   return id;
-};
-
-type JoinProjectsOptions = {
-  member: ActiveMembership;
-  userId: number;
-  vendorId: string;
-  projectIds: ReadonlyArray<string>;
 };
 
 type PutVendorOnOptions = {

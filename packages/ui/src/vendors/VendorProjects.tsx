@@ -30,7 +30,7 @@ type VendorProjectsProps = {
   onTakeOff: (projectId: string) => Promise<PendingActionOutcome>;
 };
 
-/** The projects whose issues a vendor's people see, to put it on another or take it off. */
+/** The projects whose issues a vendor's people see, to put it on another or remove it. */
 export const VendorProjects = ({
   vendorName,
   projects,
@@ -77,14 +77,14 @@ export const VendorProjects = ({
                   label={`More for ${project.name}`}
                   actions={() => [
                     {
-                      label: "Take off",
+                      label: "Remove from project",
                       icon: FolderMinusIcon,
                       group: "destructive",
                       confirm: {
-                        title: `Take ${vendorName} off ${project.name}?`,
+                        title: `Remove ${vendorName} from ${project.name}?`,
                         body: "They stop seeing its issues, except ones they opened or that are shared with them. Any they own go to whoever gets new issues.",
-                        action: "Take off",
-                        loadingLabel: "Taking off…",
+                        action: "Remove",
+                        loadingLabel: "Removing…",
                         onConfirm: async () => await onTakeOff(project.id),
                       },
                     },

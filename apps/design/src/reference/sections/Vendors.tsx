@@ -72,7 +72,6 @@ export const Vendors = () => (
         ["access", "the people, the invites not taken up yet, and the issues shared before"],
         ["contacts", "offered when inviting"],
         ["canInvite", "false for an archived vendor"],
-        ["projects, projectChoices", "the ones it’s on, and the open ones offered when inviting"],
         ["onInvite, onResend, onWithdraw", "each resolves to why it didn’t work"],
         ["onEndPerson, onShareAgain", "each resolves to why it didn’t work"],
       ]}
@@ -82,15 +81,13 @@ export const Vendors = () => (
         contacts={VENDOR.contacts}
         access={ACCESS}
         canInvite
-        projects={LIFTS_PROJECTS}
-        projectChoices={OTHER_PROJECTS}
         {...VENDOR_PEOPLE_ACTIONS}
       />
     </Entry>
     <Entry
       name="VendorProjects"
       from="@graffiti/ui/vendors/VendorProjects"
-      purpose="The projects whose issues a vendor’s people see. It says what they will see before it’s put on another, and what they stop seeing before it’s taken off."
+      purpose="The projects whose issues a vendor’s people see. It says what they will see before it’s put on another, and what they stop seeing before it’s removed."
       props={[
         ["projects", "the ones it’s on, each with its link and how many issues it has"],
         ["choices", "the open ones it isn’t on"],

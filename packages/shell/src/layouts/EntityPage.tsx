@@ -67,6 +67,8 @@ export type EntityPageProps = {
    * the top.
    */
   color?: string | null | undefined;
+  /** Keeps the app's own accent on buttons and other controls, so `color` is only the wash. */
+  washOnly?: boolean | undefined;
   /** What it's made of, as `Section`s: a team's members, a service's dependencies. */
   children?: ReactNode | undefined;
 } & (
@@ -94,7 +96,7 @@ export type EntityPageProps = {
  * from the viewer, is left out, and never turns the page into its "missing" screen.
  */
 export function EntityPage(props: EntityPageProps) {
-  const { color, children } = props;
+  const { color, washOnly, children } = props;
   const veiled = props.column === undefined && Boolean(props.editing);
   // What the row lists, once it's drawn: its data here, or whatever it loads.
   const [menu, setMenu] = useState<ReadonlyArray<EntityPageAction>>([]);
@@ -121,7 +123,7 @@ export function EntityPage(props: EntityPageProps) {
   );
   const veil = veiled && <EditVeil />;
   return color ? (
-    <PageAccentWash color={color} className={classes.page}>
+    <PageAccentWash color={color} washOnly={washOnly} className={classes.page}>
       {veil}
       {page}
     </PageAccentWash>

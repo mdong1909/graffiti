@@ -1,10 +1,6 @@
 import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
 import type { PendingActionOutcome } from "@graffiti/client/loading/usePendingAction.ts";
-import type {
-  VendorAccess,
-  VendorContact,
-  VendorProject,
-} from "@graffiti/shared/vendors/vendor.ts";
+import type { VendorAccess, VendorContact } from "@graffiti/shared/vendors/vendor.ts";
 import { Button, SimpleGrid } from "@mantine/core";
 import {
   EnvelopeSimpleIcon,
@@ -31,15 +27,8 @@ type VendorPeopleProps = {
   access: VendorAccess;
   /** An archived vendor's people can't be invited. */
   canInvite: boolean;
-  /** The ones its people see already. */
-  projects: ReadonlyArray<VendorProject>;
-  /** The open ones it isn't on, offered when inviting. */
-  projectChoices: ReadonlyArray<VendorProject>;
   /** Each resolves to why it didn't work, or nothing when it did. */
-  onInvite: (
-    emails: ReadonlyArray<string>,
-    projectIds: ReadonlyArray<string>,
-  ) => Promise<PendingActionOutcome>;
+  onInvite: (emails: ReadonlyArray<string>) => Promise<PendingActionOutcome>;
   onResend: (inviteId: string) => Promise<PendingActionOutcome>;
   onWithdraw: (inviteId: string) => Promise<PendingActionOutcome>;
   onEndPerson: (memberId: string) => Promise<PendingActionOutcome>;
@@ -52,8 +41,6 @@ export const VendorPeople = ({
   contacts,
   access: { people, invites, pastIssues },
   canInvite,
-  projects,
-  projectChoices,
   onInvite,
   onResend,
   onWithdraw,
@@ -176,8 +163,6 @@ export const VendorPeople = ({
                 (known) => known.email.toLowerCase() === email.toLowerCase(),
               ),
           )}
-          projects={projects}
-          projectChoices={projectChoices}
           onInvite={onInvite}
           onClose={close}
         />

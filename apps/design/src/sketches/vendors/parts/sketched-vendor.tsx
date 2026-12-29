@@ -31,6 +31,7 @@ export const SketchedVendor = ({ vendor, children }: SketchedVendorProps) => {
   return (
     <EntityPage
       color={nameColor(name)}
+      washOnly
       mark={<AccountAvatar name={name} src={VENDOR_LOGOS[vendor.id]} size={56} />}
       title={name}
       facts={[
@@ -93,8 +94,6 @@ export const SketchedVendor = ({ vendor, children }: SketchedVendorProps) => {
           contacts={contacts}
           access={access}
           canInvite
-          projects={LIFTS_PROJECTS}
-          projectChoices={OTHER_PROJECTS}
           {...VENDOR_PEOPLE_ACTIONS}
         />
       )}

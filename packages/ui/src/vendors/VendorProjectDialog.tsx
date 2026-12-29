@@ -1,7 +1,8 @@
 import type { PendingActionOutcome } from "@graffiti/client/loading/usePendingAction.ts";
 import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
 import type { VendorProject } from "@graffiti/shared/vendors/vendor.ts";
-import { Button, Radio, Stack, TextInput } from "@mantine/core";
+import { Button, Group, Select, Text, TextInput } from "@mantine/core";
+import type { OptionsFilter } from "@mantine/core";
 import { FolderPlusIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
@@ -32,6 +33,7 @@ export const VendorProjectDialog = ({
   onClose,
 }: VendorProjectDialogProps) => {
   const [pickedId, setPickedId] = useState<string | null>(choices.length === 0 ? NEW : null);
+  const [search, setSearch] = useState("");
   const [name, setName] = useState("");
   const picked = choices.find(({ id }) => id === pickedId);
 
@@ -78,19 +80,42 @@ export const VendorProjectDialog = ({
     >
       {choices.length > 0 && (
         <FormSection>
-          <Radio.Group aria-label="Project" value={pickedId} onChange={setPickedId}>
-            <Stack gap="sm">
-              {choices.map((project) => (
-                <Radio
-                  key={project.id}
-                  value={project.id}
-                  label={project.name}
-                  description={formatIssueCount(project.issueCount)}
-                />
-              ))}
-              <Radio value={NEW} label="A new project" />
-            </Stack>
-          </Radio.Group>
+          <Select
+            label="Project"
+            placeholder="Search projects"
+            searchable
+            data={[
+              ...choices.map((project) => ({ value: project.id, label: project.name })),
+              { value: NEW, label: "New project…" },
+            ]}
+            filter={keepNewProject}
+            renderOption={({ option }) => {
+              const project = choices.find(({ id }) => id === option.value);
+
+              return (
+                <Group justify="space-between" wrap="nowrap" flex={1}>
+                  <Text size="sm" truncate>
+                    {option.label}
+                  </Text>
+                  {project && (
+                    <Text size="xs" c="dimmed" flex="none">
+                      {formatIssueCount(project.issueCount)}
+                    </Text>
+                  )}
+                </Group>
+              );
+            }}
+            value={pickedId}
+            onSearchChange={setSearch}
+            onChange={(id) => {
+              setPickedId(id);
+
+              // What was searched for and not found is most likely its name.
+              if (id === NEW && !choices.some((project) => project.name === search)) {
+                setName(search.trim().slice(0, maxName));
+              }
+            }}
+          />
           {picked && picked.issueCount > 0 && (
             <Notice tone="warning">
               {`${vendorName} will see ${picked.issueCount === 1 ? "the 1 issue" : `all ${picked.issueCount} issues`} in it, with every earlier comment and file.`}
@@ -113,3 +138,17 @@ export const VendorProjectDialog = ({
 };
 
 const NEW = "new";
+
+const MAX_SHOWN = 50;
+
+/** Narrows the projects to what's typed, and offers a new one whatever that is. */
+const keepNewProject: OptionsFilter = ({ options, search }) => {
+  const isNew = (option: (typeof options)[number]) => "value" in option && option.value === NEW;
+
+  const typed = search.trim().toLowerCase();
+  const matches = options.filter(
+    (option) => !isNew(option) && "label" in option && option.label.toLowerCase().includes(typed),
+  );
+
+  return [...matches.slice(0, MAX_SHOWN), ...options.filter(isNew)];
+};

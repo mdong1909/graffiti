@@ -1,6 +1,7 @@
 import { pageNonce } from "@graffiti/client/csp/nonce.ts";
 import { accentStyle, isIdentityAccent, isPaletteColor } from "@graffiti/shared/theme/color.ts";
 import { PageAccent } from "@graffiti/ui/PageAccent";
+import { Box } from "@mantine/core";
 import type { BoxProps } from "@mantine/core";
 import type { CSSProperties, ReactNode } from "react";
 
@@ -40,6 +41,7 @@ function isAccent(color: string): boolean {
  */
 export function PageAccentWash({
   color,
+  washOnly = false,
   veiled: _veiled,
   className,
   children,
@@ -50,6 +52,8 @@ export function PageAccentWash({
    * scheme.
    */
   color: string;
+  /** Paints the wash alone, and leaves controls in the accent they have elsewhere. */
+  washOnly?: boolean | undefined;
   /**
    * @deprecated Does nothing: an `EditVeil` sets the wash back with the rest of the page. Remove
    * it.
@@ -58,8 +62,8 @@ export function PageAccentWash({
   className?: string | undefined;
   children: ReactNode;
 } & Omit<BoxProps, "className">) {
-  return (
-    <PageAccent color={color} {...(className ? { className } : {})} {...props}>
+  const content = (
+    <>
       {/* With the request's nonce, for a policy without 'unsafe-inline' in `style-src`. Inline
           rather than `<style href precedence>`, which React keeps in the head after the page
           goes, so a later page's color would win when going back to this one. */}
@@ -69,6 +73,15 @@ export function PageAccentWash({
         }}`}</style>
       )}
       {children}
+    </>
+  );
+  return washOnly ? (
+    <Box {...(className ? { className } : {})} {...props}>
+      {content}
+    </Box>
+  ) : (
+    <PageAccent color={color} {...(className ? { className } : {})} {...props}>
+      {content}
     </PageAccent>
   );
 }

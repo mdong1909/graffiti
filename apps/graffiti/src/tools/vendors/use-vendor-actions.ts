@@ -71,7 +71,7 @@ export const useVendorActions = ({
         onOpen(null);
         await onChanged();
       }),
-    invite: async (id: string, emails: ReadonlyArray<string>, projectIds: ReadonlyArray<string>) =>
+    invite: async (id: string, emails: ReadonlyArray<string>) =>
       await save(async () => {
         try {
           await unwrapMutation(
@@ -79,7 +79,6 @@ export const useVendorActions = ({
               input: {
                 id,
                 emails: [...emails],
-                projectIds: [...projectIds],
               },
               view: VendorView,
             }),
