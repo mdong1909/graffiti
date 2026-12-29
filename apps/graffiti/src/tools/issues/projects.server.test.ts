@@ -179,6 +179,12 @@ it("tells the vendors on it who else reads an issue, and who each other works fo
   // Only named on it, and which project it's in is the estate's business until vendors have a page for theirs.
   expect(seen).not.toContain(others.vendorId);
   expect(seen).not.toContain(projectId);
+
+  await create(council.id, "project.update", {
+    id: projectId,
+    removeVendorIds: [painters.vendorId],
+  });
+  expect(await read(consultants.person.id)).not.toContain("Example Painters");
 });
 
 it("hands on an open issue whose owner stops seeing it, and drops their follow", async () => {
