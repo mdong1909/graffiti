@@ -115,6 +115,16 @@ export const issuesEvents = defineToolEvents({
       }),
       { isPosted: false },
     ),
+    // As with sharing. A vendor on it isn't told of the estate's other projects.
+    "issues.projectChanged": defineEvent(
+      ZIssueEventSchema.extend({ project: z.string().nullable() }),
+      ({ project }) => ({
+        sentence: project
+          ? `${LINE_ACTOR} moved ${LINE_TARGET} to the project ${project}`
+          : `${LINE_ACTOR} took ${LINE_TARGET} out of its project`,
+      }),
+      { isPosted: false },
+    ),
     "issues.signed": defineEvent(ZSigningClosureSchema, ({ contract }) => ({
       sentence: `Closed ${LINE_TARGET} because everyone signed ${contract}`,
     })),

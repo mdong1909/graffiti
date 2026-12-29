@@ -3,6 +3,7 @@ import type { VendorHistoryEntry, VendorHistoryKind } from "@graffiti/shared/ven
 import {
   ClockCounterClockwiseIcon,
   FilePdfIcon,
+  FolderIcon,
   GavelIcon,
   ListChecksIcon,
   SignatureIcon,
@@ -61,7 +62,7 @@ export const VendorHistory = ({ history }: { history: ReadonlyArray<VendorHistor
           <EmptyNote icon={ClockCounterClockwiseIcon} bordered>
             {open.length > 0
               ? "Nothing finished yet"
-              : "Nothing yet. Its contracts, bids, issues and equipment will show here."}
+              : "Nothing yet. Its contracts, bids, issues, projects and equipment will show here."}
           </EmptyNote>
         )}
       </Section>
@@ -97,6 +98,7 @@ const KINDS: Record<VendorHistoryKind, { label: string; icon: Icon; color: MarkC
   contract: { label: "Contract", icon: SignatureIcon, color: "violet" },
   tender: { label: "Tender", icon: GavelIcon, color: "teal" },
   issue: { label: "Issue", icon: ListChecksIcon, color: "indigo" },
+  project: { label: "Project", icon: FolderIcon, color: "indigo" },
   equipment: { label: "Equipment", icon: ToolboxIcon, color: "green" },
   document: { label: "Document", icon: FilePdfIcon, color: "orange" },
 };

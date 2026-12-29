@@ -4,13 +4,15 @@ import { IssueLinkChoices, IssueLinkDialog } from "@graffiti/ui/issues/IssueLink
 import type { IssueLink } from "@graffiti/ui/issues/IssueLinks";
 import { IssueLinks } from "@graffiti/ui/issues/IssueLinks";
 import { IssueMentions } from "@graffiti/ui/issues/IssueMentions";
+import { IssueProjectDialog } from "@graffiti/ui/issues/IssueProjectDialog";
 import { IssueShareDialog, IssueSharing } from "@graffiti/ui/issues/IssueSharing";
 import { IssueStatusPicker } from "@graffiti/ui/issues/IssueStatusPicker";
 import { IssueTicket } from "@graffiti/ui/issues/IssueTicket";
+import { ProjectMenu } from "@graffiti/ui/issues/ProjectMenu";
 import { MentionedText } from "@graffiti/ui/people/MentionedText";
 import { Section } from "@graffiti/ui/Section";
 import { VendorsPicker } from "@graffiti/ui/vendors/VendorsPicker";
-import { Group, Text } from "@mantine/core";
+import { Box, Group, Text } from "@mantine/core";
 import { useState } from "react";
 import type { ReactNode } from "react";
 
@@ -49,6 +51,8 @@ export const Ticket = ({ issue, desk, onFoundProblem, header }: TicketProps) => 
   const [isLinking, setIsLinking] = useState(false);
   const [vendors, setVendors] = useState<ReadonlyArray<string>>([]);
   const [shared, setShared] = useState<ReadonlyArray<SharedVendor>>([]);
+  const [projectId, setProjectId] = useState<string | null>(null);
+  const [target, setTarget] = useState<string | null>();
   const [sharingWith, setSharingWith] = useState<string | null>(null);
   const mentions = findMentions(number);
   const canFollow = header === undefined && owner !== VIEWER;
@@ -125,12 +129,27 @@ export const Ticket = ({ issue, desk, onFoundProblem, header }: TicketProps) => 
           ),
         },
         {
+          label: "Project",
+          isPlain: true,
+          value: !visit && (
+            <Box ml={-8}>
+              <ProjectMenu
+                label="Project"
+                projects={[PROJECT]}
+                pickedId={projectId}
+                noneLabel="None"
+                onPick={setTarget}
+              />
+            </Box>
+          ),
+        },
+        {
           label: "Shared with",
           isPlain: true,
           value: !visit && (
             <IssueSharing
               shared={shared}
-              vendors={[CONSULTANTS]}
+              vendors={projectId === null ? [CONSULTANTS] : []}
               onShare={({ name }) => setSharingWith(name)}
               onStop={async (id) => {
                 setShared(shared.filter((vendor) => vendor.id !== id));
@@ -153,7 +172,7 @@ export const Ticket = ({ issue, desk, onFoundProblem, header }: TicketProps) => 
       ]}
       foot={
         <Composer
-          sharedWith={shared.map(({ name }) => name)}
+          sharedWith={projectId === null ? shared.map(({ name }) => name) : PROJECT.vendors}
           onLink={() => setIsLinking(true)}
           onSend={(text, sent) => desk.comment(number, text, sent)}
         />
@@ -179,6 +198,23 @@ export const Ticket = ({ issue, desk, onFoundProblem, header }: TicketProps) => 
             }}
           />
         </IssueLinkDialog>
+      )}
+      {target !== undefined && (
+        <IssueProjectDialog
+          projectName={target === null ? null : PROJECT.name}
+          gaining={target === null ? [] : PROJECT.vendors}
+          losing={target === null ? PROJECT.vendors : []}
+          fileNames={files}
+          commentCount={
+            issue.entries.filter(({ kind, isDeleted }) => kind === "comment" && !isDeleted).length
+          }
+          onMove={async () => {
+            setProjectId(target);
+
+            return null;
+          }}
+          onClose={() => setTarget(undefined)}
+        />
       )}
       {sharingWith !== null && (
         <IssueShareDialog
@@ -258,6 +294,13 @@ const CHOICES: ReadonlyArray<IssueLink> = [
 const CONSULTANTS = {
   id: "Example Consultants",
   name: "Example Consultants",
+};
+
+const PROJECT = {
+  id: "repainting",
+  name: "Repainting",
+  isClosed: false,
+  vendors: ["Example Consultants", "Placeholder Painters"],
 };
 
 const VENDORS = [...new Set(EQUIPMENT.flatMap(({ vendor }) => vendor ?? []))].sort();

@@ -8,7 +8,13 @@ export type VendorContact = {
   phone: string;
 };
 
-export type VendorHistoryKind = "contract" | "tender" | "issue" | "equipment" | "document";
+export type VendorHistoryKind =
+  | "contract"
+  | "tender"
+  | "issue"
+  | "project"
+  | "equipment"
+  | "document";
 
 /** One thing a vendor was part of. */
 export type VendorHistoryEntry = {

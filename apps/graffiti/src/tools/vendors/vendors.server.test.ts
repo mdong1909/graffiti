@@ -7,12 +7,13 @@ import { beforeAll, describe, expect, it } from "vite-plus/test";
 import { db } from "../../../db/client";
 import { tenderBids, tenderInvites, tenders } from "../../../db/schema/index";
 import { seedFile } from "../../../db/seed/files";
-import { seedTeamMembers } from "../../../db/seed/teams";
+import { seedTeamMember, seedTeamMembers } from "../../../db/seed/teams";
 import { seedUser } from "../../../db/seed/users";
 import { createTestDb } from "../../../db/testing/test-db";
 import { callFateAs, refusalCodeOf } from "../../server/fate/call-fate-as";
 import { createEquipment } from "../equipment/change-equipment.server";
 import { createIssue } from "../issues/change-issue.server";
+import { createProject } from "../issues/change-project.server";
 import { linkVendor } from "../issues/link-things.server";
 import {
   createVendor,
@@ -161,6 +162,11 @@ describe("vendor history", () => {
 
     await linkVendor(admin.id, { id: issueId, vendor: "up example" });
 
+    const [vendor] = await read(admin.id, estateId);
+
+    await seedTeamMember({ estateId, role: EstateMemberRole.CONTRACTOR, vendorId: vendor.id });
+    await createProject(admin.id, { name: "Lift renewal", vendorIds: [vendor.id] });
+
     const vendors = await read(admin.id, estateId);
 
     expect(vendors).toHaveLength(1);
@@ -168,6 +174,7 @@ describe("vendor history", () => {
       "contract: Lift contract",
       "equipment: Lifts",
       "issue: #1 Lift stuck",
+      "project: Lift renewal",
     ]);
   });
 

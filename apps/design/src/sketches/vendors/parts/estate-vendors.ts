@@ -13,6 +13,7 @@ const HREFS: Record<VendorHistoryKind, string> = {
   document: "/tools/files",
   tender: "/tools/tenders",
   issue: "/tools/issues",
+  project: "/tools/issues",
   equipment: "/tools/equipment",
 };
 

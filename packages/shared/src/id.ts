@@ -35,6 +35,7 @@ type DatabaseIdPrefix =
   | "issue_comment"
   | "issue_comment_text"
   | "issue_reference"
+  | "project"
   | "estate_map"
   | "map_pin"
   | "equipment"

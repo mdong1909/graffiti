@@ -15,6 +15,8 @@ const ZDescriptionSchema = z.string().trim().max(5000);
 export const ZCreateIssueSchema = z.object({
   title: ZTitleSchema,
   description: ZDescriptionSchema.optional(),
+  /** Only for staff. */
+  projectId: z.string().optional(),
 });
 
 /** Only what is given changes. */
@@ -80,6 +82,33 @@ export const ZIssueVendorSchema = z.object({
   vendorId: z.string(),
 });
 
+export const MAX_PROJECT_NAME = 100;
+
+const ZProjectNameSchema = z.string().trim().min(1).max(MAX_PROJECT_NAME);
+
+const ZProjectVendorIdsSchema = z.array(z.string()).max(50);
+
+export const ZCreateProjectSchema = z.object({
+  name: ZProjectNameSchema,
+  vendorIds: ZProjectVendorIdsSchema,
+});
+
+/** Only what is given changes. */
+export const ZUpdateProjectSchema = z.object({
+  id: z.string(),
+  name: ZProjectNameSchema.optional(),
+  isClosed: z.boolean().optional(),
+  // Not the whole list, which would put back a vendor that someone else has just taken off.
+  addVendorIds: ZProjectVendorIdsSchema.default([]),
+  removeVendorIds: ZProjectVendorIdsSchema.default([]),
+});
+
+export const ZSetIssueProjectSchema = z.object({
+  id: z.string(),
+  /** Null takes it out of the one it's in. */
+  projectId: z.string().nullable(),
+});
+
 /** A long email with its replies, and what the AI can read at once with the open issues. */
 export const MAX_PASTE = 20_000;
 
@@ -112,3 +141,6 @@ export type IssueFileInput = z.infer<typeof ZIssueFileSchema>;
 export type IssueTenderInput = z.infer<typeof ZIssueTenderSchema>;
 export type AddIssueVendorInput = z.infer<typeof ZAddIssueVendorSchema>;
 export type IssueVendorInput = z.infer<typeof ZIssueVendorSchema>;
+export type CreateProjectInput = z.infer<typeof ZCreateProjectSchema>;
+export type UpdateProjectInput = z.infer<typeof ZUpdateProjectSchema>;
+export type SetIssueProjectInput = z.infer<typeof ZSetIssueProjectSchema>;

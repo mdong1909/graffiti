@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import {
   check,
   date,
+  foreignKey,
   index,
   integer,
   pgTable,
@@ -16,6 +17,7 @@ import { users } from "./auth-tables";
 import { issueStatusEnum } from "./enums";
 import { estates } from "./estates";
 import { categories, files } from "./files";
+import { projects } from "./projects";
 import { tenders } from "./tenders";
 import { vendors } from "./vendors";
 
@@ -54,9 +56,17 @@ export const issues = pgTable(
       onUpdate: "cascade",
     }),
     createdAt: timestamp({ precision: 3, mode: "date" }).notNull(),
+    // Every vendor on it sees the issue. Null when it's in none.
+    projectId: text(),
   },
   (t) => [
+    foreignKey({
+      name: "Issue_project_fkey",
+      columns: [t.projectId, t.estateId],
+      foreignColumns: [projects.id, projects.estateId],
+    }).onUpdate("cascade"),
     uniqueIndex("Issue_estateId_number_key").on(t.estateId, t.number),
+    index("Issue_projectId_idx").on(t.projectId),
     index("Issue_ownerId_idx").on(t.ownerId),
   ],
 );

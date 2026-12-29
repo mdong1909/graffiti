@@ -15,6 +15,8 @@ import { findIssueMembers } from "./find-issue-members.server";
 import type { IssueMember } from "./find-issue-members.server";
 import { findIssues, findTeamIssues } from "./find-issues.server";
 import type { IssueDetails } from "./find-issues.server";
+import { findProjects } from "./find-projects.server";
+import type { ProjectDetails } from "./find-projects.server";
 
 type IssueRecord = Omit<IssueDetails, "timeZone"> & {
   /** What was said and done, and the files. Loaded only when selected; null in a list. */
@@ -36,6 +38,8 @@ export const issueDataView = dataView<IssueRecord>("Issue")({
   updatedAt: true,
   isUnread: true,
   categories: true,
+  projectId: true,
+  sharedWith: true,
   vendors: true,
   followers: true,
   news: true,
@@ -56,6 +60,8 @@ type IssuesPageRecord = {
   vendorNames: Array<string>;
   /** The ones an issue can be shared with, whose people have access. */
   contractorVendors: Array<{ id: string; name: string }>;
+  /** The newest first. */
+  projects: Array<ProjectDetails>;
 };
 
 export const issuesPageDataView = dataView<IssuesPageRecord>("IssuesPage")({
@@ -65,6 +71,7 @@ export const issuesPageDataView = dataView<IssuesPageRecord>("IssuesPage")({
   categories: true,
   vendorNames: true,
   contractorVendors: true,
+  projects: true,
 });
 
 export type IssuesPage = Entity<typeof issuesPageDataView, "IssuesPage", { issues: Array<Issue> }>;
@@ -187,16 +194,19 @@ export const findIssuesPageRecord = async (ctx: FateContext): Promise<IssuesPage
       categories: [],
       vendorNames: [],
       contractorVendors: [],
+      projects: [],
     };
   }
 
-  const [issues, members, categories, vendorChoices, contractorVendors] = await Promise.all([
-    findIssueRecords(ctx, { withActivity: false }),
-    findIssueMembers(estateId),
-    findCategories(estateId),
-    findVendorChoices(estateId),
-    findContractorVendors(db, estateId),
-  ]);
+  const [issues, members, categories, vendorChoices, contractorVendors, projects] =
+    await Promise.all([
+      findIssueRecords(ctx, { withActivity: false }),
+      findIssueMembers(estateId),
+      findCategories(estateId),
+      findVendorChoices(estateId),
+      findContractorVendors(db, estateId),
+      findProjects(estateId),
+    ]);
 
   return {
     id: String(estateId),
@@ -205,6 +215,7 @@ export const findIssuesPageRecord = async (ctx: FateContext): Promise<IssuesPage
     categories: categories.map(({ id, name, aliases }) => ({ id, name, aliases })),
     vendorNames: vendorChoices.map(({ name }) => name),
     contractorVendors,
+    projects,
   };
 };
 

@@ -1,7 +1,7 @@
 ---
 date: 2026-12-29
 title: Group a job's issues in a project that its vendors can see
-status: approved by the owner on 2026-12-29. Not started
+status: approved by the owner on 2026-12-29. Step 1 is built
 ---
 
 ## Goal

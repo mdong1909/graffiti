@@ -14,12 +14,13 @@ type InsertIssueOptions = {
   title: string;
   description?: string;
   status?: IssueStatus;
+  projectId?: string | undefined;
 };
 
 /** Adds an issue, which whoever opened it follows unless it is theirs. The caller reports that it was opened. */
 export const insertIssue = async (
   tx: Tx,
-  { estateId, createdById, title, description, status, ...given }: InsertIssueOptions,
+  { estateId, createdById, title, description, status, projectId, ...given }: InsertIssueOptions,
 ) => {
   const now = new Date();
 
@@ -44,6 +45,7 @@ export const insertIssue = async (
       status,
       ownerId,
       createdById,
+      projectId,
       createdAt: now,
       lastUpdateAt: now,
     })

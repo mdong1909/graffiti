@@ -23,6 +23,7 @@ import type { ActiveMembership } from "../../server/team/get-active-team";
 import { getDay } from "../files/file-status";
 import { PROGRESS_KINDS } from "./events";
 import { readActivityText, readLinkedText, readSharedText } from "./find-issue-activity.server";
+import { findSharedVendors } from "./find-shared-vendors.server";
 import { findLinkedEvents } from "./linked-events.server";
 import { getQuietDays, isOverdue } from "./quiet";
 import { isSharedEvent } from "./shared-events.server";
@@ -70,9 +71,10 @@ export const findIssues = async ({ member, viewerId, ids, now }: FindIssuesOptio
     .orderBy(desc(issues.lastUpdateAt), desc(issues.number));
 
   const issueIds = rows.map(({ issue }) => issue.id);
-  const [categoriesOf, vendorsOf, followersOf, newsOf] = await Promise.all([
+  const [categoriesOf, vendorsOf, sharedWithOf, followersOf, newsOf] = await Promise.all([
     findCategoriesOf(issueIds),
     findVendorsOf(issueIds),
+    findSharedVendors(issueIds),
     findFollowersOf(issueIds),
     findNewsOf(member, issueIds),
   ]);
@@ -107,7 +109,11 @@ export const findIssues = async ({ member, viewerId, ids, now }: FindIssuesOptio
       updatedAt: lastUpdateAt.getTime(),
       isUnread: isUnread({ lastUpdateAt, readAt, memberSince }),
       categories: categoriesOf.get(id) ?? [],
-      /** The ones involved, and whether their people see it. */
+      /** Null when it's in none, and for a contractor. */
+      projectId: seesAll ? issue.projectId : null,
+      /** The ones whose people see it, through its project too. They see each other here. */
+      sharedWith: sharedWithOf.get(id) ?? [],
+      /** The ones involved, and whether it's shared with them, apart from its project. */
       vendors: (vendorsOf.get(id) ?? []).filter(
         (vendor) => seesAll || vendor.id === member.vendorId,
       ),

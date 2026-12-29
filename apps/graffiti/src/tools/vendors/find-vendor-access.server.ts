@@ -10,6 +10,7 @@ import {
   issueComments,
   issues,
   issueVendors,
+  projectVendors,
   users,
   vendors,
 } from "../../../db/schema/index";
@@ -71,7 +72,22 @@ export const findVendorAccess = async (
       .from(issueVendors)
       .innerJoin(issues, eq(issues.id, issueVendors.issueId))
       .innerJoin(vendors, eq(vendors.id, issueVendors.vendorId))
-      .where(and(eq(vendors.estateId, estateId), isNotNull(issueVendors.unsharedAt)))
+      .leftJoin(
+        projectVendors,
+        and(
+          eq(projectVendors.projectId, issues.projectId),
+          eq(projectVendors.vendorId, issueVendors.vendorId),
+          isNull(projectVendors.endedAt),
+        ),
+      )
+      .where(
+        and(
+          eq(vendors.estateId, estateId),
+          isNotNull(issueVendors.unsharedAt),
+          // They see it now, through its project.
+          isNull(projectVendors.vendorId),
+        ),
+      )
       .orderBy(desc(issues.number)),
   ]);
 
