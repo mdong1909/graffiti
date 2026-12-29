@@ -42,13 +42,12 @@ export const createProject = async (userId: number, { name, vendorIds }: CreateP
 };
 
 /**
- * Changes what is given. `vendorIds` is everyone who is on it from now: someone added sees every issue in it, from before
- * now too, and someone left out only the ones shared with them or that they opened. Closing it changes nothing about
- * who sees it.
+ * Changes what is given. A vendor that is added sees every issue in it, from before now too. One that is removed sees only
+ * the ones shared with them or that they opened. Closing it changes nothing about who sees it.
  */
 export const updateProject = async (
   userId: number,
-  { id, name, isClosed, vendorIds }: UpdateProjectInput,
+  { id, name, isClosed, addVendorIds, removeVendorIds }: UpdateProjectInput,
 ) => {
   const { estateId } = await requireIssuesMembership(userId, "issues.update");
 
@@ -67,47 +66,28 @@ export const updateProject = async (
       })
       .where(eq(projects.id, id));
 
-    if (vendorIds) {
-      await setVendors(tx, { estateId, userId, id, vendorIds });
+    for (const vendorId of new Set(addVendorIds)) {
+      await putVendorOn(tx, { estateId, userId, id, vendorId });
+    }
+
+    if (removeVendorIds.length > 0) {
+      await tx
+        .update(projectVendors)
+        .set({
+          endedAt: new Date(),
+        })
+        .where(
+          and(
+            eq(projectVendors.projectId, id),
+            inArray(projectVendors.vendorId, removeVendorIds),
+            isNull(projectVendors.endedAt),
+          ),
+        );
+      await dropWhoCantSee(tx, { estateId, issueIds: await findIssueIds(tx, [id]) });
     }
   });
 
   return id;
-};
-
-type SetVendorsOptions = {
-  estateId: number;
-  userId: number;
-  id: string;
-  vendorIds: ReadonlyArray<string>;
-};
-
-const setVendors = async (tx: Tx, { estateId, userId, id, vendorIds }: SetVendorsOptions) => {
-  const rows = await tx
-    .select({
-      vendorId: projectVendors.vendorId,
-    })
-    .from(projectVendors)
-    .where(and(eq(projectVendors.projectId, id), isNull(projectVendors.endedAt)));
-  const current = rows.map(({ vendorId }) => vendorId);
-  const removed = current.filter((vendorId) => !vendorIds.includes(vendorId));
-
-  for (const vendorId of new Set(vendorIds)) {
-    if (!current.includes(vendorId)) {
-      await putVendorOn(tx, { estateId, userId, id, vendorId });
-    }
-  }
-
-  await tx
-    .update(projectVendors)
-    .set({
-      endedAt: new Date(),
-    })
-    .where(and(eq(projectVendors.projectId, id), inArray(projectVendors.vendorId, removed)));
-
-  if (removed.length > 0) {
-    await dropWhoCantSee(tx, { estateId, issueIds: await findIssueIds(tx, [id]) });
-  }
 };
 
 /** Takes a vendor off every project, as its access ends. Whoever is hired later is on none. */

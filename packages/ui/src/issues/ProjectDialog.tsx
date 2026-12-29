@@ -25,7 +25,8 @@ type ProjectDialogProps = {
   maxName: number;
   onSave: (changes: {
     name: string;
-    vendorIds: ReadonlyArray<string>;
+    addVendorIds: Array<string>;
+    removeVendorIds: Array<string>;
     isClosed: boolean;
   }) => Promise<PendingActionOutcome>;
   onClose: () => void;
@@ -55,7 +56,12 @@ export const ProjectDialog = ({
       return "Give it a name.";
     }
 
-    const problem = await onSave({ name: name.trim(), vendorIds: picked, isClosed });
+    const problem = await onSave({
+      name: name.trim(),
+      addVendorIds: added.map(({ id }) => id),
+      removeVendorIds: removed.map(({ id }) => id),
+      isClosed,
+    });
 
     if (!problem) {
       onClose();

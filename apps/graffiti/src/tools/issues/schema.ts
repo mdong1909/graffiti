@@ -98,8 +98,9 @@ export const ZUpdateProjectSchema = z.object({
   id: z.string(),
   name: ZProjectNameSchema.optional(),
   isClosed: z.boolean().optional(),
-  /** Everyone who is on it from now. */
-  vendorIds: ZProjectVendorIdsSchema.optional(),
+  // Not the whole list, which would put back a vendor that someone else has just taken off.
+  addVendorIds: ZProjectVendorIdsSchema.default([]),
+  removeVendorIds: ZProjectVendorIdsSchema.default([]),
 });
 
 export const ZSetIssueProjectSchema = z.object({

@@ -1137,7 +1137,15 @@ it("says who starts and stops seeing a project's issues before its vendors are s
   await dialog.getByRole("button", { name: "Save" }).click();
 
   await expect.element(dialog).not.toBeInTheDocument();
-  expect(writes).toEqual([{ id: "paint", name: "Repainting", isClosed: false, vendorIds: ["up"] }]);
+  expect(writes).toEqual([
+    {
+      id: "paint",
+      name: "Repainting",
+      isClosed: false,
+      addVendorIds: ["up"],
+      removeVendorIds: ["old"],
+    },
+  ]);
 });
 
 it("gives a contractor on a phone only the status to change, and whoever is on the issue to tag", async () => {

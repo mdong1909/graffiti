@@ -352,19 +352,18 @@ export const IssueInbox = ({
           }
           vendors={contractorVendors}
           maxName={MAX_PROJECT_NAME}
-          onSave={async ({ name, vendorIds, isClosed }) => {
+          onSave={async ({ name, ...changes }) => {
             if (editing === "open" && project) {
               const isSaved = await actions.updateProject({
                 id: project.id,
                 name,
-                isClosed,
-                vendorIds: [...vendorIds],
+                ...changes,
               });
 
               return isSaved ? null : "Couldn’t save it";
             }
 
-            const id = await actions.createProject({ name, vendorIds: [...vendorIds] });
+            const id = await actions.createProject({ name, vendorIds: changes.addVendorIds });
 
             if (id === null) {
               return "Couldn’t create it";

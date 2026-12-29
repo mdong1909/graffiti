@@ -132,7 +132,8 @@ describe("who sees an issue in a project", () => {
 
     await create(council.id, "project.update", {
       id: projectId,
-      vendorIds: [consultants.vendorId, others.vendorId],
+      addVendorIds: [others.vendorId],
+      removeVendorIds: [painters.vendorId],
     });
 
     expect(await sees(others.person.id, id)).toBe(true);
@@ -221,7 +222,7 @@ it("is changed by staff alone, with an issue and project of their own estate", a
   for (const [name, input] of [
     ["project.create", { name: "Mine", vendorIds: [] }],
     ["project.update", { id: projectId, name: "Mine" }],
-    ["project.update", { id: projectId, vendorIds: [painters.vendorId] }],
+    ["project.update", { id: projectId, addVendorIds: [painters.vendorId] }],
     ["issue.create", { title: "Mine", projectId }],
     ["issue.setProject", { id, projectId }],
   ] as const) {
@@ -237,7 +238,7 @@ it("is changed by staff alone, with an issue and project of their own estate", a
     refusalCodeOf(
       await mutate(council.id, "project.update", {
         id: projectId,
-        vendorIds: [elsewhere.painters.vendorId],
+        addVendorIds: [elsewhere.painters.vendorId],
       }),
     ),
   ).toBe("INVALID_REQUEST");
