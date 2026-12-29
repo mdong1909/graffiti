@@ -1118,13 +1118,19 @@ it("writes an issue's number from its title, and links the ones that are there t
   await update.fill("As in #pump");
   await expect.element(page.getByRole("option", { name: /Fix the pool pump/ })).toBeVisible();
   await userEvent.keyboard("{Enter}");
-  await expect.element(update).toHaveValue("As in #7 ");
+  await expect.element(update).toHaveValue("As in #7\u00A0Fix\u00A0the\u00A0pool\u00A0pump ");
+
+  // What "Copy issue link" copies on the other issue.
+  await update.fill(`${window.location.origin}/issues?issue=7`);
+  await userEvent.keyboard("{ControlOrMeta>}ax{/ControlOrMeta}");
+  await userEvent.paste();
+  await expect.element(update).toHaveValue("#7\u00A0Fix\u00A0the\u00A0pool\u00A0pump ");
 
   // The words around a link still open the description.
   await issue.getByRole("button", { name: "Edit description" }).click();
   await expect
     .element(issue.getByRole("textbox", { name: "Description" }))
-    .toHaveValue("Same cause as #7, near #12-03");
+    .toHaveValue("Same cause as #7\u00A0Fix\u00A0the\u00A0pool\u00A0pump, near #12-03");
   await userEvent.keyboard("{Escape}");
 
   await inText.first().click();

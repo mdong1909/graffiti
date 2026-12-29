@@ -16,21 +16,43 @@ const ISSUES = [
   { number: 7, title: "Paint the lobby", href: "/issues?issue=7" },
 ];
 
-const Field = ({ start = "" }: { start?: string }) => {
+const Field = ({
+  start = "",
+  issues = ISSUES,
+  maxLength,
+}: {
+  start?: string;
+  issues?: typeof ISSUES;
+  maxLength?: number;
+}) => {
   const [value, setValue] = useState(start);
 
   return (
-    <MentionTextarea
-      aria-label="Words"
-      people={PEOPLE}
-      issues={ISSUES}
-      value={value}
-      onChange={setValue}
-    />
+    <>
+      <MentionTextarea
+        aria-label="Words"
+        people={PEOPLE}
+        issues={issues}
+        maxLength={maxLength}
+        value={value}
+        onChange={setValue}
+      />
+      <output>{value}</output>
+      <button type="button" onClick={() => setValue("")}>
+        Clear
+      </button>
+    </>
   );
 };
 
 const field = page.getByRole("textbox", { name: "Words" });
+/** What it would save. */
+const readSaved = () => document.querySelector("output")?.textContent;
+
+// Written with ~ for the spaces that don't break.
+const LOBBY = "#7~Paint~the~lobby".replaceAll("~", "\u00A0");
+const PUMP = "#42~Replace~the~pump".replaceAll("~", "\u00A0");
+
 const options = page.getByRole("option");
 
 it("writes the picked name where it was typed, and goes on from there", async () => {
@@ -77,7 +99,8 @@ it("offers issues after a #, by title or number, and leaves a unit's number alon
   await expect.element(options).toHaveTextContent("Replace the pump#42");
   await userEvent.keyboard("{Enter}at #12-03{Enter}");
 
-  await expect.element(field).toHaveValue("Like #7 and #42 at #12-03\n");
+  await expect.element(field).toHaveValue(`Like ${LOBBY} and ${PUMP} at #12-03\n`);
+  expect(readSaved()).toBe("Like #7 and #42 at #12-03\n");
 });
 
 it("offers issues later in a sentence that tags someone", async () => {
@@ -85,5 +108,90 @@ it("offers issues later in a sentence that tags someone", async () => {
   await field.click();
   await userEvent.keyboard("Ask @Words about #lob{Enter}");
 
-  await expect.element(field).toHaveValue("Ask @Words about #7 ");
+  await expect.element(field).toHaveValue(`Ask @Words about ${LOBBY} `);
+});
+
+const copy = async (text: string) => {
+  // Copied from a field of its own, so the paste is the browser's.
+  const source = document.createElement("textarea");
+  source.value = text;
+  document.body.append(source);
+  source.select();
+  await userEvent.copy();
+  source.remove();
+};
+
+it("turns a pasted link to an issue into its chip, which undo takes back", async () => {
+  renderInBrowser(<Field start="Like" />);
+  await copy(`${window.location.origin}/issues?issue=42`);
+  await field.click();
+  document.querySelector("textarea")?.setSelectionRange(4, 4);
+  await userEvent.paste();
+  await expect.element(field).toHaveValue(`Like ${PUMP} `);
+  await userEvent.keyboard("{ControlOrMeta>}z{/ControlOrMeta}");
+  await expect.element(field).toHaveValue("Like");
+  await userEvent.paste();
+  await userEvent.keyboard("again");
+
+  await expect.element(field).toHaveValue(`Like ${PUMP} again`);
+  expect(readSaved()).toBe("Like #42 again");
+});
+
+it("pastes any other link as it is", async () => {
+  renderInBrowser(<Field />);
+  await copy("https://example.com/issues?issue=42");
+  await field.click();
+  await userEvent.paste();
+
+  await expect.element(field).toHaveValue("https://example.com/issues?issue=42");
+});
+
+it("takes a chip as one thing to go past or delete, and draws one once its number is typed", async () => {
+  renderInBrowser(<Field start="See #7" />);
+  await field.click();
+  await userEvent.keyboard("{End}{ArrowLeft}x {ArrowRight}y");
+  await expect.element(field).toHaveValue(`See x ${LOBBY} y`);
+  await userEvent.keyboard("{Backspace}{Backspace}{Backspace}#42 ok");
+  await expect.element(field).toHaveValue(`See x ${PUMP} ok`);
+
+  expect(readSaved()).toBe("See x #42 ok");
+});
+
+it("counts only the number towards the longest it can be", async () => {
+  renderInBrowser(<Field start="#42" maxLength={6} />);
+  await field.click();
+  await userEvent.keyboard("{End} abcdef");
+  await expect.poll(readSaved).toBe("#42 ab");
+});
+
+it("is empty once it's cleared from outside, and takes a new title", async () => {
+  const { rerender } = renderInBrowser(<Field start="#7" />);
+
+  rerender(<Field start="#7" issues={[{ ...ISSUES[1]!, title: "Tile the lobby" }]} />);
+  await expect.element(field).toHaveValue("#7 Tile the lobby".replaceAll(" ", "\u00A0"));
+  await page.getByRole("button", { name: "Clear" }).click();
+  await expect.element(field).toHaveValue("");
+});
+
+it("tints exactly the words of each chip, on every line and once it scrolls", async () => {
+  renderInBrowser(
+    <div style={{ width: 220 }}>
+      <Field start={"Same cause as #42 and\nthen #7 again ".repeat(8)} />
+    </div>,
+  );
+
+  const area = document.querySelector("textarea")!;
+
+  area.style.maxHeight = "90px";
+  area.style.overflowY = "auto";
+  area.scrollTop = 40;
+
+  const tints = document.querySelector<HTMLElement>("[data-chip]")!.parentElement!;
+
+  await expect.poll(() => tints.style.transform).toBe("translateY(-40px)");
+  // Both wrap the same words at the same places, so they are as tall as each other.
+  const style = getComputedStyle(area);
+  const padding = Number.parseFloat(style.paddingTop) + Number.parseFloat(style.paddingBottom);
+
+  expect(Math.abs(tints.offsetHeight + padding - area.scrollHeight)).toBeLessThanOrEqual(1);
 });
