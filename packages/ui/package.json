@@ -106,6 +106,7 @@
     "./files/TileTags": "./src/files/TileTags.tsx",
     "./files/UploadFilesButton": "./src/files/UploadFilesButton.tsx",
     "./files/shortcuts": "./src/files/shortcuts.ts",
+    "./files/TakePhotoButton": "./src/files/TakePhotoButton.tsx",
     "./issues/IssueCategoryPicker": "./src/issues/IssueCategoryPicker.tsx",
     "./issues/IssueDraftsDialog": "./src/issues/IssueDraftsDialog.tsx",
     "./issues/IssueDueMenu": "./src/issues/IssueDueMenu.tsx",

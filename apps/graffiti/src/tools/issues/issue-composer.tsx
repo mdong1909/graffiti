@@ -1,6 +1,7 @@
 import { useDictation } from "@graffiti/client/audio/useDictation.ts";
 import { useFileUploads } from "@graffiti/client/upload/useFileUploads.ts";
 import { AttachmentChip } from "@graffiti/ui/AttachmentChip";
+import { TakePhotoButton } from "@graffiti/ui/files/TakePhotoButton";
 import { IssueAttachmentMenu } from "@graffiti/ui/issues/IssueLinkDialog";
 import { SharedNote } from "@graffiti/ui/issues/SharedNote";
 import { WRITE_ISSUE_UPDATE } from "@graffiti/ui/issues/shortcuts";
@@ -80,6 +81,9 @@ export const IssueComposer = ({
   const canSend =
     areFilesIn && !isSending && isIdle && (text.trim() !== "" || uploads.list.length > 0);
 
+  const addFiles = (files: Array<File>) =>
+    void uploads.add(files.slice(0, MAX_COMMENT_FILES - uploads.list.length));
+
   const send = async () => {
     setIsSending(true);
 
@@ -112,9 +116,11 @@ export const IssueComposer = ({
         onLink={onLink}
         disabled={isSending || !isIdle}
         uploadDisabled={uploads.list.length >= MAX_COMMENT_FILES}
-        onUpload={(files) =>
-          void uploads.add(files.slice(0, MAX_COMMENT_FILES - uploads.list.length))
-        }
+        onUpload={addFiles}
+      />
+      <TakePhotoButton
+        disabled={isSending || !isIdle || uploads.list.length >= MAX_COMMENT_FILES}
+        onTake={(photo) => addFiles([photo])}
       />
       <Stack gap={6} className={classes.words}>
         {uploads.list.length > 0 && (
