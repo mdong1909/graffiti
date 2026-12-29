@@ -40,7 +40,8 @@ export const ProjectDialog = ({
   onSave,
   onClose,
 }: ProjectDialogProps) => {
-  const current = project?.vendors ?? [];
+  // As it opened. The page behind refreshes, and a vendor that someone takes off meanwhile must not look newly added.
+  const [current] = useState(project?.vendors ?? []);
   const [name, setName] = useState(project?.name ?? "");
   const [picked, setPicked] = useState<ReadonlyArray<string>>(current.map(({ id }) => id));
   const [isClosed, setIsClosed] = useState(project?.isClosed ?? false);

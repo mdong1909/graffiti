@@ -7,3 +7,5 @@ export const OPEN_ISSUE_PARAM = "issue";
 export const OPEN_PROJECT_PARAM = "project";
 
 export const formatIssuePath = (number: number) => `${ISSUES_PATH}?${OPEN_ISSUE_PARAM}=${number}`;
+
+export const formatProjectPath = (id: string) => `${ISSUES_PATH}?${OPEN_PROJECT_PARAM}=${id}`;
