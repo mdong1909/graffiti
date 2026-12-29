@@ -1,12 +1,17 @@
 import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
-import { findSameVendors, sortVendors, VENDOR_ORDERS } from "@graffiti/shared/vendors/vendor.ts";
+import {
+  findSameVendors,
+  sortVendors,
+  summarizeVendor,
+  VENDOR_ORDERS,
+} from "@graffiti/shared/vendors/vendor.ts";
 import type { Vendor } from "@graffiti/shared/vendors/vendor.ts";
 import { TilesPage } from "@graffiti/shell/layouts/TilesPage.tsx";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { Notice } from "@graffiti/ui/Notice";
 import { PageActionButton } from "@graffiti/ui/PageActionButton";
 import { SortMenu } from "@graffiti/ui/SortMenu";
-import { VendorTiles } from "@graffiti/ui/vendors/VendorTiles";
+import { VendorGrid } from "@graffiti/ui/vendors/VendorGrid";
 import { Button, Group, Stack, VisuallyHidden } from "@mantine/core";
 import { ArchiveIcon, ArrowLeftIcon, PlusIcon, StorefrontIcon } from "@phosphor-icons/react";
 import { useState } from "react";
@@ -25,7 +30,7 @@ type VendorListProps = {
   onAdd: (() => void) | undefined;
 };
 
-/** The vendors as tiles, in the picked order. The header’s search finds one by a word. */
+/** The vendors in the picked order, each with what it does and how much is open. The header’s search finds one by a word. */
 export const VendorList = ({ vendors, isMissing, onAdd }: VendorListProps) => {
   const [showsArchived, setShowsArchived] = useState(false);
   const [order, setOrder] = useSortParam(VENDOR_ORDERS, "name");
@@ -72,12 +77,13 @@ export const VendorList = ({ vendors, isMissing, onAdd }: VendorListProps) => {
         </Group>
 
         {shown.length > 0 ? (
-          <VendorTiles
+          <VendorGrid
             vendors={shown.map((vendor) => ({
               id: vendor.id,
               name: vendor.name,
               href: toHref(formatVendorPath(vendor.id)),
               logoUrl: formatAvatarUrl(vendor.logoImageId),
+              summary: summarizeVendor(vendor),
               isDuplicate: findSameVendors(vendor, vendors).length > 0,
             }))}
           />

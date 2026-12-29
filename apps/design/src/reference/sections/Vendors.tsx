@@ -1,12 +1,12 @@
-import { findSameVendors } from "@graffiti/shared/vendors/vendor.ts";
+import { findSameVendors, summarizeVendor } from "@graffiti/shared/vendors/vendor.ts";
 import { FactGrid } from "@graffiti/ui/FactGrid";
 import { VendorContacts } from "@graffiti/ui/vendors/VendorContacts";
+import { VendorGrid } from "@graffiti/ui/vendors/VendorGrid";
 import { VendorHistory } from "@graffiti/ui/vendors/VendorHistory";
 import { VendorPeople } from "@graffiti/ui/vendors/VendorPeople";
 import { VendorPeopleFact } from "@graffiti/ui/vendors/VendorPeopleFact";
 import { VendorProjects } from "@graffiti/ui/vendors/VendorProjects";
 import { VendorProjectsFact } from "@graffiti/ui/vendors/VendorProjectsFact";
-import { VendorTiles } from "@graffiti/ui/vendors/VendorTiles";
 import { Stack } from "@mantine/core";
 
 import {
@@ -30,7 +30,7 @@ export const Vendors = () => (
       title="Vendors"
       description="Who to reach at a company the estate deals with, and what it was part of."
       entries={[
-        "VendorTiles",
+        "VendorGrid",
         "VendorContacts",
         "VendorPeople",
         "VendorProjects",
@@ -39,17 +39,20 @@ export const Vendors = () => (
       ]}
     />
     <Entry
-      name="VendorTiles"
-      from="@graffiti/ui/vendors/VendorTiles"
-      purpose="Vendors to open, each with its logo, or its initials without one. A possible duplicate says so."
-      props={[["vendors", "each with its name, link, logo and whether it may be listed twice"]]}
+      name="VendorGrid"
+      from="@graffiti/ui/vendors/VendorGrid"
+      purpose="Vendors to open, each with its logo, or its initials without one, and a line about it. A possible duplicate says so."
+      props={[
+        ["vendors", "each with its name, link, logo, summary and whether it may be listed twice"],
+      ]}
     >
-      <VendorTiles
+      <VendorGrid
         vendors={ESTATE_VENDORS.map((vendor) => ({
           id: vendor.id,
           name: vendor.name,
           href: VENDOR_HREF,
           logoUrl: VENDOR_LOGOS[vendor.id],
+          summary: summarizeVendor(vendor),
           isDuplicate: findSameVendors(vendor, ESTATE_VENDORS).length > 0,
         }))}
       />

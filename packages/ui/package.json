@@ -446,7 +446,7 @@
     "./vendors/VendorPeopleFact": "./src/vendors/VendorPeopleFact.tsx",
     "./vendors/VendorProjects": "./src/vendors/VendorProjects.tsx",
     "./vendors/VendorProjectsFact": "./src/vendors/VendorProjectsFact.tsx",
-    "./vendors/VendorTiles": "./src/vendors/VendorTiles.tsx",
+    "./vendors/VendorGrid": "./src/vendors/VendorGrid.tsx",
     "./vendors/VendorsPicker": "./src/vendors/VendorsPicker.tsx",
     "./WhyOff": "./src/WhyOff.tsx",
     "./WindowFrame": "./src/WindowFrame.tsx",

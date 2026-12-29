@@ -81,6 +81,19 @@ export type Vendor = {
 export const hasVendorAccess = ({ access }: Pick<Vendor, "access">) =>
   access !== null && access.people.length + access.invites.length > 0;
 
+/** What a vendor does and how much is open with it, in a line for lists: "Lifts · 2 open". Empty when neither is known. */
+export const summarizeVendor = ({
+  categories,
+  history,
+}: Pick<Vendor, "categories" | "history">) => {
+  // A project only holds issues, which are counted themselves.
+  const openCount = history.filter(({ kind, isOpen }) => isOpen && kind !== "project").length;
+
+  return [categories.map(({ name }) => name).join(", "), openCount > 0 ? `${openCount} open` : ""]
+    .filter(Boolean)
+    .join(" · ");
+};
+
 /** Whether every one of `words` is in one of its names, its UEN, a category or a contact. */
 export const matchesVendor = (
   vendor: Pick<Vendor, "name" | "uen" | "aliases" | "categories" | "contacts">,
