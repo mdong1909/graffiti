@@ -68,6 +68,7 @@ export const MentionTextarea = ({
   onBlur,
   onKeyDown,
   onPaste,
+  onCompositionEnd,
   ...props
 }: MentionTextareaProps) => {
   const menuId = useId();
@@ -118,13 +119,54 @@ export const MentionTextarea = ({
     setCaret(null);
   };
 
-  const show = ({ text, caret: next }: { text: string; caret: number }) => {
+  const show = ({ text, caret: next }: TypedText) => {
     // The caret can only go after a chip once it is there.
     flushSync(() => {
       write(text);
     });
     last.current = { start: next, end: next };
     input.current?.setSelectionRange(next, next);
+  };
+
+  const arrange = (typedText: TypedText): TypedText => {
+    const edited = editAroundChips(shown, typedText, issues, last.current);
+    const drawn = drawChips(edited, issues);
+
+    return { text: drawn.text, caret: drawn.caret ?? edited.caret };
+  };
+
+  // The field's own limit has room for the titles, which goes to whatever is written over a chip.
+  const countOver = ({ text }: TypedText) => {
+    const { length } = saveChips(text, issues);
+
+    return length > value.length ? Math.max(length - (props.maxLength ?? length), 0) : 0;
+  };
+
+  /** Takes what was typed, as much of it as fits, with the chips in it whole. */
+  const settle = (typedText: TypedText) => {
+    let next = arrange(typedText);
+    const over = countOver(next);
+
+    if (over > 0) {
+      const { text, caret: end } = typedText;
+      // Not half of an emoji.
+      const kept = text.slice(0, Math.max(end - over, 0)).replace(/[\uD800-\uDBFF]$/, "");
+
+      next = arrange({ text: kept + text.slice(end), caret: kept.length });
+
+      if (countOver(next) > 0) {
+        next = { text: shown, caret: last.current.end };
+      }
+    }
+
+    if (next.text === typedText.text) {
+      last.current = { start: next.caret, end: next.caret };
+      write(next.text);
+    } else {
+      show(next);
+    }
+
+    setCaret(next.caret);
   };
 
   const followKey = (event: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -219,18 +261,13 @@ export const MentionTextarea = ({
                 return;
               }
 
-              const edited = editAroundChips(shown, typedText, issues, last.current);
-              const drawn = drawChips(edited, issues);
-              const next = { text: drawn.text, caret: drawn.caret ?? edited.caret };
+              settle(typedText);
+            }}
+            onCompositionEnd={(event) => {
+              const { value: text, selectionStart } = event.currentTarget;
 
-              if (next.text === typedText.text) {
-                last.current = { start: next.caret, end: next.caret };
-                write(next.text);
-              } else {
-                show(next);
-              }
-
-              setCaret(next.caret);
+              settle({ text, caret: selectionStart });
+              onCompositionEnd?.(event);
             }}
             onSelect={({ currentTarget }) => {
               const { selectionStart, selectionEnd, selectionDirection } = currentTarget;
@@ -282,6 +319,11 @@ const drawField = (value: string, issues: ReadonlyArray<ReferredIssue>) => ({
   value,
   issues,
 });
+
+type TypedText = {
+  text: string;
+  caret: number;
+};
 
 type ChipTintsProps = {
   field: RefObject<HTMLTextAreaElement | null>;

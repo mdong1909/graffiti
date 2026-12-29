@@ -172,6 +172,24 @@ it("counts only the number towards the longest it can be", async () => {
   await expect.poll(readSaved).toBe("#42 ab");
 });
 
+it("cuts what's pasted over a chip to the longest it can be", async () => {
+  renderInBrowser(<Field start="#42" maxLength={6} />);
+  await copy("abcdefgh");
+  await field.click();
+  await userEvent.keyboard("{ControlOrMeta>}a{/ControlOrMeta}");
+  await userEvent.paste();
+  await expect.element(field).toHaveValue("abcdef");
+  expect(readSaved()).toBe("abcdef");
+});
+
+it("keeps a chip a link when the space after it is deleted", async () => {
+  renderInBrowser(<Field start="#42 again" />);
+  await field.click();
+  await userEvent.keyboard("{Home}{ArrowRight}{Delete}");
+  await expect.element(field).toHaveValue(`${PUMP} again`);
+  expect(readSaved()).toBe("#42 again");
+});
+
 it("is empty once it's cleared from outside, and takes a new title", async () => {
   const { rerender } = renderInBrowser(<Field start="#7" />);
 

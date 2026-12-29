@@ -147,17 +147,41 @@ export const editAroundChips = (
   const start = Math.min(from, ...cut.map((chip) => chip.start));
   const end = Math.max(removedTo, ...cut.map((chip) => chip.end));
   const typed = text.slice(from, caret);
-  const isAfterChip = chips.some((chip) => chip.end === start);
-  const isChipAt = (at: number) => chips.some((chip) => chip.start === at);
-  const lead = isAfterChip && /^[\p{L}\p{N}_]/u.test(typed) ? " " : "";
-  const trail = isChipAt(end) && /[\p{L}\p{N}_#&/]$/u.test(typed) ? " " : "";
-  const words = before.slice(0, start) + lead + typed;
+  const words = before.slice(0, start) + typed;
   // The space put before a chip is there already when someone types their own.
-  const isSpaced = typed === " " && before[end] === " " && isChipAt(end + 1);
+  const isSpaced =
+    typed === " " && before[end] === " " && chips.some((chip) => chip.start === end + 1);
+
+  return spaceChips(
+    {
+      text: words + before.slice(isSpaced ? end + 1 : end),
+      caret: words.length,
+    },
+    issues,
+  );
+};
+
+// What stops `#42` from naming an issue when it touches it, as in `issueReferences.ts`.
+const TOUCHES_BEFORE = /[\p{L}\p{N}_#&/]$/u;
+const TOUCHES_AFTER = /^(?:[\p{L}\p{N}_]|[-‐‑–/.,]\d)/u;
+
+/** The text with a space wherever a chip's number would otherwise name no issue once it's saved. */
+const spaceChips = (
+  { text, caret }: { text: string; caret: number },
+  issues: ReadonlyArray<ReferredIssue>,
+) => {
+  const chips = findChips(text, issues);
+
+  const gaps = chips.flatMap(({ start, end }, index) => [
+    ...(chips[index - 1]?.end === start || TOUCHES_BEFORE.test(text.slice(0, start))
+      ? [start]
+      : []),
+    ...(TOUCHES_AFTER.test(text.slice(end)) ? [end] : []),
+  ]);
 
   return {
-    text: words + trail + before.slice(isSpaced ? end + 1 : end),
-    caret: words.length,
+    text: gaps.reduceRight((spaced, gap) => `${spaced.slice(0, gap)} ${spaced.slice(gap)}`, text),
+    caret: caret + gaps.filter((gap) => gap < caret).length,
   };
 };
 

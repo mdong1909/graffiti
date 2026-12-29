@@ -66,6 +66,13 @@ describe("editAroundChips", () => {
     expect(edit("#4~Gate", "#4~Gate.", 8)).toEqual(["#4~Gate.", 8]);
   });
 
+  it("keeps the space a chip needs when it's deleted, or a number follows", () => {
+    expect(edit("#4~Gate again", "#4~Gateagain", 7)).toEqual(["#4~Gate again", 7]);
+    expect(edit("a #4~Gate", "a#4~Gate", 1)).toEqual(["a #4~Gate", 1]);
+    expect(edit("#4~Gate #4~Gate", "#4~Gate#4~Gate", 7)).toEqual(["#4~Gate #4~Gate", 7]);
+    expect(edit("#4~Gate-", "#4~Gate-5", 9)).toEqual(["#4~Gate -5", 10]);
+  });
+
   it("keeps what's typed over a chip that starts the same", () => {
     const before = write("#4~Gate");
     const typeOver = (text: string) =>
