@@ -1,7 +1,7 @@
 import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { renderPageInBrowser } from "@graffiti/ui/browser-testing";
 import { Box } from "@mantine/core";
-import { describe, expect, it, vi } from "vite-plus/test";
+import { assert, describe, expect, it, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 
 import HomePage from "../../../pages/(tools)/index";
@@ -22,10 +22,20 @@ type DrawOptions = {
   address?: string;
   /** False for a server from before posts had files. */
   hasFiles?: boolean;
+  /** Up to when the viewer had read, and what each post was last active at. */
+  readAt?: number;
+  activeAt?: (index: number) => number;
 };
 
 /** Home as a client navigation opens it, and how often it read the feed. */
-const drawHome = async ({ posted, readFile, address = "/", hasFiles = true }: DrawOptions) => {
+const drawHome = async ({
+  posted,
+  readFile,
+  address = "/",
+  hasFiles = true,
+  readAt = NOW,
+  activeAt = () => NOW,
+}: DrawOptions) => {
   const reads: Array<string> = [];
   const fate = createAnsweredFate({
     feed: () => {
@@ -34,11 +44,11 @@ const drawHome = async ({ posted, readFile, address = "/", hasFiles = true }: Dr
       return {
         id: "1",
         loadedAt: NOW,
-        readAt: NOW,
-        newCount: 0,
+        readAt,
+        newCount: posted.filter((_, index) => activeAt(index) > readAt).length,
         posts: listOf(
-          posted.map((file) => {
-            const { files, ...post } = makePost(file);
+          posted.map((file, index) => {
+            const { files, ...post } = { ...makePost(file), activeAt: activeAt(index) };
 
             return hasFiles ? { ...post, files } : post;
           }),
@@ -55,7 +65,11 @@ const drawHome = async ({ posted, readFile, address = "/", hasFiles = true }: Dr
       categories: listOf([{ id: "lifts", name: "Lifts", description: "" }]),
     }),
     "file.setCategories": () => ({ ...posted[0], categories: ["Lifts"] }),
-    "feed.read": () => ({ id: "1", readAt: NOW, newCount: 0 }),
+    "feed.read": ({ upTo }) => {
+      reads.push(`read up to ${String(upTo)}`);
+
+      return { id: "1", readAt: Number(upTo), newCount: 0 };
+    },
   });
   const team = { ...TEAM, access: { role: EstateMemberRole.AGENT, isAdmin: false } };
   const session = { ...SESSION, team };
@@ -121,7 +135,64 @@ const LIFT = makeFile({
   description: "Every lift, twice a year",
 });
 
+/** Drags one finger down the page from near the top to near the bottom, and lets go. */
+const pullAllTheWay = (target: Element) => {
+  const send = (type: string, clientY: number) =>
+    target.dispatchEvent(
+      new TouchEvent(type, {
+        touches:
+          type === "touchend" ? [] : [new Touch({ identifier: 0, target, clientX: 100, clientY })],
+        cancelable: true,
+        bubbles: true,
+      }),
+    );
+
+  send("touchstart", 100);
+  send("touchmove", 200);
+  send("touchmove", 720);
+  send("touchend", 720);
+};
+
 describe("home", () => {
+  it("clears the pill and the line, and saves it as read, once a pull all the way down snaps back", async () => {
+    await page.viewport(390, 844);
+
+    const match = window.matchMedia.bind(window);
+
+    vi.stubGlobal("matchMedia", (query: string) =>
+      match(
+        query.includes("prefers-reduced-motion")
+          ? "not all"
+          : query.replace("(pointer: coarse)", "(min-width: 1px)"),
+      ),
+    );
+
+    const reads = await drawHome({
+      posted: ["a", "b", "c", "d"].map((id) => makeFile({ id, name: id, hasPreview: true })),
+      readFile: () => null,
+      readAt: NOW - 2.5 * 60 * 60 * 1000,
+      activeAt: (index) => NOW - index * 60 * 60 * 1000,
+    });
+    const pill = page.getByRole("button", { name: "3 new posts" });
+    const line = page.getByText("New", { exact: true });
+
+    await expect.element(pill).toBeVisible();
+    await expect.element(line).toBeInTheDocument();
+    await expect.poll(() => document.querySelector("[data-pull-ready]")).not.toBeNull();
+    expect(reads).toEqual(["feed"]);
+
+    const heading = document.querySelector("[data-pull-ready]");
+
+    assert(heading);
+    pullAllTheWay(heading);
+    await expect.poll(() => document.querySelector("[data-bloomed]")).not.toBeNull();
+    expect(pill.query()).not.toBeNull();
+
+    await expect.poll(() => pill.query(), { timeout: 4000 }).toBeNull();
+    expect(line.query()).toBeNull();
+    await expect.poll(() => reads).toEqual(["feed", `read up to ${NOW}`]);
+  });
+
   it("opens a post's file from its picture at once, with its details once they're in", async () => {
     await drawHome({ posted: [LIFT], readFile: () => LIFT });
     await page.getByRole("button", { name: "Open Lift contract" }).first().click();

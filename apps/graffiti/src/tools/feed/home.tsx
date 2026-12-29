@@ -1,6 +1,7 @@
 import { TilesPage } from "@graffiti/shell/layouts/TilesPage.tsx";
 import { EstateWordmark } from "@graffiti/ui/EstateWordmark";
 import { Box } from "@mantine/core";
+import { useState } from "react";
 import type { ReactNode } from "react";
 import { useFateClient } from "react-fate";
 
@@ -19,14 +20,15 @@ type HomeProps = {
   files: ReadonlyArray<BriefFileRow>;
   /** Something was done to a file, which is news too, so the posts are out of date. */
   onChanged: () => Promise<void>;
-  /** What happened across the estate, given what opens a file here. */
-  children: (openFile: (id: string) => void) => ReactNode;
+  /** What happened across the estate, given what opens a file here and whether what's new was cleared. */
+  children: (openFile: (id: string) => void, isCleared: boolean) => ReactNode;
 };
 
 /** The wordmark, then what happened, and the panel with the file that's open. */
 export const Home = ({ files, onChanged, children }: HomeProps) => {
   const fate = useFateClient();
   const [openId, setOpenId] = useLinkedId(OPEN_FILE_PARAM, ["action"]);
+  const [isCleared, setIsCleared] = useState(false);
 
   const refreshOpen = async () => {
     if (openId) {
@@ -44,10 +46,10 @@ export const Home = ({ files, onChanged, children }: HomeProps) => {
   return (
     <div className={classes.home}>
       <TilesPage>
-        <EstateWordmark />
+        <EstateWordmark onSnapBack={() => setIsCleared(true)} />
 
         <Box component="section" aria-label="Activity">
-          {children(setOpenId)}
+          {children(setOpenId, isCleared)}
         </Box>
       </TilesPage>
 

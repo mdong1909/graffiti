@@ -37,6 +37,8 @@ type FeedListProps = {
   /** The ones the posts are about, for their pictures. */
   files: ReadonlyArray<BriefFileRow>;
   onOpenFile: (id: string) => void;
+  /** The viewer said they've seen it all. */
+  isCleared?: boolean;
 };
 
 /** What happened across the estate, as posts to react to and comment on. */
@@ -47,6 +49,7 @@ export const FeedList = ({
   reading,
   files,
   onOpenFile,
+  isCleared,
 }: FeedListProps) => {
   const { read } = useFeedActions();
   const [drafts, setDrafts] = useState<Readonly<Record<string, string>>>({});
@@ -79,6 +82,7 @@ export const FeedList = ({
       readAt={reading.readAt}
       newCount={reading.newCount}
       onRead={() => void read(reading.loadedAt)}
+      isCleared={isCleared}
     >
       {(post) => drawPost(post, post.id === linked?.id || posts.indexOf(post) < SEEN_FIRST)}
     </PostList>

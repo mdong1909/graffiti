@@ -28,8 +28,10 @@ type PostListProps<Post extends ListedPost> = {
   readAt: number | null;
   /** How many are new since, the ones that haven't loaded included. */
   newCount: number;
-  /** Told once that the reader has got to where they left off, or had nothing new to read. */
+  /** Told that the reader has got to where they left off, had nothing new to read, or cleared it. */
   onRead: () => void;
+  /** The reader said they've seen it all, so the pill and the line go wherever they had got to. */
+  isCleared?: boolean;
   /** A post that someone came for, before the rest wherever it is among them. */
   first?: Post | null;
   children: (post: Post) => ReactNode;
@@ -48,18 +50,20 @@ export function PostList<Post extends ListedPost>({
   readAt,
   newCount,
   onRead,
+  isCleared = false,
   first = null,
   children,
 }: PostListProps<Post>) {
   const [seenAt] = useState(readAt);
-  const [isRead, setIsRead] = useState(readAt === null || newCount === 0);
+  const [hasReached, setHasReached] = useState(readAt === null || newCount === 0);
+  const isRead = hasReached || isCleared;
   const [isGoing, setIsGoing] = useState(false);
   const list = useRef<LongListHandle>(null);
   const line = useRef<HTMLDivElement>(null);
 
   const rows = useMemo(
-    () => toRows(posts, { first, seenAt, isWhole: loadMore === null }),
-    [posts, first, seenAt, loadMore],
+    () => toRows(posts, { first, seenAt: isCleared ? null : seenAt, isWhole: loadMore === null }),
+    [posts, first, seenAt, isCleared, loadMore],
   );
   const isWhole = loadMore === null;
   const hasLine = rows.some(({ kind }) => kind === "seen");
@@ -70,7 +74,7 @@ export function PostList<Post extends ListedPost>({
     if (isRead) {
       tellRead();
     }
-  }, [isRead]);
+  }, [isRead, isCleared]);
 
   useEffect(() => {
     if (isRead) {
@@ -81,7 +85,7 @@ export function PostList<Post extends ListedPost>({
       const top = line.current?.getBoundingClientRect().top;
 
       if (top !== undefined && top < window.innerHeight * REACHED) {
-        setIsRead(true);
+        setHasReached(true);
       }
     };
 
@@ -107,7 +111,7 @@ export function PostList<Post extends ListedPost>({
   const goOn = useEffectEvent(async () => {
     if (hasLine) {
       setIsGoing(false);
-      setIsRead(true);
+      setHasReached(true);
 
       if (line.current) {
         line.current.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
@@ -120,7 +124,7 @@ export function PostList<Post extends ListedPost>({
 
     if (!loadMore) {
       setIsGoing(false);
-      setIsRead(true);
+      setHasReached(true);
 
       return;
     }
@@ -134,10 +138,10 @@ export function PostList<Post extends ListedPost>({
   });
 
   useEffect(() => {
-    if (isGoing) {
+    if (isGoing && !isCleared) {
       void goOn();
     }
-  }, [isGoing, hasLine, isWhole, posts.length]);
+  }, [isGoing, isCleared, hasLine, isWhole, posts.length]);
 
   return (
     <div className={classes.feed}>
