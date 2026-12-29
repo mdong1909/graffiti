@@ -15,6 +15,8 @@ const ZDescriptionSchema = z.string().trim().max(5000);
 export const ZCreateIssueSchema = z.object({
   title: ZTitleSchema,
   description: ZDescriptionSchema.optional(),
+  /** Only for staff. */
+  projectId: z.string().optional(),
 });
 
 /** Only what is given changes. */
@@ -80,11 +82,15 @@ export const ZIssueVendorSchema = z.object({
   vendorId: z.string(),
 });
 
-const ZProjectNameSchema = z.string().trim().min(1).max(100);
+export const MAX_PROJECT_NAME = 100;
+
+const ZProjectNameSchema = z.string().trim().min(1).max(MAX_PROJECT_NAME);
+
+const ZProjectVendorIdsSchema = z.array(z.string()).max(50);
 
 export const ZCreateProjectSchema = z.object({
   name: ZProjectNameSchema,
-  vendorIds: z.array(z.string()).max(50),
+  vendorIds: ZProjectVendorIdsSchema,
 });
 
 /** Only what is given changes. */
@@ -92,11 +98,8 @@ export const ZUpdateProjectSchema = z.object({
   id: z.string(),
   name: ZProjectNameSchema.optional(),
   isClosed: z.boolean().optional(),
-});
-
-export const ZProjectVendorSchema = z.object({
-  id: z.string(),
-  vendorId: z.string(),
+  /** Everyone who is on it from now. */
+  vendorIds: ZProjectVendorIdsSchema.optional(),
 });
 
 export const ZSetIssueProjectSchema = z.object({
@@ -139,5 +142,4 @@ export type AddIssueVendorInput = z.infer<typeof ZAddIssueVendorSchema>;
 export type IssueVendorInput = z.infer<typeof ZIssueVendorSchema>;
 export type CreateProjectInput = z.infer<typeof ZCreateProjectSchema>;
 export type UpdateProjectInput = z.infer<typeof ZUpdateProjectSchema>;
-export type ProjectVendorInput = z.infer<typeof ZProjectVendorSchema>;
 export type SetIssueProjectInput = z.infer<typeof ZSetIssueProjectSchema>;

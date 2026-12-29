@@ -127,16 +127,16 @@ describe("who sees an issue in a project", () => {
   });
 
   it("follows the vendors on it, earlier issues included", async () => {
-    const { council, painters, others, projectId } = await seedJob();
+    const { council, consultants, painters, others, projectId } = await seedJob();
     const id = await openIssue(council.id, "Weekly updates", projectId);
 
-    await create(council.id, "project.addVendor", { id: projectId, vendorId: others.vendorId });
-    expect(await sees(others.person.id, id)).toBe(true);
-
-    await create(council.id, "project.removeVendor", {
+    await create(council.id, "project.update", {
       id: projectId,
-      vendorId: painters.vendorId,
+      vendorIds: [consultants.vendorId, others.vendorId],
     });
+
+    expect(await sees(others.person.id, id)).toBe(true);
+    expect(await sees(consultants.person.id, id)).toBe(true);
     expect(await sees(painters.person.id, id)).toBe(false);
   });
 
@@ -152,6 +152,32 @@ describe("who sees an issue in a project", () => {
       refusalCodeOf(await mutate(council.id, "issue.setProject", { id: later, projectId })),
     ).toBe("INVALID_REQUEST");
   });
+});
+
+it("tells the vendors on it who else reads an issue, and who each other works for", async () => {
+  const { council, consultants, painters, others, projectId } = await seedJob();
+  const id = await create(council.id, "issue.create", { title: "Weekly updates", projectId });
+
+  await create(council.id, "issue.addVendor", { id, vendor: "Example Lifts" });
+  await create(painters.person.id, "issue.comment", { id, text: "Block A done", fileIds: [] });
+
+  const read = async (userId: number) =>
+    JSON.stringify(
+      await callFateAs(userId, {
+        kind: "byId",
+        type: "Issue",
+        ids: [id],
+        select: ["sharedWith", "projectId", "vendors", "activity"],
+      }),
+    );
+  const seen = await read(consultants.person.id);
+
+  expect(seen).toContain('"byVendor":"Example Painters"');
+  expect(seen).toContain(consultants.vendorId);
+  expect(seen).toContain(painters.vendorId);
+  // Only named on it, and which project it's in is the estate's business until vendors have a page for theirs.
+  expect(seen).not.toContain(others.vendorId);
+  expect(seen).not.toContain(projectId);
 });
 
 it("hands on an open issue whose owner stops seeing it, and drops their follow", async () => {
@@ -195,7 +221,8 @@ it("is changed by staff alone, with an issue and project of their own estate", a
   for (const [name, input] of [
     ["project.create", { name: "Mine", vendorIds: [] }],
     ["project.update", { id: projectId, name: "Mine" }],
-    ["project.addVendor", { id: projectId, vendorId: painters.vendorId }],
+    ["project.update", { id: projectId, vendorIds: [painters.vendorId] }],
+    ["issue.create", { title: "Mine", projectId }],
     ["issue.setProject", { id, projectId }],
   ] as const) {
     expect(refusalCodeOf(await mutate(painters.person.id, name, input))).toBe("UNAUTHORIZED");
@@ -208,9 +235,9 @@ it("is changed by staff alone, with an issue and project of their own estate", a
   ).toBe("NOT_FOUND");
   expect(
     refusalCodeOf(
-      await mutate(council.id, "project.addVendor", {
+      await mutate(council.id, "project.update", {
         id: projectId,
-        vendorId: elsewhere.painters.vendorId,
+        vendorIds: [elsewhere.painters.vendorId],
       }),
     ),
   ).toBe("INVALID_REQUEST");

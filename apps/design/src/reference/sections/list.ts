@@ -566,6 +566,7 @@ export const SECTION_GROUPS = [
           "IssueOwnerMenu",
           "IssueDueMenu",
           "IssueCategoryPicker",
+          "ProjectMenu",
           "NewIssueLine",
         ],
       },

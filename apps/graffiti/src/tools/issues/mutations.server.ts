@@ -5,13 +5,7 @@ import type { FateContext } from "../../server/fate/context";
 import { readRecord, viewerMutation } from "../../server/fate/define";
 import type { FateSelection } from "../../server/fate/define";
 import { createIssue, followIssue, readIssues, updateIssue } from "./change-issue.server";
-import {
-  addProjectVendor,
-  createProject,
-  removeProjectVendor,
-  setIssueProject,
-  updateProject,
-} from "./change-project.server";
+import { createProject, setIssueProject, updateProject } from "./change-project.server";
 import { commentOnIssue, deleteComment, editComment, eraseComment } from "./comments.server";
 import { draftUpdates } from "./draft-updates.server";
 import { issueDraftsDataView } from "./drafts.fate.server";
@@ -44,7 +38,6 @@ import {
   ZReadAllIssuesSchema,
   ZReadIssueSchema,
   ZIssueVendorSchema,
-  ZProjectVendorSchema,
   ZSetIssueProjectSchema,
   ZUpdateIssueSchema,
   ZUpdateProjectSchema,
@@ -219,20 +212,6 @@ export const issuesMutations = {
     input: ZUpdateProjectSchema,
     resolve: async ({ ctx, viewer, input, selection }) =>
       await readProjectRecord(ctx, await updateProject(viewer.id, input), selection),
-  }),
-
-  "project.addVendor": viewerMutation({
-    type: "Project",
-    input: ZProjectVendorSchema,
-    resolve: async ({ ctx, viewer, input, selection }) =>
-      await readProjectRecord(ctx, await addProjectVendor(viewer.id, input), selection),
-  }),
-
-  "project.removeVendor": viewerMutation({
-    type: "Project",
-    input: ZProjectVendorSchema,
-    resolve: async ({ ctx, viewer, input, selection }) =>
-      await readProjectRecord(ctx, await removeProjectVendor(viewer.id, input), selection),
   }),
 };
 

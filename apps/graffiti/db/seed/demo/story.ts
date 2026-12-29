@@ -9,6 +9,7 @@ import {
   followIssue,
   updateIssue,
 } from "../../../src/tools/issues/change-issue.server";
+import { createProject, setIssueProject } from "../../../src/tools/issues/change-project.server";
 import { deleteComment, editComment } from "../../../src/tools/issues/comments.server";
 import { linkTender } from "../../../src/tools/issues/link-things.server";
 import { shareIssue, stopSharingIssue } from "../../../src/tools/issues/share.server";
@@ -35,7 +36,14 @@ import { comment, findNumber, findPostId, openIssue } from "./issues";
 import { printPaper } from "./paper";
 import type { Paper } from "./paper";
 import { PAPERS, writeBid } from "./papers";
-import { addConsultants, endMembership, fillInEstate, invite, signInAndOut } from "./people";
+import {
+  addConsultants,
+  addPainter,
+  endMembership,
+  fillInEstate,
+  invite,
+  signInAndOut,
+} from "./people";
 import type { People } from "./people";
 import { addMoreEquipment, changeEquipment, markMap } from "./things";
 import { addTags, addVendors, search, tagRecords } from "./vendors-and-tags";
@@ -431,6 +439,21 @@ const workWithConsultants = async ({ estateId, people }: Story) => {
   await shareIssue(council.id, { id: colour, vendorId });
   await stopSharingIssue(council.id, { id: colour, vendorId });
   await inviteContractors(admin, { id: vendorId, emails: ["sam@graffiti.test"] });
+
+  const painters = await createVendor(admin.id, {
+    name: "Second Coat Example Painters",
+    uen: null,
+    categoryIds: [],
+    contacts: [],
+  });
+  const painter = await addPainter(estateId, painters);
+  const projectId = await createProject(council.id, {
+    name: "Repainting",
+    vendorIds: [vendorId, painters],
+  });
+
+  await setIssueProject(council.id, { id: updates, projectId });
+  await comment(painter, updates, "The third coat goes on this week, if it stays dry.");
 };
 
 const askForSignatures = async ({ estateId, people }: Story) => {

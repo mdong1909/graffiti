@@ -22,6 +22,7 @@ import { isVisibleFile } from "../files/visible-files.server";
 import { findCommentTexts } from "./comment-texts.server";
 import { issuesEvents } from "./events";
 import { findIssueContracts, findIssueTenders } from "./find-issue-links.server";
+import { findSharedVendors } from "./find-shared-vendors.server";
 import { findLinkedEvents } from "./linked-events.server";
 import { findMentions } from "./references.server";
 import { isSharedEvent } from "./shared-events.server";
@@ -56,55 +57,64 @@ export const findIssueActivity = async ({
   const seesAll = seesWholeIssue(member);
   const nameOf = (name: string | null, email: string | null) =>
     seesAll ? name || email : hideEmails(name || email || "");
-  const [comments, happened, linked, attached, tenders, mentionedIn] = await Promise.all([
-    db
-      .select({
-        comment: issueComments,
-        authorName: users.name,
-        authorEmail: users.email,
-        deleterName: deleters.name,
-        deleterEmail: deleters.email,
-        byVendor: vendors.name,
-      })
-      .from(issueComments)
-      .innerJoin(issues, eq(issues.id, issueComments.issueId))
-      .innerJoin(users, eq(users.id, issueComments.authorId))
-      .leftJoin(deleters, eq(deleters.id, issueComments.deletedById))
-      .leftJoin(
-        estateMembers,
-        and(
-          eq(estateMembers.userId, issueComments.authorId),
-          eq(estateMembers.estateId, issues.estateId),
+  const [sharedVendors, comments, happened, linked, attached, tenders, mentionedIn] =
+    await Promise.all([
+      findSharedVendors([issueId]),
+      db
+        .select({
+          comment: issueComments,
+          authorName: users.name,
+          authorEmail: users.email,
+          deleterName: deleters.name,
+          deleterEmail: deleters.email,
+          byVendor: vendors.name,
+        })
+        .from(issueComments)
+        .innerJoin(issues, eq(issues.id, issueComments.issueId))
+        .innerJoin(users, eq(users.id, issueComments.authorId))
+        .leftJoin(deleters, eq(deleters.id, issueComments.deletedById))
+        .leftJoin(
+          estateMembers,
+          and(
+            eq(estateMembers.userId, issueComments.authorId),
+            eq(estateMembers.estateId, issues.estateId),
+          ),
+        )
+        .leftJoin(vendors, eq(vendors.id, estateMembers.vendorId))
+        .where(and(eq(issueComments.issueId, issueId), eq(issues.estateId, estateId))),
+      db
+        .select({
+          event: events,
+          byVendor: vendors.name,
+        })
+        .from(events)
+        .leftJoin(
+          estateMembers,
+          and(
+            eq(estateMembers.userId, events.actorId),
+            eq(estateMembers.estateId, events.estateId),
+          ),
+        )
+        .leftJoin(vendors, eq(vendors.id, estateMembers.vendorId))
+        .where(
+          and(
+            eq(events.estateId, estateId),
+            eq(events.thingType, issuesEvents.thingType),
+            eq(events.thingId, issueId),
+            // The comment itself is there, and the issue says how long it has been quiet.
+            notInArray(events.kind, ["issues.commented", "issues.quiet"]),
+            seesAll ? undefined : isSharedEvent(),
+          ),
         ),
-      )
-      .leftJoin(vendors, eq(vendors.id, estateMembers.vendorId))
-      .where(and(eq(issueComments.issueId, issueId), eq(issues.estateId, estateId))),
-    db
-      .select({
-        event: events,
-        byVendor: vendors.name,
-      })
-      .from(events)
-      .leftJoin(
-        estateMembers,
-        and(eq(estateMembers.userId, events.actorId), eq(estateMembers.estateId, events.estateId)),
-      )
-      .leftJoin(vendors, eq(vendors.id, estateMembers.vendorId))
-      .where(
-        and(
-          eq(events.estateId, estateId),
-          eq(events.thingType, issuesEvents.thingType),
-          eq(events.thingId, issueId),
-          // The comment itself is there, and the issue says how long it has been quiet.
-          notInArray(events.kind, ["issues.commented", "issues.quiet"]),
-          seesAll ? undefined : isSharedEvent(),
-        ),
-      ),
-    seesAll ? findLinkedEvents(db, estateId, [issueId]) : [],
-    findAttachedFiles(member, issueId),
-    seesAll ? findIssueTenders({ estateId, issueId, timeZone }) : [],
-    findMentions(member, issueId),
-  ]);
+      seesAll ? findLinkedEvents(db, estateId, [issueId]) : [],
+      findAttachedFiles(member, issueId),
+      seesAll ? findIssueTenders({ estateId, issueId, timeZone }) : [],
+      findMentions(member, issueId),
+    ]);
+  const sharedWith = sharedVendors.get(issueId)?.map(({ name }) => name) ?? [];
+  // A contractor isn't told of a vendor who no longer sees it, as in its list of who does.
+  const showVendor = (name: string | null) =>
+    seesAll || (name !== null && sharedWith.includes(name)) ? name : null;
   const [texts, contracts] = await Promise.all([
     findCommentTexts(comments.map(({ comment }) => comment.id)),
     seesAll
@@ -129,7 +139,7 @@ export const findIssueActivity = async ({
         at: comment.createdAt.getTime(),
         byId: comment.authorId,
         by: nameOf(authorName, authorEmail) || "",
-        byVendor: seesAll ? byVendor : null,
+        byVendor: showVendor(byVendor),
         text: isDeleted && !canErase ? "" : (all.at(-1) ?? ""),
         earlierTexts: canErase && !isErased ? all.slice(0, -1) : [],
         isEdited: comment.editedAt !== null,
@@ -145,7 +155,9 @@ export const findIssueActivity = async ({
     ...[
       ...happened.map(({ event, byVendor }) => ({
         event,
-        text: seesAll ? readActivityText(nameVendor(event, byVendor)) : readSharedText(event),
+        text: (seesAll ? readActivityText : readSharedText)(
+          nameVendor(event, showVendor(byVendor)),
+        ),
       })),
       ...linked.map(({ event }) => ({ event, text: readLinkedText(event) })),
     ].flatMap(({ event, text }) =>
@@ -191,7 +203,7 @@ type IssueEntry = {
   at: number;
   byId: number | null;
   by: string;
-  /** Who they work for, on a contractor's comment. Only the estate's own people are told. */
+  /** Who they work for, on a contractor's comment. */
   byVendor: string | null;
   /** Empty for a deleted comment, unless the viewer may read it. */
   text: string;

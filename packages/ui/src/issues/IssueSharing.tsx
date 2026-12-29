@@ -1,22 +1,27 @@
 import type { PendingActionOutcome } from "@graffiti/client/loading/usePendingAction.ts";
 import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
-import { Button, Group, Menu, Stack, Text } from "@mantine/core";
+import { Button, Group, Menu } from "@mantine/core";
 import { CaretDownIcon, EyeSlashIcon, ShareNetworkIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
 import { ConfirmModal } from "../ConfirmModal.tsx";
 import { Dialog } from "../Dialog.tsx";
-import { FormSection } from "../FormSection.tsx";
 import { LoadingButton } from "../LoadingButton.tsx";
+import { WhatTheySee } from "./WhatTheySee.tsx";
 
 type SharingVendor = {
   id: string;
   name: string;
 };
 
+type SharedVendor = SharingVendor & { isTheirs: boolean; isOnProject?: boolean };
+
 type IssueSharingProps = {
-  /** The ones whose people see the issue. `isTheirs` when one of them opened it, which can't be taken back. */
-  shared: ReadonlyArray<SharingVendor & { isTheirs: boolean }>;
+  /**
+   * The ones it's shared with. `isTheirs` when one of them opened it, which can't be taken back, and `isOnProject` when
+   * they see it through its project as well.
+   */
+  shared: ReadonlyArray<SharedVendor>;
   /** The ones it can be shared with. */
   vendors: ReadonlyArray<SharingVendor>;
   /** Opens an `IssueShareDialog`. */
@@ -27,7 +32,7 @@ type IssueSharingProps = {
 
 /** The vendors whose people see an issue, each to stop sharing with, and the others to share it with. */
 export const IssueSharing = ({ shared, vendors, onShare, onStop }: IssueSharingProps) => {
-  const [stopping, setStopping] = useState<SharingVendor | null>(null);
+  const [stopping, setStopping] = useState<SharedVendor | null>(null);
   const others = vendors.filter(({ id }) => !shared.some((each) => each.id === id));
 
   return (
@@ -89,8 +94,9 @@ export const IssueSharing = ({ shared, vendors, onShare, onStop }: IssueSharingP
         loadingLabel="Stopping…"
         onConfirm={async () => (stopping === null ? null : await onStop(stopping.id))}
       >
-        They won’t see this issue or its files any more, except files they uploaded. If one of them
-        owns it, it goes to whoever gets new issues.
+        {stopping?.isOnProject
+          ? "They will still see it, because they’re on its project."
+          : "They won’t see this issue or its files any more, except files they uploaded. If one of them owns it, it goes to whoever gets new issues."}
       </ConfirmModal>
     </Group>
   );
@@ -147,24 +153,7 @@ export const IssueShareDialog = ({
         </>
       }
     >
-      <FormSection>
-        <Text size="sm">
-          Their people will see this issue’s whole history, with{" "}
-          <strong>{commentCount === 1 ? "1 comment" : `${commentCount} comments`}</strong>, and
-          whatever is added later. Tenders, bids and signing stay hidden.
-        </Text>
-      </FormSection>
-      {fileNames.length > 0 && (
-        <FormSection title={fileNames.length === 1 ? "1 file" : `${fileNames.length} files`}>
-          <Stack gap={4}>
-            {fileNames.map((name, index) => (
-              <Text key={index} size="sm">
-                {name}
-              </Text>
-            ))}
-          </Stack>
-        </FormSection>
-      )}
+      <WhatTheySee who="Their" commentCount={commentCount} fileNames={fileNames} />
     </Dialog>
   );
 };

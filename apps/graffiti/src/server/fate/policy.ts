@@ -152,8 +152,6 @@ export const MUTATION_POLICY: Readonly<Record<string, PolicyRule>> = {
   "issue.setProject": "issues.update",
   "project.create": "issues.update",
   "project.update": "issues.update",
-  "project.addVendor": "issues.update",
-  "project.removeVendor": "issues.update",
 
   "feedPost.react": "feed.respond",
   // `issues.update` as well on an issue's post.

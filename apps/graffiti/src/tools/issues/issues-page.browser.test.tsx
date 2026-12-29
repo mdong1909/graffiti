@@ -12,6 +12,7 @@ import { SessionProvider } from "../../client/auth/session";
 import { createAnsweredFate, listOf } from "../../client/fate/answer-fate";
 import { FramedPage, skipToolDownloads } from "../../client/layouts/testing/framed-page";
 import { TeamProvider } from "../../client/team/team-provider";
+import type { IssuesPage } from "../../server/fate/server";
 import { PageWithoutServer } from "../esignature/testing/browser-page";
 import { SESSION, TEAM } from "../esignature/testing/draw-editor";
 import { IssueInbox } from "./issue-inbox";
@@ -42,6 +43,9 @@ type DrawOptions = {
   issues: ReadonlyArray<Partial<IssueRow> & Pick<IssueRow, "id" | "number" | "title">>;
   entries?: IssueActivityRow["entries"];
   links?: Partial<IssueActivityRow>;
+  projects?: IssuesPage["projects"];
+  /** The ones whose people have access. */
+  vendors?: IssuesPage["contractorVendors"];
   isAdmin?: boolean;
   /** Draws it for a contractor, who isn't sent the estate's people, tags or vendors. */
   isContractor?: boolean;
@@ -55,6 +59,8 @@ const drawIssuesPage = async ({
   issues,
   entries = [],
   links = {},
+  projects = [],
+  vendors = [{ id: "up", name: "Up Example" }],
   isAdmin = false,
   isContractor = false,
   address = "/issues",
@@ -99,7 +105,8 @@ const drawIssuesPage = async ({
       ],
       categories: [{ id: "lifts", name: "Lifts" }],
       vendorNames: ["Up Example"],
-      contractorVendors: [{ id: "up", name: "Up Example" }],
+      contractorVendors: vendors,
+      projects,
       ...(isContractor && { members: [], categories: [], vendorNames: [], contractorVendors: [] }),
     }),
     issue: ({ id }) => readIssue(id),
@@ -205,6 +212,7 @@ const Inbox = () => {
       categories={issuesPage?.categories ?? []}
       vendorNames={issuesPage?.vendorNames ?? []}
       contractorVendors={issuesPage?.contractorVendors ?? []}
+      projects={issuesPage?.projects ?? []}
       onRefresh={async () => {
         await refetch();
       }}
@@ -225,6 +233,8 @@ const makeIssue = (
   updatedAt: NOW,
   isUnread: false,
   categories: [],
+  projectId: null,
+  sharedWith: [],
   vendors: [],
   followers: [],
   news: "Casey Example opened it",
@@ -764,6 +774,7 @@ const PaneNeverDrawnAsRead = ({
         categories={[]}
         vendorNames={[]}
         contractorVendors={[]}
+        projects={[]}
         actions={{ ...actions, read: async (_, options) => onRead(options) }}
         onBack={() => {}}
       />
@@ -940,6 +951,7 @@ it("puts a vendor picked by name on the issue, and takes it off again", async ()
 const withVendors = (vendors: IssueRow["vendors"]) => ({
   ...LIFT,
   vendors,
+  sharedWith: vendors.flatMap(({ id, name, isShared }) => (isShared ? { id, name } : [])),
   activity: { entries: [], files: [], tenders: [], contracts: [], mentionedIn: [] },
 });
 
@@ -1020,6 +1032,114 @@ it("says what a vendor will see before it's shared, then that they see it, until
   await expect.element(note).not.toBeInTheDocument();
 });
 
+it("lists a project's issues, and says who will see one before it moves in", async () => {
+  const writes: Array<unknown> = [];
+  const project = {
+    id: "paint",
+    name: "Repainting",
+    isClosed: false,
+    vendors: [
+      { id: "up", name: "Up Example" },
+      { id: "down", name: "Down Example" },
+    ],
+  };
+  // Shared with one of its vendors by hand, and seen by another only through the project it leaves.
+  const issue = {
+    ...withVendors([{ id: "up", name: "Up Example", isShared: true, isTheirs: false }]),
+    sharedWith: [
+      { id: "old", name: "Old Example" },
+      { id: "up", name: "Up Example" },
+    ],
+    projectId: "old-job",
+  };
+
+  await drawIssuesPage({
+    issues: [issue, { id: "ramp", number: 43, title: "Paint the ramp", projectId: "paint" }],
+    projects: [project],
+    address: "/issues?project=paint",
+    answers: {
+      "issue.setProject": (input) => {
+        writes.push(input);
+
+        return { ...issue, projectId: "paint", sharedWith: project.vendors };
+      },
+      "issue.create": (input) => {
+        writes.push(input);
+
+        return makeIssue({ id: "new", number: 50, title: "New", projectId: "paint" });
+      },
+    },
+  });
+
+  await expect
+    .element(page.getByText("Up Example and Down Example can see every issue here"))
+    .toBeVisible();
+  await expect.element(page.getByText("Paint the ramp")).toBeVisible();
+  await expect.element(page.getByText(LIFT.title)).not.toBeInTheDocument();
+  await page.getByRole("textbox", { name: /New issue/ }).fill("New");
+  await userEvent.keyboard("{Enter}");
+  await vi.waitFor(() => expect(writes).toEqual([{ title: "New", projectId: "paint" }]));
+
+  await page.getByRole("button", { name: "Showing: Repainting" }).click();
+  await page.getByRole("menuitem", { name: "All issues" }).click();
+  await page.getByText(LIFT.title).click();
+
+  const article = page.getByRole("article", { name: LIFT.title });
+
+  await article.getByRole("button", { name: /^Project:/ }).click();
+  await page.getByRole("menuitem", { name: "Repainting" }).click();
+
+  const dialog = page.getByRole("dialog", { name: "Move to Repainting?" });
+
+  await expect.element(dialog.getByText(/^Down Example’s people will see/)).toBeVisible();
+  await expect.element(dialog.getByText(/^Old Example won’t see this issue/)).toBeVisible();
+  expect(writes).toHaveLength(1);
+  await dialog.getByRole("button", { name: "Move", exact: true }).click();
+
+  await expect.element(article.getByText("Up Example and Down Example can see this")).toBeVisible();
+  expect(writes.at(-1)).toEqual({ id: "lift", projectId: "paint" });
+});
+
+it("says who starts and stops seeing a project's issues before its vendors are saved", async () => {
+  const writes: Array<unknown> = [];
+  const project = {
+    id: "paint",
+    name: "Repainting",
+    isClosed: false,
+    vendors: [{ id: "old", name: "Old Example" }],
+  };
+
+  await drawIssuesPage({
+    issues: [{ ...LIFT, projectId: "paint" }],
+    projects: [project],
+    vendors: [
+      { id: "old", name: "Old Example" },
+      { id: "up", name: "Up Example" },
+    ],
+    address: "/issues?project=paint",
+    answers: {
+      "project.update": (input) => {
+        writes.push(input);
+
+        return project;
+      },
+    },
+  });
+
+  await page.getByRole("button", { name: "Edit project" }).click();
+
+  const dialog = page.getByRole("dialog", { name: "Edit project" });
+
+  await dialog.getByRole("checkbox", { name: "Up Example" }).click();
+  await dialog.getByRole("checkbox", { name: "Old Example" }).click();
+  await expect.element(dialog.getByText(/^Up Example will see the 1 issue in it/)).toBeVisible();
+  await expect.element(dialog.getByText(/^Old Example will stop seeing its issues/)).toBeVisible();
+  await dialog.getByRole("button", { name: "Save" }).click();
+
+  await expect.element(dialog).not.toBeInTheDocument();
+  expect(writes).toEqual([{ id: "paint", name: "Repainting", isClosed: false, vendorIds: ["up"] }]);
+});
+
 it("gives a contractor on a phone only the status to change, and whoever is on the issue to tag", async () => {
   const before = { width: window.innerWidth, height: window.innerHeight };
 
@@ -1034,10 +1154,14 @@ it("gives a contractor on a phone only the status to change, and whoever is on t
         dueOn: "2027-01-20",
         categories: [{ id: "lifts", name: "Lifts" }],
         vendors: [{ id: "up", name: "Up Example", isShared: true, isTheirs: false }],
+        sharedWith: [
+          { id: "down", name: "Down Example" },
+          { id: "up", name: "Up Example" },
+        ],
         followers: [{ userId: 55, name: "Dana Example" }],
       },
     ],
-    entries: [makeEntry({ text: "Ask @Dana Example" })],
+    entries: [makeEntry({ text: "Ask @Dana Example", byVendor: "Down Example" })],
     links: {
       files: [
         {
@@ -1059,6 +1183,8 @@ it("gives a contractor on a phone only the status to change, and whoever is on t
 
   await expect.element(issue.getByRole("link", { name: "Lift plan" })).toBeVisible();
   await expect.element(issue.getByText("It opens on its own.")).toBeVisible();
+  await expect.element(issue.getByText("Down Example and Up Example can see this")).toBeVisible();
+  await expect.element(issue.getByText(/^Down Example · /)).toBeVisible();
   await expect.element(issue.getByText("Jan 20, 2027")).toBeVisible();
   await expect.element(issue.getByText("Lifts", { exact: true })).toBeVisible();
   expect(readButtons(issue.element())).toEqual([

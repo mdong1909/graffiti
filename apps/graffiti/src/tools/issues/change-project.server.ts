@@ -1,4 +1,3 @@
-import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 
 import { db } from "../../../db/client";
@@ -10,13 +9,9 @@ import { findContractorVendors } from "../vendors/contractor-vendors.server";
 import { lockIssue } from "./change-issue.server";
 import { dropWhoCantSee } from "./drop-who-cant-see.server";
 import { lockTeam } from "./insert-issue.server";
+import { lockOpenProject, lockProject } from "./lock-project.server";
 import { requireIssuesMembership } from "./require-issues-team.server";
-import type {
-  CreateProjectInput,
-  ProjectVendorInput,
-  SetIssueProjectInput,
-  UpdateProjectInput,
-} from "./schema";
+import type { CreateProjectInput, SetIssueProjectInput, UpdateProjectInput } from "./schema";
 
 /** Starts a project with the vendors on it, whose people will see every issue put in it. */
 export const createProject = async (userId: number, { name, vendorIds }: CreateProjectInput) => {
@@ -46,8 +41,15 @@ export const createProject = async (userId: number, { name, vendorIds }: CreateP
   });
 };
 
-/** Renames it, or closes and reopens it, which changes nothing about who sees it. */
-export const updateProject = async (userId: number, { id, name, isClosed }: UpdateProjectInput) => {
+/**
+ * Changes what is given. `vendorIds` is everyone who is on it from now: someone added sees every issue in it, from before
+ * now too, and someone left out only the ones shared with them or that they opened. Closing it changes nothing about
+ * who sees it.
+ */
+export const updateProject = async (
+  userId: number,
+  { id, name, isClosed, vendorIds }: UpdateProjectInput,
+) => {
   const { estateId } = await requireIssuesMembership(userId, "issues.update");
 
   await db.transaction(async (tx) => {
@@ -64,45 +66,48 @@ export const updateProject = async (userId: number, { id, name, isClosed }: Upda
         }),
       })
       .where(eq(projects.id, id));
+
+    if (vendorIds) {
+      await setVendors(tx, { estateId, userId, id, vendorIds });
+    }
   });
 
   return id;
 };
 
-/** Lets a vendor's people see every issue in the project, from before now too. */
-export const addProjectVendor = async (userId: number, { id, vendorId }: ProjectVendorInput) => {
-  const { estateId } = await requireIssuesMembership(userId, "issues.update");
-
-  await db.transaction(async (tx) => {
-    await lockProject(tx, estateId, id);
-    await putVendorOn(tx, { estateId, userId, id, vendorId });
-  });
-
-  return id;
+type SetVendorsOptions = {
+  estateId: number;
+  userId: number;
+  id: string;
+  vendorIds: ReadonlyArray<string>;
 };
 
-/** Hides the project's issues from a vendor's people, but for the ones shared with them or that they opened. */
-export const removeProjectVendor = async (userId: number, { id, vendorId }: ProjectVendorInput) => {
-  const { estateId } = await requireIssuesMembership(userId, "issues.update");
+const setVendors = async (tx: Tx, { estateId, userId, id, vendorIds }: SetVendorsOptions) => {
+  const rows = await tx
+    .select({
+      vendorId: projectVendors.vendorId,
+    })
+    .from(projectVendors)
+    .where(and(eq(projectVendors.projectId, id), isNull(projectVendors.endedAt)));
+  const current = rows.map(({ vendorId }) => vendorId);
+  const removed = current.filter((vendorId) => !vendorIds.includes(vendorId));
 
-  await db.transaction(async (tx) => {
-    await lockProject(tx, estateId, id);
-    await tx
-      .update(projectVendors)
-      .set({
-        endedAt: new Date(),
-      })
-      .where(
-        and(
-          eq(projectVendors.projectId, id),
-          eq(projectVendors.vendorId, vendorId),
-          isNull(projectVendors.endedAt),
-        ),
-      );
+  for (const vendorId of new Set(vendorIds)) {
+    if (!current.includes(vendorId)) {
+      await putVendorOn(tx, { estateId, userId, id, vendorId });
+    }
+  }
+
+  await tx
+    .update(projectVendors)
+    .set({
+      endedAt: new Date(),
+    })
+    .where(and(eq(projectVendors.projectId, id), inArray(projectVendors.vendorId, removed)));
+
+  if (removed.length > 0) {
     await dropWhoCantSee(tx, { estateId, issueIds: await findIssueIds(tx, [id]) });
-  });
-
-  return id;
+  }
 };
 
 /** Takes a vendor off every project, as its access ends. Whoever is hired later is on none. */
@@ -141,11 +146,7 @@ export const setIssueProject = async (userId: number, { id, projectId }: SetIssu
       return;
     }
 
-    const project = projectId === null ? null : await lockProject(tx, estateId, projectId);
-
-    if (project?.closedAt) {
-      throw refuse(`${project.name} is closed. Reopen it first.`);
-    }
+    const project = projectId === null ? null : await lockOpenProject(tx, estateId, projectId);
 
     await tx
       .update(issues)
@@ -171,9 +172,11 @@ export const setIssueProject = async (userId: number, { id, projectId }: SetIssu
   return id;
 };
 
-type PutVendorOnOptions = ProjectVendorInput & {
+type PutVendorOnOptions = {
   estateId: number;
   userId: number;
+  id: string;
+  vendorId: string;
 };
 
 const putVendorOn = async (tx: Tx, { estateId, userId, id, vendorId }: PutVendorOnOptions) => {
@@ -200,25 +203,6 @@ const putVendorOn = async (tx: Tx, { estateId, userId, id, vendorId }: PutVendor
       target: [projectVendors.projectId, projectVendors.vendorId],
       set: added,
     });
-};
-
-/** Holds a project and its team, whose lock keeps a vendor's access from ending meanwhile. */
-const lockProject = async (tx: Tx, estateId: number, id: string) => {
-  await lockTeam(tx, estateId);
-
-  const [project] = await tx
-    .select()
-    .from(projects)
-    .where(and(eq(projects.id, id), eq(projects.estateId, estateId)))
-    .for("no key update");
-
-  if (!project) {
-    throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: "Project not found",
-    });
-  }
-
-  return project;
 };
 
 const findIssueIds = async (tx: Tx, projectIds: ReadonlyArray<string>) => {
