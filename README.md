@@ -18,6 +18,7 @@ flowchart TD
   signing[Signing]
   equipment[Equipment]
   map[Map]
+  projects[Projects]
   issues[Issues]
   home[Home]
   bell[Bell]
@@ -25,7 +26,8 @@ flowchart TD
   vendors -->|are invited to bid| tenders
   vendors -->|are named on| files
   vendors -->|look after| equipment
-  vendors -->|are added to| issues
+  vendors -->|are added to| projects
+  vendors -->|open, update and are added to| issues
 
   tenders -->|keep their bids in| files
   files -->|are sent for| signing
@@ -36,6 +38,7 @@ flowchart TD
   tenders ==>|are followed as| issues
   signing ==>|is followed as| issues
   files -->|are added to| issues
+  projects -->|group| issues
 
   issues -->|updates| home
   files -->|uploads| home
@@ -46,6 +49,8 @@ flowchart TD
 ```
 
 A comment on an issue's post on home is a comment on the issue. Signing and tenders also ring the bell themselves, such as when it's someone's turn to sign or a bid comes in.
+
+A vendor's people sign in too. In issues, files and on home, they see only what is their company's, shared with it, or in a project it was added to.
 
 ## Tech stack
 
