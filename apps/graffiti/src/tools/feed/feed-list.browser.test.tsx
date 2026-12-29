@@ -211,7 +211,7 @@ describe("FeedList", () => {
           comments: [
             {
               ...makeComment("mixed", ""),
-              fileNames: ["Ramp", "Report"],
+              fileNames: ["Ramp", "Report", "Ramp"],
               photos: [{ id: "file_ramp", name: "Ramp", previewId: "version_ramp" }],
             },
             {
@@ -226,7 +226,7 @@ describe("FeedList", () => {
       newCount: 0,
     });
 
-    await expect.element(page.getByText("Added Report", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("Added Report, Ramp", { exact: true })).toBeVisible();
     expect(page.getByText(/^Added/).elements()).toHaveLength(1);
     await page.getByRole("button", { name: "Open Wall" }).click();
     expect(opened).toEqual(["file_wall"]);

@@ -289,7 +289,16 @@ const writeComment = ({
     return text;
   }
 
-  const others = fileNames.filter((fileName) => !photos.some(({ name }) => name === fileName));
+  const others = [...fileNames];
+
+  // One name for each photo, since a PDF can have the same.
+  for (const { name } of photos) {
+    const index = others.indexOf(name);
+
+    if (index !== -1) {
+      others.splice(index, 1);
+    }
+  }
 
   if (others.length > 0) {
     return `Added ${others.join(", ")}`;
