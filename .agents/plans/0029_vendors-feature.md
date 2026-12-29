@@ -74,7 +74,7 @@ The migration gives every earlier invite its vendor by name, making the ones tha
 - **Tender awards and voting.** Then a tender can say who won, or that nobody did and why.
 - **Dated, signed notes about a vendor.** No star ratings. Never shown to vendors.
 - **Servicing visits**, once steps 3 and 4 of [`0025`](0025_equipment-feature.md) are built: on time, late or missed.
-- **Accounts for contractors.** Someone who works for a vendor, starting from its contacts. [`0018`](0018_estate-app-architecture.md) rules out such accounts today, so that needs its own plan.
+- **Accounts for contractors.** Planned and built in [`0036`](0036_contractor-access.md), starting from a vendor’s contacts.
 
 ## Assumed, for the owner to check
 

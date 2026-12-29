@@ -20,6 +20,7 @@ export const vendorDataView = dataView<VendorDetails>("Vendor")({
   history: true,
   bidUen: true,
   canDelete: true,
+  access: true,
 });
 
 export type Vendor = Entity<typeof vendorDataView, "Vendor">;

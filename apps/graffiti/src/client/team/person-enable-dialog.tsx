@@ -46,7 +46,7 @@ export const PersonEnableDialog = ({ userToEnable }: PersonEnableDialogProps) =>
       const errorMessage = match(error.code)
         .with(AppErrorCode.NOT_FOUND, () => "User not found.")
         .with(AppErrorCode.UNAUTHORIZED, () => "You are not authorized to enable this user.")
-        .otherwise(() => "An error occurred while enabling the user.");
+        .otherwise(() => error.userMessage ?? "An error occurred while enabling the user.");
 
       setError(errorMessage);
     }

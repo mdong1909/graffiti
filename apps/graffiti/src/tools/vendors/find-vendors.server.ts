@@ -16,6 +16,7 @@ import { getEstateTimeZone } from "../../server/team/get-estate-time-zone";
 import type { Thing } from "../define-thing";
 import { getDay } from "../files/file-status";
 import { findBidUens } from "../tenders/find-vendor-tenders.server";
+import { findVendorAccess } from "./find-vendor-access.server";
 import { findVendorHistory } from "./find-vendor-history.server";
 import { findLinkedVendorIds } from "./find-vendor-links.server";
 import { formatVendorPath } from "./paths";
@@ -31,7 +32,7 @@ type FindVendorsOptions = {
   ids?: ReadonlyArray<string>;
 };
 
-type VendorDetails = Omit<Vendor, "history" | "bidUen" | "canDelete">;
+type VendorDetails = Omit<Vendor, "history" | "bidUen" | "canDelete" | "access">;
 
 /** A team's vendors from A to Z, archived ones too, without what they were part of. */
 export const findVendorDetails = async (
@@ -104,13 +105,14 @@ export const findVendors = async ({
     getEstateTimeZone(estateId),
   ]);
 
-  const [history, linkedIds, bidUens] = await Promise.all([
+  const [history, linkedIds, bidUens, readAccess] = await Promise.all([
     findVendorHistory({ estateId, viewer, timeZone }),
     findLinkedVendorIds(
       db,
       details.map(({ id }) => id),
     ),
     hasPermission(viewer.access, "tenders.view") ? findBidUens(estateId) : new Map<string, never>(),
+    hasPermission(viewer.access, "people.manage") ? findVendorAccess(estateId) : null,
   ]);
 
   return details.map((vendor) => ({
@@ -118,6 +120,7 @@ export const findVendors = async ({
     history: history.get(vendor.id) ?? [],
     bidUen: bidUens.get(vendor.id) ?? null,
     canDelete: !linkedIds.has(vendor.id),
+    access: readAccess && readAccess(vendor.id),
   }));
 };
 

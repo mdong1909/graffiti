@@ -1,4 +1,5 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
 import { generateDatabaseId } from "@graffiti/shared/id.ts";
 import { SuggestionStatus } from "@graffiti/shared/records/enums.ts";
 import type {
@@ -19,10 +20,14 @@ import {
   vendors,
 } from "../../../db/schema/index";
 import { recordEvent } from "../../server/events/record-event";
+import { tellAdminsByEmail } from "../../server/team/end-memberships";
+import { hasActivePermission } from "../../server/team/get-active-team";
+import { hasContractors } from "./contractor-vendors.server";
 import { findVendorByName, lockVendorNames } from "./find-or-create-vendor.server";
 import { findLinkedVendorIds } from "./find-vendor-links.server";
 import { requireVendorsTeam } from "./require-vendors-team.server";
 import { startFindingLogo } from "./start-finding-logo.server";
+import { endVendorAccessIn, lockEstate } from "./vendor-access.server";
 import { deletePicture } from "./vendor-logo.server";
 
 export const createVendor = async (
@@ -103,19 +108,34 @@ export const updateVendor = async (
   }
 };
 
-/** Takes a vendor out of the lists to pick from, or puts it back. Doing it twice changes nothing. */
+/**
+ * Takes a vendor out of the lists to pick from, or puts it back. Doing it twice changes nothing. Archiving ends the
+ * access of its people, which only someone who manages people may do.
+ */
 export const setVendorArchived = async (
   userId: number,
   { id, isArchived }: SetVendorArchivedInput,
+  requestMetadata: ApiRequestMetadata,
 ) => {
   const estateId = await requireVendorsTeam(userId, "vendors.update");
+  const managesPeople = await hasActivePermission(userId, "people.manage");
 
-  await db.transaction(async (tx) => {
+  const ended = await db.transaction(async (tx) => {
+    await lockEstate(tx, estateId);
+
     const vendor = await lockVendor(tx, estateId, id);
 
     if ((vendor.archivedAt !== null) === isArchived) {
-      return;
+      return [];
     }
+
+    if (isArchived && !managesPeople && (await hasContractors(tx, { estateId, vendorId: id }))) {
+      throw refuse("Its people have access, so only an admin can archive it.");
+    }
+
+    const endedMembers = isArchived
+      ? await endVendorAccessIn(tx, { estateId, id, userId, requestMetadata })
+      : [];
 
     await tx
       .update(vendors)
@@ -135,7 +155,11 @@ export const setVendorArchived = async (
         title: vendor.name,
       },
     });
+
+    return endedMembers;
   });
+
+  await tellAdminsByEmail(ended);
 };
 
 /** Deletes one made by mistake. Anything that links to it keeps it. */

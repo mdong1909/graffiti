@@ -24,6 +24,8 @@ import { findOrCreateVendor, findVendorChoices } from "./find-or-create-vendor.s
 import { findVendors } from "./find-vendors.server";
 import { searchVendors } from "./search-vendors.server";
 
+const REQUEST = { source: "app", auth: "session", requestMetadata: {} } as const;
+
 beforeAll(createTestDb);
 
 const seedEstate = async () => {
@@ -287,7 +289,7 @@ describe("changing a vendor", () => {
     await seedFile({ estateId, name: "Contract", vendor: "Used Example" });
     await deleteVendor(admin.id, unused);
     await expect(deleteVendor(admin.id, used)).rejects.toThrow();
-    await setVendorArchived(admin.id, { id: used, isArchived: true });
+    await setVendorArchived(admin.id, { id: used, isArchived: true }, REQUEST);
 
     expect((await read(admin.id, estateId)).map(({ id }) => id)).toEqual([used]);
     expect(await findVendorChoices(estateId)).toEqual([]);
@@ -355,7 +357,7 @@ describe("the header's search for vendors", () => {
     const { admin, estateId } = await seedEstate();
     const archived = await add(admin.id, "Lift A Example");
 
-    await setVendorArchived(admin.id, { id: archived, isArchived: true });
+    await setVendorArchived(admin.id, { id: archived, isArchived: true }, REQUEST);
     await add(admin.id, "Aardvark Example", { contacts: [contact("lift@example.com")] });
 
     for (const name of ["Lift B Example", "Lift C Example"]) {

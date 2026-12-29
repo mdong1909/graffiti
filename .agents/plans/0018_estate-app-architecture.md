@@ -166,7 +166,7 @@ Events come after signing and files rather than before, so neither is held up. C
 ## Not doing
 
 - Several estates in one installation, or a view across a firm's estates.
-- Accounts for residents, vendors or contractors.
+- Accounts for residents, or for vendors. The exception is contractors, who work on the issues and files they are part of ([`0036`](0036_contractor-access.md)).
 - Live updates. Pages refresh as they do today until a tool needs more.
 - A general workflow builder. The path above is written in code.
 - Boards, sprints or custom fields in tasks.

@@ -15,6 +15,7 @@ export const VendorView = view<Vendor>()({
   history: true,
   bidUen: true,
   canDelete: true,
+  access: true,
 });
 
 export const VendorListView = {
