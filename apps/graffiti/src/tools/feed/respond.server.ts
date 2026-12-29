@@ -1,5 +1,8 @@
-import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
-import type { Permission } from "@graffiti/shared/constants/permissions.ts";
+import {
+  hasPermission,
+  hasSomePermission,
+  SEE_FEED,
+} from "@graffiti/shared/constants/permissions.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { and, eq, isNull, sql } from "drizzle-orm";
 
@@ -18,7 +21,7 @@ import { getActiveMembership } from "../../server/team/get-active-team";
 import { commentOnIssue, deleteComment } from "../issues/comments.server";
 import { issuesEvents } from "../issues/events";
 import { dropCommentReactions, getCommentReactionSourceId } from "./comment-reactions.server";
-import { findReadablePosts, getCommentPermission } from "./find-posts.server";
+import { findReadablePosts, getCommentPermission, getReactPermission } from "./find-posts.server";
 import { lockPost, resetActive } from "./post-activity.server";
 import type {
   CommentFeedPostInput,
@@ -27,13 +30,14 @@ import type {
   ReactFeedPostInput,
 } from "./schema";
 import { tellOfComment, tellOfCommentReaction, tellOfReaction } from "./tell.server";
+import type { VisiblePost } from "./visible-posts.server";
 
 /** Adds the person's reaction to a post, or takes it back. The post stays where it is in the feed. */
 export const reactToPost = async (
   userId: number,
   { id: postId, emoji, isOn }: ReactFeedPostInput,
 ) => {
-  const { post } = await requirePost(userId, postId, () => "feed.respond");
+  const { post } = await requirePost(userId, postId, getReactPermission);
   const sourceId = `${postId}:${userId}:${emoji}`;
 
   await db.transaction(async (tx) => {
@@ -74,7 +78,7 @@ export const reactToComment = async (
   userId: number,
   { id: postId, commentId, emoji, isOn }: ReactFeedPostCommentInput,
 ) => {
-  const { post } = await requirePost(userId, postId, () => "feed.respond");
+  const { post } = await requirePost(userId, postId, getReactPermission);
   const sourceId = getCommentReactionSourceId({ commentId, userId, emoji });
 
   await db.transaction(async (tx) => {
@@ -202,7 +206,7 @@ export const deletePostComment = async (
 export const readFeed = async (userId: number, upTo: number) => {
   const membership = await getActiveMembership(userId);
 
-  if (!membership || !hasPermission(membership, "feed.view")) {
+  if (!membership || !hasSomePermission(membership, SEE_FEED)) {
     throw refused();
   }
 
@@ -226,7 +230,7 @@ export const readFeed = async (userId: number, upTo: number) => {
 const requirePost = async (
   userId: number,
   postId: string,
-  getPermission: (thingType: string) => Permission,
+  getPermission: typeof getCommentPermission,
 ) => {
   const membership = await getActiveMembership(userId);
 
@@ -240,7 +244,7 @@ const requirePost = async (
     throw notFound("Post");
   }
 
-  if (!hasPermission(membership, getPermission(post.thingType))) {
+  if (!hasSomePermission(membership, getPermission(post.thingType))) {
     throw refused();
   }
 
@@ -250,7 +254,7 @@ const requirePost = async (
 /** Who wrote a comment of the post. The lock keeps it from being deleted before a reaction to it is saved. */
 const lockCommentAuthor = async (
   tx: Tx,
-  { id, thingType, thingId }: typeof feedPosts.$inferSelect,
+  { id, thingType, thingId }: VisiblePost,
   commentId: string,
 ) => {
   const [comment] =

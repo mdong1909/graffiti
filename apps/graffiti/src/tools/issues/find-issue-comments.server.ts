@@ -10,10 +10,16 @@ import {
   users,
   vendors,
 } from "../../../db/schema/index";
+import type { ActiveMembership } from "../../server/team/get-active-team";
+import { isVisibleFile } from "../files/visible-files.server";
 import { findCommentTexts } from "./comment-texts.server";
+import { isVisibleIssue } from "./visible-issues.server";
 
-/** What people said about the team's issues as it reads now, the earliest first. Deleted comments are left out. */
-export const findIssueComments = async (estateId: number, issueIds: ReadonlyArray<string>) => {
+/** What people said about the issues a member can see as it reads now, the earliest first. Deleted comments are left out. */
+export const findIssueComments = async (
+  member: ActiveMembership,
+  issueIds: ReadonlyArray<string>,
+) => {
   if (issueIds.length === 0) {
     return [];
   }
@@ -39,7 +45,7 @@ export const findIssueComments = async (estateId: number, issueIds: ReadonlyArra
     .leftJoin(vendors, eq(vendors.id, estateMembers.vendorId))
     .where(
       and(
-        eq(issues.estateId, estateId),
+        isVisibleIssue(member),
         inArray(issueComments.issueId, [...issueIds]),
         isNull(issueComments.deletedAt),
       ),
@@ -55,7 +61,9 @@ export const findIssueComments = async (estateId: number, issueIds: ReadonlyArra
       })
       .from(issueFiles)
       .innerJoin(files, eq(files.id, issueFiles.fileId))
-      .where(and(inArray(issueFiles.commentId, ids), isNull(files.deletedAt)))
+      .where(
+        and(inArray(issueFiles.commentId, ids), isNull(files.deletedAt), isVisibleFile(member)),
+      )
       .orderBy(asc(files.name)),
   ]);
 

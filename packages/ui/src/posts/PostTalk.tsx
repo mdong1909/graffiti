@@ -38,8 +38,11 @@ type PostTalkProps = {
   reactions: ReadonlyArray<ReactionGroup>;
   /** What can be reacted with. */
   emoji: ReadonlyArray<string>;
-  /** Adds the viewer's reaction, or takes it back. Resolves to why it didn't work, as each of these does. */
-  onReact: (emoji: string) => Promise<PendingActionOutcome>;
+  /**
+   * Adds the viewer's reaction, or takes it back. Resolves to why it didn't work, as each of these does. Left out for
+   * someone who may not react.
+   */
+  onReact?: ((emoji: string) => Promise<PendingActionOutcome>) | undefined;
   /** The earliest first. */
   comments: ReadonlyArray<PostComment>;
   /** As `onReact`, for one of the comments. */
@@ -53,6 +56,8 @@ type PostTalkProps = {
   maxLength: number;
   /** The vendors whose people read what is written here. */
   sharedWith?: ReadonlyArray<string> | undefined;
+  /** The viewer is from one of them. */
+  isForVendor?: boolean;
 };
 
 const SHOWN_COMMENTS = 2;
@@ -71,6 +76,7 @@ export function PostTalk({
   onDeleteComment,
   maxLength,
   sharedWith,
+  isForVendor = false,
 }: PostTalkProps) {
   const [isWriting, setIsWriting] = useState(false);
   const [showsAll, setShowsAll] = useState(false);
@@ -79,16 +85,22 @@ export function PostTalk({
   const hidden = showsAll ? 0 : Math.max(0, comments.length - SHOWN_COMMENTS);
   const showsBox = onComment !== undefined && (comments.length > 0 || isWriting || draft !== "");
 
+  if (!onReact && !onComment && comments.length === 0) {
+    return null;
+  }
+
   return (
     <div className={classes.talk}>
       <div className={classes.actions}>
-        <Reactions
-          groups={reactions}
-          viewer={viewer.username}
-          emoji={emoji}
-          onReact={onReact}
-          size="sm"
-        />
+        {onReact && (
+          <Reactions
+            groups={reactions}
+            viewer={viewer.username}
+            emoji={emoji}
+            onReact={onReact}
+            size="sm"
+          />
+        )}
         {onComment && (
           <Button
             variant="subtle"
@@ -132,6 +144,7 @@ export function PostTalk({
               onDraftChange={onDraftChange}
               maxLength={maxLength}
               sharedWith={sharedWith}
+              isForVendor={isForVendor}
               onSend={onComment}
             />
           )}
@@ -246,6 +259,7 @@ type CommentBoxProps = {
   onDraftChange: (draft: string) => void;
   maxLength: number;
   sharedWith?: ReadonlyArray<string> | undefined;
+  isForVendor: boolean;
   onSend: (text: string) => Promise<PendingActionOutcome>;
 };
 
@@ -257,6 +271,7 @@ function CommentBox({
   onDraftChange,
   maxLength,
   sharedWith = [],
+  isForVendor,
   onSend,
 }: CommentBoxProps) {
   const sending = usePendingAction(async () => {
@@ -324,7 +339,7 @@ function CommentBox({
             )
           }
         />
-        <SharedNote names={sharedWith} />
+        <SharedNote names={sharedWith} isForVendor={isForVendor} />
         <ControlNote size="xs">{sending.error}</ControlNote>
       </div>
     </form>

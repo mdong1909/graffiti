@@ -60,6 +60,18 @@ test("[PROJECTS]: a vendor put on a project works in it, and opens issues for on
   await expect(page.getByText("Weekly updates")).toBeVisible();
   await expect(page.getByText("Talk about the fees")).toHaveCount(0);
 
+  await page.goto("/");
+  await waitForHydration(page, "article");
+  await expect(page.getByRole("article")).toHaveCount(1);
+  await page.getByRole("button", { name: "Comment", exact: true }).click();
+  await page.getByRole("textbox", { name: "Write a comment" }).fill("The ramp is washed");
+  await page.getByRole("button", { name: "Post comment" }).click();
+  await expect(page.getByText("The ramp is washed")).toBeVisible();
+  await page.getByRole("link", { name: /Weekly updates/ }).click();
+  await expect(page.getByText("The ramp is washed")).toBeVisible();
+  await page.goto("/issues");
+  await waitForHydration(page, "main h1");
+
   await newIssue.fill("Damp patch");
   await newIssue.press("Enter");
   await expect(page.getByText("Damp patch")).toBeVisible();

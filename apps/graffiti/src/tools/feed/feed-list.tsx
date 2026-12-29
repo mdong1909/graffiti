@@ -1,3 +1,4 @@
+import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import type { ReactionGroup } from "@graffiti/shared/reactions.ts";
 import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
 import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
@@ -198,7 +199,7 @@ const FeedPostTalk = ({
   onDraftChange,
   onGone,
 }: Pick<FeedPostCardProps, "post" | "draft" | "onDraftChange" | "onGone">) => {
-  const { user } = useSession();
+  const { user, team } = useSession();
   const { react, reactToComment, comment, deleteComment } = useFeedActions();
   const name = user.name || user.email;
 
@@ -211,11 +212,15 @@ const FeedPostTalk = ({
       }}
       reactions={groupReactions(post.reactions, user.id)}
       emoji={REACTION_EMOJI}
-      onReact={async (picked) => {
-        const change = toggleReaction(post.reactions, picked, { userId: user.id, name });
+      onReact={
+        post.isReadOnly
+          ? undefined
+          : async (picked) => {
+              const change = toggleReaction(post.reactions, picked, { userId: user.id, name });
 
-        return change && (await react(post.id, change));
-      }}
+              return change && (await react(post.id, change));
+            }
+      }
       comments={post.comments.map(({ authorImageId, fileNames, text, reactions, ...each }) => ({
         ...each,
         authorPicture: formatAvatarUrl(authorImageId),
@@ -252,6 +257,7 @@ const FeedPostTalk = ({
       }}
       maxLength={MAX_COMMENT}
       sharedWith={post.sharedWith}
+      isForVendor={team !== null && !hasPermission(team.access, "feed.view")}
     />
   );
 };

@@ -56,6 +56,10 @@ export type Permission =
   | "feed.respond"
   /** Delete anyone's comment on what happened. An issue's comments go by `issues.erase` instead. */
   | "feed.moderate"
+  /** Read what happened to the issues and files one can see. */
+  | "feed.viewShared"
+  /** React to what happened to an issue one can see. */
+  | "feed.respondShared"
   /** See the estate and who belongs to it. */
   | "estate.view"
   /** Change the estate's name, picture, email and settings. */
@@ -102,6 +106,8 @@ const CONTRACTOR_PERMISSIONS: Array<Permission> = [
   "files.uploadShared",
   "issues.viewShared",
   "issues.updateShared",
+  "feed.viewShared",
+  "feed.respondShared",
 ];
 
 const ROLE_PERMISSIONS = {
@@ -128,7 +134,7 @@ export const hasSomePermission = (
 
 /**
  * For what contractors do too, with the issues and files they may see. The code behind each asks `isVisibleIssue` or
- * `isVisibleFile` which those are.
+ * `isVisibleFile` which those are, and `visiblePosts` does for the feed.
  */
 export const SEE_ISSUES = ["issues.view", "issues.viewShared"] as const satisfies Array<Permission>;
 export const CHANGE_ISSUES = [
@@ -139,6 +145,12 @@ export const SEE_FILES = ["files.view", "files.viewShared"] as const satisfies A
 export const UPLOAD_FILES = [
   "files.upload",
   "files.uploadShared",
+] as const satisfies Array<Permission>;
+
+export const SEE_FEED = ["feed.view", "feed.viewShared"] as const satisfies Array<Permission>;
+export const RESPOND_TO_FEED = [
+  "feed.respond",
+  "feed.respondShared",
 ] as const satisfies Array<Permission>;
 
 /** Whoever sees any issue or file can search for the ones they see. */

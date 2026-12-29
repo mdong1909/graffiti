@@ -39,7 +39,7 @@ test("[CONTRACTORS]: someone invited from their vendor's page works in Issues un
   await page.getByLabel("Password", { exact: true }).fill("Password123#");
   await page.getByRole("button", { name: "Create account" }).click();
 
-  await page.waitForURL("/issues");
+  await page.waitForURL("/");
   await expect(page.getByRole("link", { name: "Vendors" })).toHaveCount(0);
 
   await apiSignout({ page });

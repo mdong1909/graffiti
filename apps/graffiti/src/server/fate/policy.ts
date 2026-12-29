@@ -1,7 +1,9 @@
 import {
   CHANGE_ISSUES,
   hasSomePermission,
+  RESPOND_TO_FEED,
   SEARCH_RECORDS,
+  SEE_FEED,
   SEE_FILES,
   SEE_ISSUES,
 } from "@graffiti/shared/constants/permissions.ts";
@@ -56,8 +58,8 @@ export const TYPE_POLICY: Readonly<Record<string, PolicyRule>> = {
   Vendor: "vendors.view",
   VendorsPage: "vendors.view",
 
-  FeedPost: "feed.view",
-  Feed: "feed.view",
+  FeedPost: SEE_FEED,
+  Feed: SEE_FEED,
 
   Team: "estate.view",
   TeamMember: "estate.view",
@@ -153,13 +155,13 @@ export const MUTATION_POLICY: Readonly<Record<string, PolicyRule>> = {
   "project.create": "issues.update",
   "project.update": "issues.update",
 
-  "feedPost.react": "feed.respond",
-  // `issues.update` as well on an issue's post.
-  "feedPost.comment": "feed.respond",
+  "feedPost.react": RESPOND_TO_FEED,
+  // One of `CHANGE_ISSUES` as well on an issue's post, and `feed.respond` itself on any other.
+  "feedPost.comment": RESPOND_TO_FEED,
   // `feed.moderate` as well for a comment someone else wrote, or `issues.erase` on an issue's post.
-  "feedPost.deleteComment": "feed.respond",
-  "feedPost.reactToComment": "feed.respond",
-  "feed.read": "feed.view",
+  "feedPost.deleteComment": RESPOND_TO_FEED,
+  "feedPost.reactToComment": RESPOND_TO_FEED,
+  "feed.read": SEE_FEED,
 
   "estateMap.import": "map.manage",
   "estateMap.addPin": "map.annotate",

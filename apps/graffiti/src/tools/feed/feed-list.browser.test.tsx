@@ -40,6 +40,7 @@ const makePost = (post: Partial<FeedPostRow> & Pick<FeedPostRow, "id">): FeedPos
   reactions: [],
   comments: [],
   canComment: true,
+  isReadOnly: false,
   sharedWith: [],
   ...post,
 });
@@ -195,6 +196,17 @@ describe("FeedList", () => {
     expect(page.getByRole("article").elements()).toHaveLength(2);
     expect(page.getByText("New", { exact: true }).query()).toBeNull();
     expect(page.getByRole("button", { name: /new post/ }).query()).toBeNull();
+  });
+
+  it("offers nothing to say on a post that's only to read", async () => {
+    drawFeed({
+      posts: [makePost({ id: "read", isReadOnly: true, canComment: false })],
+      readAt: null,
+      newCount: 0,
+    });
+
+    await expect.element(page.getByText("Lease read").first()).toBeVisible();
+    expect(page.getByRole("button", { name: /React|Comment/ }).query()).toBeNull();
   });
 
   it("keeps what was typed when a comment can't be saved, and says so", async () => {
