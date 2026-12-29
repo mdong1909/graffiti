@@ -15,5 +15,6 @@ export const generateDefaultTeamSettings = (): Omit<EstateGlobalSettings, "id"> 
 
     defaultRecipients: null,
     issueOwnerId: null,
+    fileEmailSenderIds: [],
   };
 };

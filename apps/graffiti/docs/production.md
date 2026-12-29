@@ -114,6 +114,14 @@ When the deploy token expires:
 pnpm exec void project token list
 ```
 
+## Files by email
+
+`email/_default.ts` receives at `<project slug>@<the platform's mail domain>`, only from the members in the estate's `fileEmailSenderIds`, a list of user ids that starts empty. No page changes it yet: an admin saves it with the `team.updateSettings` mutation. Every estate's app gets such an address on the same domain, and Void brings each app only its own email. An app whose slug isn't the name people should write to can claim one, for good, with `void email alias <name>`.
+
+`void email alias` shows the address. Set `ESTATE_EMAIL` to it: until then all email is refused.
+
+After the first deploy with it, pick a member, forward a PDF from their address, and check that it is in Files. If it is refused, look at the first `Authentication-Results` line the Worker got: it must be Cloudflare's, with `dmarc=pass`, which also needs the member's own domain to have a DMARC record.
+
 ## Changing it
 
 Merging to `main` is the normal way to change production. These change it directly, so each one needs the owner's go-ahead:

@@ -137,6 +137,7 @@ export const fillInEstate = async (estateId: number, { admin, marcus }: People) 
     data: {
       mcstNumber: "0000",
       issueOwnerId: marcus.id,
+      fileEmailSenderIds: [admin.id, marcus.id],
     },
   });
   await setAvatarImage({

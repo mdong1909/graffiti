@@ -144,6 +144,11 @@ export const estateGlobalSettings = pgTable("EstateGlobalSettings", {
   defaultRecipients: jsonb().$type<Array<JsonTypes.DefaultRecipient>>(),
   // The agent who gets new issues. `findDefaultOwner` picks one while it's null or they have left.
   issueOwnerId: integer().references(() => users.id, { onDelete: "restrict", onUpdate: "cascade" }),
+  // Who may email files to the estate. Someone whose membership ended can still be in it, so it never decides alone.
+  fileEmailSenderIds: integer()
+    .array()
+    .notNull()
+    .default(sql`'{}'::integer[]`),
 });
 
 export const estateMonthlyStats = pgTable(

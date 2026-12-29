@@ -1,0 +1,1 @@
+ALTER TABLE "EstateGlobalSettings" ADD COLUMN "fileEmailSenderIds" integer[] DEFAULT '{}'::integer[] NOT NULL;
