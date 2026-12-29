@@ -6,7 +6,6 @@ export const VENDOR_PEOPLE_ACTIONS = {
   onResend: succeed,
   onWithdraw: succeed,
   onEndPerson: succeed,
-  onEndAll: succeed,
   onShareAgain: succeed,
 };
 

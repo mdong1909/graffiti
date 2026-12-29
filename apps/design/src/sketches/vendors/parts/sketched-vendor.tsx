@@ -1,3 +1,4 @@
+import { nameColor } from "@graffiti/shared/people/profile-color.ts";
 import { findSameVendors } from "@graffiti/shared/vendors/vendor.ts";
 import type { Vendor } from "@graffiti/shared/vendors/vendor.ts";
 import { EntityPage } from "@graffiti/shell/layouts/EntityPage.tsx";
@@ -7,9 +8,11 @@ import { Badge } from "@graffiti/ui/Badge";
 import { Notice } from "@graffiti/ui/Notice";
 import { VendorContacts } from "@graffiti/ui/vendors/VendorContacts";
 import { VendorPeople } from "@graffiti/ui/vendors/VendorPeople";
+import { VendorPeopleFact } from "@graffiti/ui/vendors/VendorPeopleFact";
 import { VendorProjects } from "@graffiti/ui/vendors/VendorProjects";
+import { VendorProjectsFact } from "@graffiti/ui/vendors/VendorProjectsFact";
 import { Anchor, Button, Group } from "@mantine/core";
-import { PencilSimpleIcon } from "@phosphor-icons/react";
+import { PencilSimpleIcon, ProhibitIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 
 import { ESTATE_VENDORS, LIFTS_PROJECTS, OTHER_PROJECTS, VENDOR_HREF } from "./estate-vendors";
@@ -27,9 +30,14 @@ export const SketchedVendor = ({ vendor, children }: SketchedVendorProps) => {
 
   return (
     <EntityPage
+      color={nameColor(name)}
       mark={<AccountAvatar name={name} src={VENDOR_LOGOS[vendor.id]} size={56} />}
       title={name}
       facts={[
+        [
+          access && { label: "People", value: <VendorPeopleFact people={access.people} /> },
+          { label: "Projects", value: <VendorProjectsFact projects={LIFTS_PROJECTS} /> },
+        ],
         [
           { label: "UEN", value: uen },
           {
@@ -46,7 +54,21 @@ export const SketchedVendor = ({ vendor, children }: SketchedVendorProps) => {
         ],
         [{ label: "Contacts", value: <VendorContacts contacts={contacts} /> }],
       ]}
-      actions={[{ label: "Edit", icon: PencilSimpleIcon, group: "primary", onSelect: () => {} }]}
+      actions={[
+        { label: "Edit", icon: PencilSimpleIcon, group: "primary", onSelect: () => {} },
+        {
+          label: "End everyone’s access",
+          icon: ProhibitIcon,
+          group: "destructive",
+          confirm: {
+            title: `End access for ${name}?`,
+            body: `Everyone from ${name} is signed out at once, invites stop working, and they come off every project and stop seeing every issue. What they wrote and uploaded stays.`,
+            action: "End access",
+            loadingLabel: "Ending…",
+            onConfirm: async () => await Promise.resolve(undefined),
+          },
+        },
+      ]}
     >
       {findSameVendors(vendor, ESTATE_VENDORS).map((other) => (
         <Notice

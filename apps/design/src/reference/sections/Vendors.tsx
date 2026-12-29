@@ -1,8 +1,11 @@
 import { findSameVendors } from "@graffiti/shared/vendors/vendor.ts";
+import { FactGrid } from "@graffiti/ui/FactGrid";
 import { VendorContacts } from "@graffiti/ui/vendors/VendorContacts";
 import { VendorHistory } from "@graffiti/ui/vendors/VendorHistory";
 import { VendorPeople } from "@graffiti/ui/vendors/VendorPeople";
+import { VendorPeopleFact } from "@graffiti/ui/vendors/VendorPeopleFact";
 import { VendorProjects } from "@graffiti/ui/vendors/VendorProjects";
+import { VendorProjectsFact } from "@graffiti/ui/vendors/VendorProjectsFact";
 import { VendorTiles } from "@graffiti/ui/vendors/VendorTiles";
 import { Stack } from "@mantine/core";
 
@@ -26,7 +29,14 @@ export const Vendors = () => (
     <SectionHeader
       title="Vendors"
       description="Who to reach at a company the estate deals with, and what it was part of."
-      entries={["VendorTiles", "VendorContacts", "VendorPeople", "VendorProjects", "VendorHistory"]}
+      entries={[
+        "VendorTiles",
+        "VendorContacts",
+        "VendorPeople",
+        "VendorProjects",
+        "VendorPeopleFact",
+        "VendorHistory",
+      ]}
     />
     <Entry
       name="VendorTiles"
@@ -64,7 +74,7 @@ export const Vendors = () => (
         ["canInvite", "false for an archived vendor"],
         ["projects, projectChoices", "the ones it’s on, and the open ones offered when inviting"],
         ["onInvite, onResend, onWithdraw", "each resolves to why it didn’t work"],
-        ["onEndPerson, onEndAll, onShareAgain", "each resolves to why it didn’t work"],
+        ["onEndPerson, onShareAgain", "each resolves to why it didn’t work"],
       ]}
     >
       <VendorPeople
@@ -95,6 +105,24 @@ export const Vendors = () => (
         canAdd
         maxName={100}
         {...VENDOR_PROJECT_ACTIONS}
+      />
+    </Entry>
+    <Entry
+      name="VendorPeopleFact"
+      from="@graffiti/ui/vendors/VendorPeopleFact"
+      purpose="Who can use the app for a vendor and, with VendorProjectsFact, the projects it’s on, among its page’s facts. Each links to its section."
+      props={[
+        ["people", "who has access"],
+        ["projects", "the ones it’s on; a single one is named"],
+      ]}
+    >
+      <FactGrid
+        groups={[
+          [
+            { label: "People", value: <VendorPeopleFact people={ACCESS.people} /> },
+            { label: "Projects", value: <VendorProjectsFact projects={LIFTS_PROJECTS} /> },
+          ],
+        ]}
       />
     </Entry>
     <Entry

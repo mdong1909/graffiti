@@ -5,7 +5,7 @@ import type {
   VendorContact,
   VendorProject,
 } from "@graffiti/shared/vendors/vendor.ts";
-import { Button, Group } from "@mantine/core";
+import { Button, SimpleGrid } from "@mantine/core";
 import {
   EnvelopeSimpleIcon,
   EyeSlashIcon,
@@ -15,18 +15,14 @@ import {
 } from "@phosphor-icons/react";
 import { useState } from "react";
 
-import { AccountAvatar } from "../AccountAvatar.tsx";
-import type { ActionConfirmation } from "../actions.ts";
-import { ConfirmModal } from "../ConfirmModal.tsx";
 import { ControlNote } from "../ControlNote.tsx";
 import { EmptyNote } from "../EmptyNote.tsx";
-import { ListRow } from "../ListRow.tsx";
 import { Notice } from "../Notice.tsx";
-import { RowList } from "../RowList.tsx";
 import { Section } from "../Section.tsx";
-import { RowActions } from "../tables/RowActions.tsx";
+import { VENDOR_PEOPLE_ANCHOR } from "./anchors.ts";
 import { ShareAgainDialog } from "./ShareAgainDialog.tsx";
 import { VendorInviteDialog } from "./VendorInviteDialog.tsx";
+import { VendorPerson } from "./VendorPerson.tsx";
 
 type VendorPeopleProps = {
   vendorName: string;
@@ -47,11 +43,10 @@ type VendorPeopleProps = {
   onResend: (inviteId: string) => Promise<PendingActionOutcome>;
   onWithdraw: (inviteId: string) => Promise<PendingActionOutcome>;
   onEndPerson: (memberId: string) => Promise<PendingActionOutcome>;
-  onEndAll: () => Promise<PendingActionOutcome>;
   onShareAgain: (issueIds: ReadonlyArray<string>) => Promise<PendingActionOutcome>;
 };
 
-/** Who can use the app for a vendor and who is invited to, for an admin to add to or end. */
+/** Who can use the app for a vendor and who is invited to, as a team’s members are, for an admin to add to or end. */
 export const VendorPeople = ({
   vendorName,
   contacts,
@@ -63,121 +58,96 @@ export const VendorPeople = ({
   onResend,
   onWithdraw,
   onEndPerson,
-  onEndAll,
   onShareAgain,
 }: VendorPeopleProps) => {
   const [open, setOpen] = useState<"invite" | "share" | null>(null);
   const resending = usePendingAction(onResend);
   const hasAccess = people.length + invites.length > 0;
   const close = () => setOpen(null);
-  const [confirming, setConfirming] = useState<ActionConfirmation | null>(null);
 
-  const confirmEndAll = () =>
-    setConfirming({
-      title: `End access for ${vendorName}?`,
-      body: `Everyone from ${vendorName} is signed out at once, invites stop working, and they come off every project and stop seeing every issue. What they wrote and uploaded stays.`,
-      action: "End access",
-      loadingLabel: "Ending…",
-      onConfirm: onEndAll,
-    });
+  const findContact = (email: string) =>
+    contacts.find((contact) => contact.email.toLowerCase() === email.toLowerCase());
 
   return (
     <Section
-      title="People with access"
-      description="They see only the issues in their projects or shared with them, and the files they upload."
+      id={VENDOR_PEOPLE_ANCHOR}
+      title="People"
       action={
-        <Group gap="xs">
-          {hasAccess && (
-            <Button size="compact-sm" variant="subtle" color="red" onClick={confirmEndAll}>
-              End access…
-            </Button>
-          )}
-          {canInvite && (
-            <Button
-              size="compact-sm"
-              variant="default"
-              leftSection={<UserPlusIcon size={14} />}
-              onClick={() => setOpen("invite")}
-            >
-              Invite…
-            </Button>
-          )}
-        </Group>
+        canInvite && (
+          <Button
+            size="compact-sm"
+            variant="subtle"
+            color="gray"
+            leftSection={<UserPlusIcon size={14} />}
+            onClick={() => setOpen("invite")}
+          >
+            Invite…
+          </Button>
+        )
       }
     >
       {hasAccess ? (
-        <RowList bordered>
+        <SimpleGrid cols={{ base: 1, xs: 2, lg: 3 }} spacing="md" verticalSpacing="md">
           {people.map(({ id, name, email }) => (
-            <ListRow
+            <VendorPerson
               key={id}
-              mark={<AccountAvatar name={name || email} size={28} />}
-              title={name || email}
-              summary={name === "" ? undefined : email}
-              end={
-                <RowActions
-                  name={name || email}
-                  actions={[]}
-                  menu={[
-                    {
-                      label: "End access…",
-                      icon: ProhibitIcon,
-                      isDestructive: true,
-                      onSelect: () =>
-                        setConfirming({
-                          title: `End access for ${name || email}?`,
-                          body:
-                            people.length + invites.length === 1
-                              ? `They are signed out at once. Nobody else from ${vendorName} has access, so it comes off every project and no issue is shared with it any more.`
-                              : "They are signed out at once. What they wrote and uploaded stays.",
-                          action: "End access",
-                          loadingLabel: "Ending…",
-                          onConfirm: async () => await onEndPerson(id),
-                        }),
-                    },
-                  ]}
-                />
-              }
+              name={name || email}
+              lines={[findContact(email)?.role ?? "", name === "" ? "" : email].filter(Boolean)}
+              actions={[
+                {
+                  label: "End access",
+                  icon: ProhibitIcon,
+                  group: "destructive",
+                  confirm: {
+                    title: `End access for ${name || email}?`,
+                    body:
+                      people.length + invites.length === 1
+                        ? `They are signed out at once. Nobody else from ${vendorName} has access, so it comes off every project and no issue is shared with it any more.`
+                        : "They are signed out at once. What they wrote and uploaded stays.",
+                    action: "End access",
+                    loadingLabel: "Ending…",
+                    onConfirm: async () => await onEndPerson(id),
+                  },
+                },
+              ]}
             />
           ))}
-          {invites.map(({ id, email, isExpired }) => (
-            <ListRow
-              key={id}
-              mark={<AccountAvatar name={email} size={28} />}
-              title={email}
-              summary={isExpired ? "Invite expired" : "Invited"}
-              end={
-                <RowActions
-                  name={email}
-                  actions={[]}
-                  menu={[
-                    {
-                      label: "Send again",
-                      icon: EnvelopeSimpleIcon,
-                      onSelect: () => resending.run(id),
+          {invites.map(({ id, email, isExpired }) => {
+            const name = findContact(email)?.name ?? "";
+
+            return (
+              <VendorPerson
+                key={id}
+                name={name || email}
+                lines={[isExpired ? "Invite expired" : "Invited", name === "" ? "" : email].filter(
+                  Boolean,
+                )}
+                actions={[
+                  {
+                    label: "Send again",
+                    icon: EnvelopeSimpleIcon,
+                    group: "other",
+                    onSelect: () => resending.run(id),
+                  },
+                  {
+                    label: "Withdraw invite",
+                    icon: ProhibitIcon,
+                    group: "destructive",
+                    confirm: {
+                      title: `Withdraw the invite to ${email}?`,
+                      body: "The link they were sent stops working.",
+                      action: "Withdraw",
+                      loadingLabel: "Withdrawing…",
+                      onConfirm: async () => await onWithdraw(id),
                     },
-                    {
-                      label: "Withdraw invite…",
-                      icon: ProhibitIcon,
-                      isDestructive: true,
-                      onSelect: () =>
-                        setConfirming({
-                          title: `Withdraw the invite to ${email}?`,
-                          body: "The link they were sent stops working.",
-                          action: "Withdraw",
-                          loadingLabel: "Withdrawing…",
-                          onConfirm: async () => await onWithdraw(id),
-                        }),
-                    },
-                  ]}
-                />
-              }
-            />
-          ))}
-        </RowList>
+                  },
+                ]}
+              />
+            );
+          })}
+        </SimpleGrid>
       ) : (
-        <EmptyNote icon={UsersIcon} bordered>
-          Nobody from {vendorName} has access
-        </EmptyNote>
+        <EmptyNote icon={UsersIcon}>Nobody from {vendorName} has access</EmptyNote>
       )}
       {resending.error && <ControlNote>{resending.error}</ControlNote>}
       {hasAccess && pastIssues.length > 0 && (
@@ -219,19 +189,6 @@ export const VendorPeople = ({
           onShare={onShareAgain}
           onClose={close}
         />
-      )}
-      {confirming && (
-        <ConfirmModal
-          opened
-          onClose={() => setConfirming(null)}
-          icon={ProhibitIcon}
-          title={confirming.title}
-          action={confirming.action}
-          loadingLabel={confirming.loadingLabel}
-          onConfirm={confirming.onConfirm}
-        >
-          {confirming.body}
-        </ConfirmModal>
       )}
     </Section>
   );

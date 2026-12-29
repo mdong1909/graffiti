@@ -36,7 +36,7 @@ test("[CONTRACTORS]: someone invited from their vendor's page works in Issues un
     .getByRole("textbox", { name: "New project’s name" })
     .fill("Repainting");
   await page.getByRole("dialog").getByRole("button", { name: "Create project" }).click();
-  await expect(page.getByRole("link", { name: /Repainting/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Repainting.*0 issues/ })).toBeVisible();
 
   const link = await getDevInboxLink({ to: email, pathIncludes: "/team/invite/" });
 
@@ -54,7 +54,8 @@ test("[CONTRACTORS]: someone invited from their vendor's page works in Issues un
   await apiSignin({ page, email: admin.email, redirectPath: `${pathname}${search}` });
   await waitForHydration(page, "main h1");
   await expect(page.getByText("Casey Example").last()).toBeVisible();
-  await page.getByRole("button", { name: "End access…" }).click();
+  await page.getByRole("button", { name: "More actions" }).click();
+  await page.getByRole("menuitem", { name: "End everyone’s access…" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "End access", exact: true }).click();
   await expect(page.getByText("Nobody from Example Consultants has access")).toBeVisible();
   await expect(page.getByRole("button", { name: "More for Repainting" })).toHaveCount(0);

@@ -68,7 +68,7 @@ export const VendorInviteDialog = ({
       onClose={onClose}
       icon={UserPlusIcon}
       title={`Invite people from ${vendorName}`}
-      description="Each gets an email with a link that works for 7 days."
+      description="Each gets an email with a link that works for 7 days. They see only the issues in their projects or shared with them, and the files they upload."
       error={invite.error}
       footer={
         <>

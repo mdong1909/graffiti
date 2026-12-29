@@ -4,14 +4,14 @@ import { Button } from "@mantine/core";
 import { FolderIcon, FolderMinusIcon, FolderPlusIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
+import { ActionsButton } from "../ActionsButton.tsx";
 import { Badge } from "../Badge.tsx";
-import { ConfirmModal } from "../ConfirmModal.tsx";
 import { EmptyNote } from "../EmptyNote.tsx";
 import { ListRow } from "../ListRow.tsx";
 import { Mark } from "../Mark.tsx";
 import { RowList } from "../RowList.tsx";
 import { Section } from "../Section.tsx";
-import { RowActions } from "../tables/RowActions.tsx";
+import { VENDOR_PROJECTS_ANCHOR } from "./anchors.ts";
 import { formatIssueCount } from "./issue-count.ts";
 import { VendorProjectDialog } from "./VendorProjectDialog.tsx";
 
@@ -42,17 +42,17 @@ export const VendorProjects = ({
   onTakeOff,
 }: VendorProjectsProps) => {
   const [isAdding, setIsAdding] = useState(false);
-  const [leaving, setLeaving] = useState<VendorProject | null>(null);
 
   return (
     <Section
+      id={VENDOR_PROJECTS_ANCHOR}
       title="Projects"
-      description="They see every issue in these, with the other vendors’ updates and files."
       action={
         canAdd && (
           <Button
             size="compact-sm"
-            variant="default"
+            variant="subtle"
+            color="gray"
             leftSection={<FolderPlusIcon size={14} />}
             onClick={() => setIsAdding(true)}
           >
@@ -62,7 +62,7 @@ export const VendorProjects = ({
       }
     >
       {projects.length > 0 ? (
-        <RowList bordered>
+        <RowList divided={false}>
           {projects.map((project) => (
             <ListRow
               key={project.id}
@@ -72,15 +72,21 @@ export const VendorProjects = ({
               summary={formatIssueCount(project.issueCount)}
               status={project.isClosed ? <Badge size="xs">Closed</Badge> : undefined}
               end={
-                <RowActions
-                  name={project.name}
-                  actions={[]}
-                  menu={[
+                <ActionsButton
+                  size="sm"
+                  label={`More for ${project.name}`}
+                  actions={() => [
                     {
-                      label: "Take off…",
+                      label: "Take off",
                       icon: FolderMinusIcon,
-                      isDestructive: true,
-                      onSelect: () => setLeaving(project),
+                      group: "destructive",
+                      confirm: {
+                        title: `Take ${vendorName} off ${project.name}?`,
+                        body: "They stop seeing its issues, except ones they opened or that are shared with them. Any they own go to whoever gets new issues.",
+                        action: "Take off",
+                        loadingLabel: "Taking off…",
+                        onConfirm: async () => await onTakeOff(project.id),
+                      },
                     },
                   ]}
                 />
@@ -89,9 +95,7 @@ export const VendorProjects = ({
           ))}
         </RowList>
       ) : (
-        <EmptyNote icon={FolderIcon} bordered>
-          {vendorName} isn’t on a project
-        </EmptyNote>
+        <EmptyNote icon={FolderIcon}>{vendorName} isn’t on a project</EmptyNote>
       )}
 
       {isAdding && (
@@ -103,20 +107,6 @@ export const VendorProjects = ({
           onCreate={onCreate}
           onClose={() => setIsAdding(false)}
         />
-      )}
-      {leaving && (
-        <ConfirmModal
-          opened
-          onClose={() => setLeaving(null)}
-          icon={FolderMinusIcon}
-          title={`Take ${vendorName} off ${leaving.name}?`}
-          action="Take off"
-          loadingLabel="Taking off…"
-          onConfirm={async () => await onTakeOff(leaving.id)}
-        >
-          They stop seeing its issues, except ones they opened or that are shared with them. Any
-          they own go to whoever gets new issues.
-        </ConfirmModal>
       )}
     </Section>
   );

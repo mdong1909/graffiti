@@ -34,38 +34,38 @@ export const VendorHistory = ({ history }: { history: ReadonlyArray<VendorHistor
     <>
       {open.length > 0 && (
         <Section title="Open now">
-          <RowList bordered>
+          <RowList divided={false}>
             {open.map((entry) => (
               <VendorHistoryRow key={`${entry.kind}:${entry.id}`} entry={entry} />
             ))}
           </RowList>
         </Section>
       )}
-      <Section title="History">
-        {past.length > 0 ? (
-          <RowList bordered>
-            {years.map((year) => (
-              <Fragment key={year}>
-                <DayDivider>{year}</DayDivider>
-                {shown
-                  .filter(({ day }) => day.startsWith(year))
-                  .map((entry) => (
-                    <VendorHistoryRow key={`${entry.kind}:${entry.id}`} entry={entry} />
-                  ))}
-              </Fragment>
-            ))}
-            {past.length > shown.length && (
-              <ShowMoreRow count={past.length - shown.length} onShow={() => setShowsAll(true)} />
-            )}
-          </RowList>
-        ) : (
-          <EmptyNote icon={ClockCounterClockwiseIcon} bordered>
-            {open.length > 0
-              ? "Nothing finished yet"
-              : "Nothing yet. Its contracts, bids, issues, projects and equipment will show here."}
-          </EmptyNote>
-        )}
-      </Section>
+      {(past.length > 0 || open.length === 0) && (
+        <Section title="History">
+          {past.length > 0 ? (
+            <RowList divided={false}>
+              {years.map((year) => (
+                <Fragment key={year}>
+                  <DayDivider>{year}</DayDivider>
+                  {shown
+                    .filter(({ day }) => day.startsWith(year))
+                    .map((entry) => (
+                      <VendorHistoryRow key={`${entry.kind}:${entry.id}`} entry={entry} />
+                    ))}
+                </Fragment>
+              ))}
+              {past.length > shown.length && (
+                <ShowMoreRow count={past.length - shown.length} onShow={() => setShowsAll(true)} />
+              )}
+            </RowList>
+          ) : (
+            <EmptyNote icon={ClockCounterClockwiseIcon}>
+              Its contracts, bids, issues, projects and equipment will show here.
+            </EmptyNote>
+          )}
+        </Section>
+      )}
     </>
   );
 };

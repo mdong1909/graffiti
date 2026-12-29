@@ -1,7 +1,8 @@
 import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
+import { nameColor } from "@graffiti/shared/people/profile-color.ts";
 import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
 import { formatDay } from "@graffiti/shared/utils/format-day.ts";
-import { findSameVendors } from "@graffiti/shared/vendors/vendor.ts";
+import { findSameVendors, hasVendorAccess } from "@graffiti/shared/vendors/vendor.ts";
 import type { Vendor, VendorProject } from "@graffiti/shared/vendors/vendor.ts";
 import { EntityPage } from "@graffiti/shell/layouts/EntityPage.tsx";
 import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
@@ -9,13 +10,14 @@ import { AppLink } from "@graffiti/ui/AppLink";
 import { Badge } from "@graffiti/ui/Badge";
 import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Notice } from "@graffiti/ui/Notice";
-import { NoValue } from "@graffiti/ui/tables/NoValue";
 import { VendorContacts } from "@graffiti/ui/vendors/VendorContacts";
 import { VendorHistory } from "@graffiti/ui/vendors/VendorHistory";
 import { VendorPeople } from "@graffiti/ui/vendors/VendorPeople";
+import { VendorPeopleFact } from "@graffiti/ui/vendors/VendorPeopleFact";
 import { VendorProjects } from "@graffiti/ui/vendors/VendorProjects";
+import { VendorProjectsFact } from "@graffiti/ui/vendors/VendorProjectsFact";
 import { Anchor, Button, Group, Stack } from "@mantine/core";
-import { ArchiveIcon, PencilSimpleIcon } from "@phosphor-icons/react";
+import { ArchiveIcon, PencilSimpleIcon, ProhibitIcon } from "@phosphor-icons/react";
 
 import { toHref } from "../../client/url/href";
 import { formatProjectPath } from "../issues/paths";
@@ -65,12 +67,22 @@ export const VendorPage = ({
 
   return (
     <EntityPage
+      // The colour its initials have.
+      color={nameColor(name)}
       mark={<AccountAvatar name={name} src={formatAvatarUrl(logoImageId)} size={56} />}
       title={name}
       badge={archivedOn !== null && <Badge>Archived</Badge>}
       facts={[
         [
-          { label: "UEN", value: uen ?? <NoValue>Not known</NoValue> },
+          access !== null &&
+            access.people.length > 0 && {
+              label: "People",
+              value: <VendorPeopleFact people={access.people} />,
+            },
+          on.length > 0 && { label: "Projects", value: <VendorProjectsFact projects={on} /> },
+        ],
+        [
+          { label: "UEN", value: uen },
           {
             label: "Tags",
             value: categories.length > 0 && (
@@ -86,17 +98,26 @@ export const VendorPage = ({
         [
           {
             label: "Contacts",
-            value:
-              contacts.length > 0 ? (
-                <VendorContacts contacts={contacts} />
-              ) : (
-                <NoValue>None yet</NoValue>
-              ),
+            value: contacts.length > 0 && <VendorContacts contacts={contacts} />,
           },
         ],
       ]}
       actions={
-        actions && [{ label: "Edit", icon: PencilSimpleIcon, group: "primary", onSelect: onEdit }]
+        actions && [
+          { label: "Edit", icon: PencilSimpleIcon, group: "primary", onSelect: onEdit },
+          hasVendorAccess(vendor) && {
+            label: "End everyone’s access",
+            icon: ProhibitIcon,
+            group: "destructive",
+            confirm: {
+              title: `End access for ${name}?`,
+              body: `Everyone from ${name} is signed out at once, invites stop working, and they come off every project and stop seeing every issue. What they wrote and uploaded stays.`,
+              action: "End access",
+              loadingLabel: "Ending…",
+              onConfirm: async () => await actions.endAccess(id),
+            },
+          },
+        ]
       }
     >
       <VendorNotices
@@ -124,7 +145,6 @@ export const VendorPage = ({
           onResend={actions.resendInvite}
           onWithdraw={actions.withdrawInvite}
           onEndPerson={actions.endPerson}
-          onEndAll={async () => await actions.endAccess(id)}
           onShareAgain={async (issueIds) => await actions.shareAgain(id, issueIds)}
         />
       )}

@@ -1,5 +1,6 @@
 import { useKeyboardOpen, useVisibleArea } from "@graffiti/client/keyboard.ts";
 import type { TeamSession } from "@graffiti/shared/types/team/team-session.ts";
+import { PAGE_ACCENT_WASH_CLASS } from "@graffiti/shell/layouts/PageAccentWash.tsx";
 import { useShownUrl } from "@graffiti/shell/navigation.ts";
 import { Sidebar, SidebarLink, useSidebarExpanded } from "@graffiti/shell/Sidebar.tsx";
 import { TabBar, TabBarLink } from "@graffiti/shell/TabBar.tsx";
@@ -107,7 +108,7 @@ export const AppFrame = ({ team, banners, children }: AppFrameProps) => {
         <div className={classes.content}>
           {banners}
 
-          <main className={classes.main}>{children}</main>
+          <main className={`${classes.main} ${PAGE_ACCENT_WASH_CLASS}`}>{children}</main>
         </div>
       </div>
 
