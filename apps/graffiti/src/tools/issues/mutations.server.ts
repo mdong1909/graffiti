@@ -5,6 +5,13 @@ import type { FateContext } from "../../server/fate/context";
 import { readRecord, viewerMutation } from "../../server/fate/define";
 import type { FateSelection } from "../../server/fate/define";
 import { createIssue, followIssue, readIssues, updateIssue } from "./change-issue.server";
+import {
+  addProjectVendor,
+  createProject,
+  removeProjectVendor,
+  setIssueProject,
+  updateProject,
+} from "./change-project.server";
 import { commentOnIssue, deleteComment, editComment, eraseComment } from "./comments.server";
 import { draftUpdates } from "./draft-updates.server";
 import { issueDraftsDataView } from "./drafts.fate.server";
@@ -22,11 +29,13 @@ import {
   unlinkTender,
   unlinkVendor,
 } from "./link-things.server";
+import { findProjectRecords, projectDataView } from "./projects.fate.server";
 import {
   ZAddIssueVendorSchema,
   ZCommentIssueSchema,
   ZCommentSchema,
   ZCreateIssueSchema,
+  ZCreateProjectSchema,
   ZDraftIssuesSchema,
   ZEditCommentSchema,
   ZFollowIssueSchema,
@@ -35,7 +44,10 @@ import {
   ZReadAllIssuesSchema,
   ZReadIssueSchema,
   ZIssueVendorSchema,
+  ZProjectVendorSchema,
+  ZSetIssueProjectSchema,
   ZUpdateIssueSchema,
+  ZUpdateProjectSchema,
 } from "./schema";
 import { shareIssue, stopSharingIssue } from "./share.server";
 
@@ -187,6 +199,53 @@ export const issuesMutations = {
     resolve: async ({ ctx, viewer, input, selection }) =>
       await readIssueRecord(ctx, await stopSharingIssue(viewer.id, input), selection),
   }),
+
+  "issue.setProject": viewerMutation({
+    type: "Issue",
+    input: ZSetIssueProjectSchema,
+    resolve: async ({ ctx, viewer, input, selection }) =>
+      await readIssueRecord(ctx, await setIssueProject(viewer.id, input), selection),
+  }),
+
+  "project.create": viewerMutation({
+    type: "Project",
+    input: ZCreateProjectSchema,
+    resolve: async ({ ctx, viewer, input, selection }) =>
+      await readProjectRecord(ctx, await createProject(viewer.id, input), selection),
+  }),
+
+  "project.update": viewerMutation({
+    type: "Project",
+    input: ZUpdateProjectSchema,
+    resolve: async ({ ctx, viewer, input, selection }) =>
+      await readProjectRecord(ctx, await updateProject(viewer.id, input), selection),
+  }),
+
+  "project.addVendor": viewerMutation({
+    type: "Project",
+    input: ZProjectVendorSchema,
+    resolve: async ({ ctx, viewer, input, selection }) =>
+      await readProjectRecord(ctx, await addProjectVendor(viewer.id, input), selection),
+  }),
+
+  "project.removeVendor": viewerMutation({
+    type: "Project",
+    input: ZProjectVendorSchema,
+    resolve: async ({ ctx, viewer, input, selection }) =>
+      await readProjectRecord(ctx, await removeProjectVendor(viewer.id, input), selection),
+  }),
+};
+
+const readProjectRecord = async (ctx: FateContext, id: string, selection: FateSelection) => {
+  const [record] = await findProjectRecords(ctx, [id]);
+
+  if (!record) {
+    throw new AppError(AppErrorCode.NOT_FOUND, {
+      message: "Project not found",
+    });
+  }
+
+  return await readRecord(ctx, projectDataView, record, selection);
 };
 
 const readIssueRecord = async (ctx: FateContext, id: string, selection: FateSelection) => {

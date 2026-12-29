@@ -80,6 +80,31 @@ export const ZIssueVendorSchema = z.object({
   vendorId: z.string(),
 });
 
+const ZProjectNameSchema = z.string().trim().min(1).max(100);
+
+export const ZCreateProjectSchema = z.object({
+  name: ZProjectNameSchema,
+  vendorIds: z.array(z.string()).max(50),
+});
+
+/** Only what is given changes. */
+export const ZUpdateProjectSchema = z.object({
+  id: z.string(),
+  name: ZProjectNameSchema.optional(),
+  isClosed: z.boolean().optional(),
+});
+
+export const ZProjectVendorSchema = z.object({
+  id: z.string(),
+  vendorId: z.string(),
+});
+
+export const ZSetIssueProjectSchema = z.object({
+  id: z.string(),
+  /** Null takes it out of the one it's in. */
+  projectId: z.string().nullable(),
+});
+
 /** A long email with its replies, and what the AI can read at once with the open issues. */
 export const MAX_PASTE = 20_000;
 
@@ -112,3 +137,7 @@ export type IssueFileInput = z.infer<typeof ZIssueFileSchema>;
 export type IssueTenderInput = z.infer<typeof ZIssueTenderSchema>;
 export type AddIssueVendorInput = z.infer<typeof ZAddIssueVendorSchema>;
 export type IssueVendorInput = z.infer<typeof ZIssueVendorSchema>;
+export type CreateProjectInput = z.infer<typeof ZCreateProjectSchema>;
+export type UpdateProjectInput = z.infer<typeof ZUpdateProjectSchema>;
+export type ProjectVendorInput = z.infer<typeof ZProjectVendorSchema>;
+export type SetIssueProjectInput = z.infer<typeof ZSetIssueProjectSchema>;

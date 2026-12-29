@@ -45,6 +45,7 @@ export const TYPE_POLICY: Readonly<Record<string, PolicyRule>> = {
 
   Issue: SEE_ISSUES,
   IssuesPage: SEE_ISSUES,
+  Project: "issues.view",
   IssueDrafts: "issues.update",
 
   EstateMap: "map.view",
@@ -148,6 +149,11 @@ export const MUTATION_POLICY: Readonly<Record<string, PolicyRule>> = {
   "issue.removeVendor": "issues.update",
   "issue.share": "issues.update",
   "issue.stopSharing": "issues.update",
+  "issue.setProject": "issues.update",
+  "project.create": "issues.update",
+  "project.update": "issues.update",
+  "project.addVendor": "issues.update",
+  "project.removeVendor": "issues.update",
 
   "feedPost.react": "feed.respond",
   // `issues.update` as well on an issue's post.

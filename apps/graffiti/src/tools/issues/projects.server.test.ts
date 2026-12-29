@@ -1,0 +1,218 @@
+import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
+import { and, eq } from "drizzle-orm";
+import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
+import { z } from "zod";
+
+import { db } from "../../../db/client";
+import { estateMembers, issueFollowers, issues } from "../../../db/schema/index";
+import { seedTeamMember } from "../../../db/seed/teams";
+import { seedUser } from "../../../db/seed/users";
+import { createTestDb } from "../../../db/testing/test-db";
+import { callFateAs, refusalCodeOf } from "../../server/fate/call-fate-as";
+import { runJobsInProcess } from "../../server/jobs/run-jobs-in-process";
+import { createVendor } from "../vendors/change-vendor.server";
+
+let testDb: Awaited<ReturnType<typeof createTestDb>>;
+
+beforeAll(async () => {
+  testDb = await createTestDb();
+  runJobsInProcess({ hold: ["internal.seal-document"] });
+});
+
+afterAll(async () => {
+  await testDb.dispose();
+});
+
+const seedJob = async () => {
+  const { user: admin, team } = await seedUser({ name: "Admin Example" });
+  const estateId = team.id;
+  const addVendor = async (name: string) => {
+    const vendorId = await createVendor(admin.id, {
+      name,
+      uen: null,
+      categoryIds: [],
+      contacts: [],
+    });
+
+    return {
+      vendorId,
+      person: await seedTeamMember({ estateId, role: EstateMemberRole.CONTRACTOR, vendorId }),
+    };
+  };
+  const [consultants, painters, others] = [
+    await addVendor("Example Consultants"),
+    await addVendor("Example Painters"),
+    await addVendor("Example Lifts"),
+  ];
+  const council = await seedTeamMember({ estateId, role: EstateMemberRole.COUNCIL });
+  const projectId = await create(council.id, "project.create", {
+    name: "Repainting",
+    vendorIds: [consultants.vendorId, painters.vendorId],
+  });
+
+  return { admin, council, consultants, painters, others, projectId };
+};
+
+const mutate = async (userId: number, name: string, input: unknown) =>
+  await callFateAs(userId, { kind: "mutation", name, input, select: ["id"] });
+
+const create = async (userId: number, name: string, input: unknown) => {
+  const result = await mutate(userId, name, input);
+
+  expect(result).toMatchObject({ ok: true });
+
+  return z.object({ id: z.string() }).parse(result.ok ? result.data : null).id;
+};
+
+const openIssue = async (userId: number, title: string, projectId: string | null = null) => {
+  const id = await create(userId, "issue.create", { title });
+
+  if (projectId) {
+    const { id: staffId } = await findStaff(id);
+
+    await create(staffId, "issue.setProject", { id, projectId });
+  }
+
+  return id;
+};
+
+const findStaff = async (issueId: string) => {
+  const [staff] = await db
+    .select({ id: estateMembers.userId })
+    .from(issues)
+    .innerJoin(
+      estateMembers,
+      and(eq(estateMembers.estateId, issues.estateId), eq(estateMembers.isAdmin, true)),
+    )
+    .where(eq(issues.id, issueId));
+
+  return staff;
+};
+
+const sees = async (userId: number, id: string) => {
+  const result = await callFateAs(userId, {
+    kind: "byId",
+    type: "Issue",
+    ids: [id],
+    select: ["id"],
+  });
+
+  return result.ok && JSON.stringify(result.data).includes(id);
+};
+
+describe("who sees an issue in a project", () => {
+  it("is everyone from its vendors, and nobody from another", async () => {
+    const { council, consultants, painters, others, projectId } = await seedJob();
+    const inside = await openIssue(council.id, "Weekly updates", projectId);
+    const outside = await openIssue(council.id, "Dispute");
+
+    for (const { person } of [consultants, painters]) {
+      expect(await sees(person.id, inside)).toBe(true);
+      expect(await sees(person.id, outside)).toBe(false);
+    }
+
+    expect(await sees(others.person.id, inside)).toBe(false);
+  });
+
+  it("ends when it comes out, but not for whoever opened it or has it shared with them", async () => {
+    const { council, consultants, painters, others, projectId } = await seedJob();
+    const id = await openIssue(painters.person.id, "Peeling paint", projectId);
+
+    await create(council.id, "issue.share", { id, vendorId: others.vendorId });
+    await create(council.id, "issue.setProject", { id, projectId: null });
+
+    expect(await sees(consultants.person.id, id)).toBe(false);
+    expect(await sees(painters.person.id, id)).toBe(true);
+    expect(await sees(others.person.id, id)).toBe(true);
+  });
+
+  it("follows the vendors on it, earlier issues included", async () => {
+    const { council, painters, others, projectId } = await seedJob();
+    const id = await openIssue(council.id, "Weekly updates", projectId);
+
+    await create(council.id, "project.addVendor", { id: projectId, vendorId: others.vendorId });
+    expect(await sees(others.person.id, id)).toBe(true);
+
+    await create(council.id, "project.removeVendor", {
+      id: projectId,
+      vendorId: painters.vendorId,
+    });
+    expect(await sees(painters.person.id, id)).toBe(false);
+  });
+
+  it("stays the same when it's closed, which only stops more going in", async () => {
+    const { council, painters, projectId } = await seedJob();
+    const id = await openIssue(council.id, "Weekly updates", projectId);
+    const later = await openIssue(council.id, "Touch-ups");
+
+    await create(council.id, "project.update", { id: projectId, isClosed: true });
+
+    expect(await sees(painters.person.id, id)).toBe(true);
+    expect(
+      refusalCodeOf(await mutate(council.id, "issue.setProject", { id: later, projectId })),
+    ).toBe("INVALID_REQUEST");
+  });
+});
+
+it("hands on an open issue whose owner stops seeing it, and drops their follow", async () => {
+  const { council, consultants, painters, projectId } = await seedJob();
+  const id = await openIssue(council.id, "Weekly updates", projectId);
+
+  await create(council.id, "issue.update", { id, ownerId: painters.person.id });
+  await create(consultants.person.id, "issue.follow", { id, isFollowing: true });
+  await create(council.id, "issue.setProject", { id, projectId: null });
+
+  const issue = await db.query.issues.findFirst({ where: eq(issues.id, id) });
+  const followers = await db
+    .select({ userId: issueFollowers.userId })
+    .from(issueFollowers)
+    .where(eq(issueFollowers.issueId, id));
+
+  expect(issue?.ownerId).not.toBe(painters.person.id);
+  expect(followers).toEqual([{ userId: council.id }]);
+});
+
+it("takes a vendor off when its access ends, and leaves it off once it's hired again", async () => {
+  const { admin, council, painters, projectId } = await seedJob();
+  const id = await openIssue(council.id, "Weekly updates", projectId);
+
+  await create(admin.id, "vendor.endAccess", { id: painters.vendorId });
+
+  const again = await seedTeamMember({
+    estateId: (await db.query.issues.findFirst({ where: eq(issues.id, id) }))!.estateId,
+    role: EstateMemberRole.CONTRACTOR,
+    vendorId: painters.vendorId,
+  });
+
+  expect(await sees(again.id, id)).toBe(false);
+});
+
+it("is changed by staff alone, with an issue and project of their own estate", async () => {
+  const { council, painters, projectId } = await seedJob();
+  const elsewhere = await seedJob();
+  const id = await openIssue(council.id, "Dispute");
+
+  for (const [name, input] of [
+    ["project.create", { name: "Mine", vendorIds: [] }],
+    ["project.update", { id: projectId, name: "Mine" }],
+    ["project.addVendor", { id: projectId, vendorId: painters.vendorId }],
+    ["issue.setProject", { id, projectId }],
+  ] as const) {
+    expect(refusalCodeOf(await mutate(painters.person.id, name, input))).toBe("UNAUTHORIZED");
+  }
+
+  expect(
+    refusalCodeOf(
+      await mutate(council.id, "issue.setProject", { id, projectId: elsewhere.projectId }),
+    ),
+  ).toBe("NOT_FOUND");
+  expect(
+    refusalCodeOf(
+      await mutate(council.id, "project.addVendor", {
+        id: projectId,
+        vendorId: elsewhere.painters.vendorId,
+      }),
+    ),
+  ).toBe("INVALID_REQUEST");
+  expect(await sees(painters.person.id, id)).toBe(false);
+});

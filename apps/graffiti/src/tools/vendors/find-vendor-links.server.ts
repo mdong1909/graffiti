@@ -8,6 +8,7 @@ import {
   estateMembers,
   files,
   issueVendors,
+  projectVendors,
   tenderInvites,
 } from "../../../db/schema/index";
 
@@ -51,6 +52,12 @@ export const findLinkedVendorIds = async (
       })
       .from(issueVendors)
       .where(inArray(issueVendors.vendorId, [...ids])),
+    reader
+      .select({
+        id: projectVendors.vendorId,
+      })
+      .from(projectVendors)
+      .where(inArray(projectVendors.vendorId, [...ids])),
     reader
       .select({
         id: files.uploadedByVendorId,
