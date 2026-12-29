@@ -1,3 +1,4 @@
+import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { defineHandler, defineHead } from "void";
 import type { InferProps } from "void";
 
@@ -7,6 +8,7 @@ import { getPageTeam } from "../../src/server/request-state";
 import { requireSession } from "../../src/server/require-session";
 import { homePageRequests, readHomeAddress } from "../../src/tools/feed/views";
 import { formatSearchPath, SEARCH_PARAM } from "../../src/tools/files/paths";
+import { ISSUES_PATH } from "../../src/tools/issues/paths";
 
 export type Props = InferProps<typeof loader>;
 
@@ -16,9 +18,14 @@ export const loader = defineHandler(async (c) => {
   const { user } = requireSession(c);
   const team = await getPageTeam(user.id);
 
-  // Every role may see home. Without a membership it is empty, and the settings show invitations waiting.
+  // Without a membership home is empty, and the settings show invitations waiting.
   if (!team) {
     return c.redirect("/settings");
+  }
+
+  // A contractor's work is their issues. Every page they may not open sends them here.
+  if (!hasPermission(team.access, "feed.view")) {
+    return c.redirect(ISSUES_PATH);
   }
 
   const { searchParams } = new URL(c.req.url);

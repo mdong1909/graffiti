@@ -1,5 +1,6 @@
 import { readStoredBid } from "@graffiti/server/tenders/bid-storage.ts";
 import { getStorageProvider } from "@graffiti/server/upload/providers/index.ts";
+import { hasPermission, SEE_FILES } from "@graffiti/shared/constants/permissions.ts";
 import { PDF_TYPE } from "@graffiti/shared/files/file-types.ts";
 import { FileVersionKind } from "@graffiti/shared/records/enums.ts";
 import { and, desc, eq, isNull, sql } from "drizzle-orm";
@@ -14,9 +15,11 @@ import {
   tenders,
 } from "../../../db/schema/index";
 import { OLDEST_FIRST, ownActiveMembership } from "../../server/team/get-active-team";
+import type { ActiveMembership } from "../../server/team/get-active-team";
 import { isClosed } from "../tenders/is-closed.server";
 import { readTilePicture } from "./preview.server";
 import { checkFilesPermission } from "./require-files-team.server";
+import { isVisibleFile } from "./visible-files.server";
 
 /**
  * One version of a file, or null when the person's team has none with that id. One in the trash doesn't open, and
@@ -82,12 +85,15 @@ const findVersion = async (userId: number, versionId: string) => {
       member: {
         role: estateMembers.role,
         isAdmin: estateMembers.isAdmin,
+        estateId: estateMembers.estateId,
+        vendorId: estateMembers.vendorId,
       },
       version: {
         storageKey: fileVersions.storageKey,
         previewKey: fileVersions.previewKey,
       },
       file: {
+        id: files.id,
         name: files.name,
         contentType: files.contentType,
       },
@@ -112,12 +118,16 @@ const findVersion = async (userId: number, versionId: string) => {
     .orderBy(...OLDEST_FIRST)
     .limit(1);
 
-  checkFilesPermission(found?.member, "files.view");
-
+  const member = checkFilesPermission(found?.member, SEE_FILES);
   const { file, version, inviteId, isOpen } = found;
 
   // The version alone may be another team's, or in the trash.
   if (!file || !version || (inviteId !== null && !isOpen)) {
+    return null;
+  }
+
+  // Only a contractor needs the second query.
+  if (!hasPermission(member, "files.view") && !(await canSeeFile(member, file.id))) {
     return null;
   }
 
@@ -126,6 +136,17 @@ const findVersion = async (userId: number, versionId: string) => {
     ...file,
     inviteId,
   };
+};
+
+const canSeeFile = async (member: ActiveMembership, fileId: string) => {
+  const found = await db
+    .select({
+      id: files.id,
+    })
+    .from(files)
+    .where(and(eq(files.id, fileId), isVisibleFile(member)));
+
+  return found.length > 0;
 };
 
 /** The newest upload of a team's PDF, signed or not, or null when the team has no such file, or it is a photo or a bid. */

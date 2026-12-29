@@ -25,7 +25,10 @@ export const isInviteForEmail = (email: string) =>
   eq(sql`lower(${estateMemberInvites.email})`, email.toLowerCase());
 
 type TakeUpInviteOptions = {
-  invite: Pick<typeof estateMemberInvites.$inferSelect, "email" | "estateId" | "role" | "isAdmin">;
+  invite: Pick<
+    typeof estateMemberInvites.$inferSelect,
+    "email" | "estateId" | "role" | "isAdmin" | "vendorId"
+  >;
   userId: number;
 };
 
@@ -55,6 +58,7 @@ export const takeUpInvite = async (tx: Tx, { invite, userId }: TakeUpInviteOptio
       estateId: invite.estateId,
       role: invite.role,
       isAdmin: invite.isAdmin,
+      vendorId: invite.vendorId,
     });
     await tellOfJoining(tx, {
       estateId: invite.estateId,

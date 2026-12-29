@@ -2,7 +2,14 @@ import { inArray } from "drizzle-orm";
 import { unionAll } from "drizzle-orm/pg-core";
 
 import type { Tx } from "../../../db/client";
-import { equipment, files, issueVendors, tenderInvites } from "../../../db/schema/index";
+import {
+  equipment,
+  estateMemberInvites,
+  estateMembers,
+  files,
+  issueVendors,
+  tenderInvites,
+} from "../../../db/schema/index";
 
 /** Which of `ids` anything links to, a file in the trash too. */
 export const findLinkedVendorIds = async (
@@ -44,6 +51,24 @@ export const findLinkedVendorIds = async (
       })
       .from(issueVendors)
       .where(inArray(issueVendors.vendorId, [...ids])),
+    reader
+      .select({
+        id: files.uploadedByVendorId,
+      })
+      .from(files)
+      .where(inArray(files.uploadedByVendorId, [...ids])),
+    reader
+      .select({
+        id: estateMembers.vendorId,
+      })
+      .from(estateMembers)
+      .where(inArray(estateMembers.vendorId, [...ids])),
+    reader
+      .select({
+        id: estateMemberInvites.vendorId,
+      })
+      .from(estateMemberInvites)
+      .where(inArray(estateMemberInvites.vendorId, [...ids])),
   );
 
   return new Set(rows.flatMap(({ id }) => id ?? []));

@@ -25,6 +25,8 @@ export const linkRecipientsToAccounts = async (tx: Tx, condition: SQL) => {
         condition,
         eq(envelopes.id, recipients.envelopeId),
         isNull(recipients.userId),
+        // A contractor signs for their vendor, with the emailed link.
+        isNull(estateMembers.vendorId),
         eq(recipients.signingStatus, SigningStatus.NOT_SIGNED),
         eq(sql`lower(${users.email})`, sql`lower(btrim(${recipients.email}))`),
       ),

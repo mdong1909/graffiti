@@ -1,10 +1,10 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
-import type { MemberAccess } from "@graffiti/shared/constants/permissions.ts";
 import { ISSUE_STATUS_NAMES, ISSUE_STATUS_TONES } from "@graffiti/shared/issues/issueStatus.ts";
 import { IssueStatus } from "@graffiti/shared/records/enums.ts";
 import { formatDay } from "@graffiti/shared/utils/format-day.ts";
 import type { VendorHistoryEntry } from "@graffiti/shared/vendors/vendor.ts";
 
+import type { ActiveMembership } from "../../server/team/get-active-team";
 import { findVendorEquipment } from "../equipment/find-vendor-equipment.server";
 import { formatEquipmentPath } from "../equipment/paths";
 import { getDay, getShownStatus, isBeingSigned } from "../files/file-status";
@@ -21,7 +21,7 @@ type FindHistoryOptions = {
   estateId: number;
   viewer: {
     id: number;
-    access: MemberAccess;
+    access: ActiveMembership;
   };
   /** The estate's. */
   timeZone: string;
@@ -32,7 +32,7 @@ export const findVendorHistory = async ({ estateId, viewer, timeZone }: FindHist
   const { id, access } = viewer;
   const [files, tenders, issues, equipment] = await Promise.all([
     hasPermission(access, "files.view")
-      ? findBriefFiles({ estateId, viewer: { id, canManage: false }, now: new Date() })
+      ? findBriefFiles({ member: access, viewer: { id, canManage: false }, now: new Date() })
       : [],
     hasPermission(access, "tenders.view") ? findVendorTenders(estateId) : [],
     hasPermission(access, "issues.view") ? findVendorIssues(estateId) : [],

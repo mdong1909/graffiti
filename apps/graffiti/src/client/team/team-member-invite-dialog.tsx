@@ -1,4 +1,5 @@
 import { downloadFile } from "@graffiti/client/download-file.ts";
+import { STAFF_ROLES } from "@graffiti/shared/constants/permissions.ts";
 import { TEAM_MEMBER_ROLE_MAP } from "@graffiti/shared/constants/teams-translations.ts";
 import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { ZCreateTeamMemberInvitesRequestSchema } from "@graffiti/shared/types/team/create-team-member-invites.types.ts";
@@ -309,7 +310,7 @@ export const TeamMemberInviteDialog = ({ trigger }: TeamMemberInviteDialogProps)
                               withAsterisk
                               error={fieldState.error?.message}
                               allowDeselect={false}
-                              data={Object.values(EstateMemberRole).map((role) => ({
+                              data={STAFF_ROLES.map((role) => ({
                                 value: role,
                                 label: TEAM_MEMBER_ROLE_MAP[role],
                               }))}

@@ -1,3 +1,4 @@
+import { SEE_ISSUES } from "@graffiti/shared/constants/permissions.ts";
 import { defineHandler, defineHead } from "void";
 import type { InferProps } from "void";
 
@@ -10,7 +11,7 @@ export type Props = InferProps<typeof loader>;
 export const head = defineHead(() => ({ title: "Issues" }));
 
 export const loader = defineHandler(async (c) => {
-  await requirePermission(c, "issues.view");
+  await requirePermission(c, SEE_ISSUES);
 
   return await loadFatePage(c, (fate) => issuesPageRequests.load(fate));
 });

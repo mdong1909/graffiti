@@ -1,5 +1,7 @@
 import { generateDatabaseId } from "@graffiti/shared/id.ts";
+import { sql } from "drizzle-orm";
 import {
+  check,
   date,
   index,
   integer,
@@ -192,7 +194,7 @@ export const issueTenders = pgTable(
   ],
 );
 
-/** A company involved in an issue, because someone said so. */
+/** A company involved in an issue, because someone said so. Its contractors see the issue only while it's shared. */
 export const issueVendors = pgTable(
   "IssueVendor",
   {
@@ -206,8 +208,18 @@ export const issueVendors = pgTable(
         onUpdate: "cascade",
       }),
     createdAt: timestamp({ precision: 3, mode: "date" }).notNull(),
+    // Null while it is only named.
+    sharedAt: timestamp({ precision: 3, mode: "date" }),
+    sharedById: integer().references(() => users.id, {
+      onDelete: "restrict",
+      onUpdate: "cascade",
+    }),
+    // When that last ended, kept so the issue can be offered again. Null while it's shared.
+    unsharedAt: timestamp({ precision: 3, mode: "date" }),
   },
   (t) => [
+    check("IssueVendor_shared_check", sql`(${t.sharedAt} IS NULL) = (${t.sharedById} IS NULL)`),
+    check("IssueVendor_unshared_check", sql`${t.unsharedAt} IS NULL OR ${t.sharedAt} IS NOT NULL`),
     primaryKey({ columns: [t.issueId, t.vendorId] }),
     index("IssueVendor_vendorId_idx").on(t.vendorId),
   ],

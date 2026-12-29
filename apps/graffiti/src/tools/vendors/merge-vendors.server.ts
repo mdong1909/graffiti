@@ -1,11 +1,13 @@
 import type { MergeVendorsInput } from "@graffiti/shared/vendors/inputs.ts";
 import { haveDifferentUens } from "@graffiti/shared/vendors/vendor.ts";
-import { asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import type { Tx } from "../../../db/client";
 import {
   equipment,
+  estateMemberInvites,
+  estateMembers,
   files,
   issueVendors,
   tenderInvites,
@@ -15,6 +17,8 @@ import {
   vendors,
 } from "../../../db/schema/index";
 import { recordEvent } from "../../server/events/record-event";
+import { isActiveMember } from "../../server/team/active-member";
+import { isPendingInvite } from "../../server/team/pending-invite";
 import { lockVendor, refuse } from "./change-vendor.server";
 import { lockVendorNames } from "./find-or-create-vendor.server";
 import { requireVendorsTeam } from "./require-vendors-team.server";
@@ -38,6 +42,11 @@ export const mergeVendors = async (userId: number, { id, mergedId }: MergeVendor
 
     if (haveDifferentUens(kept, merged)) {
       throw refuse("They have different UENs, so they’re different companies.");
+    }
+
+    // Merging would show one company's contractors what is shared with the other.
+    if (await haveContractors(tx, [id, mergedId])) {
+      throw refuse("People from one of these vendors have access. End it before you merge them.");
     }
 
     await moveLinks(tx, { id, mergedId });
@@ -103,6 +112,26 @@ const lockInvitesOf = async (tx: Tx, vendorIds: ReadonlyArray<string>) => {
     .for("no key update");
 };
 
+/** Whether anyone from these vendors has access, or an invite that still gives it. */
+const haveContractors = async (tx: Tx, vendorIds: ReadonlyArray<string>) => {
+  const members = await tx
+    .select({
+      id: estateMembers.id,
+    })
+    .from(estateMembers)
+    .where(and(inArray(estateMembers.vendorId, [...vendorIds]), isActiveMember(estateMembers)))
+    .limit(1);
+  const invites = await tx
+    .select({
+      id: estateMemberInvites.id,
+    })
+    .from(estateMemberInvites)
+    .where(and(inArray(estateMemberInvites.vendorId, [...vendorIds]), isPendingInvite()))
+    .limit(1);
+
+  return members.length > 0 || invites.length > 0;
+};
+
 const moveLinks = async (tx: Tx, { id, mergedId }: MergeVendorsInput) => {
   const moved = { vendorId: id };
 
@@ -113,6 +142,14 @@ const moveLinks = async (tx: Tx, { id, mergedId }: MergeVendorsInput) => {
     })
     .where(eq(files.brokerId, mergedId));
   await tx.update(files).set(moved).where(eq(files.vendorId, mergedId));
+  await tx
+    .update(files)
+    .set({
+      uploadedByVendorId: id,
+    })
+    .where(eq(files.uploadedByVendorId, mergedId));
+  await tx.update(estateMembers).set(moved).where(eq(estateMembers.vendorId, mergedId));
+  await tx.update(estateMemberInvites).set(moved).where(eq(estateMemberInvites.vendorId, mergedId));
   await tx.update(equipment).set(moved).where(eq(equipment.vendorId, mergedId));
   await tx.update(tenderInvites).set(moved).where(eq(tenderInvites.vendorId, mergedId));
   await tx.update(vendorAliases).set(moved).where(eq(vendorAliases.vendorId, mergedId));

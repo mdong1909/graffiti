@@ -42,7 +42,11 @@ export const tellOfIssue = async (tx: Tx, event: EventRow, knowing: ReadonlyArra
 
     case "issues.commented": {
       const { title, commentId } = issuesEvents.kinds[kind].data.parse(event.data);
-      const tagged = await findTagged(tx, event.estateId, await findText(tx, commentId));
+      const tagged = await findTagged(
+        tx,
+        { id: event.thingId, estateId: event.estateId },
+        await findText(tx, commentId),
+      );
       const involved = await findInvolved(tx, event.thingId);
       const notice = {
         ...toNotice(event),
@@ -83,7 +87,7 @@ type EditedComment = {
 
 /** Tells whoever an edit tags. Someone the comment tagged already isn't told again. */
 export const tellOfEdit = async (tx: Tx, { id, authorId, issue, text }: EditedComment) => {
-  const tagged = await findTagged(tx, issue.estateId, text);
+  const tagged = await findTagged(tx, issue, text);
 
   if (tagged.length === 0) {
     return;

@@ -1,5 +1,7 @@
+import { sql } from "drizzle-orm";
 import {
   boolean,
+  check,
   index,
   integer,
   jsonb,
@@ -9,11 +11,24 @@ import {
   timestamp,
   unique,
 } from "drizzle-orm/pg-core";
+import type { AnyPgColumn } from "drizzle-orm/pg-core";
 
 import type * as JsonTypes from "../json-types";
 import { users } from "./auth-tables";
 import { estateMemberInviteStatusEnum, estateMemberRoleEnum } from "./enums";
 import { avatarImages } from "./users";
+import { vendors } from "./vendors";
+
+type Access = {
+  role: AnyPgColumn;
+  isAdmin: AnyPgColumn;
+  vendorId: AnyPgColumn;
+};
+
+/** A contractor works for a vendor, nobody else does, and none is an admin. */
+// As text: Postgres refuses a value added to an enum in the transaction that adds it.
+const isValidAccess = ({ role, isAdmin, vendorId }: Access) =>
+  sql`(${role}::text = 'CONTRACTOR') = (${vendorId} IS NOT NULL) AND NOT (${isAdmin} AND ${vendorId} IS NOT NULL)`;
 
 export const estates = pgTable(
   "Estate",
@@ -61,8 +76,12 @@ export const estateMembers = pgTable(
       .references(() => estates.id, { onDelete: "cascade", onUpdate: "cascade" }),
     // Set when the membership ends. The row stays, so the person's name stays on their past work.
     endedAt: timestamp({ precision: 3, mode: "date" }),
+    // Who a contractor works for. Null for the estate's own people.
+    vendorId: text().references((): AnyPgColumn => vendors.id, { onUpdate: "cascade" }),
   },
   (t) => [
+    check("EstateMember_access_check", isValidAccess(t)),
+    index("EstateMember_vendorId_idx").on(t.vendorId),
     unique("EstateMember_userId_estateId_key").on(t.userId, t.estateId),
     index("EstateMember_estateId_idx").on(t.estateId),
   ],
@@ -83,8 +102,14 @@ export const estateMemberInvites = pgTable(
       .references(() => estates.id, { onDelete: "cascade", onUpdate: "cascade" }),
     expiresAt: timestamp({ precision: 3, mode: "date" }).notNull(),
     resentAt: timestamp({ precision: 3, mode: "date" }),
+    // Who a contractor works for, as on the membership.
+    vendorId: text().references((): AnyPgColumn => vendors.id, { onUpdate: "cascade" }),
   },
-  (t) => [index("EstateMemberInvite_estateId_idx").on(t.estateId)],
+  (t) => [
+    check("EstateMemberInvite_access_check", isValidAccess(t)),
+    index("EstateMemberInvite_estateId_idx").on(t.estateId),
+    index("EstateMemberInvite_vendorId_idx").on(t.vendorId),
+  ],
 );
 
 export const estateEmails = pgTable("EstateEmail", {

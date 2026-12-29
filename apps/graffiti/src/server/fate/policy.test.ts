@@ -39,7 +39,9 @@ const contextFor = (viewer: Viewer) =>
     sessionCreatedAt: null,
     requestMetadata: {},
     loadMembership: async () =>
-      viewer === "signed out" || viewer === "no membership" ? null : { estateId: 3, ...viewer },
+      viewer === "signed out" || viewer === "no membership"
+        ? null
+        : { estateId: 3, vendorId: null, ...viewer },
   });
 
 const isAllowed = async (viewer: Viewer, rule: PolicyRule | undefined) =>

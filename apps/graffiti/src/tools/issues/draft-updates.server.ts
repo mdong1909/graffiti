@@ -7,7 +7,7 @@ import { z } from "zod";
 
 import { pasteRateLimit } from "../../server/rate-limit/rate-limits";
 import { findIssues } from "./find-issues.server";
-import { requireIssuesTeam } from "./require-issues-team.server";
+import { requireIssuesMembership } from "./require-issues-team.server";
 import { MAX_COMMENT, MAX_ISSUE_TITLE } from "./schema";
 import type { IssueDraft } from "./schema";
 
@@ -27,7 +27,7 @@ export const draftUpdates = async ({
   text,
   ask,
 }: DraftUpdatesOptions): Promise<Array<IssueDraft>> => {
-  const estateId = await requireIssuesTeam(userId, "issues.update");
+  const member = await requireIssuesMembership(userId, "issues.update");
 
   if (!isGemmaOn()) {
     throw new AppError(AppErrorCode.NOT_SETUP, {
@@ -48,7 +48,7 @@ export const draftUpdates = async ({
     });
   }
 
-  const issues = await findIssues({ estateId, viewerId: userId, now: new Date() });
+  const issues = await findIssues({ member, viewerId: userId, now: new Date() });
   const open = issues.filter(({ status }) => status !== IssueStatus.DONE);
 
   const { drafts } = await ask({

@@ -14,14 +14,19 @@ import {
   issues,
   users,
 } from "../../../db/schema/index";
+import type { ActiveMembership } from "../../server/team/get-active-team";
 import { findEventKind } from "../events";
+import { isVisibleFile } from "../files/visible-files.server";
 import { findCommentTexts } from "./comment-texts.server";
 import { issuesEvents } from "./events";
 import { findIssueContracts, findIssueTenders } from "./find-issue-links.server";
 import { findLinkedEvents } from "./linked-events.server";
+import { isSharedEvent } from "./shared-events.server";
+import { hideEmails, seesWholeIssue } from "./visible-issues.server";
 
 type FindIssueActivityOptions = {
-  estateId: number;
+  /** What the person asking is, for how much of it they may see. */
+  member: ActiveMembership;
   issueId: string;
   /** The estate's. */
   timeZone: string;
@@ -33,14 +38,21 @@ type FindIssueActivityOptions = {
   };
 };
 
-/** What people said about an issue and what happened to it, the latest first, with its files. */
+/**
+ * What people said about an issue and what happened to it, the latest first, with its files. A contractor gets nothing
+ * of its tenders, bids, signing or other vendors.
+ */
 export const findIssueActivity = async ({
-  estateId,
+  member,
   issueId,
   timeZone,
   canErase,
   viewer,
 }: FindIssueActivityOptions) => {
+  const { estateId } = member;
+  const seesAll = seesWholeIssue(member);
+  const nameOf = (name: string | null, email: string | null) =>
+    seesAll ? name || email : hideEmails(name || email || "");
   const [comments, happened, linked, attached, tenders] = await Promise.all([
     db
       .select({
@@ -65,20 +77,23 @@ export const findIssueActivity = async ({
           eq(events.thingId, issueId),
           // The comment itself is there, and the issue says how long it has been quiet.
           notInArray(events.kind, ["issues.commented", "issues.quiet"]),
+          seesAll ? undefined : isSharedEvent(),
         ),
       ),
-    findLinkedEvents(db, estateId, [issueId]),
-    findAttachedFiles(estateId, issueId),
-    findIssueTenders({ estateId, issueId, timeZone }),
+    seesAll ? findLinkedEvents(db, estateId, [issueId]) : [],
+    findAttachedFiles(member, issueId),
+    seesAll ? findIssueTenders({ estateId, issueId, timeZone }) : [],
   ]);
   const [texts, contracts] = await Promise.all([
     findCommentTexts(comments.map(({ comment }) => comment.id)),
-    findIssueContracts({
-      estateId,
-      timeZone,
-      viewer,
-      files: attached,
-    }),
+    seesAll
+      ? findIssueContracts({
+          estateId,
+          timeZone,
+          viewer,
+          files: attached,
+        })
+      : [],
   ]);
 
   const entries: Array<IssueEntry> = [
@@ -92,11 +107,11 @@ export const findIssueActivity = async ({
         kind: "comment",
         at: comment.createdAt.getTime(),
         byId: comment.authorId,
-        by: authorName || authorEmail,
+        by: nameOf(authorName, authorEmail) || "",
         text: isDeleted && !canErase ? "" : (all.at(-1) ?? ""),
         earlierTexts: canErase && !isErased ? all.slice(0, -1) : [],
         isEdited: comment.editedAt !== null,
-        deletedBy: isDeleted ? deleterName || deleterEmail || "Someone" : null,
+        deletedBy: isDeleted ? nameOf(deleterName, deleterEmail) || "Someone" : null,
         isErased,
         files: isDeleted
           ? []
@@ -106,7 +121,10 @@ export const findIssueActivity = async ({
       };
     }),
     ...[
-      ...happened.map((event) => ({ event, text: readActivityText(event) })),
+      ...happened.map((event) => ({
+        event,
+        text: seesAll ? readActivityText(event) : readSharedText(event),
+      })),
       ...linked.map(({ event }) => ({ event, text: readLinkedText(event) })),
     ].flatMap(({ event, text }) =>
       text
@@ -115,7 +133,7 @@ export const findIssueActivity = async ({
             kind: event.kind,
             at: event.createdAt.getTime(),
             byId: event.actorId,
-            by: event.actorName || event.actorEmail || "",
+            by: nameOf(event.actorName, event.actorEmail) || "",
             text,
             earlierTexts: [],
             isEdited: false,
@@ -174,6 +192,13 @@ type ActivityEvent = Pick<typeof events.$inferSelect, "kind" | "data" | "actorNa
 /** An event as it reads on its own issue: "Casey Example finished it". Null when it can't be read. */
 export const readActivityText = (event: ActivityEvent) => readEventText(event, "it");
 
+/** The same for a contractor, who isn't shown an email address. */
+export const readSharedText = (event: ActivityEvent) => {
+  const text = readActivityText(event);
+
+  return text && hideEmails(text);
+};
+
 /** An event of a tender or contract, as it reads on an issue that links it: by the name it had then. */
 export const readLinkedText = (event: ActivityEvent) =>
   readEventText(event, ZTitledSchema.safeParse(event.data).data?.title ?? "it");
@@ -197,9 +222,9 @@ const readEventText = ({ kind, data, actorName, actorEmail }: ActivityEvent, tar
   return text.detail ? `${sentence}. ${text.detail}` : sentence;
 };
 
-/** The files on an issue that aren't in the trash, the last added first. */
+/** The files on an issue that the member may see and that aren't in the trash, the last added first. */
 const findAttachedFiles = async (
-  estateId: number,
+  member: ActiveMembership,
   issueId: string,
 ): Promise<Array<IssueAttachment & { signedAt: Date | null }>> => {
   const rows = await db
@@ -212,9 +237,7 @@ const findAttachedFiles = async (
     })
     .from(issueFiles)
     .innerJoin(files, eq(files.id, issueFiles.fileId))
-    .where(
-      and(eq(issueFiles.issueId, issueId), eq(files.estateId, estateId), isNull(files.deletedAt)),
-    )
+    .where(and(eq(issueFiles.issueId, issueId), isVisibleFile(member), isNull(files.deletedAt)))
     .orderBy(desc(issueFiles.createdAt), asc(files.name));
 
   if (rows.length === 0) {

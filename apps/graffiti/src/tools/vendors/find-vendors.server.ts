@@ -1,5 +1,4 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
-import type { MemberAccess } from "@graffiti/shared/constants/permissions.ts";
 import type { Vendor } from "@graffiti/shared/vendors/vendor.ts";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { groupBy } from "remeda";
@@ -12,6 +11,7 @@ import {
   vendorContacts,
   vendors,
 } from "../../../db/schema/index";
+import type { ActiveMembership } from "../../server/team/get-active-team";
 import { getEstateTimeZone } from "../../server/team/get-estate-time-zone";
 import type { Thing } from "../define-thing";
 import { getDay } from "../files/file-status";
@@ -25,7 +25,7 @@ type FindVendorsOptions = {
   /** Who is asking. History they may not see in its own tool is left out. */
   viewer: {
     id: number;
-    access: MemberAccess;
+    access: ActiveMembership;
   };
   /** Every one the team has, when left out. */
   ids?: ReadonlyArray<string>;

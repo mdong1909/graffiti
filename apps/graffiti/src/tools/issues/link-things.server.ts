@@ -1,5 +1,6 @@
+import { CHANGE_ISSUES } from "@graffiti/shared/constants/permissions.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import type { Tx } from "../../../db/client";
@@ -13,10 +14,12 @@ import {
 } from "../../../db/schema/index";
 import { recordEvent } from "../../server/events/record-event";
 import { RECORDING_TIME } from "../../server/events/recording-time";
+import type { ActiveMembership } from "../../server/team/get-active-team";
+import { isAttachableFile } from "../files/visible-files.server";
 import { findOrCreateVendor, lockVendorNames } from "../vendors/find-or-create-vendor.server";
 import { lockIssue } from "./change-issue.server";
 import { markRead } from "./insert-issue.server";
-import { requireIssuesTeam } from "./require-issues-team.server";
+import { requireIssuesMembership } from "./require-issues-team.server";
 import type {
   AddIssueVendorInput,
   IssueFileInput,
@@ -24,32 +27,38 @@ import type {
   RemoveIssueVendorInput,
 } from "./schema";
 
-/** Puts a file the estate has on an issue, a contract or not. One signed before this closes nothing. */
+/** Puts a file the person may see on an issue, a contract or not. One signed before this closes nothing. */
 export const linkFile = async (userId: number, { id, fileId }: IssueFileInput) =>
-  await link(userId, id, async (tx, estateId) => {
-    const [file] = await tx
-      .select({
-        name: files.name,
-      })
-      .from(files)
-      .where(and(eq(files.id, fileId), eq(files.estateId, estateId), isNull(files.deletedAt)));
+  await link(
+    await requireIssuesMembership(userId, CHANGE_ISSUES),
+    userId,
+    id,
+    async (tx, member) => {
+      const [file] = await tx
+        .select({
+          name: files.name,
+          bidId: files.bidId,
+        })
+        .from(files)
+        .where(and(eq(files.id, fileId), isAttachableFile(member)));
 
-    if (!file) {
-      throw notFound("File not found");
-    }
+      if (!file) {
+        throw notFound("File not found");
+      }
 
-    const added = await tx
-      .insert(issueFiles)
-      .values({
-        issueId: id,
-        fileId,
-        createdAt: RECORDING_TIME,
-      })
-      .onConflictDoNothing()
-      .returning();
+      const added = await tx
+        .insert(issueFiles)
+        .values({
+          issueId: id,
+          fileId,
+          createdAt: RECORDING_TIME,
+        })
+        .onConflictDoNothing()
+        .returning();
 
-    return added.length > 0 ? file.name : null;
-  });
+      return added.length > 0 ? { name: file.name, isFile: file.bidId === null } : null;
+    },
+  );
 
 /** Takes a file off an issue. The file stays in Files. */
 export const unlinkFile = async (userId: number, { id, fileId }: IssueFileInput) =>
@@ -60,30 +69,35 @@ export const unlinkFile = async (userId: number, { id, fileId }: IssueFileInput)
   });
 
 export const linkTender = async (userId: number, { id, tenderId }: IssueTenderInput) =>
-  await link(userId, id, async (tx, estateId) => {
-    const [tender] = await tx
-      .select({
-        title: tenders.title,
-      })
-      .from(tenders)
-      .where(and(eq(tenders.id, tenderId), eq(tenders.estateId, estateId)));
+  await link(
+    await requireIssuesMembership(userId, "issues.update"),
+    userId,
+    id,
+    async (tx, { estateId }) => {
+      const [tender] = await tx
+        .select({
+          title: tenders.title,
+        })
+        .from(tenders)
+        .where(and(eq(tenders.id, tenderId), eq(tenders.estateId, estateId)));
 
-    if (!tender) {
-      throw notFound("Tender not found");
-    }
+      if (!tender) {
+        throw notFound("Tender not found");
+      }
 
-    const added = await tx
-      .insert(issueTenders)
-      .values({
-        issueId: id,
-        tenderId,
-        createdAt: RECORDING_TIME,
-      })
-      .onConflictDoNothing()
-      .returning();
+      const added = await tx
+        .insert(issueTenders)
+        .values({
+          issueId: id,
+          tenderId,
+          createdAt: RECORDING_TIME,
+        })
+        .onConflictDoNothing()
+        .returning();
 
-    return added.length > 0 ? tender.title : null;
-  });
+      return added.length > 0 ? { name: tender.title } : null;
+    },
+  );
 
 export const unlinkTender = async (userId: number, { id, tenderId }: IssueTenderInput) =>
   await unlink(userId, id, async (tx) => {
@@ -95,9 +109,10 @@ export const unlinkTender = async (userId: number, { id, tenderId }: IssueTender
 /** Says a vendor is involved. The vendor is made when there is none with that name. */
 export const linkVendor = async (userId: number, { id, vendor }: AddIssueVendorInput) =>
   await link(
+    await requireIssuesMembership(userId, "issues.update"),
     userId,
     id,
-    async (tx, estateId) => {
+    async (tx, { estateId }) => {
       const added = await tx
         .insert(issueVendors)
         .values({
@@ -108,7 +123,7 @@ export const linkVendor = async (userId: number, { id, vendor }: AddIssueVendorI
         .onConflictDoNothing()
         .returning();
 
-      return added.length > 0 ? vendor : null;
+      return added.length > 0 ? { name: vendor } : null;
     },
     // Before the issue, as when a contract on it is sealed. The other way round, the two could stop each other.
     lockVendorNames,
@@ -121,21 +136,28 @@ export const unlinkVendor = async (userId: number, { id, vendorId }: RemoveIssue
       .where(and(eq(issueVendors.issueId, id), eq(issueVendors.vendorId, vendorId)));
   });
 
-/** `add` answers with the name of what it linked, or null when the issue had it already. */
+type Linked = {
+  name: string;
+  /** What everyone who sees the issue may read of it: not a tender's name, a vendor's or a bid's. */
+  isFile?: boolean;
+};
+
+/** `add` answers with what it linked, or null when the issue had it already. */
 const link = async (
+  member: ActiveMembership,
   userId: number,
   id: string,
-  add: (tx: Tx, estateId: number) => Promise<string | null>,
+  add: (tx: Tx, member: ActiveMembership) => Promise<Linked | null>,
   lockFirst?: (tx: Tx, estateId: number) => Promise<void>,
 ) => {
-  const estateId = await requireIssuesTeam(userId, "issues.update");
+  const { estateId } = member;
 
   await db.transaction(async (tx) => {
     await lockFirst?.(tx, estateId);
 
-    const { title } = await lockIssue(tx, estateId, id);
+    const { title } = await lockIssue(tx, member, id);
     const now = new Date();
-    const linked = await add(tx, estateId);
+    const linked = await add(tx, member);
 
     if (linked === null) {
       return;
@@ -157,7 +179,8 @@ const link = async (
       thingId: id,
       data: {
         title,
-        linked,
+        linked: linked.name,
+        isFile: linked.isFile,
       },
     });
   });
@@ -166,10 +189,10 @@ const link = async (
 };
 
 const unlink = async (userId: number, id: string, remove: (tx: Tx) => Promise<void>) => {
-  const estateId = await requireIssuesTeam(userId, "issues.update");
+  const member = await requireIssuesMembership(userId, "issues.update");
 
   await db.transaction(async (tx) => {
-    await lockIssue(tx, estateId, id);
+    await lockIssue(tx, member, id);
     await remove(tx);
   });
 

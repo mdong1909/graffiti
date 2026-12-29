@@ -1,6 +1,7 @@
 import { db } from "@db/client";
 import { hashBytes } from "@graffiti/server/crypto/hash-bytes.ts";
 import { getDocumentUploadSizeLimit } from "@graffiti/shared/constants/app.ts";
+import { SEE_FILES, UPLOAD_FILES } from "@graffiti/shared/constants/permissions.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { MAX_PHOTO_BYTES, PDF_TYPE, readUploadType } from "@graffiti/shared/files/file-types.ts";
 import { megabytesToBytes } from "@graffiti/shared/unit-convertions.ts";
@@ -13,7 +14,7 @@ import { addUploadedPdf, addUploadedPhoto } from "~/tools/files/add-file.server"
 import { findCopy } from "~/tools/files/find-copy.server";
 import { MAX_PREVIEW_BYTES } from "~/tools/files/preview";
 import { readUploadParts } from "~/tools/files/preview.server";
-import { requireFilesTeam } from "~/tools/files/require-files-team.server";
+import { requireFilesMembership } from "~/tools/files/require-files-team.server";
 import { MAX_SAMPLE_BYTES } from "~/tools/files/sample";
 import { ZSha256Schema } from "~/tools/files/schema";
 
@@ -29,7 +30,7 @@ export const POST = defineHandler(async (c) => {
   const userId = Number(user.id);
 
   // Before the body is read. `addUploadedPdf` asks again.
-  if (!(await hasActivePermission(userId, "files.upload"))) {
+  if (!(await hasActivePermission(userId, UPLOAD_FILES))) {
     return c.json({ error: "Not authorized to perform this action." }, 403);
   }
 
@@ -83,8 +84,8 @@ export const POST = defineHandler(async (c) => {
     );
   } catch (error) {
     if (AppError.parseError(error).code === AppErrorCode.ALREADY_EXISTS) {
-      const estateId = await requireFilesTeam(userId, "files.view");
-      const copyOf = await findCopy(db, estateId, sha256 ?? hashBytes(bytes));
+      const member = await requireFilesMembership(userId, SEE_FILES);
+      const copyOf = await findCopy(db, member, sha256 ?? hashBytes(bytes));
 
       if (copyOf) {
         return c.json({ copyOf });

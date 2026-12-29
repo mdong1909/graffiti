@@ -1,4 +1,4 @@
-import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
+import { CHANGE_ISSUES, hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 
@@ -16,25 +16,29 @@ import {
 import { recordEvent } from "../../server/events/record-event";
 import { RECORDING_TIME } from "../../server/events/recording-time";
 import { takeBack } from "../../server/notifications/notify";
+import type { ActiveMembership } from "../../server/team/get-active-team";
 import { dropCommentReactions } from "../feed/comment-reactions.server";
 import { dropIssueComment } from "../feed/post-activity.server";
+import { isAttachableFile } from "../files/visible-files.server";
 import { lockIssue } from "./change-issue.server";
 import { PROGRESS_KINDS } from "./events";
 import { markRead } from "./insert-issue.server";
 import { findLinkedEvents } from "./linked-events.server";
-import { requireIssuesMembership, requireIssuesTeam } from "./require-issues-team.server";
+import { requireIssuesMembership } from "./require-issues-team.server";
 import type { CommentIssueInput, EditCommentInput } from "./schema";
 import { tellOfEdit } from "./tell.server";
+import { isVisibleIssue } from "./visible-issues.server";
 
 /** Adds an update to an issue: words, files the estate already has, or both. */
 export const commentOnIssue = async (userId: number, { id, text, fileIds }: CommentIssueInput) => {
-  const estateId = await requireIssuesTeam(userId, "issues.update");
+  const member = await requireIssuesMembership(userId, CHANGE_ISSUES);
+  const { estateId } = member;
   const now = new Date();
 
   await db.transaction(async (tx) => {
-    const issue = await lockIssue(tx, estateId, id);
+    const issue = await lockIssue(tx, member, id);
 
-    await assertFilesExist(tx, estateId, fileIds);
+    await assertAttachable(tx, member, fileIds);
 
     const [comment] = await tx
       .insert(issueComments)
@@ -191,14 +195,13 @@ type FoundComment = {
   canErase: boolean;
 };
 
-/** Runs a change to a comment of the person's estate, with its issue locked, and gives the issue's id. */
+/** Runs a change to a comment on an issue the person may see, with its issue locked, and gives the issue's id. */
 const changeComment = async (
   userId: number,
   commentId: string,
   change: (tx: Tx, found: FoundComment) => Promise<void>,
 ) => {
-  const membership = await requireIssuesMembership(userId, "issues.update");
-  const { estateId } = membership;
+  const membership = await requireIssuesMembership(userId, CHANGE_ISSUES);
   const canErase = hasPermission(membership, "issues.erase");
 
   return await db.transaction(async (tx) => {
@@ -207,13 +210,14 @@ const changeComment = async (
         issueId: issueComments.issueId,
       })
       .from(issueComments)
-      .where(eq(issueComments.id, commentId));
+      .innerJoin(issues, eq(issues.id, issueComments.issueId))
+      .where(and(eq(issueComments.id, commentId), isVisibleIssue(membership)));
 
     if (!found) {
       throw notFound();
     }
 
-    const issue = await lockIssue(tx, estateId, found.issueId);
+    const issue = await lockIssue(tx, membership, found.issueId);
 
     // Read again under the lock, for what someone else did to it meanwhile.
     const [comment] = await tx.select().from(issueComments).where(eq(issueComments.id, commentId));
@@ -264,7 +268,11 @@ const resetLastUpdate = async (tx: Tx, issueId: string) => {
     .where(eq(issues.id, issueId));
 };
 
-const assertFilesExist = async (tx: Tx, estateId: number, fileIds: ReadonlyArray<string>) => {
+const assertAttachable = async (
+  tx: Tx,
+  member: ActiveMembership,
+  fileIds: ReadonlyArray<string>,
+) => {
   if (fileIds.length === 0) {
     return;
   }
@@ -274,9 +282,7 @@ const assertFilesExist = async (tx: Tx, estateId: number, fileIds: ReadonlyArray
       id: files.id,
     })
     .from(files)
-    .where(
-      and(eq(files.estateId, estateId), inArray(files.id, [...fileIds]), isNull(files.deletedAt)),
-    );
+    .where(and(inArray(files.id, [...fileIds]), isAttachableFile(member)));
 
   if (found.length !== new Set(fileIds).size) {
     throw new AppError(AppErrorCode.NOT_FOUND, {

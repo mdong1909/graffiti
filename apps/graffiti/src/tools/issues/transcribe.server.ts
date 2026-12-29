@@ -7,7 +7,7 @@ import { logger } from "@graffiti/shared/utils/logger.ts";
 
 import { transcribeRateLimit } from "../../server/rate-limit/rate-limits";
 import { findIssues } from "./find-issues.server";
-import { requireIssuesTeam } from "./require-issues-team.server";
+import { requireIssuesMembership } from "./require-issues-team.server";
 
 type TranscribeOptions = {
   userId: number;
@@ -17,7 +17,7 @@ type TranscribeOptions = {
 
 /** Writes down what someone said about the issues, for them to check. Neither the recording nor the words are kept. */
 export const transcribe = async ({ userId, audio, ask }: TranscribeOptions) => {
-  const estateId = await requireIssuesTeam(userId, "issues.update");
+  const member = await requireIssuesMembership(userId, "issues.update");
 
   if (audio.length > MAX_RECORDING_BYTES || !isRecording(audio)) {
     throw new AppError(AppErrorCode.INVALID_BODY, {
@@ -45,7 +45,7 @@ export const transcribe = async ({ userId, audio, ask }: TranscribeOptions) => {
     });
   }
 
-  const issues = await findIssues({ estateId, viewerId: userId, now: new Date() });
+  const issues = await findIssues({ member, viewerId: userId, now: new Date() });
   const names = issues
     .filter(({ status }) => status !== IssueStatus.DONE)
     .map(({ title }) => title);

@@ -5,7 +5,7 @@ import {
   EstateMemberInviteStatus,
 } from "@graffiti/shared/records/enums.ts";
 import type { Recipient } from "@graffiti/shared/records/rows.ts";
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, isNull, sql } from "drizzle-orm";
 
 import type { Db, Tx } from "../../../../db/client";
 import { estateMemberInvites, estateMembers, users } from "../../../../db/schema/index";
@@ -16,7 +16,7 @@ type SignerRecipient = Pick<Recipient, "userId" | "email" | "role" | "signingSta
 /**
  * Who has to be behind a recipient's link:
  *
- * - `LINK`: a vendor, for whom holding the link is enough.
+ * - `LINK`: a vendor, its contractors included, for whom holding the link is enough.
  * - `ACCOUNT`: someone who is or was a member, and only while their membership and account are active.
  * - `INVITED`: someone invited who has not joined. They sign once they have an account.
  */
@@ -77,6 +77,7 @@ export const findSigner = async (
         // An expired invite counts too: it can be sent again, and until then the link alone must not be enough.
         eq(estateMemberInvites.status, EstateMemberInviteStatus.PENDING),
         isInviteForEmail(recipient.email.trim()),
+        isNull(estateMemberInvites.vendorId),
       ),
     )
     .limit(1);
@@ -166,6 +167,7 @@ const findMemberIdByEmail = async (
       and(
         eq(estateMembers.estateId, estateId),
         eq(sql`lower(${users.email})`, email.trim().toLowerCase()),
+        isNull(estateMembers.vendorId),
       ),
     )
     .orderBy(asc(users.id))

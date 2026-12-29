@@ -1,4 +1,9 @@
-import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
+import {
+  CHANGE_ISSUES,
+  hasSomePermission,
+  SEE_FILES,
+  SEE_ISSUES,
+} from "@graffiti/shared/constants/permissions.ts";
 import type { Permission } from "@graffiti/shared/constants/permissions.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 
@@ -6,10 +11,10 @@ import { requireViewer } from "./context";
 import type { FateContext } from "./context";
 
 /**
- * A permission from `ROLE_PERMISSIONS`, or `own` when any signed-in person may ask and the type or mutation itself
- * answers only for them: their account, their invites, the documents they were asked to sign.
+ * A permission from `ROLE_PERMISSIONS`, a list to hold any one of, or `own` when any signed-in person may ask and
+ * the type or mutation itself answers only for them: their account, their invites, the documents they were asked to sign.
  */
-export type PolicyRule = Permission | "own";
+export type PolicyRule = Permission | ReadonlyArray<Permission> | "own";
 
 /**
  * Who may read each fate type. `define.ts` checks the rule before a type loads anything. The type's own code still
@@ -25,20 +30,20 @@ export const TYPE_POLICY: Readonly<Record<string, PolicyRule>> = {
   DocumentAuditLogsPage: "esignature.view",
   RecipientSuggestions: "esignature.send",
 
-  File: "files.view",
-  FilesPage: "files.view",
+  File: SEE_FILES,
+  FilesPage: SEE_FILES,
   TagOverview: "files.manage",
   Category: "files.view",
   RecordTags: "estate.view",
   EstateSearch: "estate.view",
   FileSearch: "files.view",
-  FileCopy: "files.view",
+  FileCopy: SEE_FILES,
 
   Tender: "tenders.view",
   TendersPage: "tenders.view",
 
-  Issue: "issues.view",
-  IssuesPage: "issues.view",
+  Issue: SEE_ISSUES,
+  IssuesPage: SEE_ISSUES,
   IssueDrafts: "issues.update",
 
   EstateMap: "map.view",
@@ -120,19 +125,20 @@ export const MUTATION_POLICY: Readonly<Record<string, PolicyRule>> = {
   "tender.inviteVendors": "tenders.manage",
   "tender.resendInvite": "tenders.manage",
 
-  "issue.create": "issues.update",
+  "issue.create": CHANGE_ISSUES,
   "issue.draft": "issues.update",
-  "issue.update": "issues.update",
-  "issue.follow": "issues.view",
-  "issue.read": "issues.view",
-  "issue.readAll": "issues.view",
-  "issue.comment": "issues.update",
+  // `issues.update` as well for anything but its status.
+  "issue.update": CHANGE_ISSUES,
+  "issue.follow": SEE_ISSUES,
+  "issue.read": SEE_ISSUES,
+  "issue.readAll": SEE_ISSUES,
+  "issue.comment": CHANGE_ISSUES,
   // Only one's own.
-  "issue.editComment": "issues.update",
+  "issue.editComment": CHANGE_ISSUES,
   // `deleteComment` asks for `issues.erase` as well for a comment someone else wrote.
-  "issue.deleteComment": "issues.update",
+  "issue.deleteComment": CHANGE_ISSUES,
   "issue.eraseComment": "issues.erase",
-  "issue.addFile": "issues.update",
+  "issue.addFile": CHANGE_ISSUES,
   "issue.removeFile": "issues.update",
   "issue.addTender": "issues.update",
   "issue.removeTender": "issues.update",
@@ -211,7 +217,7 @@ export const enforcePolicy = async (ctx: FateContext | undefined, rule: PolicyRu
 
   const membership = await ctx?.getMembership();
 
-  if (!rule || !membership || !hasPermission(membership, rule)) {
+  if (!rule || !membership || !hasSomePermission(membership, rule)) {
     throw new AppError(AppErrorCode.UNAUTHORIZED, {
       message: "Not authorized to perform this action.",
     });
