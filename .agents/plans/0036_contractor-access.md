@@ -1,7 +1,7 @@
 ---
 date: 2026-12-29
 title: Let contractors work on the issues and files they are part of
-status: approved by the owner on 2026-12-29. Steps 1 to 4 are live. Building step 5
+status: approved by the owner on 2026-12-29. All 5 steps are live. The consultants aren't invited yet
 ---
 
 ## Goal
@@ -28,7 +28,7 @@ Settled with the owner on 2026-12-29. Don't reopen these without them.
 2. People of one vendor see the same things, each other's uploads included.
 3. All agents and council members see what contractors add, straight away.
 4. Contractors can't delete files. They upload PDFs and photos only.
-5. There is no project page and no new kind of record. A long-running issue holds the weekly or daily updates.
+5. There is no project page and no new kind of record. (Changed by [`0037`](0037_projects.md), which adds projects.) A long-running issue holds the weekly or daily updates.
 6. Sharing an issue shows its whole history and its files.
 7. Any agent or council member can share an issue with a vendor.
 8. Anyone who can see an issue can change its status, contractors included, so they can mark it done.
@@ -116,7 +116,7 @@ Each of these needs a test.
 
 ### The feed
 
-- **Contractors have no feed.** It mixes every tool's news, and shows who reacted and commented. Their issues list, with what is unread first, and the bell tell them what changed.
+- **Contractors have no feed.** ([`0037`](0037_projects.md) gives them one.) It mixes every tool's news, and shows who reacted and commented. Their issues list, with what is unread first, and the bell tell them what changed.
 - **Staff see what contractors do on Home**, as they see each other's work, with the vendor's name beside the person's.
 - **A comment on an issue's post is a comment on the issue**, so the vendor reads it. The comment box on Home says "ABC Consultants can see this" too.
 - Reactions, and comments on posts about anything but an issue, stay with staff. That includes a comment on a post about a file the vendor uploaded.

@@ -547,6 +547,7 @@ export const SECTION_GROUPS = [
         id: "files",
         label: "Files",
         entries: [
+          "TakePhotoButton",
           "UploadFilesButton",
           "FileTile",
           "TagChip",

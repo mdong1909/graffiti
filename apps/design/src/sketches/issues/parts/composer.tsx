@@ -1,5 +1,6 @@
 import { useDictation } from "@graffiti/client/audio/useDictation.ts";
 import { AttachmentChip } from "@graffiti/ui/AttachmentChip";
+import { TakePhotoButton } from "@graffiti/ui/files/TakePhotoButton";
 import { IssueAttachmentMenu } from "@graffiti/ui/issues/IssueLinkDialog";
 import { SharedNote } from "@graffiti/ui/issues/SharedNote";
 import { WRITE_ISSUE_UPDATE } from "@graffiti/ui/issues/shortcuts";
@@ -39,6 +40,8 @@ export const Composer = ({ sharedWith, onLink, onSend }: ComposerProps) => {
     record: recordMadeUp,
   });
   const isIdle = dictation.state === "idle";
+  const addFiles = (added: ReadonlyArray<File>) =>
+    setFiles([...files, ...added.map(({ name }) => name)]);
 
   useShortcut(WRITE_ISSUE_UPDATE, () => input.current?.focus());
 
@@ -59,11 +62,8 @@ export const Composer = ({ sharedWith, onLink, onSend }: ComposerProps) => {
         setFiles([]);
       }}
     >
-      <IssueAttachmentMenu
-        onLink={onLink}
-        disabled={!isIdle}
-        onUpload={(added) => setFiles([...files, ...added.map(({ name }) => name)])}
-      />
+      <IssueAttachmentMenu onLink={onLink} disabled={!isIdle} onUpload={addFiles} />
+      <TakePhotoButton disabled={!isIdle} onTake={(photo) => addFiles([photo])} />
       <Stack gap={6} className={classes.words}>
         {files.length > 0 && (
           <Group gap={6}>

@@ -9,6 +9,7 @@ import { FileTagRow } from "@graffiti/ui/files/FileTagRow";
 import { FileTile, FileTileImage, FileTiles } from "@graffiti/ui/files/FileTile";
 import { MoreTags, SuggestedTag, TagChip } from "@graffiti/ui/files/TagChip";
 import type { NamedTag } from "@graffiti/ui/files/TagChip";
+import { TakePhotoButton } from "@graffiti/ui/files/TakePhotoButton";
 import { TileTags } from "@graffiti/ui/files/TileTags";
 import { UploadFilesButton } from "@graffiti/ui/files/UploadFilesButton";
 import { FormSection } from "@graffiti/ui/FormSection";
@@ -42,6 +43,13 @@ export function Files() {
         purpose="Picks PDFs and photos to upload, by a click or with C, which its tip shows. On a phone it’s an icon."
       >
         <UploadFilesButton onUpload={() => {}} />
+      </Entry>
+      <Entry
+        name="TakePhotoButton"
+        from="@graffiti/ui/files/TakePhotoButton"
+        purpose="Opens the camera on a phone or tablet, and names the photo by when it was taken. A computer shows nothing."
+      >
+        <TakePhotoButton onTake={() => {}} />
       </Entry>
 
       <Entry

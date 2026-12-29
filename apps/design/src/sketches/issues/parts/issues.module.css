@@ -37,6 +37,22 @@
     min-width: 0;
   }
 
+  /* On a phone the words have a row of their own, with the buttons under them. */
+  @media (max-width: 40em) {
+    .composer {
+      flex-wrap: wrap;
+    }
+
+    .words {
+      order: -1;
+      flex-basis: 100%;
+    }
+
+    .words + * {
+      margin-inline-start: auto;
+    }
+  }
+
   .description {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
