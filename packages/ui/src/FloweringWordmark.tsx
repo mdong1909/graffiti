@@ -11,13 +11,15 @@ export const FloweringWordmark = ({
   heading,
   enabled,
   preview,
+  onSnapBack,
   children,
 }: {
   heading: RefObject<HTMLDivElement | null>;
   enabled: boolean;
   preview?: { tree: Tree } | undefined;
+  onSnapBack?: (() => void) | undefined;
   children: (growth?: Growth) => ReactNode;
-}) => children(useEstatePull(heading, enabled, preview));
+}) => children(useEstatePull(heading, enabled, preview, onSnapBack));
 
 export const FloweringLogo = ({ growth, className }: { growth: Growth; className?: string }) => {
   const layout = planter(growth.depth);

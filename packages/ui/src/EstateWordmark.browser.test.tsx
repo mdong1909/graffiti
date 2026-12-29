@@ -56,8 +56,11 @@ it("signals full bloom just once per pull even after backing up and crossing it 
   touch(surface, "touchcancel");
 });
 
-it("keeps full bloom open for two seconds, then snaps back without another touch", async () => {
-  const surface = await drawPhone();
+it("keeps full bloom open for two seconds, then snaps back without another touch and says so", async () => {
+  let snaps = 0;
+  const surface = await drawPhone(390, false, () => {
+    snaps += 1;
+  });
   touch(surface, "touchstart", 100);
   touch(surface, "touchmove", 710);
   const crown = () => surface.querySelector("[data-bloomed]")?.getBoundingClientRect().width ?? 0;
@@ -75,11 +78,26 @@ it("keeps full bloom open for two seconds, then snaps back without another touch
     touch(surface, "touchend");
     await vi.advanceTimersByTimeAsync(1950);
     expect(crown()).toBeGreaterThan(100);
+    expect(snaps).toBe(0);
     await vi.advanceTimersByTimeAsync(450);
   } finally {
     vi.useRealTimers();
   }
   await expect.poll(() => surface.querySelector("[data-tree]")).toBeNull();
+  expect(snaps).toBe(1);
+});
+
+it("doesn't say it snapped back after a pull that stops short of full bloom", async () => {
+  let snaps = 0;
+  const surface = await drawPhone(390, false, () => {
+    snaps += 1;
+  });
+  touch(surface, "touchstart", 100);
+  touch(surface, "touchmove", 510);
+  await expect.poll(() => surface.querySelector("[data-tree]")).not.toBeNull();
+  touch(surface, "touchend");
+  await expect.poll(() => surface.querySelector("[data-tree]")).toBeNull();
+  expect(snaps).toBe(0);
 });
 
 it("keeps the same tree during a pull and changes its visitors on the next pull", async () => {
@@ -207,7 +225,7 @@ it("respects reduced motion on phones", async () => {
   expect(touch(surface, "touchmove", 240)).toBe(false);
 });
 
-const drawPhone = async (width = 390, reduced = false) => {
+const drawPhone = async (width = 390, reduced = false, onSnapBack = () => {}) => {
   await page.viewport(width, 844);
   const match = window.matchMedia.bind(window);
   vi.stubGlobal("matchMedia", (query: string) =>
@@ -217,7 +235,7 @@ const drawPhone = async (width = 390, reduced = false) => {
         : query.replace("(pointer: coarse)", "(min-width: 1px)"),
     ),
   );
-  const { container } = renderInBrowser(<EstateWordmark />);
+  const { container } = renderInBrowser(<EstateWordmark onSnapBack={onSnapBack} />);
   if (width <= 640 && !reduced) {
     await expect.poll(() => container.querySelector("[data-pull-ready]")).not.toBeNull();
   }

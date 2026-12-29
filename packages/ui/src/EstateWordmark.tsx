@@ -12,12 +12,18 @@ import { useReducedMotion, prefersReducedMotion } from "./theme/reducedMotion.ts
 
 import classes from "./EstateWordmark.module.css";
 
+type EstateWordmarkProps = {
+  preview?: { tree: Tree } | undefined;
+  /** The page was pulled all the way down on a phone, and the tree starts to snap back. */
+  onSnapBack?: () => void;
+};
+
 /**
  * Graffiti's name as a page's heading, over a faint plan of the estate that covers the page. Pressing its
  * icon plants a tree on the plan, until there's no room for more and the next press clears them. The page
  * has to be positioned and isolated (`isolation: isolate`), so the plan covers it and stays behind it.
  */
-export function EstateWordmark({ preview }: { preview?: { tree: Tree } | undefined }) {
+export function EstateWordmark({ preview, onSnapBack }: EstateWordmarkProps) {
   const heading = useRef<HTMLDivElement>(null);
   const phone = useMediaQuery(`${PHONE_QUERY} and (pointer: coarse)`);
   const reduced = useReducedMotion();
@@ -85,7 +91,12 @@ export function EstateWordmark({ preview }: { preview?: { tree: Tree } | undefin
     <>
       <EstateBackdrop ref={background} planted={planted} className={classes.background} />
       {active && animation ? (
-        <animation.FloweringWordmark heading={heading} enabled={enabled} preview={preview}>
+        <animation.FloweringWordmark
+          heading={heading}
+          enabled={enabled}
+          preview={preview}
+          onSnapBack={onSnapBack}
+        >
           {drawHeading}
         </animation.FloweringWordmark>
       ) : (
