@@ -1,4 +1,5 @@
 import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
+import { hasVendorAccess } from "@graffiti/shared/vendors/vendor.ts";
 import type { Vendor } from "@graffiti/shared/vendors/vendor.ts";
 import { ConfirmModal } from "@graffiti/ui/ConfirmModal";
 import { ControlNote } from "@graffiti/ui/ControlNote";
@@ -26,14 +27,17 @@ type VendorFormActionsProps = {
 
 /** What's rarely done to a vendor, under the fields of its form. */
 export const VendorFormActions = ({
-  vendor: { id, name, archivedOn, canDelete },
+  vendor,
   actions,
   hasChanges,
   onMerge,
   onClose,
 }: VendorFormActionsProps) => {
+  const { id, name, archivedOn, canDelete } = vendor;
+  const [isArchiving, setIsArchiving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const isArchived = archivedOn !== null;
+  const endsAccess = !isArchived && hasVendorAccess(vendor);
   const archive = usePendingAction(
     async () => await actions.setArchived({ id, isArchived: !isArchived }),
   );
@@ -49,7 +53,7 @@ export const VendorFormActions = ({
           }
           loading={archive.pending}
           loadingLabel="Saving…"
-          onClick={() => archive.run()}
+          onClick={() => (endsAccess ? setIsArchiving(true) : archive.run())}
         >
           {isArchived ? "Put back in the list" : "Archive"}
         </LoadingButton>
@@ -80,6 +84,18 @@ export const VendorFormActions = ({
         <ControlNote tone="info">Save your changes before merging.</ControlNote>
       )}
       {archive.error && <ControlNote>{archive.error}</ControlNote>}
+      <ConfirmModal
+        opened={isArchiving}
+        onClose={() => setIsArchiving(false)}
+        icon={ArchiveIcon}
+        title={`Archive ${name}?`}
+        action="Archive"
+        loadingLabel="Archiving…"
+        onConfirm={async () => await actions.setArchived({ id, isArchived: true })}
+      >
+        This ends access for its people. They are signed out at once, and no issue is shared with
+        them any more.
+      </ConfirmModal>
       <ConfirmModal
         opened={isDeleting}
         onClose={() => setIsDeleting(false)}

@@ -19,6 +19,7 @@ import {
   resendInvite,
 } from "../../../src/tools/tenders/invite-vendors.server";
 import { createVendor } from "../../../src/tools/vendors/change-vendor.server";
+import { inviteContractors } from "../../../src/tools/vendors/vendor-access.server";
 import { db } from "../../client";
 import {
   cancelContract,
@@ -429,6 +430,7 @@ const workWithConsultants = async ({ estateId, people }: Story) => {
 
   await shareIssue(council.id, { id: colour, vendorId });
   await stopSharingIssue(council.id, { id: colour, vendorId });
+  await inviteContractors(admin, { id: vendorId, emails: ["sam@graffiti.test"] });
 };
 
 const askForSignatures = async ({ estateId, people }: Story) => {

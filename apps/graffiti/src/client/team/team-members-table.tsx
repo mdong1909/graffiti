@@ -3,7 +3,7 @@ import { STAFF_ROLES } from "@graffiti/shared/constants/permissions.ts";
 import type { MemberAccess } from "@graffiti/shared/constants/permissions.ts";
 import { TEAM_MEMBER_ROLE_MAP } from "@graffiti/shared/constants/teams-translations.ts";
 import { formatPhoneText } from "@graffiti/shared/phone.ts";
-import type { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
 import { Badge } from "@graffiti/ui/Badge";
@@ -227,7 +227,7 @@ const MemberRows = ({
       label: "Role",
       minWidth: 210,
       render: (row) =>
-        row.member ? (
+        row.member && !isContractor(row.member) ? (
           <MemberControl
             member={row.member}
             change={row.change}
@@ -245,7 +245,7 @@ const MemberRows = ({
       label: "Admin",
       minWidth: 80,
       render: ({ member, change }) =>
-        member && change !== null ? (
+        member && change !== null && !isContractor(member) ? (
           <AdminControl
             member={member}
             change={change}
@@ -390,6 +390,10 @@ const AdminControl = ({ member, change, isOwner, isViewer, onToggle }: AdminCont
       onChange={(event) => onToggle(event.currentTarget.checked)}
     />
   );
+
+/** Their role can't change, and their vendor's page is where their access ends. */
+const isContractor = ({ role }: Pick<TeamMemberItem, "role">) =>
+  role === EstateMemberRole.CONTRACTOR;
 
 /** What the member will be once the page is saved. */
 const getAccess = (

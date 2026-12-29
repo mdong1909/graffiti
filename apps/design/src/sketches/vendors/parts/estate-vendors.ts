@@ -62,6 +62,7 @@ const make = ({ categoryIds, ...vendor }: Made): Vendor => ({
   history: [],
   bidUen: null,
   canDelete: false,
+  access: { people: [], invites: [], pastIssues: [] },
   ...vendor,
   categories: ESTATE_CATEGORIES.filter(({ id }) => categoryIds.includes(id)).map(
     ({ id, name }) => ({ id, name }),

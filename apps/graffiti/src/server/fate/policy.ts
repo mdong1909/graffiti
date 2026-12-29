@@ -176,6 +176,9 @@ export const MUTATION_POLICY: Readonly<Record<string, PolicyRule>> = {
   "vendor.setArchived": "vendors.update",
   "vendor.delete": "vendors.update",
   "vendor.merge": "vendors.merge",
+  "vendor.invite": "people.manage",
+  "vendor.endAccess": "people.manage",
+  "vendor.shareAgain": "issues.update",
 
   "team.update": "estate.manage",
   "team.updateSettings": "estate.manage",

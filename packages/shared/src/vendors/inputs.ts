@@ -140,6 +140,31 @@ export const ZMergeVendorsInputSchema = z.object({
   mergedId: z.string(),
 });
 
+export const ZContractorEmailSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .pipe(z.email({ message: "That isn’t an email address" }).max(254));
+
+export const ZInviteContractorsInputSchema = z.object({
+  id: z.string(),
+  emails: z
+    .array(ZContractorEmailSchema)
+    .min(1)
+    .max(20)
+    .transform((emails) => [...new Set(emails)]),
+});
+
+export const ZEndVendorAccessInputSchema = z.object({
+  id: z.string(),
+});
+
+export const ZShareAgainInputSchema = z.object({
+  id: z.string(),
+  issueIds: z.array(z.string()).min(1).max(500),
+});
+
+export type InviteContractorsInput = z.infer<typeof ZInviteContractorsInputSchema>;
 export type ContactInput = z.infer<typeof ZContactInputSchema>;
 export type CreateVendorInput = z.infer<typeof ZCreateVendorInputSchema>;
 export type UpdateVendorInput = z.infer<typeof ZUpdateVendorInputSchema>;

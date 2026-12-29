@@ -15,6 +15,7 @@ const makeVendor = (id: string, changes: Partial<Vendor> = {}): Vendor => ({
   history: [],
   bidUen: null,
   canDelete: false,
+  access: null,
   ...changes,
 });
 

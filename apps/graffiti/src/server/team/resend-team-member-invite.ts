@@ -5,6 +5,9 @@ import { nanoid } from "nanoid";
 
 import { db } from "../../../db/client";
 import { estateMemberInvites } from "../../../db/schema/index";
+import { stopSharingWithVendor } from "../../tools/issues/stop-sharing-with-vendor.server";
+import { hasContractors } from "../../tools/vendors/contractor-vendors.server";
+import { lockVendorAccess } from "../../tools/vendors/lock-vendor-access.server";
 import { sendTeamMemberInviteEmail } from "./create-team-member-invites";
 import { getInviteExpiry } from "./pending-invite";
 import { buildTeamAccessCondition } from "./team-access";
@@ -66,20 +69,33 @@ export const resendTeamMemberInvite = async ({
     });
   }
 
-  const [renewedInvitation] = await db
-    .update(estateMemberInvites)
-    .set({
-      token: nanoid(32),
-      expiresAt: getInviteExpiry(),
-      resentAt: new Date(),
-    })
-    .where(
-      and(
-        eq(estateMemberInvites.id, invitation.id),
-        eq(estateMemberInvites.status, EstateMemberInviteStatus.PENDING),
-      ),
-    )
-    .returning();
+  const { vendorId } = invitation;
+
+  const [renewedInvitation] = await db.transaction(async (tx) => {
+    if (vendorId !== null) {
+      await lockVendorAccess(tx, team.id, vendorId);
+
+      // Once the last invite has expired nobody had access, so what was shared isn't for whoever comes now.
+      if (!(await hasContractors(tx, { estateId: team.id, vendorId }))) {
+        await stopSharingWithVendor(tx, { estateId: team.id, vendorId, userId });
+      }
+    }
+
+    return await tx
+      .update(estateMemberInvites)
+      .set({
+        token: nanoid(32),
+        expiresAt: getInviteExpiry(),
+        resentAt: new Date(),
+      })
+      .where(
+        and(
+          eq(estateMemberInvites.id, invitation.id),
+          eq(estateMemberInvites.status, EstateMemberInviteStatus.PENDING),
+        ),
+      )
+      .returning();
+  });
 
   if (!renewedInvitation) {
     throw new AppError(AppErrorCode.NOT_FOUND, {

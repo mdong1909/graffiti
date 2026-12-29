@@ -1,6 +1,7 @@
 import { findSameVendors } from "@graffiti/shared/vendors/vendor.ts";
 import { VendorContacts } from "@graffiti/ui/vendors/VendorContacts";
 import { VendorHistory } from "@graffiti/ui/vendors/VendorHistory";
+import { VendorPeople } from "@graffiti/ui/vendors/VendorPeople";
 import { VendorTiles } from "@graffiti/ui/vendors/VendorTiles";
 import { Stack } from "@mantine/core";
 
@@ -11,6 +12,7 @@ import {
   VENDOR_HREF,
 } from "../../sketches/vendors/parts/estate-vendors";
 import { VENDOR_LOGOS } from "../../sketches/vendors/parts/vendor-logos";
+import { VENDOR_PEOPLE_ACTIONS } from "../../sketches/vendors/parts/vendor-people-actions";
 import { Entry, SectionHeader } from "../Reference.tsx";
 
 export const Vendors = () => (
@@ -18,7 +20,7 @@ export const Vendors = () => (
     <SectionHeader
       title="Vendors"
       description="Who to reach at a company the estate deals with, and what it was part of."
-      entries={["VendorTiles", "VendorContacts", "VendorHistory"]}
+      entries={["VendorTiles", "VendorContacts", "VendorPeople", "VendorHistory"]}
     />
     <Entry
       name="VendorTiles"
@@ -47,6 +49,26 @@ export const Vendors = () => (
       <VendorContacts contacts={VENDOR.contacts} />
     </Entry>
     <Entry
+      name="VendorPeople"
+      from="@graffiti/ui/vendors/VendorPeople"
+      purpose="Who can use the app for a vendor and who is invited to, for an admin to add to or end. Issues they saw before are listed to share again."
+      props={[
+        ["access", "the people, the invites not taken up yet, and the issues shared before"],
+        ["contacts", "offered when inviting"],
+        ["canInvite", "false for an archived vendor"],
+        ["onInvite, onResend, onWithdraw", "each resolves to why it didn’t work"],
+        ["onEndPerson, onEndAll, onShareAgain", "each resolves to why it didn’t work"],
+      ]}
+    >
+      <VendorPeople
+        vendorName={VENDOR.name}
+        contacts={VENDOR.contacts}
+        access={ACCESS}
+        canInvite
+        {...VENDOR_PEOPLE_ACTIONS}
+      />
+    </Entry>
+    <Entry
       name="VendorHistory"
       from="@graffiti/ui/vendors/VendorHistory"
       purpose="Everything a vendor was part of: what’s open now, then the rest by year. Its rows are VendorHistoryRow, for a list of only some of it."
@@ -58,3 +80,15 @@ export const Vendors = () => (
 );
 
 const VENDOR = findVendor(LIFTS_ID);
+
+const ACCESS = {
+  people: [{ id: "casey", name: "Casey Example", email: "casey@example.com" }],
+  invites: [
+    { id: "robin", email: "robin@example.com", isExpired: false },
+    { id: "sam", email: "sam@example.com", isExpired: true },
+  ],
+  pastIssues: [
+    { id: "tiles", number: 42, title: "Loose tiles by the lift", newCommentCount: 2 },
+    { id: "updates", number: 31, title: "Weekly updates", newCommentCount: 0 },
+  ],
+};

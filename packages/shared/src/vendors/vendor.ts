@@ -23,6 +23,22 @@ export type VendorHistoryEntry = {
   isOpen: boolean;
 };
 
+/** Who can use the app for a vendor, and what they could see before. */
+export type VendorAccess = {
+  /** `id` is their membership's. */
+  people: Array<{ id: string; name: string; email: string }>;
+  /** Not taken up yet. An expired one can be sent again. */
+  invites: Array<{ id: string; email: string; isExpired: boolean }>;
+  /** Issues that aren't shared with it any more, the newest first. */
+  pastIssues: Array<{
+    id: string;
+    number: number;
+    title: string;
+    /** Written since they last saw it. */
+    newCommentCount: number;
+  }>;
+};
+
 /** A company the estate has dealt with, or asked to bid. */
 export type Vendor = {
   id: string;
@@ -42,7 +58,13 @@ export type Vendor = {
   bidUen: { uen: string; acraName: string | null } | null;
   /** Nothing links to it, not even a file in the trash. */
   canDelete: boolean;
+  /** Null for a viewer who doesn't manage people. */
+  access: VendorAccess | null;
 };
+
+/** Whether anyone can use the app for it, or is invited to. */
+export const hasVendorAccess = ({ access }: Pick<Vendor, "access">) =>
+  access !== null && access.people.length + access.invites.length > 0;
 
 /** Whether every one of `words` is in one of its names, its UEN, a category or a contact. */
 export const matchesVendor = (

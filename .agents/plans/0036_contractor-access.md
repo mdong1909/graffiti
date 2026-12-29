@@ -1,7 +1,7 @@
 ---
 date: 2026-12-29
 title: Let contractors work on the issues and files they are part of
-status: approved by the owner on 2026-12-29. Steps 1 to 3 are live. Building step 4
+status: approved by the owner on 2026-12-29. Steps 1 to 4 are live. Building step 5
 ---
 
 ## Goal

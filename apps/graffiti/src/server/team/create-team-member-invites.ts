@@ -12,6 +12,7 @@ import { nanoid } from "nanoid";
 import { createElement } from "react";
 
 import { db } from "../../../db/client";
+import type { Tx } from "../../../db/client";
 import { estateMemberInvites } from "../../../db/schema/index";
 import { getEmailContext } from "../email/get-email-context";
 import { getInviteExpiry, isPendingInvite } from "./pending-invite";
@@ -45,6 +46,7 @@ export const createTeamMemberInvites = async ({
       members: {
         columns: {
           endedAt: true,
+          vendorId: true,
         },
         with: {
           user: {
@@ -68,18 +70,18 @@ export const createTeamMemberInvites = async ({
   const teamMemberEmails = new Set(team.members.map((member) => member.user.email.toLowerCase()));
   const teamMemberInviteEmails = new Set(team.invites.map((invite) => invite.email.toLowerCase()));
 
-  const endedMemberEmails = new Set(
-    team.members
-      .filter((member) => member.endedAt !== null)
-      .map((member) => member.user.email.toLowerCase()),
+  const endedMember = team.members.find(
+    ({ endedAt, user }) =>
+      endedAt !== null && invitations.some(({ email }) => email === user.email.toLowerCase()),
   );
 
-  const endedInvitation = invitations.find(({ email }) => endedMemberEmails.has(email));
-
-  if (endedInvitation) {
+  if (endedMember) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
       message: "A person whose membership ended cannot be invited again",
-      userMessage: `${endedInvitation.email} was a member before. An admin can switch their account back on instead.`,
+      userMessage:
+        endedMember.vendorId === null
+          ? `${endedMember.user.email} was a member before. An admin can switch their account back on instead.`
+          : `${endedMember.user.email} was a contractor before. Invite them from their vendor’s page instead.`,
     });
   }
 
@@ -88,57 +90,81 @@ export const createTeamMemberInvites = async ({
       !teamMemberEmails.has(invitation.email) && !teamMemberInviteEmails.has(invitation.email),
   );
 
-  const invitesToCreate: Array<typeof estateMemberInvites.$inferInsert> = usersToInvite.map(
-    ({ email, role, isAdmin }) => ({
-      id: generateDatabaseId("member_invite"),
-      email,
-      estateId: team.id,
-      role,
-      isAdmin,
-      token: nanoid(32),
-      expiresAt: getInviteExpiry(),
-    }),
+  const invites =
+    usersToInvite.length > 0
+      ? await db.transaction(async (tx) => await replaceInvites(tx, team.id, usersToInvite))
+      : [];
+
+  await sendInviteEmails({ team, senderName: userName, invites });
+};
+
+type NewInvite = Pick<
+  typeof estateMemberInvites.$inferInsert,
+  "email" | "role" | "isAdmin" | "vendorId"
+>;
+
+/** Writes invites in the place of the expired ones these people had. Their emails are lowercase. */
+export const replaceInvites = async (
+  tx: Tx,
+  estateId: number,
+  invitations: ReadonlyArray<NewInvite>,
+) => {
+  await tx.delete(estateMemberInvites).where(
+    and(
+      eq(estateMemberInvites.estateId, estateId),
+      eq(estateMemberInvites.status, EstateMemberInviteStatus.PENDING),
+      inArray(
+        sql`lower(${estateMemberInvites.email})`,
+        invitations.map(({ email }) => email),
+      ),
+    ),
   );
 
-  if (invitesToCreate.length > 0) {
-    await db.transaction(async (tx) => {
-      // Only expired ones are left to match here, and the new invite takes their place.
-      await tx.delete(estateMemberInvites).where(
-        and(
-          eq(estateMemberInvites.estateId, team.id),
-          eq(estateMemberInvites.status, EstateMemberInviteStatus.PENDING),
-          inArray(
-            sql`lower(${estateMemberInvites.email})`,
-            invitesToCreate.map(({ email }) => email),
-          ),
-        ),
-      );
+  return await tx
+    .insert(estateMemberInvites)
+    .values(
+      invitations.map(({ email, role, isAdmin, vendorId }) => ({
+        id: generateDatabaseId("member_invite"),
+        email,
+        estateId,
+        role,
+        isAdmin,
+        vendorId,
+        token: nanoid(32),
+        expiresAt: getInviteExpiry(),
+      })),
+    )
+    .returning();
+};
 
-      await tx.insert(estateMemberInvites).values(invitesToCreate);
-    });
-  }
+type SendInviteEmailsOptions = {
+  team: Pick<Estate, "id" | "name">;
+  senderName: string;
+  invites: ReadonlyArray<Pick<typeof estateMemberInvites.$inferSelect, "email" | "token">>;
+};
 
-  const sendEmailResult = await Promise.allSettled(
-    invitesToCreate.map(async ({ email, token }) =>
+/** Sends the invites once they are saved. */
+export const sendInviteEmails = async ({ team, senderName, invites }: SendInviteEmailsOptions) => {
+  const results = await Promise.allSettled(
+    invites.map(async ({ email, token }) =>
       sendTeamMemberInviteEmail({
         email,
         token,
         team,
-        senderName: userName,
+        senderName,
       }),
     ),
   );
-
-  const sendEmailResultErrorList = sendEmailResult.filter(
+  const failures = results.filter(
     (result): result is PromiseRejectedResult => result.status === "rejected",
   );
 
-  if (sendEmailResultErrorList.length > 0) {
-    logger.error(JSON.stringify(sendEmailResultErrorList));
+  if (failures.length > 0) {
+    logger.error(JSON.stringify(failures));
 
     throw new AppError("EmailDeliveryFailed", {
       message: "Failed to send invite emails to one or more users.",
-      userMessage: `Failed to send invites to ${sendEmailResultErrorList.length}/${invitesToCreate.length} users.`,
+      userMessage: `Failed to send invites to ${failures.length}/${invites.length} users.`,
     });
   }
 };

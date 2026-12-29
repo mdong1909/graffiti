@@ -2,14 +2,18 @@ import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import {
   ZCreateVendorInputSchema,
   ZDeleteVendorInputSchema,
+  ZEndVendorAccessInputSchema,
+  ZInviteContractorsInputSchema,
   ZMergeVendorsInputSchema,
   ZSetVendorArchivedInputSchema,
+  ZShareAgainInputSchema,
   ZUpdateVendorInputSchema,
 } from "@graffiti/shared/vendors/inputs.ts";
 
 import type { FateContext } from "../../server/fate/context";
 import { readRecord, viewerMutation } from "../../server/fate/define";
 import type { FateSelection } from "../../server/fate/define";
+import { shareIssue } from "../issues/share.server";
 import {
   createVendor,
   deleteVendor,
@@ -23,6 +27,7 @@ import {
   vendorsPageDataView,
 } from "./fate.server";
 import { mergeVendors } from "./merge-vendors.server";
+import { endVendorAccess, inviteContractors } from "./vendor-access.server";
 
 export const vendorsMutations = {
   "vendor.create": viewerMutation({
@@ -46,7 +51,43 @@ export const vendorsMutations = {
     type: "Vendor",
     input: ZSetVendorArchivedInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
-      await setVendorArchived(viewer.id, input);
+      await setVendorArchived(viewer.id, input, ctx.metadata);
+
+      return await readVendor(ctx, input.id, selection);
+    },
+  }),
+
+  "vendor.invite": viewerMutation({
+    type: "Vendor",
+    input: ZInviteContractorsInputSchema,
+    resolve: async ({ ctx, viewer, input, selection }) => {
+      await inviteContractors({ id: viewer.id, name: viewer.name || "" }, input);
+
+      return await readVendor(ctx, input.id, selection);
+    },
+  }),
+
+  "vendor.endAccess": viewerMutation({
+    type: "Vendor",
+    input: ZEndVendorAccessInputSchema,
+    resolve: async ({ ctx, viewer, input, selection }) => {
+      await endVendorAccess({
+        id: input.id,
+        userId: viewer.id,
+        requestMetadata: ctx.metadata,
+      });
+
+      return await readVendor(ctx, input.id, selection);
+    },
+  }),
+
+  "vendor.shareAgain": viewerMutation({
+    type: "Vendor",
+    input: ZShareAgainInputSchema,
+    resolve: async ({ ctx, viewer, input, selection }) => {
+      for (const issueId of input.issueIds) {
+        await shareIssue(viewer.id, { id: issueId, vendorId: input.id });
+      }
 
       return await readVendor(ctx, input.id, selection);
     },

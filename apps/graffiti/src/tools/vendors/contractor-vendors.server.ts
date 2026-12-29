@@ -37,3 +37,9 @@ export const findContractorVendors = async (tx: Pick<Tx, "select">, estateId: nu
       ),
     )
     .orderBy(asc(vendors.name));
+
+/** Whether anyone who works for the vendor has access, or is invited to it. */
+export const hasContractors = async (
+  tx: Pick<Tx, "select">,
+  { estateId, vendorId }: { estateId: number; vendorId: string },
+) => (await findContractorVendors(tx, estateId)).some(({ id }) => id === vendorId);

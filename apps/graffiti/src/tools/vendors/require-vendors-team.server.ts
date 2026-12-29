@@ -6,7 +6,7 @@ import { getActiveMembership } from "../../server/team/get-active-team";
 /** The id of the person’s team, once they may do this to its vendors. */
 export const requireVendorsTeam = async (
   userId: number,
-  permission: "vendors.update" | "vendors.merge",
+  permission: "vendors.update" | "vendors.merge" | "people.manage",
 ) => {
   const membership = await getActiveMembership(userId);
 

@@ -12,6 +12,7 @@ import { Notice } from "@graffiti/ui/Notice";
 import { NoValue } from "@graffiti/ui/tables/NoValue";
 import { VendorContacts } from "@graffiti/ui/vendors/VendorContacts";
 import { VendorHistory } from "@graffiti/ui/vendors/VendorHistory";
+import { VendorPeople } from "@graffiti/ui/vendors/VendorPeople";
 import { Anchor, Button, Group, Stack } from "@mantine/core";
 import { ArchiveIcon, PencilSimpleIcon } from "@phosphor-icons/react";
 
@@ -31,7 +32,8 @@ type VendorPageProps = {
 
 /** One vendor: how to reach it, what it's doing now, and everything it was part of. */
 export const VendorPage = ({ vendor, vendors, actions, onEdit, onMerge }: VendorPageProps) => {
-  const { id, name, uen, logoImageId, aliases, archivedOn, categories, contacts, history } = vendor;
+  const { id, name, uen, logoImageId, aliases, archivedOn, categories, contacts, history, access } =
+    vendor;
   const same = findSameVendors(vendor, vendors);
 
   const change = usePendingAction(
@@ -86,6 +88,21 @@ export const VendorPage = ({ vendor, vendors, actions, onEdit, onMerge }: Vendor
         isSaving={change.pending}
         error={change.error}
       />
+
+      {actions && access && (
+        <VendorPeople
+          vendorName={name}
+          contacts={contacts}
+          access={access}
+          canInvite={archivedOn === null}
+          onInvite={async (emails) => await actions.invite(id, emails)}
+          onResend={actions.resendInvite}
+          onWithdraw={actions.withdrawInvite}
+          onEndPerson={actions.endPerson}
+          onEndAll={async () => await actions.endAccess(id)}
+          onShareAgain={async (issueIds) => await actions.shareAgain(id, issueIds)}
+        />
+      )}
 
       <VendorHistory history={history} />
     </EntityPage>

@@ -5,7 +5,6 @@ import { and, eq } from "drizzle-orm";
 import { db } from "../../../db/client";
 import { estateMemberInvites } from "../../../db/schema/index";
 import { jobs } from "../jobs/client";
-import { assertUserNotDisabled } from "../user/assert-user-not-disabled";
 import { findUserByProvidedEmail } from "../user/find-user-by-provided-email";
 import { notifyMemberJoined } from "./notify-member-joined";
 import { isPendingInvite, takeUpInvite } from "./pending-invite";
@@ -37,8 +36,6 @@ export const acceptTeamInvitation = async ({ token }: AcceptTeamInvitationOption
       message: "User must exist to accept a team invitation",
     });
   }
-
-  assertUserNotDisabled(user);
 
   const { hasJoined } = await db.transaction(async (tx) => {
     const [invite] = await tx

@@ -10,6 +10,8 @@ import { z } from "zod";
 
 import { postAccountRoute } from "../../client/account/account-route";
 import { unwrapMutation } from "../../client/fate/unwrap-mutation";
+import { useCurrentTeam } from "../../client/team/team-provider";
+import { TeamIdView } from "../../client/team/views";
 import { VendorsPageView, VendorView } from "./views";
 
 /** What people do to vendors. Each resolves to why it didn't work, or nothing when it did. */
@@ -21,7 +23,8 @@ export const useVendorActions = ({
   onChanged: () => Promise<void>;
   onOpen: (id: string | null) => void;
 }) => {
-  const { vendor } = useFateClient().mutations;
+  const { team, vendor } = useFateClient().mutations;
+  const { id: estateId } = useCurrentTeam();
 
   return {
     create: async (input: CreateVendorInput) =>
@@ -64,6 +67,86 @@ export const useVendorActions = ({
           }),
         );
         onOpen(null);
+        await onChanged();
+      }),
+    invite: async (id: string, emails: ReadonlyArray<string>) =>
+      await save(async () => {
+        try {
+          await unwrapMutation(
+            vendor.invite({
+              input: {
+                id,
+                emails: [...emails],
+              },
+              view: VendorView,
+            }),
+          );
+        } catch (error) {
+          // The invites are saved even when their emails couldn't be sent.
+          await onChanged();
+          throw error;
+        }
+      }),
+    endAccess: async (id: string) =>
+      await save(async () => {
+        await unwrapMutation(
+          vendor.endAccess({
+            input: {
+              id,
+            },
+            view: VendorView,
+          }),
+        );
+      }),
+    shareAgain: async (id: string, issueIds: ReadonlyArray<string>) =>
+      await save(async () => {
+        await unwrapMutation(
+          vendor.shareAgain({
+            input: {
+              id,
+              issueIds: [...issueIds],
+            },
+            view: VendorView,
+          }),
+        );
+      }),
+    endPerson: async (memberId: string) =>
+      await save(async () => {
+        await unwrapMutation(
+          team.deleteMembers({
+            input: {
+              estateId,
+              memberIds: [memberId],
+            },
+            view: TeamIdView,
+          }),
+        );
+        await onChanged();
+      }),
+    resendInvite: async (invitationId: string) =>
+      await save(async () => {
+        await unwrapMutation(
+          team.resendInvite({
+            input: {
+              estateId,
+              invitationId,
+            },
+            view: TeamIdView,
+          }),
+        );
+        await onChanged();
+      }),
+    withdrawInvite: async (invitationId: string) =>
+      await save(async () => {
+        await unwrapMutation(
+          team.deleteInvites({
+            input: {
+              estateId,
+              invitationIds: [invitationId],
+            },
+            view: TeamIdView,
+          }),
+        );
         await onChanged();
       }),
     merge: async (input: MergeVendorsInput) =>

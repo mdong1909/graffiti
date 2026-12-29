@@ -437,6 +437,7 @@
     "./vendors/VendorContacts": "./src/vendors/VendorContacts.tsx",
     "./vendors/VendorField": "./src/vendors/VendorField.tsx",
     "./vendors/VendorHistory": "./src/vendors/VendorHistory.tsx",
+    "./vendors/VendorPeople": "./src/vendors/VendorPeople.tsx",
     "./vendors/VendorTiles": "./src/vendors/VendorTiles.tsx",
     "./vendors/VendorsPicker": "./src/vendors/VendorsPicker.tsx",
     "./WhyOff": "./src/WhyOff.tsx",

@@ -4,8 +4,9 @@ import { EstateMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
 import { and, eq, gt, sql } from "drizzle-orm";
 
 import type { Tx } from "../../../db/client";
-import { envelopes, estateMemberInvites, estateMembers } from "../../../db/schema/index";
+import { envelopes, estateMemberInvites, estateMembers, users } from "../../../db/schema/index";
 import { linkRecipientsToAccounts } from "../../tools/esignature/signing/link-recipients.server";
+import { switchAccountOn } from "./restore-membership";
 import { tellOfJoining } from "./tell-admins";
 
 const INVITE_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
@@ -34,17 +35,30 @@ type TakeUpInviteOptions = {
 
 /**
  * Makes the user a member with the invite's role and spends every pending invite the team sent them. The caller
- * must hold the invite's row lock, so that two people cannot use one invite.
+ * must hold the invite's row lock, so that two people cannot use one invite. A contractor whose access ended comes back
+ * this way, for the vendor of the invite. Nobody else whose account is switched off does.
  */
 export const takeUpInvite = async (tx: Tx, { invite, userId }: TakeUpInviteOptions) => {
   const [existingMember] = await tx
     .select({
+      id: estateMembers.id,
       endedAt: estateMembers.endedAt,
+      vendorId: estateMembers.vendorId,
     })
     .from(estateMembers)
-    .where(and(eq(estateMembers.userId, userId), eq(estateMembers.estateId, invite.estateId)));
+    .where(and(eq(estateMembers.userId, userId), eq(estateMembers.estateId, invite.estateId)))
+    .for("update");
+  const [user] = await tx
+    .select({
+      banned: users.banned,
+    })
+    .from(users)
+    .where(eq(users.id, userId));
 
-  if (existingMember?.endedAt) {
+  const hasEnded = existingMember !== undefined && existingMember.endedAt !== null;
+  const isReturning = hasEnded && existingMember.vendorId !== null && invite.vendorId !== null;
+
+  if ((hasEnded || user?.banned) && !isReturning) {
     throw new AppError("ACCOUNT_DISABLED", {
       message: "This person's membership has ended",
       statusCode: 403,
@@ -60,6 +74,22 @@ export const takeUpInvite = async (tx: Tx, { invite, userId }: TakeUpInviteOptio
       isAdmin: invite.isAdmin,
       vendorId: invite.vendorId,
     });
+  }
+
+  if (isReturning) {
+    await tx
+      .update(estateMembers)
+      .set({
+        endedAt: null,
+        vendorId: invite.vendorId,
+      })
+      .where(eq(estateMembers.id, existingMember.id));
+    await switchAccountOn(tx, userId);
+  }
+
+  const hasJoined = !existingMember || isReturning;
+
+  if (hasJoined) {
     await tellOfJoining(tx, {
       estateId: invite.estateId,
       userId,
@@ -82,6 +112,6 @@ export const takeUpInvite = async (tx: Tx, { invite, userId }: TakeUpInviteOptio
   await linkRecipientsToAccounts(tx, eq(envelopes.estateId, invite.estateId));
 
   return {
-    hasJoined: !existingMember,
+    hasJoined,
   };
 };

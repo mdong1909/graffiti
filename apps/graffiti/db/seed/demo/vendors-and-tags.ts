@@ -7,6 +7,7 @@ import { mergeVendors } from "../../../src/tools/vendors/merge-vendors.server";
 import { setVendorLogo } from "../../../src/tools/vendors/vendor-logo.server";
 import { assertFound } from "../utils";
 import { findTagIds } from "./files";
+import { REQUEST } from "./people";
 import type { People, Person } from "./people";
 import { drawBadge } from "./pictures";
 
@@ -76,10 +77,14 @@ export const addVendors = async (estateId: number, { admin, marcus }: People) =>
     contacts: [],
   });
 
-  await setVendorArchived(admin.id, {
-    id: old,
-    isArchived: true,
-  });
+  await setVendorArchived(
+    admin.id,
+    {
+      id: old,
+      isArchived: true,
+    },
+    REQUEST,
+  );
 
   const kept = await createVendor(admin.id, {
     name: "Clearly Example Pools",
