@@ -233,6 +233,40 @@ describe("searchFiles", () => {
     }
   });
 
+  it("finds a file by the AI's description without showing it, and shows a person's", async () => {
+    const { user, team } = await seedUser();
+    const file = await seedFile({ estateId: team.id, name: "Scan 001", vendor: "Up Example" });
+    const describe = async (descriptionSetBy: FiledValueSetBy) =>
+      await db
+        .update(files)
+        .set({ description: "Lift floor replacement", descriptionSetBy })
+        .where(eq(files.id, file.id));
+    const readShown = async () => {
+      const [shown] = await findFiles({
+        member: { estateId: team.id, role: EstateMemberRole.AGENT, isAdmin: true, vendorId: null },
+        viewer: { id: user.id, canManage: true, canSend: true, canSeeIssues: true },
+        now: NOW,
+      });
+
+      return shown.description;
+    };
+
+    await describe(FiledValueSetBy.AI);
+
+    const found = await search(user.id, "floor");
+
+    expect(found.files.map(({ name, about }) => [name, about])).toEqual([
+      ["Scan 001", "Up Example"],
+    ]);
+    expect(JSON.stringify(found)).not.toContain("Lift floor replacement");
+    expect(await readShown()).toBe("");
+
+    await describe(FiledValueSetBy.PERSON);
+
+    expect((await search(user.id, "floor")).files[0].about).toBe("Lift floor replacement");
+    expect(await readShown()).toBe("Lift floor replacement");
+  });
+
   it("never finds another estate's files, or one in the trash even for whoever put it there", async () => {
     const { user, team } = await seedUser();
     const { team: otherTeam } = await seedUser();

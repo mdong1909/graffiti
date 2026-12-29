@@ -11,7 +11,6 @@ const LIFTS: FileRow = {
   broker: null,
   brokerId: null,
   filingPattern: null,
-  hasAiDescription: false,
   example: null,
   vendorId: "lifts",
   categories: ["Finance", "Lifts"],

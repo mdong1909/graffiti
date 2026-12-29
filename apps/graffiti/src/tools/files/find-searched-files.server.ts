@@ -1,6 +1,7 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { DEFAULT_DOCUMENT_TIME_ZONE } from "@graffiti/shared/constants/time-zones.ts";
 import { isPhotoType } from "@graffiti/shared/files/file-types.ts";
+import type { FiledValueSetBy } from "@graffiti/shared/records/enums.ts";
 import type { TagTerm } from "@graffiti/shared/tags/vocabulary.ts";
 import { and, asc, desc, eq, exists, isNull, sql, inArray, or } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
@@ -44,7 +45,7 @@ export const findSearchedFiles = async (
     inside: Array<string>;
     tags: Array<string>;
   },
-): Promise<Array<SearchedFile & { id: string; isPhoto: boolean; tags: Array<TagTerm> }>> => {
+): Promise<Array<FoundRow>> => {
   const { estateId } = member;
   const seesAll = hasPermission(member, "files.view");
   const word = candidates?.word;
@@ -74,6 +75,7 @@ export const findSearchedFiles = async (
       id: files.id,
       name: files.name,
       description: files.description,
+      descriptionSetBy: files.descriptionSetBy,
       contentType: files.contentType,
       createdAt: files.createdAt,
       signedAt: files.signedAt,
@@ -167,6 +169,14 @@ export const findSearchedFiles = async (
       signers: signers.get(file.id) ?? [],
     };
   });
+};
+
+type FoundRow = SearchedFile & {
+  id: string;
+  isPhoto: boolean;
+  tags: Array<TagTerm>;
+  /** The AI's description is matched and never shown. */
+  descriptionSetBy: FiledValueSetBy | null;
 };
 
 const uploaders = alias(users, "uploaders");
