@@ -51,6 +51,15 @@
     .words + * {
       margin-inline-start: auto;
     }
+
+    .composer[data-writing] {
+      padding-bottom: 8px;
+    }
+
+    /* On a small phone it scrolls sooner, so the buttons under it stay above the keyboard. */
+    .composer[data-writing] textarea {
+      max-height: calc(var(--visible-height, 100dvh) - 160px);
+    }
   }
 
   .description {

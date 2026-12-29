@@ -1,5 +1,6 @@
 import { useDictation } from "@graffiti/client/audio/useDictation.ts";
 import { useFileUploads } from "@graffiti/client/upload/useFileUploads.ts";
+import { useWritingAboveKeyboard } from "@graffiti/client/useWritingAboveKeyboard.ts";
 import { AttachmentChip } from "@graffiti/ui/AttachmentChip";
 import { TakePhotoButton } from "@graffiti/ui/files/TakePhotoButton";
 import { IssueAttachmentMenu } from "@graffiti/ui/issues/IssueLinkDialog";
@@ -59,7 +60,9 @@ export const IssueComposer = ({
 }: IssueComposerProps) => {
   const [text, setText] = useState("");
   const issues = use(ReferredIssuesContext);
+  const form = useRef<HTMLFormElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
+  const { isWriting, stopWriting, focusProps } = useWritingAboveKeyboard(form);
   const [isSending, setIsSending] = useState(false);
   const fileIds = useRef(new Map<File, string>());
 
@@ -95,6 +98,10 @@ export const IssueComposer = ({
     if (await onSend(text.trim(), ids)) {
       setText("");
       uploads.clear();
+
+      if (isWriting) {
+        stopWriting();
+      }
     }
 
     setIsSending(false);
@@ -106,7 +113,10 @@ export const IssueComposer = ({
 
   return (
     <form
+      ref={form}
       className={classes.composer}
+      data-writing={isWriting || undefined}
+      {...focusProps}
       onSubmit={(event) => {
         event.preventDefault();
 
@@ -149,8 +159,8 @@ export const IssueComposer = ({
             aria-label="Update"
             placeholder="What’s new? @ person, # issue"
             autosize
-            minRows={1}
-            maxRows={6}
+            minRows={isWriting ? 4 : 1}
+            maxRows={isWriting ? 9 : 6}
             maxLength={MAX_COMMENT}
             readOnly={isSending}
             people={people}
