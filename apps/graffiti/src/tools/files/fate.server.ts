@@ -25,7 +25,6 @@ export const fileDataView = dataView<FileDetailsRecord>("File")({
   broker: true,
   brokerId: true,
   filingPattern: true,
-  hasAiDescription: true,
   example: true,
   vendor: true,
   vendorId: true,

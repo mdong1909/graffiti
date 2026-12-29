@@ -11,7 +11,6 @@ const makeFile = (name: string, details: Partial<FileRow> = {}): FileRow => ({
   broker: null,
   brokerId: null,
   filingPattern: null,
-  hasAiDescription: false,
   example: null,
   vendorId: null,
   categories: [],

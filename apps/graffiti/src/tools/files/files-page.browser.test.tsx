@@ -63,7 +63,7 @@ const FINANCE = {
 describe("a file's details", () => {
   it("change where they are: a click opens the description, leaving saves it and Esc doesn't", async () => {
     await drawFilesPage({
-      files: [{ ...LIFT, description: "Lift maintenance", hasAiDescription: true }],
+      files: [{ ...LIFT, description: "Lift maintenance" }],
     });
 
     const panel = await openDetails(LIFT.name);
