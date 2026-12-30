@@ -26,7 +26,7 @@ export type EnvelopePdfViewerProps = {
 
   /** Buttons before the toolbar's own. */
   toolbarActions?: ReactNode;
-} & Omit<PDFViewerProps, "data">;
+} & Omit<PDFViewerProps, "data" | "hasFloatingToolbar">;
 
 export const EnvelopePdfViewer = ({
   errorMessage,
@@ -36,6 +36,7 @@ export const EnvelopePdfViewer = ({
   className,
   ...props
 }: EnvelopePdfViewerProps) => {
+  const hasToolbar = toolbar !== undefined && toolbar.length > 0;
   const $el = useRef<HTMLDivElement>(null);
 
   const { currentEnvelopeItem, renderError, viewerControls } = useCurrentEnvelopeRender();
@@ -69,9 +70,10 @@ export const EnvelopePdfViewer = ({
         data={currentEnvelopeItem.data}
         zoom={viewerControls.zoom}
         maxPageWidth={800}
+        hasFloatingToolbar={hasToolbar}
       />
 
-      {toolbar && toolbar.length > 0 && (
+      {hasToolbar && (
         <EnvelopePdfViewerToolbar
           controls={toolbar}
           scrollParentRef={props.scrollParentRef}

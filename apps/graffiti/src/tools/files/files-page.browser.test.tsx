@@ -486,6 +486,35 @@ describe("the PDF of an open file", () => {
     await expect.poll(() => about.query() !== null).toBe(signer.box);
   });
 
+  it("scrolls no further than its last page on a phone", async () => {
+    const before = { width: window.innerWidth, height: window.innerHeight };
+
+    onTestFinished(async () => await page.viewport(before.width, before.height));
+    await page.viewport(390, 600);
+    await drawFilesPage({ files: [LIFT] });
+
+    const panel = await openPanel(LIFT.name);
+
+    await expect.poll(() => panel.element().querySelector("[data-pdf-content] img")).not.toBeNull();
+
+    const pages = panel.element().querySelector("[data-pdf-content]");
+    const scroller = pages?.parentElement?.parentElement;
+
+    if (!pages || !scroller) {
+      throw new Error("The PDF isn't drawn");
+    }
+
+    scroller.scrollTop = scroller.scrollHeight;
+    expect(scroller.scrollTop).toBeGreaterThan(0);
+
+    const roomBelow =
+      scroller.getBoundingClientRect().bottom - pages.getBoundingClientRect().bottom;
+
+    expect(roomBelow).toBeLessThanOrEqual(10);
+    // An iPhone would otherwise bounce past it.
+    expect(getComputedStyle(scroller).overscrollBehaviorY).toBe("none");
+  });
+
   it("shows the picture of its first page until it's there", async () => {
     await drawFilesPage({ files: [{ ...LIFT, hasPreview: true }] });
 
