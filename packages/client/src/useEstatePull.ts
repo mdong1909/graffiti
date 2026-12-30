@@ -4,7 +4,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { useTouchPull } from "./useTouchPull.ts";
 
-const BLOOM_HOLD_MS = 2000;
+const BLOOM_HOLD_MS = 300;
 
 export const trees = ["Cherry", "Sunflower", "Wisteria", "Citrus"] as const;
 export type Tree = (typeof trees)[number];
@@ -29,6 +29,7 @@ export const useEstatePull = (
     cancelAnimationFrame(frame.current);
     window.clearTimeout(hold.current);
     const start = performance.now();
+    let hasSnapped = false;
     const growFor = demo ? 1400 : 0;
     const releaseAt = growFor + (depth >= 1 ? BLOOM_HOLD_MS : 0);
     const animate = (now: number) => {
@@ -39,11 +40,15 @@ export const useEstatePull = (
       } else if (elapsed < releaseAt) {
         setGrowth({ tree, depth, hasBloomed: true });
         hold.current = window.setTimeout(() => {
-          tellSnapBack();
           frame.current = requestAnimationFrame(animate);
         }, releaseAt - elapsed);
         return;
       } else {
+        // Told here and not by the timer: the frame after it can carry a time from before the hold ended, and hold again.
+        if (depth >= 1 && !hasSnapped) {
+          hasSnapped = true;
+          tellSnapBack();
+        }
         const remaining = releasePull(depth, elapsed - releaseAt);
         if (remaining === undefined) {
           setGrowth(undefined);

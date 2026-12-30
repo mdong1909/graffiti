@@ -28,9 +28,9 @@ type PostListProps<Post extends ListedPost> = {
   readAt: number | null;
   /** How many are new since, the ones that haven't loaded included. */
   newCount: number;
-  /** Told that the reader has got to where they left off, had nothing new to read, or cleared it. */
+  /** Told that the reader has got to where they left off, or had nothing new to read. */
   onRead: () => void;
-  /** The reader said they've seen it all, so the pill and the line go wherever they had got to. */
+  /** The reader said they've seen it all, so the pill and the line go wherever they had got to. Whoever sets it saves that. */
   isCleared?: boolean;
   /** A post that someone came for, before the rest wherever it is among them. */
   first?: Post | null;
@@ -71,10 +71,10 @@ export function PostList<Post extends ListedPost>({
   const tellRead = useEffectEvent(onRead);
 
   useEffect(() => {
-    if (isRead) {
+    if (hasReached) {
       tellRead();
     }
-  }, [isRead, isCleared]);
+  }, [hasReached]);
 
   useEffect(() => {
     if (isRead) {

@@ -79,9 +79,12 @@ export function BrandSection() {
         props={[
           [
             "preview",
-            "Preview a full pull. On phones, pull down anywhere on Home to grow the tree once you reach the top. Resistance builds as you pull. At full bloom the tree bounces once, with a light vibration on supported phones. Release at full bloom to watch the birds and bees before the tree snaps back. Shorter pulls snap back immediately.",
+            "Preview a full pull. On phones, pull down anywhere on Home to grow the tree once you reach the top. Resistance builds as you pull. At full bloom the tree bounces once, with a light vibration on supported phones. Release at full bloom and the tree stays for a moment, then snaps back. Shorter pulls snap back immediately.",
           ],
-          ["onSnapBack", "told as the tree snaps back from full bloom, as Home clears what’s new"],
+          [
+            "onSnapBack",
+            "told as the tree snaps back from full bloom, as Home clears what’s new and reads its posts again",
+          ],
         ]}
       >
         <Variant label="Press the icon to plant a tree or preview a pull">

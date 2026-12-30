@@ -20,12 +20,14 @@ type HomeProps = {
   files: ReadonlyArray<BriefFileRow>;
   /** Something was done to a file, which is news too, so the posts are out of date. */
   onChanged: () => Promise<void>;
+  /** A pull all the way down on a phone says they've seen what's here, and asks for what came since. */
+  onPulled: () => Promise<void>;
   /** What happened across the estate, given what opens a file here and whether what's new was cleared. */
   children: (openFile: (id: string) => void, isCleared: boolean) => ReactNode;
 };
 
 /** The wordmark, then what happened, and the panel with the file that's open. */
-export const Home = ({ files, onChanged, children }: HomeProps) => {
+export const Home = ({ files, onChanged, onPulled, children }: HomeProps) => {
   const fate = useFateClient();
   const [openId, setOpenId] = useLinkedId(OPEN_FILE_PARAM, ["action"]);
   const [isCleared, setIsCleared] = useState(false);
@@ -46,7 +48,12 @@ export const Home = ({ files, onChanged, children }: HomeProps) => {
   return (
     <div className={classes.home}>
       <TilesPage>
-        <EstateWordmark onSnapBack={() => setIsCleared(true)} />
+        <EstateWordmark
+          onSnapBack={() => {
+            setIsCleared(true);
+            void onPulled();
+          }}
+        />
 
         <Box component="section" aria-label="Activity">
           {children(setOpenId, isCleared)}
