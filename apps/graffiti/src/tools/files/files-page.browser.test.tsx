@@ -5,6 +5,7 @@ import {
   EstateMemberRole,
 } from "@graffiti/shared/records/enums.ts";
 import { mouse } from "@graffiti/testing/mouse";
+import { PDF } from "@libpdf/core";
 import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
@@ -515,6 +516,91 @@ describe("the PDF of an open file", () => {
     expect(getComputedStyle(scroller).overscrollBehaviorY).toBe("none");
   });
 
+  it("turns one page at a time, with its fields, until it's closed", async () => {
+    await drawFilesPage({
+      files: [LIFT],
+      requests: [
+        {
+          id: "envelope_1",
+          fileId: LIFT.id,
+          status: DocumentStatus.PENDING,
+          fields: [makeField({ type: FieldType.SIGNATURE })],
+        },
+      ],
+    });
+
+    const pdf = await makePdf({ pageCount: 3 });
+
+    vi.stubGlobal("fetch", async () => new Response(pdf));
+
+    const panel = await openPanel(LIFT.name);
+    const readShape = (pageNumber: number) => {
+      const box = panel
+        .element()
+        .querySelector(`img[data-page-number="${pageNumber}"]`)
+        ?.getBoundingClientRect();
+
+      return box && { width: Math.round(box.width), isWide: box.width > box.height };
+    };
+    const about = panel.getByRole("button", { name: "About Ann’s field" });
+
+    /** How far across and down the page the field's mark is, in percent. */
+    const readFieldCorner = () => {
+      const mark = about.element().getBoundingClientRect();
+      const image = panel.element().querySelector('img[data-page-number="1"]');
+      const box = image?.getBoundingClientRect() ?? new DOMRect();
+
+      return {
+        x: Math.round(((mark.left - box.left) / box.width) * 100),
+        y: Math.round(((mark.top - box.top) / box.height) * 100),
+      };
+    };
+
+    await expect.element(about).toBeInTheDocument();
+    await expect.poll(() => readShape(2)?.isWide).toBe(false);
+    await expect.poll(() => readFieldCorner().x).toBeGreaterThan(0);
+
+    const upright = readShape(1);
+    const corner = readFieldCorner();
+
+    expect(corner.x).not.toBe(corner.y);
+
+    await panel.getByRole("button", { name: "Rotate page 1" }).click();
+    await expect.poll(() => readShape(1)).toEqual({ width: upright?.width, isWide: true });
+    expect(readShape(2)?.isWide).toBe(false);
+
+    // Clockwise, what was near the top is now near the right.
+    await expect.poll(readFieldCorner).toEqual({ x: 100 - corner.y, y: corner.x });
+
+    await userEvent.keyboard("{Escape}");
+    await expect.element(panel).not.toBeInTheDocument();
+    await openPanel(LIFT.name);
+    await expect.poll(() => readShape(1)?.isWide).toBe(false);
+  });
+
+  it("keeps a page in sight when turning it makes it shorter", async () => {
+    await drawFilesPage({ files: [LIFT] });
+
+    const panel = await openPanel(LIFT.name);
+    const turn = panel.getByRole("button", { name: "Rotate page 1" });
+
+    await expect.element(turn).toBeVisible();
+
+    const scroller = panel.element().querySelector("[data-pdf-content]")
+      ?.parentElement?.parentElement;
+    const firstPage = panel.element().querySelector("[data-turn]");
+
+    if (!scroller || !firstPage) {
+      throw new Error("The PDF isn't drawn");
+    }
+
+    scroller.scrollTop = firstPage.getBoundingClientRect().height - 100;
+    await turn.click();
+    await expect
+      .poll(() => firstPage.getBoundingClientRect().top - scroller.getBoundingClientRect().top)
+      .toBeGreaterThanOrEqual(0);
+  });
+
   it("shows the picture of its first page until it's there", async () => {
     await drawFilesPage({ files: [{ ...LIFT, hasPreview: true }] });
 
@@ -811,6 +897,18 @@ const drop = (target: Element, file: File) => {
 };
 
 /** The addresses fetched from here on, answered as before. */
+const makePdf = async ({ pageCount }: { pageCount: number }) => {
+  const pdf = PDF.create();
+
+  for (let number = 1; number <= pageCount; number += 1) {
+    pdf
+      .addPage({ width: 595, height: 842 })
+      .drawText(`Page ${number}`, { x: 60, y: 760, size: 40 });
+  }
+
+  return new Blob([new Uint8Array(await pdf.save())]);
+};
+
 const watchPdfFetches = () => {
   const spy = vi.spyOn(globalThis, "fetch");
 
@@ -898,6 +996,33 @@ describe("a photo", () => {
     await panel.getByRole("button", { name: "Zoom in" }).click();
     await expect.element(panel.getByText("125%")).toBeVisible();
   });
+
+  it("turns a quarter clockwise at a time, as wide as it was", async () => {
+    await drawFilesPage({ files: [{ id: "leak", name: "Leak", isPhoto: true }] });
+
+    const panel = await openPanel("Leak");
+    const photo = panel.getByRole("img", { name: "Leak" });
+    const turn = panel.getByRole("button", { name: "Rotate photo" });
+    const readSize = () => {
+      const { width, height } = photo.element().getBoundingClientRect();
+
+      return { width: Math.round(width), ratio: Math.round((width / height) * 100) / 100 };
+    };
+
+    photo.element().setAttribute("src", WIDE_PHOTO);
+    await expect.poll(() => readSize().ratio).toBe(2);
+
+    const { width } = readSize();
+
+    await turn.click();
+    expect(readSize()).toEqual({ width, ratio: 0.5 });
+    await turn.click();
+    expect(readSize()).toEqual({ width, ratio: 2 });
+    await turn.click();
+    expect(readSize()).toEqual({ width, ratio: 0.5 });
+    await turn.click();
+    expect(readSize()).toEqual({ width, ratio: 2 });
+  });
 });
 
 it("lets a contractor upload, read and download, and change nothing", async () => {
@@ -918,3 +1043,7 @@ it("lets a contractor upload, read and download, and change nothing", async () =
   expect(panel.getByRole("link").elements()).toEqual([]);
   expect(panel.getByRole("button", { name: /Edit|Add/ }).elements()).toEqual([]);
 });
+
+const WIDE_PHOTO = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><rect width="200" height="100" fill="teal"/><circle cx="20" cy="20" r="15" fill="gold"/></svg>',
+)}`;

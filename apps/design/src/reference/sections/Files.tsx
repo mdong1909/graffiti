@@ -12,6 +12,8 @@ import { MoreTags, SuggestedTag, TagChip } from "@graffiti/ui/files/TagChip";
 import type { NamedTag } from "@graffiti/ui/files/TagChip";
 import { TakePhotoButton } from "@graffiti/ui/files/TakePhotoButton";
 import { TileTags } from "@graffiti/ui/files/TileTags";
+import { TurnableSheet, turnClockwise } from "@graffiti/ui/files/TurnableSheet";
+import type { QuarterTurn } from "@graffiti/ui/files/TurnableSheet";
 import { UploadFilesButton } from "@graffiti/ui/files/UploadFilesButton";
 import { FormSection } from "@graffiti/ui/FormSection";
 import { OverlayFooter } from "@graffiti/ui/OverlayFooter";
@@ -107,6 +109,13 @@ export function Files() {
         purpose="What’s open from a page of tiles, beside them or over the whole window. A click outside or Esc closes it unless a dialog or feedback panel is open above it. `SidePanelTop` holds tabs and tags, and `SidePanelReader` a document under its bar: on a phone all of that moves up as the document is scrolled down, and comes back as it’s scrolled up. For a form it dims the page, and once something is typed a click outside no longer closes it, nor does Esc unless closesOnEscape is set, for a form that keeps what was typed: `SidePanelForm` scrolls the fields over an `OverlayFooter`. Press Ctrl+Enter or ⌘+Enter in a field to submit."
       >
         <PanelDemo />
+      </Entry>
+      <Entry
+        name="TurnableSheet"
+        from="@graffiti/ui/files/TurnableSheet"
+        purpose="A page or photo being read, with a button that turns it a quarter clockwise. It keeps its width, and what’s drawn over it turns with it. The button stays in sight while any of the sheet is. Whoever shows it keeps the turn, and nothing is saved."
+      >
+        <TurnableSheetDemo />
       </Entry>
       <Entry
         name="FileDetailsWaiting"
@@ -286,6 +295,22 @@ function PanelDemo() {
         </SidePanel>
       )}
     </Group>
+  );
+}
+
+function TurnableSheetDemo() {
+  const [turn, setTurn] = useState<QuarterTurn>(0);
+
+  return (
+    <TurnableSheet
+      name="page 1"
+      turn={turn}
+      onTurn={() => setTurn(turnClockwise(turn))}
+      ratio={595 / 842}
+      width={280}
+    >
+      <PdfPage path={getPdfPath({ id: "lifts" })} pageNumber={1} />
+    </TurnableSheet>
   );
 }
 
