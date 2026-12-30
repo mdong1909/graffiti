@@ -1,3 +1,5 @@
+import { TurnableSheet, turnClockwise } from "@graffiti/ui/files/TurnableSheet";
+import type { QuarterTurn } from "@graffiti/ui/files/TurnableSheet";
 import { SidePanelReader } from "@graffiti/ui/SidePanel";
 import { ActionIcon, Group, SegmentedControl, Text, Tooltip } from "@mantine/core";
 import {
@@ -5,7 +7,7 @@ import {
   MagnifyingGlassMinusIcon,
   MagnifyingGlassPlusIcon,
 } from "@phosphor-icons/react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 
 import { getPdfPath } from "./filed-contracts";
@@ -47,7 +49,7 @@ export const PdfReader = ({ contract, waitingFor = [] }: PdfReaderProps) => {
       }
     >
       {Array.from({ length: pageCount ?? 1 }, (_, index) => (
-        <div key={`${path}-${index}`} className={classes.page}>
+        <TurnablePage key={`${path}-${index}`} pageNumber={index + 1}>
           <PdfPage path={path} pageNumber={index + 1} />
           {index === 0 && waitingFor.length > 0 && (
             <Group className={classes.fields} gap="sm" wrap="nowrap">
@@ -58,18 +60,52 @@ export const PdfReader = ({ contract, waitingFor = [] }: PdfReaderProps) => {
               ))}
             </Group>
           )}
-        </div>
+        </TurnablePage>
       ))}
     </Reader>
   );
 };
 
+const TurnablePage = ({ pageNumber, children }: { pageNumber: number; children: ReactNode }) => {
+  const [turn, setTurn] = useState<QuarterTurn>(0);
+
+  return (
+    <TurnableSheet
+      name={`page ${pageNumber}`}
+      turn={turn}
+      onTurn={() => setTurn(turnClockwise(turn))}
+      ratio={A4_RATIO}
+      width="100%"
+    >
+      <div className={classes.page}>{children}</div>
+    </TurnableSheet>
+  );
+};
+
 /** A photo, under the same bar. */
-export const PhotoReader = ({ src, name }: { src: string; name: string }) => (
-  <Reader src={src} downloadName={name}>
-    <img className={classes.photo} src={src} alt={name} />
-  </Reader>
-);
+export const PhotoReader = ({ src, name }: { src: string; name: string }) => {
+  const photo = useRef<HTMLImageElement>(null);
+  const [turned, setTurned] = useState<{ turn: QuarterTurn; ratio?: number }>({ turn: 0 });
+
+  const turnPhoto = () => {
+    if (!photo.current?.naturalWidth) {
+      return;
+    }
+
+    setTurned({
+      turn: turnClockwise(turned.turn),
+      ratio: photo.current.naturalWidth / photo.current.naturalHeight,
+    });
+  };
+
+  return (
+    <Reader src={src} downloadName={name}>
+      <TurnableSheet name="photo" {...turned} onTurn={turnPhoto} width="100%">
+        <img ref={photo} className={classes.photo} src={src} alt={name} />
+      </TurnableSheet>
+    </Reader>
+  );
+};
 
 type ReaderProps = {
   src: string;
@@ -137,5 +173,8 @@ const Reader = ({ src, downloadName, start, children }: ReaderProps) => {
     </SidePanelReader>
   );
 };
+
+/** What `PdfPage` draws every page at. */
+const A4_RATIO = 595 / 842;
 
 const ZOOM = { min: 0.5, max: 2, step: 0.25 };

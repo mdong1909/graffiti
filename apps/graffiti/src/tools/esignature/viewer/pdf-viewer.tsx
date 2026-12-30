@@ -1,6 +1,8 @@
 import { PDF_VIEWER_PAGE_CLASSNAME } from "@graffiti/shared/constants/pdf-viewer.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
+import { TurnableSheet, turnClockwise } from "@graffiti/ui/files/TurnableSheet";
+import type { QuarterTurn } from "@graffiti/ui/files/TurnableSheet";
 import { FileTextIcon } from "@phosphor-icons/react";
 import { clsx } from "clsx";
 import pMap from "p-map";
@@ -71,6 +73,9 @@ export type PDFViewerProps = {
   /** The address of a picture of the first page, shown until that page is drawn. */
   firstPagePicture?: string;
 
+  /** Puts a button on each page to turn it, only for as long as the document is open. */
+  canTurnPages?: boolean;
+
   /**
    * Additional component to render next to the image, such as a Konva canvas
    * for rendering fields.
@@ -87,6 +92,7 @@ export default function PDFViewer({
   maxPageWidth,
   hasFloatingToolbar = false,
   firstPagePicture,
+  canTurnPages = false,
   customPageRenderer,
   ...props
 }: PDFViewerProps) {
@@ -226,6 +232,7 @@ export default function PDFViewer({
           maxPageWidth={maxPageWidth}
           hasFloatingToolbar={hasFloatingToolbar}
           firstPagePicture={firstPagePicture}
+          canTurnPages={canTurnPages}
           customPageRenderer={customPageRenderer}
         />
       )}
@@ -243,22 +250,31 @@ type VirtualizedPageListProps = {
   maxPageWidth?: number;
   hasFloatingToolbar: boolean;
   firstPagePicture?: string;
+  canTurnPages: boolean;
   customPageRenderer?: React.FunctionComponent<{ pageData: PageRenderData }>;
 };
 
 const VirtualizedPageList = ({
   scrollParentRef,
   constraintRef,
-  pages,
+  pages: uprightPages,
   numPages,
   pdf,
   zoom,
   maxPageWidth,
   hasFloatingToolbar,
   firstPagePicture,
+  canTurnPages,
   customPageRenderer,
 }: VirtualizedPageListProps) => {
   const contentRef = useRef<HTMLDivElement>(null);
+  // Kept here and not in the page, which is gone once it's scrolled far enough away.
+  const [turns, setTurns] = useState<Readonly<Record<number, QuarterTurn>>>({});
+
+  const pages = useMemo(
+    () => uprightPages.map((page, index) => getTurnedPage(page, turns[index] ?? 0)),
+    [uprightPages, turns],
+  );
 
   const { virtualItems, totalSize, constraintWidth, scrollToItem } = useVirtualList({
     scrollRef: scrollParentRef,
@@ -350,14 +366,29 @@ const VirtualizedPageList = ({
     >
       {virtualItems.map((virtualItem) => {
         const index = virtualItem.index;
-        const pageMeta = pages[index];
+        const pageMeta = uprightPages[index];
+        const turn = turns[index] ?? 0;
         const pageNumber = index + 1;
 
-        // Calculate scale based on the rendered page width.
-        const scale = displayWidth / pageMeta.width;
+        // Calculate scale based on the rendered page width, which is the page's height when it's on its side.
+        const scale = displayWidth / pages[index].width;
 
-        const scaledWidth = displayWidth;
+        const scaledWidth = Math.round(pageMeta.width * scale);
         const scaledHeight = Math.round(pageMeta.height * scale);
+
+        const page = (
+          <PdfViewerPage
+            unscaledWidth={pageMeta.width}
+            unscaledHeight={pageMeta.height}
+            scaledWidth={scaledWidth}
+            scaledHeight={scaledHeight}
+            pageNumber={pageNumber}
+            pdf={pdf}
+            scale={scale}
+            picture={index === 0 ? firstPagePicture : undefined}
+            customPageRenderer={customPageRenderer}
+          />
+        );
 
         return (
           <div
@@ -371,17 +402,19 @@ const VirtualizedPageList = ({
               transform: `translateY(${virtualItem.start}px)`,
             }}
           >
-            <PdfViewerPage
-              unscaledWidth={pageMeta.width}
-              unscaledHeight={pageMeta.height}
-              scaledWidth={scaledWidth}
-              scaledHeight={scaledHeight}
-              pageNumber={pageNumber}
-              pdf={pdf}
-              scale={scale}
-              picture={index === 0 ? firstPagePicture : undefined}
-              customPageRenderer={customPageRenderer}
-            />
+            {canTurnPages ? (
+              <TurnableSheet
+                name={`page ${pageNumber}`}
+                turn={turn}
+                onTurn={() => setTurns({ ...turns, [index]: turnClockwise(turn) })}
+                ratio={pageMeta.width / pageMeta.height}
+                width={displayWidth}
+              >
+                {page}
+              </TurnableSheet>
+            ) : (
+              page
+            )}
 
             <p
               className={clsx(
@@ -397,6 +430,9 @@ const VirtualizedPageList = ({
     </div>
   );
 };
+
+const getTurnedPage = (page: PageMeta, turn: QuarterTurn): PageMeta =>
+  turn === 90 || turn === 270 ? { width: page.height, height: page.width } : page;
 
 const getDisplayWidth = (constraintWidth: number, zoom: number, maxPageWidth?: number) => {
   if (constraintWidth === 0) {

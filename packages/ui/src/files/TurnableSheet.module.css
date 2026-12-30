@@ -1,0 +1,51 @@
+.sheet {
+  position: relative;
+  margin-inline: auto;
+}
+
+/* What's turned is sized from the sheet, whose own size then can't come from it. */
+.sheet:not([data-turn="0"]) {
+  container-type: size;
+}
+
+.sheet:not([data-turn="0"]) > .content {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100cqw;
+  height: 100cqh;
+  transform: translate(-50%, -50%) rotate(180deg);
+}
+
+.sheet[data-sideways] > .content {
+  width: 100cqh;
+  height: 100cqw;
+}
+
+.sheet[data-turn="90"] > .content {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+.sheet[data-turn="270"] > .content {
+  transform: translate(-50%, -50%) rotate(270deg);
+}
+
+/* Over the whole sheet, so the button can stick anywhere along it. */
+.controls {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 8px;
+  pointer-events: none;
+}
+
+.button {
+  position: sticky;
+  top: 8px;
+  right: 8px;
+  box-shadow: var(--mantine-shadow-xs);
+  pointer-events: auto;
+}
