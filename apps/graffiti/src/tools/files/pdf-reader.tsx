@@ -1,3 +1,5 @@
+import { TurnableSheet, turnClockwise } from "@graffiti/ui/files/TurnableSheet";
+import type { QuarterTurn } from "@graffiti/ui/files/TurnableSheet";
 import { SidePanelReader } from "@graffiti/ui/SidePanel";
 import { ActionIcon, Group, Text, Tooltip } from "@mantine/core";
 import {
@@ -27,7 +29,7 @@ type PdfReaderProps = {
   pageRenderer?: ComponentProps<typeof PdfViewer>["customPageRenderer"];
 };
 
-/** A PDF to read: every page down the middle, under a bar to zoom and download. */
+/** A PDF to read: every page down the middle, each with a button to turn it, under a bar to zoom and download. */
 export const PdfReader = ({
   url,
   downloadUrl = url,
@@ -50,6 +52,7 @@ export const PdfReader = ({
           zoom={zoom}
           maxPageWidth={MAX_PAGE_WIDTH}
           firstPagePicture={picture}
+          canTurnPages
           customPageRenderer={pageRenderer}
         />
       )
@@ -136,18 +139,38 @@ export const FilePdfReader = ({ pdfId, hideDownload, ...props }: FilePdfReaderPr
 );
 
 /** A photo, as wide as the panel until it's zoomed. */
-export const FilePhotoReader = ({ pdfId, name }: { pdfId: string; name: string }) => (
-  <Reader downloadUrl={formatDownloadPath(pdfId)}>
-    {({ zoom }) => (
-      <img
-        className={classes.photo}
-        src={formatPdfPath(pdfId)}
-        alt={name}
-        style={{ width: `${zoom * 100}%`, maxWidth: MAX_PAGE_WIDTH * zoom }}
-      />
-    )}
-  </Reader>
-);
+export const FilePhotoReader = ({ pdfId, name }: { pdfId: string; name: string }) => {
+  const photo = useRef<HTMLImageElement>(null);
+  const [turned, setTurned] = useState<{ turn: QuarterTurn; ratio?: number }>({ turn: 0 });
+
+  const turnPhoto = () => {
+    // Nothing to turn until it's there.
+    if (!photo.current?.naturalWidth) {
+      return;
+    }
+
+    setTurned({
+      turn: turnClockwise(turned.turn),
+      ratio: photo.current.naturalWidth / photo.current.naturalHeight,
+    });
+  };
+
+  return (
+    <Reader downloadUrl={formatDownloadPath(pdfId)}>
+      {({ zoom }) => (
+        <TurnableSheet
+          name="photo"
+          {...turned}
+          onTurn={turnPhoto}
+          width={`${zoom * 100}%`}
+          maxWidth={MAX_PAGE_WIDTH * zoom}
+        >
+          <img ref={photo} className={classes.photo} src={formatPdfPath(pdfId)} alt={name} />
+        </TurnableSheet>
+      )}
+    </Reader>
+  );
+};
 
 const MAX_PAGE_WIDTH = 780;
 

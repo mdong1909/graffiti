@@ -1,4 +1,3 @@
-import { getBoundingClientRect } from "@graffiti/client/get-bounding-client-rect.ts";
 import { PDF_VIEWER_PAGE_SELECTOR } from "@graffiti/shared/constants/pdf-viewer.ts";
 import { FieldType, SigningStatus } from "@graffiti/shared/records/enums.ts";
 import type { Field, Recipient } from "@graffiti/shared/records/rows.ts";
@@ -73,7 +72,8 @@ export function EnvelopeRecipientFieldTooltip({
       return;
     }
 
-    const { height, width } = getBoundingClientRect($page);
+    // Its size before it's turned: the tooltip turns with it.
+    const { offsetHeight: height, offsetWidth: width } = $page;
 
     const fieldHeight = (Number(field.height) / 100) * height;
     const fieldWidth = (Number(field.width) / 100) * width;
