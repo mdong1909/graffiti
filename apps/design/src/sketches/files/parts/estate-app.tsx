@@ -61,6 +61,7 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
   const [categories, setCategories] = useState(ESTATE_CATEGORIES);
 
   const [openId, setOpenId] = useState<string | null>(startsAt ?? null);
+  const [beside, setBeside] = useState<ReadonlyArray<string>>([]);
   const [words, setWords] = useState("");
   /** The search whose results are shown, which is the address's `?q=` in the app. */
   const [searched, setSearched] = useState("");
@@ -74,8 +75,11 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
     files.filter((file) => matchesFile(file, pdfText.get(file.sample) ?? "", typed.trim()));
 
   const found = searched === "" ? sortFiles(files, order) : find(searched);
-  const shown = place === "home" ? [] : found;
-  const openIndex = shown.findIndex(({ id }) => id === openId);
+  const shown =
+    place === "home"
+      ? beside.filter((id) => files.some((file) => file.id === id))
+      : found.map(({ id }) => id);
+  const openIndex = openId === null ? -1 : shown.indexOf(openId);
   // Not behind a dialog, where the arrow keys would change which file it is about.
   const canStep = dialog === null && openIndex !== -1;
   const previous = canStep ? shown[openIndex - 1] : undefined;
@@ -253,7 +257,10 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
         files={found}
         searched={searched}
         hasTrash={trashed.length > 0}
-        onOpen={setOpenId}
+        onOpen={(id, others = []) => {
+          setBeside(others);
+          setOpenId(id);
+        }}
         onAction={onAction}
         onUpload={onUpload}
         onOpenTrash={() => setDialog({ kind: "trash", ids: [] })}
@@ -301,8 +308,8 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
               <FileDetailsWaiting hasFailed={details.hasFailed} onRetry={details.retry} />
             )
           }
-          onPrevious={previous && (() => setOpenId(previous.id))}
-          onNext={next && (() => setOpenId(next.id))}
+          onPrevious={previous === undefined ? undefined : () => setOpenId(previous)}
+          onNext={next === undefined ? undefined : () => setOpenId(next)}
           onClose={() => setOpenId(null)}
         />
       )}

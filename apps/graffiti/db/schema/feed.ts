@@ -14,7 +14,7 @@ import { users } from "./auth-tables";
 import { estates } from "./estates";
 import { events } from "./events";
 
-/** Events that read as one post on home, such as a day's uploads by one person. It moves up with each event and comment. */
+/** Events that read as one post on home, such as the files one person uploaded together. It moves up with each event and comment. */
 export const feedPosts = pgTable(
   "FeedPost",
   {

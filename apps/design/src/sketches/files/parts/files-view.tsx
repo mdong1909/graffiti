@@ -35,7 +35,8 @@ type FilesViewProps = {
   /** What was searched for, or empty for every file. */
   searched: string;
   hasTrash: boolean;
-  onOpen: (id: string) => void;
+  /** `beside` are the files of the post it's opened from. */
+  onOpen: (id: string, beside?: ReadonlyArray<string>) => void;
   onAction: (action: FileAction, files: ReadonlyArray<EstateFile>) => void;
   onUpload: (files: ReadonlyArray<File>) => void;
   onOpenTrash: () => void;

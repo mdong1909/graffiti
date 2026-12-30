@@ -75,7 +75,7 @@ const inItsOwnMillisecond = async <Result>(doIt: () => Promise<Result>) => {
   return result;
 };
 
-const uploadFile = async (userId: number, name: string) =>
+const uploadFile = async (userId: number, name: string, batchId?: string) =>
   await inItsOwnMillisecond(
     async () =>
       await addUploadedPdf(userId, {
@@ -83,6 +83,7 @@ const uploadFile = async (userId: number, name: string) =>
         bytes: new Uint8Array([1]),
         preview: null,
         sample: null,
+        batchId,
       }),
   );
 
@@ -574,6 +575,23 @@ describe("the files of posts", () => {
     expect((await readPostFiles(owner.id, { first: 5 })).names).toEqual([[], []]);
   });
 
+  it("are all of an album's, the last uploaded first, though it shows only a few", async () => {
+    const { owner } = await seedEstate();
+    const ids: Array<string> = [];
+
+    for (const name of ["One", "Two", "Three", "Four", "Five", "Six"]) {
+      ids.push((await uploadFile(owner.id, name, "together")).id);
+    }
+
+    await uploadFile(owner.id, "Later", "later");
+    await change(owner.id, "file.trash", ids[1]);
+
+    expect((await readPostFiles(owner.id, { first: 5 })).names).toEqual([
+      ["Later"],
+      ["Six", "Five", "Four", "Three", "One"],
+    ]);
+  });
+
   it("come with whatever is asked of them, more than a post shows too", async () => {
     const { owner } = await seedEstate();
 
@@ -649,16 +667,18 @@ describe("the files of posts", () => {
 });
 
 describe("posts", () => {
-  it("puts what one person uploaded in a day in one post, each file once", async () => {
+  it("puts what one person uploaded together in one post, and what they uploaded later in another", async () => {
     const { owner, council } = await seedEstate();
 
-    await uploadFile(owner.id, "First");
-    await uploadFile(owner.id, "Second");
-    await uploadFile(council.id, "Third");
+    await uploadFile(owner.id, "First", "together");
+    await uploadFile(owner.id, "Second", "together");
+    await uploadFile(council.id, "Third", "together");
+    await uploadFile(owner.id, "Fourth", "later");
 
     const { posts } = await readFeed(owner.id);
 
     expect(posts).toMatchObject([
+      { album: null, count: 1, isOwn: true, events: [{ title: "Fourth" }] },
       { album: null, count: 1, isOwn: false, events: [{ title: "Third" }] },
       {
         album: "2 files",

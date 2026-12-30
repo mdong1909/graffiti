@@ -1,12 +1,16 @@
 import { hasSomePermission, SEE_FILES } from "@graffiti/shared/constants/permissions.ts";
+import { and, desc, eq, inArray } from "drizzle-orm";
 
+import { db } from "../../../db/client";
+import { events, feedPostEvents } from "../../../db/schema/index";
 import type { FateContext } from "../../server/fate/context";
+import { filesEvents } from "../files/events";
 import { findLinkedFileRecords } from "../files/fate.server";
 import { readFilePath } from "../files/paths";
 import type { FeedPostRecord } from "./find-posts.server";
 
 export type FeedPostWithFiles = FeedPostRecord & {
-  /** The ones its events open, of those the viewer may see. */
+  /** The ones its events open, and all of an album's, in the post's order. Only those the viewer may see. */
   files: Awaited<ReturnType<typeof findLinkedFileRecords>>;
 };
 
@@ -30,9 +34,17 @@ export const addPostFiles = async (
   // `TYPE_POLICY` guards files asked for on their own, not ones that come with a post.
   const membership = fields.length > 0 ? await ctx.getMembership() : null;
   const canSee = membership !== null && hasSomePermission(membership, SEE_FILES);
+  const albums = canSee ? await findAlbumFileIds(posts) : [];
   const linked = posts.map((post) => ({
     post,
-    fileIds: canSee ? getFileIds(post) : [],
+    fileIds: canSee
+      ? [
+          ...new Set([
+            ...getFileIds(post),
+            ...albums.flatMap(({ postId, fileId }) => (postId === post.id ? fileId : [])),
+          ]),
+        ]
+      : [],
   }));
   const ids = [...new Set(linked.flatMap(({ fileIds }) => fileIds))];
   const found = ids.length > 0 ? await findLinkedFileRecords(ctx, { ids, fields }) : [];
@@ -47,6 +59,27 @@ export const addPostFiles = async (
   }));
 };
 
-const getFileIds = ({ events }: FeedPostRecord) => [
-  ...new Set(events.flatMap(({ href }) => (href && readFilePath(href)) || [])),
-];
+const getFileIds = ({ events: shown }: FeedPostRecord) =>
+  shown.flatMap(({ href }) => (href && readFilePath(href)) || []);
+
+/** Every file of the albums among the posts, which show only a few of theirs. The last uploaded first, as they do. */
+const findAlbumFileIds = async (posts: ReadonlyArray<FeedPostRecord>) => {
+  const albumIds = posts.flatMap(({ id, album }) => (album === null ? [] : id));
+
+  return albumIds.length === 0
+    ? []
+    : await db
+        .select({
+          postId: feedPostEvents.postId,
+          fileId: events.thingId,
+        })
+        .from(feedPostEvents)
+        .innerJoin(events, eq(events.id, feedPostEvents.eventId))
+        .where(
+          and(
+            inArray(feedPostEvents.postId, albumIds),
+            eq(events.thingType, filesEvents.thingType),
+          ),
+        )
+        .orderBy(desc(events.createdAt), desc(events.id));
+};

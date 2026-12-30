@@ -13,6 +13,9 @@ export const ZUpdateFileSchema = z.object({
 
 export const ZSha256Schema = z.string().regex(/^[0-9a-f]{64}$/);
 
+/** What a browser calls the files picked together: a `nanoid`. */
+export const ZUploadBatchIdSchema = z.string().regex(/^[\w-]{21}$/);
+
 export const ZFileIdSchema = z.object({
   id: z.string(),
 });

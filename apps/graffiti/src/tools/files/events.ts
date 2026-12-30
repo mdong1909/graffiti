@@ -7,6 +7,11 @@ const ZFileEventSchema = z.object({
   title: z.string(),
 });
 
+const ZFileUploadedSchema = ZFileEventSchema.extend({
+  /** The same for files uploaded together. Left out for one that came on its own. */
+  batchId: z.string().optional(),
+});
+
 const ZFileCompressedSchema = ZFileEventSchema.extend({
   /** In bytes. */
   from: z.number(),
@@ -25,11 +30,11 @@ export const filesEvents = defineToolEvents({
   thingType: "file",
   kinds: {
     "files.uploaded": defineEvent(
-      ZFileEventSchema,
+      ZFileUploadedSchema,
       () => ({
         sentence: `${LINE_ACTOR} uploaded ${LINE_TARGET}`,
       }),
-      { album: "files" },
+      { album: "files", isBatched: true },
     ),
     "files.replaced": defineEvent(
       ZFileEventSchema,

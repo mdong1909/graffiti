@@ -21,7 +21,8 @@ import type { Talk } from "./post-talks";
 
 type EstateFeedProps = {
   files: ReadonlyArray<EstateFile>;
-  onOpenFile: (id: string) => void;
+  /** Opens a file, with the ones in its post to go through. */
+  onOpenFile: (id: string, beside: ReadonlyArray<string>) => void;
   isCleared: boolean;
 };
 
@@ -139,6 +140,9 @@ const EstatePost = ({ post, now, files, onOpenFile, children }: EstatePostProps)
   const [lead, ...earlier] = post.events;
   const { icon, color, actorName, sentence, title, detail, state, href } = lead;
   const isAlbum = lead.album !== null && earlier.length > 0;
+  const beside = isAlbum
+    ? post.events.flatMap(({ title: name }) => files.find((file) => file.name === name)?.id ?? [])
+    : [];
   const pictures = post.events.flatMap((event) => {
     const sample = getSample(event);
     const file = files.find(({ name }) => name === event.title);
@@ -156,7 +160,7 @@ const EstatePost = ({ post, now, files, onOpenFile, children }: EstatePostProps)
                 pixelsPerPoint={isAlbum ? 1 : 2}
               />
             ),
-            onOpen: file && (() => onOpenFile(file.id)),
+            onOpen: file && (() => onOpenFile(file.id, beside)),
           },
         ];
   });
@@ -213,16 +217,15 @@ const EstatePost = ({ post, now, files, onOpenFile, children }: EstatePostProps)
 type Post = {
   /** Its last event's. */
   id: string;
-  /** The latest first: what one person did to several files in a day, or what happened to one thing. */
+  /** The latest first: files one person uploaded together, or what happened to one thing. */
   events: readonly [FeedEvent, ...Array<FeedEvent>];
   activeAt: number;
   isOwn: boolean;
 };
 
 const groupPosts = (now: number, timeZone: string): Array<Post> => {
-  const keyOf = ({ album, actorName, title, issue, sentence, minutesAgo }: FeedEvent) =>
-    issue ??
-    `${album ? `${actorName} ${sentence}` : title} ${dayNumber(now - minutesAgo * 60_000, timeZone)}`;
+  const keyOf = ({ batch, title, issue, minutesAgo }: FeedEvent) =>
+    issue ?? batch ?? `${title} ${dayNumber(now - minutesAgo * 60_000, timeZone)}`;
 
   return [...Map.groupBy(FEED_EVENTS, keyOf).values()]
     .flatMap(([first, ...rest]) => {
@@ -253,6 +256,8 @@ const SAMPLES: Readonly<Record<string, string>> = {
   "Housekeeping contract 2027": "housekeeping",
   "Lift inspection report": "lifts",
   "Landscaping contract": "garden",
+  "Pest control contract": "pest",
+  "Roof waterproofing, Block C": "roof",
 };
 
 const NOTES_SAMPLES = ["agent", "fire", "roof", "pest", "guards"] as const;

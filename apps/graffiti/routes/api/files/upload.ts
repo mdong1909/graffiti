@@ -16,7 +16,7 @@ import { MAX_PREVIEW_BYTES } from "~/tools/files/preview";
 import { readUploadParts } from "~/tools/files/preview.server";
 import { requireFilesMembership } from "~/tools/files/require-files-team.server";
 import { MAX_SAMPLE_BYTES } from "~/tools/files/sample";
-import { ZSha256Schema } from "~/tools/files/schema";
+import { ZSha256Schema, ZUploadBatchIdSchema } from "~/tools/files/schema";
 
 // What a multipart body holds besides the file: the picture of its first page, what the AI reads, and the form itself.
 const FORM_OVERHEAD_BYTES = MAX_PREVIEW_BYTES + MAX_SAMPLE_BYTES + megabytesToBytes(1);
@@ -24,7 +24,8 @@ const FORM_OVERHEAD_BYTES = MAX_PREVIEW_BYTES + MAX_SAMPLE_BYTES + megabytesToBy
 /** Adds one PDF or photo to the files of the uploader's estate: `file`, and with a PDF optionally `preview`, a picture of its first
  * page, `sample`, what the AI reads of it, `text`, its words for search, and
  * `originalSize`, its bytes before the browser made it smaller. `sha256` is of the file as it was picked, and with
- * `refuseCopy` one the estate has already isn't added: the answer is then `copyOf`, the file it has. */
+ * `refuseCopy` one the estate has already isn't added: the answer is then `copyOf`, the file it has. Files sent with the
+ * same `batchId` were picked together, and share a post on home. */
 export const POST = defineHandler(async (c) => {
   const user = requireAuth(c);
   const userId = Number(user.id);
@@ -69,6 +70,7 @@ export const POST = defineHandler(async (c) => {
     name: file.name,
     bytes,
     sha256,
+    batchId: ZUploadBatchIdSchema.safeParse(body?.batchId).data,
     refuseCopy: body?.refuseCopy === "1",
   };
 

@@ -26,6 +26,8 @@ export type FeedEvent = {
   state: PostThing["state"];
   /** What several of them are called, for ones that share a post by who did them. */
   album: string | null;
+  /** The same for files uploaded together, which share a post. */
+  batch?: string;
   minutesAgo: number;
 };
 
@@ -72,6 +74,7 @@ type SampleEvent = {
   issue?: string;
   sentence: string;
   detail?: string;
+  batch?: string;
   minutesAgo: number;
 };
 
@@ -102,6 +105,25 @@ const LATEST: ReadonlyArray<SampleEvent> = [
     actorName: "Namey McFakerson",
     title: "Lift inspection report",
     sentence: "{actor} uploaded {target}",
+    batch: "reports",
+    minutesAgo: 35,
+  },
+  {
+    id: 10,
+    look: "uploaded",
+    actorName: "Namey McFakerson",
+    title: "Pest control contract",
+    sentence: "{actor} uploaded {target}",
+    batch: "reports",
+    minutesAgo: 35,
+  },
+  {
+    id: 9,
+    look: "uploaded",
+    actorName: "Namey McFakerson",
+    title: "Roof waterproofing, Block C",
+    sentence: "{actor} uploaded {target}",
+    batch: "reports",
     minutesAgo: 35,
   },
   {
@@ -136,10 +158,11 @@ const LATEST: ReadonlyArray<SampleEvent> = [
 const EARLIER: ReadonlyArray<SampleEvent> = Array.from({ length: 80 }, (_, index) => ({
   id: -index,
   look: "uploaded",
-  actorName: index % 3 === 0 ? "Pat Placeholder" : "Namey McFakerson",
+  actorName: Math.floor(index / 4) % 3 === 0 ? "Pat Placeholder" : "Namey McFakerson",
   title: `Meeting notes ${80 - index}`,
   sentence: "{actor} uploaded {target}",
-  minutesAgo: 3 * DAY + index * 400,
+  batch: `notes-${Math.floor(index / 4)}`,
+  minutesAgo: 3 * DAY + Math.floor(index / 4) * 1600,
 }));
 
 const EVENTS = [...LATEST, ...EARLIER].map(({ id, look, detail = null, ...event }): FeedEvent => ({

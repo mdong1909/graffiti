@@ -56,7 +56,7 @@ const findCopy = async (fate: FateClient, sha256: string) => {
 
 const postFile = async (
   picked: File,
-  { signal, progress }: FileUploadContext,
+  { signal, progress, batchId }: FileUploadContext,
   fields: Record<string, string>,
 ) => {
   // Before it is sent, so a large PDF can fit under the limit.
@@ -66,6 +66,7 @@ const postFile = async (
     file,
     fields: {
       ...fields,
+      batchId,
       // For the file's log.
       ...(file.size < picked.size && { originalSize: String(picked.size) }),
     },

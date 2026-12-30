@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 import { findEventKind } from "../events";
 import { getDay } from "../files/file-status";
 import { issuesEvents } from "../issues/events";
@@ -8,6 +10,7 @@ type KeyedEvent = {
   thingId: string;
   actorId: number | null;
   actorEmail: string | null;
+  data: unknown;
   createdAt: Date;
 };
 
@@ -20,10 +23,10 @@ type PostKey = {
 
 /**
  * The post an event belongs to. An issue has one for good, since its comments are its own. Anything else has one for
- * each day, and so has what one person did to many things.
+ * each day, and so has what one person did to many things. What they uploaded has one for each time they did.
  */
 export const getPostKey = (event: KeyedEvent, timeZone: string): PostKey => {
-  const { kind, thingType, thingId, actorId, actorEmail, createdAt } = event;
+  const { kind, thingType, thingId, actorId, actorEmail, data, createdAt } = event;
 
   if (thingType === issuesEvents.thingType) {
     return {
@@ -34,9 +37,16 @@ export const getPostKey = (event: KeyedEvent, timeZone: string): PostKey => {
 
   const day = getDay(createdAt, timeZone);
 
-  if (findEventKind(kind)?.definition.album) {
+  const definition = findEventKind(kind)?.definition;
+
+  if (definition?.album) {
+    // A browser names its batches, so who did it stays in the key to keep people out of each other's posts.
+    const together = definition.isBatched
+      ? (ZBatchedSchema.safeParse(data).data?.batchId ?? thingId)
+      : day;
+
     return {
-      key: `${kind}:${actorId ?? actorEmail ?? ""}:${day}`,
+      key: `${kind}:${actorId ?? actorEmail ?? ""}:${together}`,
       thingId: null,
     };
   }
@@ -46,3 +56,7 @@ export const getPostKey = (event: KeyedEvent, timeZone: string): PostKey => {
     thingId,
   };
 };
+
+const ZBatchedSchema = z.object({
+  batchId: z.string(),
+});

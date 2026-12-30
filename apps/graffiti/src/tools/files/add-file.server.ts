@@ -129,6 +129,8 @@ type NewUpload = {
   sha256?: string;
   /** Throws `ALREADY_EXISTS` when the estate has this very file. */
   refuseCopy?: boolean;
+  /** The same for files uploaded together, which share a post on home. */
+  batchId?: string;
 };
 
 /** Adds a PDF to the uploader's estate's files. The caller checks it is one. */
@@ -143,7 +145,7 @@ export const addUploadedPhoto = async (
 
 const addUpload = async (
   userId: number,
-  { bytes, originalSize = 0, refuseCopy = false }: NewUpload,
+  { bytes, originalSize = 0, refuseCopy = false, batchId }: NewUpload,
   store: () => Promise<StoredUpload>,
 ) => {
   const member = await requireFilesMembership(userId, UPLOAD_FILES);
@@ -169,6 +171,7 @@ const addUpload = async (
         estateId,
         uploadedById: userId,
         uploadedByVendorId: member.vendorId,
+        batchId,
       });
 
       if (originalSize > bytes.length) {
@@ -212,11 +215,13 @@ export const insertUploadedFile = async (
     text,
     sha256,
     contentType = PDF_TYPE,
+    batchId,
   }: StoredUpload & {
     estateId: number;
     uploadedById: number;
     /** Who a contractor works for. */
     uploadedByVendorId?: string | null;
+    batchId?: string;
   },
 ) => {
   const title = toFileName(name);
@@ -245,6 +250,7 @@ export const insertUploadedFile = async (
     thingId: id,
     data: {
       title,
+      batchId,
     },
   });
 

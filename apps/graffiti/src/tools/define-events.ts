@@ -15,6 +15,8 @@ type EventOptions = {
    * is then one post on home, "uploaded 5 files".
    */
   album?: string;
+  /** Only things with the same `batchId` in their data share that post, instead of a day's. One without it is alone. */
+  isBatched?: boolean;
   /** False for what only the thing's own history says. The people it involves are still told in the bell. */
   isPosted?: boolean;
 };
@@ -40,7 +42,12 @@ type EventData = {
 export const defineEvent = <Schema extends z.ZodType<EventData>>(
   data: Schema,
   write: (data: z.infer<Schema>) => EventText,
-  { album, isPosted = true, joining }: EventOptions & { joining?: Joining<z.infer<Schema>> } = {},
+  {
+    album,
+    isBatched = false,
+    isPosted = true,
+    joining,
+  }: EventOptions & { joining?: Joining<z.infer<Schema>> } = {},
 ) => ({
   data,
   joining: joining && {
@@ -56,6 +63,7 @@ export const defineEvent = <Schema extends z.ZodType<EventData>>(
     },
   },
   album: album ?? null,
+  isBatched,
   isPosted,
   read: (stored: unknown) => {
     const parsed = data.safeParse(stored);

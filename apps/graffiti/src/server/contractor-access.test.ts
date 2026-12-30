@@ -2,6 +2,7 @@ import { setTimeout } from "node:timers/promises";
 
 import { setStorageProvider } from "@graffiti/server/upload/providers/index.ts";
 import { AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import { nanoid } from "@graffiti/shared/id.ts";
 import {
   EstateMemberRole,
   FileCategoryStatus,
@@ -223,10 +224,12 @@ const uploadAs = async (
     name = "Site report",
     content,
     refuseCopy = false,
+    batchId,
   }: {
     name?: string;
     content?: string;
     refuseCopy?: boolean;
+    batchId?: string;
   } = {},
 ) => {
   const form = new FormData();
@@ -240,6 +243,10 @@ const uploadAs = async (
 
   if (refuseCopy) {
     form.append("refuseCopy", "1");
+  }
+
+  if (batchId) {
+    form.append("batchId", batchId);
   }
 
   const answer = await callRouteAs(
@@ -1159,9 +1166,10 @@ describe("a contractor's home", () => {
   it("shows and counts only the files of a post that they can see", async () => {
     const { council, contractor, colleague, vendorId } = await seedEstate();
     const fileIds = [];
+    const batchId = nanoid();
 
-    for (const name of ["Colour plan", `${SECRET} plan`, `${SECRET} budget`]) {
-      const { id } = await uploadAs(council.id, { name });
+    for (const name of ["Colour plan", `${SECRET} plan`, `${SECRET} budget`, "Colour chart"]) {
+      const { id } = await uploadAs(council.id, { name, batchId });
 
       fileIds.push(assertFound(id, "file id"));
     }
@@ -1192,8 +1200,23 @@ describe("a contractor's home", () => {
     });
     expect(sent).not.toContain(SECRET);
     expect((await readHome(council.id)).posts.find(({ id }) => id === post.id)?.album).toBe(
-      "3 files",
+      "4 files",
     );
+
+    await db.insert(issueFiles).values({
+      issueId,
+      fileId: fileIds[3],
+      createdAt: new Date(),
+    });
+
+    const album = await readHome(contractor.id);
+
+    expect(album.posts.find(({ id }) => id === post.id)).toMatchObject({
+      album: "2 files",
+      files: { items: [{ node: { id: fileIds[3] } }, { node: { id: fileIds[0] } }] },
+    });
+    expect(album.sent).not.toContain(SECRET);
+    expect(album.sent).not.toContain(fileIds[1]);
   });
 
   it("leaves what staff say about a file to them", async () => {

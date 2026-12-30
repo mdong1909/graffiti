@@ -17,6 +17,8 @@ import type { FileRow } from "../files/views";
 type DrawOptions = {
   /** Each has a post. */
   posted: ReadonlyArray<FileRow> | (() => ReadonlyArray<FileRow>);
+  /** Uploaded together, so they share one post, which comes first. */
+  album?: ReadonlyArray<FileRow>;
   /** What one file's own request answers, by its id. */
   readFile: (id: string) => object | null;
   address?: string;
@@ -30,6 +32,7 @@ type DrawOptions = {
 /** Home as a client navigation opens it, and how often it read the feed. */
 const drawHome = async ({
   posted,
+  album = [],
   readFile,
   address = "/",
   hasFiles = true,
@@ -47,13 +50,14 @@ const drawHome = async ({
         loadedAt: NOW,
         readAt,
         newCount: getPosted().filter((_, index) => activeAt(index) > readAt).length,
-        posts: listOf(
-          getPosted().map((file, index) => {
+        posts: listOf([
+          ...(album.length > 0 ? [makeAlbum(album)] : []),
+          ...getPosted().map((file, index) => {
             const { files, ...post } = { ...makePost(file), activeAt: activeAt(index) };
 
             return hasFiles ? { ...post, files } : post;
           }),
-        ),
+        ]),
       };
     },
     file: ({ id }) => {
@@ -128,6 +132,18 @@ const makePost = (file: FileRow) => ({
   canComment: true,
   isReadOnly: false,
   files: listOf([file]),
+});
+
+/** Its events are only the first four, as the server sends them. */
+const makeAlbum = (files: ReadonlyArray<FileRow>) => ({
+  ...makePost(files[0]),
+  id: "album",
+  album: `${files.length} files`,
+  count: files.length,
+  events: files
+    .slice(0, 4)
+    .flatMap((file, index) => makePost(file).events.map((event) => ({ ...event, id: index + 1 }))),
+  files: listOf([...files]),
 });
 
 const LIFT = makeFile({
@@ -240,6 +256,50 @@ describe("home", () => {
     await expect.element(panel.getByText("Every lift, twice a year")).toBeVisible();
     await panel.getByRole("button", { name: "Add tag" }).click();
     await expect.element(page.getByRole("button", { name: "Lifts", exact: true })).toBeVisible();
+  });
+
+  it("goes through every file of a post with the arrows, and no further, in the same panel", async () => {
+    await page.viewport(1200, 900);
+
+    const album = ["One", "Two", "Three", "Four", "Five"].map((name) =>
+      makeFile({ id: name, name, hasPreview: true }),
+    );
+
+    await drawHome({
+      posted: [LIFT],
+      album,
+      readFile: (id) => album.find((file) => file.id === id) ?? null,
+    });
+    await page.getByRole("button", { name: "Open Three" }).click();
+
+    const next = page.getByRole("button", { name: "Next file" });
+    const previous = page.getByRole("button", { name: "Previous file" });
+
+    await page.getByRole("button", { name: "Full screen" }).click();
+    await next.click();
+    await expect.element(page.getByRole("dialog", { name: "Four" })).toBeVisible();
+    await next.click();
+    await expect.element(page.getByRole("dialog", { name: "Five" })).toBeVisible();
+    await expect.element(next).toBeDisabled();
+    await expect.element(page.getByRole("button", { name: "Back to the side" })).toBeVisible();
+
+    for (const name of ["Four", "Three", "Two", "One"]) {
+      await previous.click();
+      await expect.element(page.getByRole("dialog", { name })).toBeVisible();
+    }
+
+    await expect.element(previous).toBeDisabled();
+  });
+
+  it("has nothing to go to from a file with a post of its own", async () => {
+    await drawHome({
+      posted: [LIFT, makeFile({ id: "pool", name: "Pool" })],
+      readFile: () => LIFT,
+    });
+    await page.getByRole("button", { name: "Open Lift contract" }).first().click();
+
+    await expect.element(page.getByRole("button", { name: "Next file" })).toBeDisabled();
+    await expect.element(page.getByRole("button", { name: "Previous file" })).toBeDisabled();
   });
 
   it("opens a linked file that's on none of its posts", async () => {

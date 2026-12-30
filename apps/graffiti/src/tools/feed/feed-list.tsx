@@ -40,7 +40,8 @@ type FeedListProps = {
   };
   /** The ones the posts are about, for their pictures. */
   files: ReadonlyArray<BriefFileRow>;
-  onOpenFile: (id: string) => void;
+  /** Opens a file, with the album's post it's in when the files beside it can be gone through. */
+  onOpenFile: (id: string, albumId?: string) => void;
   /** The viewer said they've seen it all. */
   isCleared?: boolean;
 };
@@ -311,7 +312,7 @@ const writeComment = ({
 const isOnlyComments = ({ events: [lead] }: FeedPostRow) => lead.kind === "issues.commented";
 
 const getPictures = (
-  { events }: FeedPostRow,
+  { id: postId, album, events }: FeedPostRow,
   {
     files,
     isSeenFirst,
@@ -322,7 +323,7 @@ const getPictures = (
     id: file.id,
     label: file.name,
     picture: getFilePicture(file, { isUrgent: isSeenFirst }),
-    onOpen: () => onOpenFile(file.id),
+    onOpen: () => onOpenFile(file.id, album === null ? undefined : postId),
     onAboutToOpen: getFilePreparation(file),
   }));
 

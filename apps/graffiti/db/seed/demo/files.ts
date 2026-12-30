@@ -44,11 +44,12 @@ export const uploadPaper = async (person: Person, paper: Paper, reading?: Readin
   return id;
 };
 
-export const uploadPhoto = async (person: Person, name: string, scene: Scene) => {
+export const uploadPhoto = async (person: Person, name: string, scene: Scene, batchId?: string) => {
   const { id } = await addUploadedPhoto(person.id, {
     name: `${name}.jpg`,
     bytes: await takePhoto(scene),
     type: "image/jpeg",
+    batchId,
   });
 
   return id;
