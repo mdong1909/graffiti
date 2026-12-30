@@ -54,14 +54,19 @@ const HomeContent = ({ mode }: { mode: FatePageMode }) => {
   );
   const { linked, refreshLinked } = useLinkedPost();
   const { read } = useFeedActions();
+  const shown = linked ? [linked, ...posts] : posts;
   const files = useViews(
     BriefFileView,
-    (linked ? [linked, ...posts] : posts).flatMap((post) => getNodes(post.files)),
+    shown.flatMap((post) => getNodes(post.files)),
   );
 
   return (
     <Home
       files={files}
+      posts={shown.map(({ id, files: own }) => ({
+        id,
+        fileIds: getNodes(own).map((file) => String(file.id)),
+      }))}
       onChanged={async () => {
         await refetch();
       }}

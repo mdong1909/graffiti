@@ -1,3 +1,4 @@
+import { nanoid } from "@graffiti/shared/id.ts";
 import { IssueStatus } from "@graffiti/shared/records/enums.ts";
 
 import { reactToComment, reactToPost } from "../../../src/tools/feed/respond.server";
@@ -525,8 +526,10 @@ const endWithToday = async ({ estateId, people }: Story) => {
     description: "Income and spending for the month",
     tags: { Finance: 0.98, Report: 0.87 },
   });
-  const pool = await uploadPhoto(council, "Main pool after cleaning", "pool");
+  const together = nanoid();
+  const pool = await uploadPhoto(council, "Main pool after cleaning", "pool", together);
 
+  await uploadPhoto(council, "Lobby ceiling after the repair", "leak", together);
   await uploadPhoto(council, "Treadmill 2", "treadmill");
   await reactToPost(marcus.id, { id: await findPostId(statement), emoji: "👍", isOn: true });
   await talkInFeed(people, { statement, pool });

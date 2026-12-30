@@ -18,19 +18,35 @@ import classes from "./home.module.css";
 type HomeProps = {
   /** The ones its posts are about. */
   files: ReadonlyArray<BriefFileRow>;
+  /** The posts, each with its files in the order it shows them. */
+  posts: ReadonlyArray<{ id: string; fileIds: ReadonlyArray<string> }>;
   /** Something was done to a file, which is news too, so the posts are out of date. */
   onChanged: () => Promise<void>;
   /** A pull all the way down on a phone says they've seen what's here, and asks for what came since. */
   onPulled: () => Promise<void>;
   /** What happened across the estate, given what opens a file here and whether what's new was cleared. */
-  children: (openFile: (id: string) => void, isCleared: boolean) => ReactNode;
+  children: (openFile: (id: string, albumId?: string) => void, isCleared: boolean) => ReactNode;
 };
 
 /** The wordmark, then what happened, and the panel with the file that's open. */
-export const Home = ({ files, onChanged, onPulled, children }: HomeProps) => {
+export const Home = ({ files, posts, onChanged, onPulled, children }: HomeProps) => {
   const fate = useFateClient();
   const [openId, setOpenId] = useLinkedId(OPEN_FILE_PARAM, ["action"]);
+  const [albumId, setAlbumId] = useState<string>();
   const [isCleared, setIsCleared] = useState(false);
+
+  const album = posts.find(({ id }) => id === albumId)?.fileIds ?? [];
+  const steps = album.filter((id) =>
+    files.some((file) => file.id === id && file.deletedOn === null),
+  );
+  const openIndex = openId === null ? -1 : steps.indexOf(openId);
+  const previousId = openIndex === -1 ? undefined : steps[openIndex - 1];
+  const nextId = openIndex === -1 ? undefined : steps[openIndex + 1];
+
+  const openFile = (id: string, fromAlbumId?: string) => {
+    setAlbumId(fromAlbumId);
+    setOpenId(id);
+  };
 
   const refreshOpen = async () => {
     if (openId) {
@@ -56,18 +72,19 @@ export const Home = ({ files, onChanged, onPulled, children }: HomeProps) => {
         />
 
         <Box component="section" aria-label="Activity">
-          {children(setOpenId, isCleared)}
+          {children(openFile, isCleared)}
         </Box>
       </TilesPage>
 
       {openId && (
         <HomeFile
-          key={openId}
           id={openId}
           brief={files.find(({ id }) => id === openId)}
           onChanged={async () => {
             await Promise.all([onChanged(), refreshOpen()]);
           }}
+          onPrevious={previousId === undefined ? undefined : () => setOpenId(previousId)}
+          onNext={nextId === undefined ? undefined : () => setOpenId(nextId)}
           onClose={() => setOpenId(null)}
         />
       )}

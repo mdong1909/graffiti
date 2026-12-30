@@ -449,6 +449,47 @@ test("[FILES]: an admin explicitly approves a recurring pattern for future uploa
   await expect(page.getByRole("textbox", { name: "Filing rules" })).toHaveValue(pattern);
 });
 
+test("[FILES]: files picked together share a post to go through, and one picked later has its own", async ({
+  page,
+}) => {
+  const { user } = await seedUser();
+  const pdf = fs.readFileSync(EXAMPLE_PDF_PATH);
+  // Different bytes, or the second would be a copy of the first.
+  const makePdf = (name: string) => ({
+    name: `${name}.pdf`,
+    mimeType: "application/pdf",
+    buffer: Buffer.concat([pdf, Buffer.from(`\n%${name}`)]),
+  });
+
+  await openFiles(page, user.email);
+
+  const picker = page.locator("input[type=file]");
+
+  await picker.setInputFiles([makePdf("Quote"), makePdf("Plan")]);
+  await expect(page.getByText("2 files uploaded")).toBeVisible();
+  await picker.setInputFiles([makePdf("Minutes")]);
+  await expect(tileOf(page, "Minutes")).toBeVisible();
+
+  await page.goto("/");
+  await waitForHydration(page, "main h1");
+
+  const posts = page.getByRole("region", { name: "Activity" }).getByRole("article");
+
+  await expect(posts).toHaveCount(2);
+  await expect(posts.first()).toContainText("uploaded Minutes");
+  await expect(posts.last()).toContainText("uploaded 2 files");
+
+  await posts.last().getByRole("button", { name: "Open Quote" }).click();
+  await expect(page.getByRole("dialog", { name: "Quote" })).toBeVisible();
+
+  const next = page.getByRole("button", { name: "Next file" });
+  const previous = page.getByRole("button", { name: "Previous file" });
+
+  // Two are sent at once, so either can be first.
+  await ((await next.isEnabled()) ? next : previous).click();
+  await expect(page.getByRole("dialog", { name: "Plan" })).toBeVisible();
+});
+
 test("[FILES]: the same PDF picked twice is added once, and again when told to", async ({
   page,
 }) => {

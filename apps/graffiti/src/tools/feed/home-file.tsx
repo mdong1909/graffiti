@@ -18,11 +18,14 @@ type HomeFileProps = {
   /** What its post says of it, to open on at once. Left out for a linked file that's on none of them. */
   brief: BriefFileRow | undefined;
   onChanged: () => Promise<void>;
+  /** Left out at the first and last file of its post. */
+  onPrevious: (() => void) | undefined;
+  onNext: (() => void) | undefined;
   onClose: () => void;
 };
 
 /** The panel with a file opened on home, which has only what its posts show of a file until one is opened. */
-export const HomeFile = ({ id, brief, onChanged, onClose }: HomeFileProps) => {
+export const HomeFile = ({ id, brief, onChanged, onPrevious, onNext, onClose }: HomeFileProps) => {
   const request = useMemo(() => openFileRequest(id), [id]);
   const { cached, state, retry } = useFreshRead(request);
   const details = useView(FileView, cached?.file ?? null);
@@ -48,6 +51,8 @@ export const HomeFile = ({ id, brief, onChanged, onClose }: HomeFileProps) => {
       categories={categories}
       isBehindDialog={false}
       onChanged={onChanged}
+      onPrevious={onPrevious}
+      onNext={onNext}
       onClose={onClose}
     />
   );

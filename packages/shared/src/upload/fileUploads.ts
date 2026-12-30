@@ -3,6 +3,8 @@
  * with no React in it, so its rules are tested without a page.
  */
 
+import { nanoid } from "../id.ts";
+
 /**
  * Where one file is. `sending` while its bytes go (only a send that reports progress has it),
  * `saving` once they're sent or when they can't be counted (a fate mutation), then `sent` or
@@ -56,6 +58,8 @@ export interface FileUploadContext {
   progress: (sent: number, total: number) => void;
   /** Someone was told it's a copy and sends it anyway. */
   isCopyAllowed: boolean;
+  /** The same for every file of one `add`, and still when one is sent again. */
+  batchId: string;
 }
 
 /**
@@ -113,6 +117,7 @@ type Entry = {
   controller: AbortController | null;
   /** Kept, so one sent anyway that then fails isn't asked about again. */
   isCopyAllowed: boolean;
+  batchId: string;
   done: Array<(upload: FileUpload) => void>;
 };
 
@@ -188,6 +193,7 @@ export function createFileUploads(options: FileUploadsOptions): FileUploadsStore
       signal: controller.signal,
       progress,
       isCopyAllowed: entry.isCopyAllowed,
+      batchId: entry.batchId,
     };
     void settle(() => send(file, context)).then((result) => {
       if (!controller.signal.aborted) {
@@ -257,6 +263,7 @@ export function createFileUploads(options: FileUploadsOptions): FileUploadsStore
     },
     add(files) {
       const ids: Array<string> = [];
+      const batchId = nanoid();
       for (const file of files) {
         const id = `upload-${(nextId += 1)}`;
         ids.push(id);
@@ -272,6 +279,7 @@ export function createFileUploads(options: FileUploadsOptions): FileUploadsStore
           }),
           controller: null,
           isCopyAllowed: false,
+          batchId,
           done: [],
         });
       }

@@ -11,6 +11,11 @@ type AppRoots =
     ? Roots
     : FateRoots;
 
+type Read = {
+  request: Request;
+  state: "waiting" | "done" | "failed";
+};
+
 /**
  * Something of the account's that the frame draws before it's read, like the sidebar: `request`
  * read from the server once the page has loaded, and again when the tab comes back into view or
@@ -27,13 +32,26 @@ export function useFreshRead<const R extends Request>(
   { enabled = true }: { enabled?: boolean } = {},
 ) {
   const fate = useFateClient();
-  const [state, setState] = useState<"waiting" | "done" | "failed">("waiting");
+  const [read, setRead] = useState<Read>({ request, state: "waiting" });
+  // Another request hasn't been read yet, whatever came of the last one.
+  if (read.request !== request) {
+    setRead({ request, state: "waiting" });
+  }
+  const state = read.request === request ? read.state : "waiting";
   const cached = useRequest(request, { mode: "cache-only" });
   const retry = useCallback(
     () =>
       fate.request(request, { mode: "network-only" }).then(
-        () => setState("done"),
-        () => setState((current) => (current === "done" ? current : "failed")),
+        () =>
+          setRead((current) =>
+            current.request === request ? { request, state: "done" } : current,
+          ),
+        () =>
+          setRead((current) =>
+            current.request === request && current.state !== "done"
+              ? { request, state: "failed" }
+              : current,
+          ),
       ),
     [fate, request],
   );

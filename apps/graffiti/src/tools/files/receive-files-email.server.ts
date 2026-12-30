@@ -3,6 +3,7 @@ import { hasSomePermission, UPLOAD_FILES } from "@graffiti/shared/constants/perm
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { PDF_TYPE, readUploadType } from "@graffiti/shared/files/file-types.ts";
 import type { UploadType } from "@graffiti/shared/files/file-types.ts";
+import { nanoid } from "@graffiti/shared/id.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { parseEmail, ParseEmailError } from "void/email";
 import type { ParsedEmail } from "void/email";
@@ -77,10 +78,11 @@ export const receiveFilesEmail = async (
     return;
   }
 
+  const batchId = nanoid();
   let unreadableCount = 0;
 
   for (const file of files) {
-    unreadableCount += (await addFile(userId, file)) ? 0 : 1;
+    unreadableCount += (await addFile(userId, file, batchId)) ? 0 : 1;
   }
 
   if (unreadableCount === files.length) {
@@ -134,8 +136,8 @@ const readAttachment = ({
 };
 
 /** False when it can't be read. One the estate has already is left as it is, so an email that comes twice adds nothing. */
-const addFile = async (userId: number, { type, ...file }: EmailedFile) => {
-  const upload = { ...file, refuseCopy: true };
+const addFile = async (userId: number, { type, ...file }: EmailedFile, batchId: string) => {
+  const upload = { ...file, refuseCopy: true, batchId };
 
   try {
     await (type === PDF_TYPE
