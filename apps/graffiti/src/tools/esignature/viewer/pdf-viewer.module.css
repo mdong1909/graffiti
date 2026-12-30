@@ -52,7 +52,7 @@
   }
 
   /* Room for the floating viewer toolbar below the last page. */
-  .lastPageLabel {
+  .toolbarRoom {
     padding-bottom: 5rem;
   }
 

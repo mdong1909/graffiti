@@ -74,6 +74,8 @@
   flex: 1;
   min-height: 0;
   overflow: auto;
+  /* An iPhone would bounce past the last page, showing empty space under it. */
+  overscroll-behavior-y: none;
   padding: 20px;
 }
 
