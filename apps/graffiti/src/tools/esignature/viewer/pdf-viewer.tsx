@@ -65,6 +65,9 @@ export type PDFViewerProps = {
 
   maxPageWidth?: number;
 
+  /** Leaves room below the last page for a toolbar that floats over the pages. */
+  hasFloatingToolbar?: boolean;
+
   /** The address of a picture of the first page, shown until that page is drawn. */
   firstPagePicture?: string;
 
@@ -82,6 +85,7 @@ export default function PDFViewer({
   onDocumentLoad,
   zoom = 1,
   maxPageWidth,
+  hasFloatingToolbar = false,
   firstPagePicture,
   customPageRenderer,
   ...props
@@ -220,6 +224,7 @@ export default function PDFViewer({
           pdf={pdf}
           zoom={zoom}
           maxPageWidth={maxPageWidth}
+          hasFloatingToolbar={hasFloatingToolbar}
           firstPagePicture={firstPagePicture}
           customPageRenderer={customPageRenderer}
         />
@@ -236,6 +241,7 @@ type VirtualizedPageListProps = {
   pdf: PDFDocumentProxy;
   zoom: number;
   maxPageWidth?: number;
+  hasFloatingToolbar: boolean;
   firstPagePicture?: string;
   customPageRenderer?: React.FunctionComponent<{ pageData: PageRenderData }>;
 };
@@ -248,6 +254,7 @@ const VirtualizedPageList = ({
   pdf,
   zoom,
   maxPageWidth,
+  hasFloatingToolbar,
   firstPagePicture,
   customPageRenderer,
 }: VirtualizedPageListProps) => {
@@ -376,7 +383,12 @@ const VirtualizedPageList = ({
               customPageRenderer={customPageRenderer}
             />
 
-            <p className={clsx(classes.pageLabel, index === numPages - 1 && classes.lastPageLabel)}>
+            <p
+              className={clsx(
+                classes.pageLabel,
+                hasFloatingToolbar && index === numPages - 1 && classes.toolbarRoom,
+              )}
+            >
               Page {pageNumber} of {numPages}
             </p>
           </div>
