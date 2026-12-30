@@ -16,7 +16,7 @@ import type { FileRow } from "../files/views";
 
 type DrawOptions = {
   /** Each has a post. */
-  posted: ReadonlyArray<FileRow>;
+  posted: ReadonlyArray<FileRow> | (() => ReadonlyArray<FileRow>);
   /** What one file's own request answers, by its id. */
   readFile: (id: string) => object | null;
   address?: string;
@@ -37,6 +37,7 @@ const drawHome = async ({
   activeAt = () => NOW,
 }: DrawOptions) => {
   const reads: Array<string> = [];
+  const getPosted = () => (typeof posted === "function" ? posted() : posted);
   const fate = createAnsweredFate({
     feed: () => {
       reads.push("feed");
@@ -45,9 +46,9 @@ const drawHome = async ({
         id: "1",
         loadedAt: NOW,
         readAt,
-        newCount: posted.filter((_, index) => activeAt(index) > readAt).length,
+        newCount: getPosted().filter((_, index) => activeAt(index) > readAt).length,
         posts: listOf(
-          posted.map((file, index) => {
+          getPosted().map((file, index) => {
             const { files, ...post } = { ...makePost(file), activeAt: activeAt(index) };
 
             return hasFiles ? { ...post, files } : post;
@@ -64,7 +65,7 @@ const drawHome = async ({
       id: "1",
       categories: listOf([{ id: "lifts", name: "Lifts", description: "" }]),
     }),
-    "file.setCategories": () => ({ ...posted[0], categories: ["Lifts"] }),
+    "file.setCategories": () => ({ ...getPosted()[0], categories: ["Lifts"] }),
     "feed.read": ({ upTo }) => {
       reads.push(`read up to ${String(upTo)}`);
 
@@ -136,6 +137,21 @@ const LIFT = makeFile({
   description: "Every lift, twice a year",
 });
 
+/** A phone's screen, touch and motion, which the pull needs. */
+const becomeTouchPhone = async () => {
+  await page.viewport(390, 844);
+
+  const match = window.matchMedia.bind(window);
+
+  vi.stubGlobal("matchMedia", (query: string) =>
+    match(
+      query.includes("prefers-reduced-motion")
+        ? "not all"
+        : query.replace("(pointer: coarse)", "(min-width: 1px)"),
+    ),
+  );
+};
+
 /** Drags one finger down the page from near the top to near the bottom, and lets go. */
 const pullAllTheWay = (target: Element) => {
   const send = (type: string, clientY: number) =>
@@ -156,17 +172,7 @@ const pullAllTheWay = (target: Element) => {
 
 describe("home", () => {
   it("clears the pill and the line, and saves it as read, once a pull all the way down snaps back", async () => {
-    await page.viewport(390, 844);
-
-    const match = window.matchMedia.bind(window);
-
-    vi.stubGlobal("matchMedia", (query: string) =>
-      match(
-        query.includes("prefers-reduced-motion")
-          ? "not all"
-          : query.replace("(pointer: coarse)", "(min-width: 1px)"),
-      ),
-    );
+    await becomeTouchPhone();
 
     const reads = await drawHome({
       posted: ["a", "b", "c", "d"].map((id) => makeFile({ id, name: id, hasPreview: true })),
@@ -191,7 +197,36 @@ describe("home", () => {
 
     await expect.poll(() => pill.query(), { timeout: 4000 }).toBeNull();
     expect(line.query()).toBeNull();
+    await expect.poll(() => reads).toEqual(["feed", `read up to ${NOW}`, "feed"]);
+  });
+
+  it("shows what was added since after each pull all the way down", async () => {
+    await becomeTouchPhone();
+
+    const names = ["Lift contract"];
+
+    const reads = await drawHome({
+      posted: () => names.map((name) => makeFile({ id: name, name, hasPreview: true })),
+      readFile: () => null,
+    });
+
+    await expect.poll(() => document.querySelector("[data-pull-ready]")).not.toBeNull();
     await expect.poll(() => reads).toEqual(["feed", `read up to ${NOW}`]);
+
+    for (const added of ["Pool minutes", "Gate invoice"]) {
+      names.unshift(added);
+      reads.length = 0;
+
+      const heading = document.querySelector("[data-pull-ready]");
+
+      assert(heading);
+      pullAllTheWay(heading);
+      await expect
+        .element(page.getByRole("article").first())
+        .toMatchTextContent(new RegExp(`uploaded ${added}`));
+      expect(reads).toEqual([`read up to ${NOW}`, "feed"]);
+      await expect.poll(() => document.querySelector("[data-tree]")).toBeNull();
+    }
   });
 
   it("opens a post's file from its picture at once, with its details once they're in", async () => {

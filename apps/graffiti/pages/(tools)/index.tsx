@@ -13,6 +13,7 @@ import { NAVIGATED_PAGE } from "../../src/shared/fate-page";
 import { FeedList } from "../../src/tools/feed/feed-list";
 import { Home } from "../../src/tools/feed/home";
 import { feedNotifications } from "../../src/tools/feed/notifications";
+import { useFeedActions } from "../../src/tools/feed/use-feed-actions";
 import {
   FeedPostListView,
   feedPostRequest,
@@ -51,7 +52,8 @@ const HomeContent = ({ mode }: { mode: FatePageMode }) => {
     FeedPostView,
     items.map(({ node }) => node),
   );
-  const linked = useLinkedPost();
+  const { linked, refreshLinked } = useLinkedPost();
+  const { read } = useFeedActions();
   const files = useViews(
     BriefFileView,
     (linked ? [linked, ...posts] : posts).flatMap((post) => getNodes(post.files)),
@@ -62,6 +64,15 @@ const HomeContent = ({ mode }: { mode: FatePageMode }) => {
       files={files}
       onChanged={async () => {
         await refetch();
+      }}
+      onPulled={async () => {
+        // Saved first, so the posts that come back are counted from here.
+        if (feedView) {
+          await read(feedView.loadedAt);
+        }
+
+        // One that fails leaves what's shown, and another pull tries again.
+        await Promise.all([refetch(), refreshLinked()]).catch(() => {});
       }}
     >
       {(openFile, isCleared) =>
@@ -81,16 +92,23 @@ const HomeContent = ({ mode }: { mode: FatePageMode }) => {
   );
 };
 
-/** The post the address names, as the bell links to one. Null without one, and for one that's gone. */
+/** The post the address names, as the bell links to one, and what reads it again. Null without one, and for one that's gone. */
 const useLinkedPost = () => {
   const [searchParams] = useSearchParams();
   const { postId } = readHomeAddress(searchParams);
   const request = useMemo(() => feedPostRequest(postId ?? ""), [postId]);
-  const { cached } = useFreshRead(request, { enabled: postId !== null });
+  const { cached, retry } = useFreshRead(request, { enabled: postId !== null });
 
   useReadWhileOpen(postId && `${feedNotifications.thingType}:${postId}`);
 
-  return useView(FeedPostView, cached?.feedPost ?? null);
+  return {
+    linked: useView(FeedPostView, cached?.feedPost ?? null),
+    refreshLinked: async () => {
+      if (postId !== null) {
+        await retry();
+      }
+    },
+  };
 };
 
 /** None for null, which a server from before posts had files answers while a deploy goes out. */
