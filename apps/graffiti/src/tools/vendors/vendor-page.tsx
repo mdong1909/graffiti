@@ -26,6 +26,7 @@ import { formatProjectPath } from "../issues/paths";
 import { MAX_PROJECT_NAME } from "../issues/schema";
 import { formatVendorPath } from "./paths";
 import type { VendorActions } from "./use-vendor-actions";
+import { VendorComments } from "./vendor-comments";
 
 type VendorPageProps = {
   vendor: Vendor;
@@ -172,6 +173,9 @@ export const VendorPage = ({
             : history
         }
       />
+
+      {/* A merge brings the other's name and its comments, so they're read again. */}
+      <VendorComments key={aliases.join()} vendorId={id} vendorName={name} />
     </EntityPage>
   );
 };

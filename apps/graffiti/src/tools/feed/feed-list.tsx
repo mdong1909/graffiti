@@ -1,5 +1,5 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
-import type { ReactionGroup } from "@graffiti/shared/reactions.ts";
+import { groupReactions, REACTION_EMOJI, toggleReaction } from "@graffiti/shared/reactions.ts";
 import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
 import { shortenVendorName } from "@graffiti/shared/vendors/shorten-vendor-name.ts";
 import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
@@ -21,7 +21,6 @@ import type { BriefFileRow } from "../files/views";
 import { MAX_COMMENT } from "../issues/schema";
 import { findEventLook } from "./event-looks";
 import { findPicturedFiles } from "./pictured-files";
-import { REACTION_EMOJI } from "./schema";
 import { useFeedActions } from "./use-feed-actions";
 import type { FeedPostRow } from "./views";
 
@@ -333,40 +332,3 @@ const listTitles = ({ events, count }: FeedPostRow) => {
 
   return more > 0 ? `${titles} and ${more} more` : titles;
 };
-
-/** What the viewer's press of an emoji does, or null when it's one that can't be given any more. */
-const toggleReaction = (
-  reactions: FeedPostRow["reactions"],
-  picked: string,
-  viewer: Omit<FeedPostRow["reactions"][number], "emoji">,
-) => {
-  const emoji = REACTION_EMOJI.find((each) => each === picked);
-
-  if (!emoji) {
-    return null;
-  }
-
-  const others = reactions.filter((each) => each.emoji !== emoji || each.userId !== viewer.userId);
-  const isOn = others.length === reactions.length;
-
-  return {
-    emoji,
-    isOn,
-    shown: isOn ? [...others, { emoji, ...viewer }] : others,
-  };
-};
-
-const groupReactions = (
-  reactions: FeedPostRow["reactions"],
-  viewerId: number,
-): Array<ReactionGroup> =>
-  [...new Set(reactions.map(({ emoji }) => emoji))].map((emoji) => {
-    const given = reactions.filter((each) => each.emoji === emoji);
-
-    return {
-      emoji,
-      count: given.length,
-      mine: given.some(({ userId }) => userId === viewerId),
-      people: given.map(({ userId, name }) => ({ username: String(userId), name })),
-    };
-  });

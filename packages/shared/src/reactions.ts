@@ -73,3 +73,49 @@ export function toggleGroups(
     at === index ? { ...each, people, count: people.length, mine: !group.mine } : each,
   );
 }
+
+/** What someone can react with. Reactions stored before one is taken out are still shown. */
+export const REACTION_EMOJI = ["👍", "✅", "👀", "❤️", "🎉", "🙏", "😂", "😢"] as const;
+
+export type ReactionEmoji = (typeof REACTION_EMOJI)[number];
+
+/** One person's reaction, as it's stored. */
+export type GivenReaction = { emoji: string; userId: number; name: string };
+
+/** What the viewer's press of an emoji does, or null when it's one that can't be given any more. */
+export const toggleReaction = (
+  reactions: ReadonlyArray<GivenReaction>,
+  picked: string,
+  viewer: Omit<GivenReaction, "emoji">,
+) => {
+  const emoji = REACTION_EMOJI.find((each) => each === picked);
+
+  if (!emoji) {
+    return null;
+  }
+
+  const others = reactions.filter((each) => each.emoji !== emoji || each.userId !== viewer.userId);
+  const isOn = others.length === reactions.length;
+
+  return {
+    emoji,
+    isOn,
+    shown: isOn ? [...others, { emoji, ...viewer }] : others,
+  };
+};
+
+/** Reactions by their emoji, in the order each was first given. */
+export const groupReactions = (
+  reactions: ReadonlyArray<GivenReaction>,
+  viewerId: number,
+): Array<ReactionGroup> =>
+  [...new Set(reactions.map(({ emoji }) => emoji))].map((emoji) => {
+    const given = reactions.filter((each) => each.emoji === emoji);
+
+    return {
+      emoji,
+      count: given.length,
+      mine: given.some(({ userId }) => userId === viewerId),
+      people: given.map(({ userId, name }) => ({ username: String(userId), name })),
+    };
+  });

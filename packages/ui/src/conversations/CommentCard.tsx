@@ -60,7 +60,6 @@ const COMPACT_KINDS = {
 export function CommentCard({
   comment: ref,
   kind = "comment",
-  isOwner,
   onReport,
   onReply,
   justPosted = false,
@@ -70,8 +69,6 @@ export function CommentCard({
 }: {
   comment: ViewRef<"Comment">;
   kind?: "comment" | "reply";
-  /** The viewer owns the conversation. */
-  isOwner: boolean;
   onReport: (id: string) => void;
   /** Opens the thread's reply box, answering this comment or this reply's author. */
   onReply?: ((author: CommentPerson) => void) | undefined;
@@ -112,7 +109,7 @@ export function CommentCard({
   const menuDelete = comment.canDelete && !moderating;
   const recorded = !mine && comment.moderatingAs !== null;
   const deleteTitle = mine ? `Delete your ${kind}?` : `Delete ${comment.authorName}’s ${kind}?`;
-  const note = deleteNote({ mine, isOwner, recorded, kind, author: comment.authorName });
+  const note = deleteNote({ mine, recorded, kind, author: comment.authorName });
 
   const marked = marker?.({
     id: comment.id,
@@ -395,19 +392,17 @@ function Moderation({
  */
 function deleteNote({
   mine,
-  isOwner,
   recorded,
   kind,
   author,
 }: {
   mine: boolean;
-  isOwner: boolean;
   recorded: boolean;
   kind: "comment" | "reply";
   author: string;
 }) {
   const removed = kind === "comment" ? "It’s removed with its replies" : "It’s removed";
-  if (mine || (isOwner && !recorded)) {
+  if (mine || !recorded) {
     return `${removed} for everyone.`;
   }
   return `${removed} for everyone. ${author} gets notified, and it’s recorded in the audit log.`;

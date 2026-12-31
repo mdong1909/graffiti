@@ -22,5 +22,6 @@ export * from "./estates";
 export * from "./tenders";
 export * from "./users";
 export * from "./vendor-categories";
+export * from "./vendor-comments";
 export * from "./vendors";
 export * from "./tag-decisions";

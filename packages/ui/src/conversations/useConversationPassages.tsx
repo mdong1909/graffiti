@@ -111,7 +111,6 @@ export function useConversationPassages(
         <CommentThread
           comment={node}
           canReply={conversation.canReply}
-          isOwner={conversation.canConfigure}
           onReport={setReporting}
           justPosted={posted?.id === node.id}
           saving={posted?.id === node.id && posted.saving}

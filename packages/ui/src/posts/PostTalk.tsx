@@ -9,9 +9,9 @@ import type { KeyboardEvent, RefObject } from "react";
 import { AccountAvatar } from "../AccountAvatar.tsx";
 import { ConfirmModal } from "../ConfirmModal.tsx";
 import { ControlNote } from "../ControlNote.tsx";
+import { EmojiReactions } from "../EmojiReactions.tsx";
+import type { EmojiReactionsProps } from "../EmojiReactions.tsx";
 import { SharedNote } from "../issues/SharedNote.tsx";
-import { ReactionAddButton } from "../ReactionAddButton.tsx";
-import { ReactionChips } from "../ReactionChips.tsx";
 import { RelativeTime } from "../RelativeTime.tsx";
 import { VendorByline } from "../vendors/VendorNames.tsx";
 import { ALBUM_SIZE, Picture } from "./PostPicture.tsx";
@@ -99,7 +99,7 @@ export function PostTalk({
     <div className={classes.talk}>
       <div className={classes.actions}>
         {onReact && (
-          <Reactions
+          <EmojiReactions
             groups={reactions}
             viewer={viewer.username}
             emoji={emoji}
@@ -171,53 +171,7 @@ export function PostTalk({
   );
 }
 
-type ReactionsProps = {
-  groups: ReadonlyArray<ReactionGroup>;
-  /** The viewer's username. */
-  viewer: string;
-  emoji: ReadonlyArray<string>;
-  onReact: (emoji: string) => Promise<PendingActionOutcome>;
-  size: "xs" | "sm";
-};
-
-function Reactions({ groups, viewer, emoji, onReact, size }: ReactionsProps) {
-  const reacting = usePendingAction(onReact, { repeat: "overlap" });
-
-  return (
-    <ReactionChips
-      groups={groups}
-      viewer={viewer}
-      size={size}
-      variant="pill"
-      always
-      error={reacting.error}
-      onToggle={reacting.run}
-      add={() => (
-        <ReactionAddButton size={size} always onPick={reacting.run}>
-          {({ pick }) => (
-            <Group gap={2}>
-              {emoji.map((each) => (
-                <ActionIcon
-                  key={each}
-                  variant="subtle"
-                  color="gray"
-                  size="lg"
-                  fz="lg"
-                  aria-label={`React with ${each}`}
-                  onClick={() => pick(each)}
-                >
-                  {each}
-                </ActionIcon>
-              ))}
-            </Group>
-          )}
-        </ReactionAddButton>
-      )}
-    />
-  );
-}
-
-type CommentBubbleProps = Pick<ReactionsProps, "viewer" | "emoji" | "onReact"> & {
+type CommentBubbleProps = Pick<EmojiReactionsProps, "viewer" | "emoji" | "onReact"> & {
   comment: PostComment;
   onDelete: () => void;
 };
@@ -262,7 +216,13 @@ function CommentBubble({ comment, viewer, emoji, onReact, onDelete }: CommentBub
               Delete
             </UnstyledButton>
           )}
-          <Reactions groups={reactions} viewer={viewer} emoji={emoji} onReact={onReact} size="xs" />
+          <EmojiReactions
+            groups={reactions}
+            viewer={viewer}
+            emoji={emoji}
+            onReact={onReact}
+            size="xs"
+          />
         </Text>
       </div>
     </div>

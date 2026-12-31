@@ -26,8 +26,10 @@ export type Permission =
   | "tenders.manage"
   /** See every vendor, with its history across the other tools. */
   | "vendors.view"
-  /** Add, change and archive vendors, and delete one that nothing links to. */
+  /** Add, change, archive and comment on vendors, and delete one that nothing links to. */
   | "vendors.update"
+  /** Delete anyone's comment on a vendor. */
+  | "vendors.moderate"
   /** Merge two vendors into one, for good. */
   | "vendors.merge"
   /** See every issue. */

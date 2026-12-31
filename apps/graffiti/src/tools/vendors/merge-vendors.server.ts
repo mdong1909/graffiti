@@ -10,10 +10,12 @@ import {
   estateMembers,
   files,
   issueVendors,
+  notifications,
   projectVendors,
   tenderInvites,
   vendorAliases,
   vendorCategories,
+  vendorComments,
   vendorContacts,
   vendors,
 } from "../../../db/schema/index";
@@ -135,6 +137,14 @@ const moveLinks = async (tx: Tx, { id, mergedId }: MergeVendorsInput) => {
   await tx.update(equipment).set(moved).where(eq(equipment.vendorId, mergedId));
   await tx.update(tenderInvites).set(moved).where(eq(tenderInvites.vendorId, mergedId));
   await tx.update(vendorAliases).set(moved).where(eq(vendorAliases.vendorId, mergedId));
+
+  await tx.update(vendorComments).set(moved).where(eq(vendorComments.vendorId, mergedId));
+  await tx
+    .update(notifications)
+    .set({
+      thingId: id,
+    })
+    .where(eq(notifications.thingId, mergedId));
 
   // What both have stays once.
   const onIssues = await tx

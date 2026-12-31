@@ -1,6 +1,7 @@
 import { Sparkline } from "@graffiti/charts/svg/Sparkline.tsx";
 import { toggleGroups } from "@graffiti/shared/reactions.ts";
 import type { ReactionGroup, Reactor } from "@graffiti/shared/reactions.ts";
+import { EmojiReactions } from "@graffiti/ui/EmojiReactions";
 import { Pending } from "@graffiti/ui/loading/Pending";
 import { Placeholder, PlaceholderShape, PlaceholderText } from "@graffiti/ui/loading/Placeholder";
 import { Mark } from "@graffiti/ui/Mark";
@@ -265,6 +266,16 @@ export function Homepage() {
       </Entry>
 
       <Entry
+        name="EmojiReactions"
+        from="@graffiti/ui/EmojiReactions"
+        purpose="ReactionChips with a button that adds one of a few emoji: a chip for each one given, then the button. A press shows as saving until onReact resolves, and says why when it didn’t work. The comments on a post and on a vendor use it."
+      >
+        <Variant label="four to pick from">
+          <EmojiReactionsDemo />
+        </Variant>
+      </Entry>
+
+      <Entry
         name="ConnectPrompt, ConnectButton"
         from="apps/design/src/app/client/ConnectAccess.tsx"
         purpose="Where content needs a service. The first ConnectPrompt on a page draws the panel with every service the page needs; later ones collapse to a line pointing at it. It hides itself once the service is connected, so place it unconditionally. Graffiti’s, from createConnectUI (Connect prompts)."
@@ -354,6 +365,22 @@ function PlainReactionsDemo() {
       groups={groups}
       viewer={ME.username}
       onToggle={(emoji) => setGroups((current) => toggleGroups(current, emoji, ME))}
+    />
+  );
+}
+
+function EmojiReactionsDemo() {
+  const [groups, setGroups] = useState<Array<ReactionGroup>>(POST);
+  return (
+    <EmojiReactions
+      groups={groups}
+      viewer={ME.username}
+      size="sm"
+      emoji={["👍", "❤️", "🎉", "👀"]}
+      onReact={async (emoji) => {
+        setGroups((current) => toggleGroups(current, emoji, ME));
+        return await Promise.resolve(null);
+      }}
     />
   );
 }

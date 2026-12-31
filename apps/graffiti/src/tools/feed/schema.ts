@@ -1,9 +1,7 @@
+import { REACTION_EMOJI } from "@graffiti/shared/reactions.ts";
 import { z } from "zod";
 
 import { MAX_COMMENT } from "../issues/schema";
-
-/** What someone can react with. Reactions stored before one is taken out are still shown. */
-export const REACTION_EMOJI = ["👍", "✅", "👀", "❤️", "🎉", "🙏", "😂", "😢"] as const;
 
 export const ZReactFeedPostSchema = z.object({
   /** The post's. */
