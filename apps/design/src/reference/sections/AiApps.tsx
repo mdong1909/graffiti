@@ -47,7 +47,7 @@ export const AiApps = () => (
     <Entry
       name="AiAppsSection"
       from="@graffiti/ui/ai-apps/AiAppsSection"
-      purpose="A person’s own apps, in their settings, with the address to connect one."
+      purpose="A person’s own apps, in their settings, with the address and steps to connect one."
     >
       <Variant label="On">
         <OwnApps />

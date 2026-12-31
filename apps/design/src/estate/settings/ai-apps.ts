@@ -2,7 +2,7 @@ import type { AiApp } from "@graffiti/ui/ai-apps/AiAppRow";
 
 import { VIEWER } from "./people";
 
-export const AI_ADDRESS = "https://graffiti.example/api/mcp";
+export const AI_ADDRESS = "https://graffiti.example/mcp";
 
 /** Made-up connections, the viewer's first. */
 export const AI_APPS: ReadonlyArray<AiApp & { person: string }> = [

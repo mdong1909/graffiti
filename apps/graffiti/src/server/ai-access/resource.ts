@@ -3,4 +3,4 @@ export const AI_READ_SCOPE = "graffiti:read";
 
 /** Where AI apps connect. A key is for this address, so it opens nothing else. */
 export const getAiResource = (appUrl: string | undefined) =>
-  `${(appUrl ?? "http://localhost:3000").replace(/\/$/, "")}/api/mcp`;
+  `${(appUrl ?? "http://localhost:3000").replace(/\/$/, "")}/mcp`;

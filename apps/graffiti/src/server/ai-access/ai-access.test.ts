@@ -120,7 +120,7 @@ describe("answerMcp", () => {
       const answer = await askGraffiti(headers, "tools/list");
 
       expect(answer.status).toBe(401);
-      expect(answer.headers.get("www-authenticate")).toContain("oauth-protected-resource/api/mcp");
+      expect(answer.headers.get("www-authenticate")).toContain("oauth-protected-resource/mcp");
     }
   });
 

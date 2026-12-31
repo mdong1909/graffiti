@@ -45,7 +45,19 @@ test("a council member connects an AI app that an admin allows, and disconnects 
   });
   const { client_id: clientId } = await registered.json();
   const verifier = randomBytes(32).toString("base64url");
-  const resource = new URL("/api/mcp", baseURL).href;
+  const resource = new URL("/mcp", baseURL).href;
+
+  // An app is given only the address, and learns from its refusal how to sign in.
+  const refused = await fetch(resource, { method: "POST" });
+  const [, metadataUrl = ""] =
+    /resource_metadata="([^"]+)"/.exec(refused.headers.get("www-authenticate") ?? "") ?? [];
+
+  expect(refused.status).toBe(401);
+  expect(await (await fetch(metadataUrl)).json()).toMatchObject({
+    resource,
+    authorization_servers: [new URL("/api/auth", baseURL).href],
+  });
+
   const params = new URLSearchParams({
     response_type: "code",
     client_id: clientId,
