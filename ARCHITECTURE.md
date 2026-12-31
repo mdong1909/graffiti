@@ -26,7 +26,7 @@ Cloudflare Worker (apps/graffiti, built by Void)
    └── crons/*.ts                  scheduled sweeps that start jobs
    │
    ▼
-Postgres (void/db + Drizzle)   R2 (void/storage)   KV (void/kv)   Email (void/email)   Images binding
+Postgres (void/db + Drizzle)   R2 (void/storage)   KV (void/kv)   Email (void/email)   Images binding   Browser Run
 ```
 
 The tables and the code that queries them live in the app: `apps/graffiti/db`, `apps/graffiti/src/tools/<tool>` for what one tool needs, and `apps/graffiti/src/server/<area>` for what the app or several tools need. Packages hold what knows nothing of the tables, and never import the app.
@@ -77,7 +77,7 @@ Tables are defined once, in `apps/graffiti/db/schema`. The rows packages need ar
 
 | Path                   | Role                                                                                                                                                                                                                                                                                                                        |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `void.config.ts`       | Database dialect (`pg`), typed routes, CSP (report-only), the HTML head, Worker compatibility date and flags, the Images binding                                                                                                                                                                                            |
+| `void.config.ts`       | Database dialect (`pg`), typed routes, CSP (report-only), the HTML head, Worker compatibility date and flags, the Images binding and Browser Run                                                                                                                                                                            |
 | `vite.config.ts`       | `voidPlugin()`, `@void/react` (React Compiler off), PostCSS, and the pdf.js character maps copied into static assets                                                                                                                                                                                                        |
 | `env.ts`               | `defineEnv`: every environment key, with one comment each. `VITE_*` keys are public                                                                                                                                                                                                                                         |
 | `auth.ts`              | `defineAuth`: Better Auth with email and password, Google, Microsoft, OIDC, two-factor, passkeys and Turnstile                                                                                                                                                                                                              |

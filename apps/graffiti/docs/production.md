@@ -4,17 +4,18 @@ Where graffiti runs, what is set up, and how to look at it without changing anyt
 
 ## Where it runs
 
-| What          | Value                                                                          |
-| ------------- | ------------------------------------------------------------------------------ |
-| URL           | https://graffiti.mdong.fyi                                                     |
-| Void platform | `https://api.mdong.fyi`, self-hosted on the owner's Cloudflare account         |
-| Void project  | `graffiti` (`proj_f1khe0yk4atq`), linked in `apps/graffiti/.void/project.json` |
-| Database      | Postgres on Neon, reached through Cloudflare Hyperdrive                        |
-| Files         | The project's own R2 bucket                                                    |
-| Cache         | KV, for site settings only, so losing it loses nothing                         |
-| Jobs          | One Workflow, `workflows/run-job.ts`, runs every background job                |
-| Images        | The Cloudflare Images binding                                                  |
-| Email         | The platform's shared sender                                                   |
+| What          | Value                                                                           |
+| ------------- | ------------------------------------------------------------------------------- |
+| URL           | https://graffiti.mdong.fyi                                                      |
+| Void platform | `https://api.mdong.fyi`, self-hosted on the owner's Cloudflare account          |
+| Void project  | `graffiti` (`proj_f1khe0yk4atq`), linked in `apps/graffiti/.void/project.json`  |
+| Database      | Postgres on Neon, reached through Cloudflare Hyperdrive                         |
+| Files         | The project's own R2 bucket                                                     |
+| Cache         | KV, for site settings only, so losing it loses nothing                          |
+| Jobs          | One Workflow, `workflows/run-job.ts`, runs every background job                 |
+| Images        | The Cloudflare Images binding                                                   |
+| Browser Run   | The Cloudflare browser binding (`BROWSER`), which reads PDFs that came by email |
+| Email         | The platform's shared sender                                                    |
 
 Every merge to `main` deploys straight away, with its pending migrations; the checks run only on pull requests. The [root README](../../../README.md#deployment) describes that job and how to renew its deploy token. The current token expires on 2027-03-24, and deploys fail from then until it is renewed.
 
@@ -29,6 +30,7 @@ Times are in UTC. Each file in `crons/` starts one job.
 | `expire-recipients-sweep`      | Every 15 minutes | Expires recipients who are past their deadline             |
 | `cleanup-rate-limits`          | Every 15 minutes | Deletes old rate limit rows                                |
 | `empty-files-trash`            | 09:23 daily      | Permanently deletes files after 30 days in the trash       |
+| `read-unread-pdfs`             | 10:11 daily      | Reads the week's PDFs that nobody's browser read           |
 | `delete-feedback-files`        | 09:41 daily      | Permanently deletes files sent with feedback after 90 days |
 
 ## Secrets
