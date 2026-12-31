@@ -3,6 +3,7 @@
 // `schema/auth-tables.ts` mirrors the ones our queries read, so it must not be exported here too.
 // Relations come along so `db.query.*` from `void/db` can follow them, as the Node client does.
 export * from "./schema/enums";
+export * from "./schema/ai-access";
 export * from "./schema/documents";
 export * from "./schema/envelopes";
 export * from "./schema/equipment";

@@ -23,6 +23,7 @@ import {
 import { createVendor } from "../../../src/tools/vendors/change-vendor.server";
 import { inviteContractors } from "../../../src/tools/vendors/vendor-access.server";
 import { db } from "../../client";
+import { connectAiApps } from "./ai-apps";
 import {
   cancelContract,
   draftContract,
@@ -535,6 +536,7 @@ const endWithToday = async ({ estateId, people }: Story) => {
   await talkInFeed(people, { statement, pool });
   await invite(estateId, people, "new.council.member@example.com");
   await signInAndOut(admin);
+  await connectAiApps({ estateId, people, fileId: statement });
 };
 
 const toBid = async (paper: Paper) => ({

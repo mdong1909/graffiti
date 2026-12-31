@@ -82,6 +82,13 @@ export const TYPE_POLICY: Readonly<Record<string, PolicyRule>> = {
   SecurityAuditLog: "own",
   SecurityAuditLogsPage: "own",
 
+  // Each one's own apps.
+  AiAccess: "ai.connect",
+  AiConnection: "ai.connect",
+  EstateAiAccess: "estate.manage",
+  AiRead: "estate.manage",
+  AiReadsPage: "estate.manage",
+
   AdminUser: "site.manage",
   AdminUserRow: "site.manage",
   AdminUsersPage: "site.manage",
@@ -192,6 +199,10 @@ export const MUTATION_POLICY: Readonly<Record<string, PolicyRule>> = {
   "team.deleteInvites": "people.manage",
   "team.updateMember": "people.manage",
   "team.deleteMembers": "people.manage",
+
+  "estateAiAccess.set": "estate.manage",
+  // `disconnectAiApp` asks for `estate.manage` as well for someone else's.
+  "aiConnection.end": "ai.connect",
 
   "notifications.read": "own",
 

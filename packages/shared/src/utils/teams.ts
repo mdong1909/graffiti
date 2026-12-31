@@ -17,5 +17,7 @@ export const generateDefaultTeamSettings = (): Omit<EstateGlobalSettings, "id"> 
     issueOwnerId: null,
     filesEmail: null,
     fileEmailSenderIds: [],
+    aiAccessSince: null,
+    aiAccessById: null,
   };
 };

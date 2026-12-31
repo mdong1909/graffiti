@@ -1,5 +1,6 @@
 import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
 
+import { drawPage } from "./draw-page";
 import { MAX_PREVIEW_BYTES, PREVIEW_WIDTH } from "./preview";
 import { buildSampleText, MAX_SAMPLE_BYTES, MAX_SAMPLE_PICTURES, needsPictures } from "./sample";
 import type { FileSample } from "./sample";
@@ -48,7 +49,7 @@ export const readUpload = async (
   }
 
   const sample = buildSample(read);
-  const text = buildSearchText(read.pages).trim();
+  const text = buildSearchText(read.pages);
 
   return {
     ...(read.preview && { preview: read.preview }),
@@ -139,18 +140,6 @@ const drawFirstPages = async (pdf: PDFDocumentProxy, pictures: Array<string>) =>
 
     pictures.push(canvas.toDataURL("image/jpeg", 0.7));
   }
-};
-
-const drawPage = async (page: PDFPageProxy, scale: number) => {
-  const viewport = page.getViewport({ scale });
-  const canvas = document.createElement("canvas");
-
-  canvas.width = Math.floor(viewport.width);
-  canvas.height = Math.floor(viewport.height);
-
-  await page.render({ canvas, viewport }).promise;
-
-  return canvas;
 };
 
 const buildSample = ({ pageCount, pages, pictures }: UploadProgress) => {

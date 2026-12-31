@@ -159,6 +159,12 @@ export const estateGlobalSettings = pgTable(
       .array()
       .notNull()
       .default(sql`'{}'::integer[]`),
+    // Since when the estate's people can connect AI apps. Null while they can't.
+    aiAccessSince: timestamp({ precision: 3, mode: "date" }),
+    aiAccessById: integer().references(() => users.id, {
+      onDelete: "restrict",
+      onUpdate: "cascade",
+    }),
   },
   // It's typed by hand, and an address that differed by a space or a capital would refuse every email.
   (t) => [

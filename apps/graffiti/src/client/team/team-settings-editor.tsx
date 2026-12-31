@@ -59,6 +59,8 @@ type TeamSettingsEditorProps = {
   map: ReactNode;
   /** The categories of the estate's files, which save themselves too. */
   categories: ReactNode;
+  /** Whether people can connect AI apps, which saves itself too. */
+  aiAccess: ReactNode;
 };
 
 /** Every team setting and its members, open to change, with one bar that saves them all. */
@@ -68,6 +70,7 @@ export const TeamSettingsEditor = ({
   refetchMembers,
   map,
   categories,
+  aiAccess,
 }: TeamSettingsEditorProps) => {
   const team = useCurrentTeam();
 
@@ -259,6 +262,8 @@ export const TeamSettingsEditor = ({
               candidates={findIssueOwners(members, memberChanges)}
             />
           </Section>
+
+          {aiAccess}
 
           {map}
 

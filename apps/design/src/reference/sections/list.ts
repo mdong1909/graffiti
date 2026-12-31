@@ -551,6 +551,11 @@ export const SECTION_GROUPS = [
         ],
       },
       {
+        id: "ai-apps",
+        label: "AI apps",
+        entries: ["AllowAiApp", "AiAppsSection", "AiAccessSection"],
+      },
+      {
         id: "files",
         label: "Files",
         entries: [

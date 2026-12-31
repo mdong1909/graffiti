@@ -23,6 +23,11 @@ const FATE_CLIENT = ["void-fate", "react-fate/client", "@nkzw/fate/client"];
 // Imported where Vite's first scan cannot see them; found later, they are prebundled again under a new hash the
 // running Worker does not load.
 const FATE_DEPS = ["@nkzw/fate/server", "react-fate"];
+const AI_APP_DEPS = [
+  "@better-auth/mcp",
+  "@better-auth/oauth-provider",
+  "@modelcontextprotocol/server",
+];
 
 export default defineConfig({
   css: {
@@ -51,7 +56,7 @@ export default defineConfig({
         sourcemap: false,
       },
       optimizeDeps: {
-        include: FATE_DEPS,
+        include: [...FATE_DEPS, ...AI_APP_DEPS],
         exclude: FATE_CLIENT,
       },
     },

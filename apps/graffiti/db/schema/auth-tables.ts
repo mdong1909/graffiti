@@ -3,7 +3,7 @@
 // so these mirror the columns our code reads and writes. `apps/graffiti/db/auth-schema.check.ts` fails the typecheck when a
 // mirror drifts from the generated table. Change `apps/graffiti/auth.ts`, run `void prepare`, then
 // update the mirror to match.
-import { boolean, index, integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { boolean, index, integer, jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 
 const timestampColumn = (name: string) => timestamp(name, { mode: "date", withTimezone: true });
 
@@ -127,3 +127,101 @@ export const verifications = pgTable("verification", {
     .notNull()
     .$onUpdate(() => new Date()),
 });
+
+export const oauthClients = pgTable(
+  "oauthClient",
+  {
+    id: integer("id").primaryKey().generatedByDefaultAsIdentity().notNull(),
+    clientId: text("clientId").notNull().unique(),
+    clientSecret: text("clientSecret"),
+    clientDiscoveryId: text("clientDiscoveryId"),
+    disabled: boolean("disabled").$defaultFn(() => false),
+    skipConsent: boolean("skipConsent"),
+    enableEndSession: boolean("enableEndSession"),
+    subjectType: text("subjectType"),
+    scopes: jsonb("scopes"),
+    clientCredentialsScopes: jsonb("clientCredentialsScopes"),
+    userId: integer("userId").references(() => users.id, { onDelete: "cascade" }),
+    createdAt: timestampColumn("createdAt"),
+    updatedAt: timestampColumn("updatedAt"),
+    name: text("name"),
+    uri: text("uri"),
+    icon: text("icon"),
+    contacts: jsonb("contacts"),
+    tos: text("tos"),
+    policy: text("policy"),
+    softwareId: text("softwareId"),
+    softwareVersion: text("softwareVersion"),
+    softwareStatement: text("softwareStatement"),
+    redirectUris: jsonb("redirectUris").notNull(),
+    postLogoutRedirectUris: jsonb("postLogoutRedirectUris"),
+    backchannelLogoutUri: text("backchannelLogoutUri"),
+    backchannelLogoutSessionRequired: boolean("backchannelLogoutSessionRequired"),
+    tokenEndpointAuthMethod: text("tokenEndpointAuthMethod"),
+    applicationType: text("applicationType"),
+    jwks: text("jwks"),
+    jwksUri: text("jwksUri"),
+    grantTypes: jsonb("grantTypes"),
+    responseTypes: jsonb("responseTypes"),
+    requirePKCE: boolean("requirePKCE"),
+    dpopBoundAccessTokens: boolean("dpopBoundAccessTokens").$defaultFn(() => false),
+    referenceId: text("referenceId"),
+    metadata: jsonb("metadata"),
+  },
+  (table) => [index("oauthClient_userId_idx").on(table.userId)],
+);
+
+export const oauthConsents = pgTable(
+  "oauthConsent",
+  {
+    id: integer("id").primaryKey().generatedByDefaultAsIdentity().notNull(),
+    clientId: text("clientId")
+      .notNull()
+      .references(() => oauthClients.clientId, { onDelete: "cascade" }),
+    userId: integer("userId").references(() => users.id, { onDelete: "cascade" }),
+    referenceId: text("referenceId"),
+    resources: jsonb("resources"),
+    requestedUserInfoClaims: jsonb("requestedUserInfoClaims"),
+    scopes: jsonb("scopes").notNull(),
+    createdAt: timestampColumn("createdAt").notNull(),
+    updatedAt: timestampColumn("updatedAt").notNull(),
+  },
+  (table) => [
+    index("oauthConsent_clientId_idx").on(table.clientId),
+    index("oauthConsent_userId_idx").on(table.userId),
+  ],
+);
+
+export const oauthRefreshTokens = pgTable(
+  "oauthRefreshToken",
+  {
+    id: integer("id").primaryKey().generatedByDefaultAsIdentity().notNull(),
+    token: text("token").notNull().unique(),
+    clientId: text("clientId")
+      .notNull()
+      .references(() => oauthClients.clientId, { onDelete: "cascade" }),
+    sessionId: integer("sessionId").references(() => sessions.id, { onDelete: "set null" }),
+    userId: integer("userId")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    referenceId: text("referenceId"),
+    authorizationCodeId: text("authorizationCodeId"),
+    resources: jsonb("resources"),
+    requestedUserInfoClaims: jsonb("requestedUserInfoClaims"),
+    expiresAt: timestampColumn("expiresAt").notNull(),
+    createdAt: timestampColumn("createdAt").notNull(),
+    revoked: timestampColumn("revoked"),
+    rotatedAt: timestampColumn("rotatedAt"),
+    rotationReplayResponse: text("rotationReplayResponse"),
+    rotationReplayExpiresAt: timestampColumn("rotationReplayExpiresAt"),
+    authTime: timestampColumn("authTime"),
+    confirmation: jsonb("confirmation"),
+    scopes: jsonb("scopes").notNull(),
+  },
+  (table) => [
+    index("oauthRefreshToken_clientId_idx").on(table.clientId),
+    index("oauthRefreshToken_sessionId_idx").on(table.sessionId),
+    index("oauthRefreshToken_userId_idx").on(table.userId),
+    index("oauthRefreshToken_authorizationCodeId_idx").on(table.authorizationCodeId),
+  ],
+);

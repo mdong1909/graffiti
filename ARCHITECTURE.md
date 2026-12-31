@@ -137,14 +137,20 @@ Then the page or route runs. A page's `.server.ts` loader returns its props; rea
 | PDF         | `@libpdf/core` for parsing, editing and signing; Konva on `@graffiti/pdf-canvas` for drawing; pdf.js in the browser for viewing                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `packages/server/src/pdf/`, `apps/graffiti/src/tools/esignature/pdf/`, `packages/pdf-canvas`                                                                                        |
 | Logging     | `void/log`, behind `@graffiti/shared/utils/logger.ts` for packages                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `packages/shared/src/utils/logger.ts`                                                                                                                                               |
 
+### AI apps
+
+People's own AI apps read Graffiti over MCP at `/api/mcp` (`apps/graffiti/src/server/mcp`), as the person who connected them and changing nothing. Better Auth's OAuth provider signs them in, once an admin has turned AI access on. The reasons are in [`.agents/plans/0039_connect-any-ai.md`](.agents/plans/0039_connect-any-ai.md).
+
 ### Crons
 
-| File                              | Schedule     | Job                                            |
-| --------------------------------- | ------------ | ---------------------------------------------- |
-| `seal-document-sweep.ts`          | every 15 min | Seals finished documents the seal job missed   |
-| `expire-recipients-sweep.ts`      | every 15 min | Expires recipients past their signing deadline |
-| `send-signing-reminders-sweep.ts` | every 15 min | Sends due signing reminders                    |
-| `cleanup-rate-limits.ts`          | every 15 min | Deletes expired rate-limit entries             |
+| File                              | Schedule     | Job                                                            |
+| --------------------------------- | ------------ | -------------------------------------------------------------- |
+| `seal-document-sweep.ts`          | every 15 min | Seals finished documents the seal job missed                   |
+| `expire-recipients-sweep.ts`      | every 15 min | Expires recipients past their signing deadline                 |
+| `send-signing-reminders-sweep.ts` | every 15 min | Sends due signing reminders                                    |
+| `cleanup-rate-limits.ts`          | every 15 min | Deletes expired rate-limit entries                             |
+| `read-file-texts.ts`              | every 15 min | Reads the words of uploads for search                          |
+| `clean-up-ai-access.ts`           | daily        | Ends AI apps' lapsed connections and deletes their old records |
 
 ## Configuration
 

@@ -1,14 +1,22 @@
 import { formatPhoneText } from "@graffiti/shared/phone.ts";
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
 import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
+import { AiAppsSection } from "@graffiti/ui/ai-apps/AiAppsSection";
 import { Section } from "@graffiti/ui/Section";
 import { SettingsRow } from "@graffiti/ui/SettingsRow";
 import { useTimeClock } from "@graffiti/ui/TimeProvider";
 import { Button, Group, PasswordInput, Stack } from "@mantine/core";
-import { LockSimpleIcon, SignatureIcon, SignInIcon, UserIcon } from "@phosphor-icons/react";
+import {
+  LockSimpleIcon,
+  SignatureIcon,
+  SignInIcon,
+  SparkleIcon,
+  UserIcon,
+} from "@phosphor-icons/react";
 import { useState } from "react";
 
 import { ACCOUNT, NAME_SETTING } from "../../estate/settings/account";
+import { AI_ADDRESS, AI_APPS } from "../../estate/settings/ai-apps";
 import { SavedSetting } from "../../estate/settings/saved-setting";
 import { SettingsPage } from "../../estate/settings/settings-page";
 import type { SketchInfo } from "../sketch";
@@ -110,8 +118,24 @@ export const Sketch = () => (
         }
       />
     </Section>
+    <OwnAiApps />
   </SettingsPage>
 );
+
+const OwnAiApps = () => {
+  const [apps, setApps] = useState(() =>
+    AI_APPS.flatMap(({ person, ...app }) => (person === ACCOUNT.name ? [app] : [])),
+  );
+
+  return (
+    <AiAppsSection
+      isOn
+      address={AI_ADDRESS}
+      apps={apps}
+      onDisconnect={async (id) => setApps((every) => every.filter((app) => app.id !== id))}
+    />
+  );
+};
 
 const PasswordRow = () => {
   const { timeZone } = useTimeClock();
@@ -154,4 +178,5 @@ const SECTIONS = [
   { id: "profile", label: "Profile", icon: UserIcon },
   { id: "security", label: "Security", icon: LockSimpleIcon },
   { id: "access", label: "Signed in", icon: SignInIcon },
+  { id: "ai-apps", label: "AI apps", icon: SparkleIcon },
 ];

@@ -3,6 +3,7 @@ import { EstateMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
 import { defineHandler, defineHead } from "void";
 import type { InferProps } from "void";
 
+import { estateAiAccessRequest } from "../../../../src/client/ai-access/views";
 import {
   adminUsersRequest,
   INITIAL_PEOPLE_FILTERS,
@@ -44,6 +45,7 @@ export const loader = defineHandler(async (c) => {
   const page = await loadFatePage(c, (fate) =>
     Promise.all([
       fate.request(teamSettingsRequest()),
+      fate.request(estateAiAccessRequest()),
       canManageCategories ? fate.request(tagSettingsRequest()) : null,
       hasPermission(team.access, "map.manage") ? fate.request(mapRequest()) : null,
       fate.request(teamWithMembersRequest()),

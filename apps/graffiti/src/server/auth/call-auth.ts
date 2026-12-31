@@ -40,7 +40,20 @@ const createAuth = () => {
   });
 };
 
-let auth: ReturnType<typeof createAuth> | undefined;
+const authByDatabase = new WeakMap<object, ReturnType<typeof createAuth>>();
+
+/**
+ * Better Auth as `auth.ts` sets it up, for tests that hand it on. Each database gets its own, because an instance
+ * writes the address AI apps connect to into the first one it uses, and test files in one worker share this module.
+ */
+export const getTestAuth = () => {
+  // `db` itself is one object whichever database it points at. Its `query` is that database's own.
+  const auth = authByDatabase.get(db.query) ?? createAuth();
+
+  authByDatabase.set(db.query, auth);
+
+  return auth;
+};
 
 /**
  * Sends one request to Better Auth as `auth.ts` sets it up, in this process, with the `cookie` of an earlier answer
@@ -51,9 +64,7 @@ export const callAuth = async (
   path: string,
   { body, cookie = "" }: { body?: unknown; cookie?: string } = {},
 ) => {
-  auth ??= createAuth();
-
-  return await auth.handler(
+  return await getTestAuth().handler(
     new Request(`${ORIGIN}/api/auth${path}`, {
       method: body === undefined ? "GET" : "POST",
       headers: {

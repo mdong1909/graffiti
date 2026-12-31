@@ -60,6 +60,8 @@ export type Permission =
   | "feed.viewShared"
   /** React to what happened to an issue one can see. */
   | "feed.respondShared"
+  /** Connect an AI app, which then reads what the person sees. */
+  | "ai.connect"
   /** See the estate and who belongs to it. */
   | "estate.view"
   /** Change the estate's name, picture, email and settings. */
@@ -96,6 +98,7 @@ const MEMBER_PERMISSIONS: Array<Permission> = [
   "equipment.update",
   "feed.view",
   "feed.respond",
+  "ai.connect",
   "estate.view",
 ];
 

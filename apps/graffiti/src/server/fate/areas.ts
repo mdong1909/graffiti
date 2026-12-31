@@ -26,6 +26,8 @@ import { adminMutations } from "./admin/mutations";
 // Every area's fate types and mutations, the tools' included. fate's client generator runs `server.ts` in Node, where
 // `import.meta.glob` does not exist, so an area is listed here by hand; `areas.test.ts` fails until it is.
 import adminTypes from "./admin/types";
+import { aiAccessMutations } from "./ai-access/mutations";
+import aiAccessTypes from "./ai-access/types";
 import appVersionTypes from "./app-version/types";
 import { notificationsMutations } from "./notifications/mutations";
 import notificationsTypes from "./notifications/types";
@@ -40,6 +42,8 @@ import viewerTypes from "./viewer/types";
 
 export * from "./admin/mutations";
 export * from "./admin/types";
+export * from "./ai-access/mutations";
+export * from "./ai-access/types";
 export * from "./app-version/types";
 export * from "../../tools/equipment/mutations.server";
 export * from "../../tools/equipment/fate.server";
@@ -78,6 +82,7 @@ export const AREA_TYPES = [
   ...envelopeTypes,
   ...envelopeEditorTypes,
   ...adminTypes,
+  ...aiAccessTypes,
   ...appVersionTypes,
   ...equipmentTypes,
   ...feedTypes,
@@ -102,6 +107,7 @@ export const AREA_MUTATIONS = {
   ...envelopeMutations,
   ...envelopeEditorMutations,
   ...adminMutations,
+  ...aiAccessMutations,
   ...equipmentMutations,
   ...feedMutations,
   ...feedbackMutations,
