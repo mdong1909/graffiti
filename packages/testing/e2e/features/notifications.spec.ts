@@ -38,6 +38,8 @@ test("[NOTIFICATIONS]: a new issue rings its owner's bell, which opens it and st
   await apiSignin({ page, email: admin.email, redirectPath: "/settings" });
   await waitForHydration(page, "main h1");
 
+  await expect(page).toHaveTitle(/^\(1\) \S.* - Graffiti$/);
+
   const read = page.waitForResponse(
     (response) =>
       response.request().postData()?.includes("notifications.read") === true && response.ok(),
@@ -49,6 +51,7 @@ test("[NOTIFICATIONS]: a new issue rings its owner's bell, which opens it and st
 
   await expect(list.getByText("opened Fix the pool gate for you")).toBeVisible();
   await read;
+  await expect(page).toHaveTitle(/^[^(].* - Graffiti$/);
   await list.getByRole("link", { name: /Fix the pool gate/ }).click();
   await expect(page.getByRole("article", { name: "Fix the pool gate" })).toBeVisible();
 

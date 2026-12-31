@@ -1,6 +1,7 @@
 import { renderInBrowser } from "@graffiti/ui/browser-testing";
 import { Link } from "@void/react";
-import { beforeEach, expect, it } from "vite-plus/test";
+import { act } from "react";
+import { beforeEach, expect, it, onTestFinished, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
 import { ToolLink } from "~/client/navigation/tool-link";
@@ -210,4 +211,36 @@ it("stays closed when someone comes back to the page they opened it on", async (
   await visit("Back", "/");
 
   await expect.element(bell("Notifications")).toHaveAttribute("aria-expanded", "false");
+});
+
+it("counts what comes in while the tab is in the background, and reads it only once they're back", async () => {
+  vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "Date"] });
+  onTestFinished(() => void vi.useRealTimers());
+
+  let visibility: DocumentVisibilityState = "visible";
+  const spy = vi.spyOn(document, "visibilityState", "get").mockImplementation(() => visibility);
+  onTestFinished(() => spy.mockRestore());
+
+  const show = async (next: DocumentVisibilityState) => {
+    visibility = next;
+    await act(async () => document.dispatchEvent(new Event("visibilitychange")));
+  };
+
+  const rows: Array<NotificationRow> = [];
+  const { read } = drawBell({ rows, openThing: "issue:issue_1" });
+
+  await userEvent.click(bell("Notifications"));
+  await expect.element(page.getByText("Nothing new.")).toBeVisible();
+  await show("hidden");
+
+  rows.push(GATE, LIFT);
+  await act(async () => await vi.advanceTimersByTimeAsync(60_000));
+
+  await expect.element(bell("Notifications, 2 new")).toBeVisible();
+  expect(read).toEqual([]);
+
+  await show("visible");
+
+  await expect.element(bell("Notifications")).toBeVisible();
+  expect(read.flat()).toEqual(expect.arrayContaining([3, 2, 1, 4]));
 });
