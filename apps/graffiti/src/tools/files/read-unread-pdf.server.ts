@@ -4,7 +4,8 @@ import { getAppUrl } from "@graffiti/shared/constants/app.ts";
 import { ONE_DAY } from "@graffiti/shared/constants/time.ts";
 import { PDF_TYPE } from "@graffiti/shared/files/file-types.ts";
 import { FileVersionKind } from "@graffiti/shared/records/enums.ts";
-import { and, desc, eq, gt, isNull } from "drizzle-orm";
+import { and, desc, eq, gt, isNull, notExists } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 
 import { db } from "../../../db/client";
 import { files, fileVersions } from "../../../db/schema/index";
@@ -84,6 +85,8 @@ const MAX_UNREAD_PDFS = 20;
 
 /** The newest PDFs of the last week that the AI has nothing to read of. An older one, like one with a password, never will. */
 export const findUnreadPdfIds = async (now: Date) => {
+  const newerVersions = alias(fileVersions, "newerVersions");
+
   const unread = await db
     .select({
       id: files.id,
@@ -98,6 +101,21 @@ export const findUnreadPdfIds = async (now: Date) => {
         eq(fileVersions.kind, FileVersionKind.UPLOADED),
         isNull(fileVersions.sampleKey),
         gt(fileVersions.createdAt, new Date(now.getTime() - 7 * ONE_DAY)),
+        // Only a file's newest upload is read, so a replaced one would take a place in the batch every day.
+        notExists(
+          db
+            .select({
+              id: newerVersions.id,
+            })
+            .from(newerVersions)
+            .where(
+              and(
+                eq(newerVersions.fileId, files.id),
+                eq(newerVersions.kind, FileVersionKind.UPLOADED),
+                gt(newerVersions.createdAt, fileVersions.createdAt),
+              ),
+            ),
+        ),
       ),
     )
     .orderBy(desc(fileVersions.createdAt))

@@ -3,6 +3,7 @@ import type { OpenPage } from "@graffiti/server/browser/browser-run.ts";
 import { setBrowserBinding } from "@graffiti/server/browser/browser-run.ts";
 import { setImagesBinding } from "@graffiti/server/images/images.ts";
 import { verifyFileDownloadToken } from "@graffiti/server/storage/file-download-token.ts";
+import { FileVersionKind } from "@graffiti/shared/records/enums.ts";
 import { setConfigSource } from "@graffiti/shared/utils/config.ts";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vite-plus/test";
@@ -151,5 +152,20 @@ describe("findUnreadPdfIds", () => {
     expect(ids).toContain(unread.id);
     expect(ids).not.toContain(read.id);
     expect(await findUnreadPdfIds(new Date(Date.now() + 8 * 24 * 60 * 60 * 1000))).toEqual([]);
+  });
+
+  it("leaves out a file whose unread upload was replaced by one that was read", async () => {
+    const { id } = await addEmailedPdf();
+    const { createdAt } = await findVersion(id);
+
+    await db.insert(fileVersions).values({
+      fileId: id,
+      kind: FileVersionKind.UPLOADED,
+      storageKey: "newer.pdf",
+      sampleKey: "newer.json",
+      createdAt: new Date(createdAt.getTime() + 1000),
+    });
+
+    expect(await findUnreadPdfIds(new Date())).not.toContain(id);
   });
 });
