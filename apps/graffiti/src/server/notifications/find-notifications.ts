@@ -1,9 +1,16 @@
 import { hasSomePermission } from "@graffiti/shared/constants/permissions.ts";
+import { permalinkHref } from "@graffiti/shared/permalinks.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { and, desc, eq, gte, inArray, isNull, lte, sql } from "drizzle-orm";
 
 import { db } from "../../../db/client";
-import { feedComments, issues, notifications, users } from "../../../db/schema/index";
+import {
+  feedComments,
+  issues,
+  notifications,
+  users,
+  vendorComments,
+} from "../../../db/schema/index";
 import { ESTATE_SETTINGS_PATH } from "../../shared/estate-settings";
 import { TOOL_ASKS } from "../../tools/asks.server";
 import { findReadablePosts } from "../../tools/feed/find-posts.server";
@@ -18,6 +25,7 @@ import {
 } from "../../tools/issues/visible-issues.server";
 import { findNotificationKind } from "../../tools/notifications";
 import type { NotificationSource } from "../../tools/notifications";
+import { COMMENTS_ANCHOR } from "../../tools/vendors/paths";
 import { groupNotifications } from "./group-notifications";
 import type { AskRow } from "./group-notifications";
 import { DATABASE_NOW } from "./notify";
@@ -198,6 +206,13 @@ const findLinks = async (
   return {
     ...things,
     feed: new Map(posts.map(({ id }) => [id, { href: formatPostPath(id) }])),
+    // All that the bell says of one is about its comments.
+    vendors: new Map(
+      [...things.vendors].map(([id, { href }]) => [
+        id,
+        { href: permalinkHref(COMMENTS_ANCHOR, href) },
+      ]),
+    ),
     people: new Map(idsOf("people").map((id) => [id, { href: ESTATE_SETTINGS_PATH }])),
   };
 };
@@ -208,7 +223,8 @@ const findWords = async (readable: Readable) => {
     readable.flatMap((each) => (kinds.includes(each.kind) && each.sourceId ? each.sourceId : []));
   const issueCommentIds = idsOf("issues.commented", "issues.mentioned");
   const postCommentIds = idsOf("feed.commented");
-  const [onIssues, onPosts] = await Promise.all([
+  const vendorCommentIds = idsOf("vendors.commented", "vendors.mentioned");
+  const [onIssues, onPosts, onVendors] = await Promise.all([
     issueCommentIds.length > 0
       ? findCommentTexts(issueCommentIds)
       : new Map<string, Array<string>>(),
@@ -221,10 +237,19 @@ const findWords = async (readable: Readable) => {
           .from(feedComments)
           .where(inArray(feedComments.id, postCommentIds))
       : [],
+    vendorCommentIds.length > 0
+      ? db
+          .select({
+            id: vendorComments.id,
+            text: vendorComments.text,
+          })
+          .from(vendorComments)
+          .where(inArray(vendorComments.id, vendorCommentIds))
+      : [],
   ]);
 
   return new Map([
     ...[...onIssues].map(([id, texts]): [string, string] => [id, texts.at(-1) ?? ""]),
-    ...onPosts.map(({ id, text }): [string, string] => [id, text]),
+    ...[...onPosts, ...onVendors].map(({ id, text }): [string, string] => [id, text]),
   ]);
 };

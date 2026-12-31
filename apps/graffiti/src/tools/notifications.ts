@@ -5,6 +5,7 @@ import { esignatureNotifications } from "./esignature/notifications";
 import { feedNotifications } from "./feed/notifications";
 import { issuesNotifications } from "./issues/notifications";
 import { tendersNotifications } from "./tenders/notifications";
+import { vendorsNotifications } from "./vendors/notifications";
 
 /** What the bell can say, by where it comes from. Listed by hand for the same reason as `TOOL_EVENTS`. */
 const NOTIFICATION_SOURCES = {
@@ -13,6 +14,7 @@ const NOTIFICATION_SOURCES = {
   issues: issuesNotifications,
   people: peopleNotifications,
   tenders: tendersNotifications,
+  vendors: vendorsNotifications,
 };
 
 export type NotificationSource = keyof typeof NOTIFICATION_SOURCES;
@@ -23,6 +25,7 @@ const NOTIFICATION_KINDS = {
   ...issuesNotifications.kinds,
   ...peopleNotifications.kinds,
   ...tendersNotifications.kinds,
+  ...vendorsNotifications.kinds,
 };
 
 export type NotificationKind = keyof typeof NOTIFICATION_KINDS;
@@ -37,6 +40,7 @@ const SOURCES: ReadonlyArray<NotificationSource> = [
   "issues",
   "people",
   "tenders",
+  "vendors",
 ];
 
 /** Where a kind comes from and how it reads, or null for one the bell doesn't have any more. */

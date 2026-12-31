@@ -57,6 +57,10 @@ export const TYPE_POLICY: Readonly<Record<string, PolicyRule>> = {
 
   Vendor: "vendors.view",
   VendorsPage: "vendors.view",
+  Conversation: "vendors.view",
+  ConversationGrant: "vendors.view",
+  Comment: "vendors.view",
+  CommentAuthor: "vendors.view",
 
   FeedPost: SEE_FEED,
   Feed: SEE_FEED,
@@ -191,6 +195,12 @@ export const MUTATION_POLICY: Readonly<Record<string, PolicyRule>> = {
   "vendor.invite": "people.manage",
   "vendor.endAccess": "people.manage",
   "vendor.shareAgain": "issues.update",
+
+  // The estate comments only on vendors so far.
+  "conversation.comment": "vendors.update",
+  "conversation.edit": "vendors.update",
+  "conversation.delete": "vendors.update",
+  "conversation.react": "vendors.update",
 
   "team.update": "estate.manage",
   "team.updateSettings": "estate.manage",

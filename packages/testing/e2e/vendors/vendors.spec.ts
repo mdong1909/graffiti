@@ -66,3 +66,54 @@ test("[VENDORS]: one made by mistake is deleted from its edit panel", async ({ p
   await expect(page.getByText("No vendors yet")).toBeVisible();
   await expect(edit).toBeHidden();
 });
+
+test("[VENDORS]: a comment, a reply and a reaction are saved, then edited and deleted", async ({
+  page,
+}) => {
+  const { user, team } = await seedUser();
+
+  await seedFile({ estateId: team.id, name: "Lift contract", vendor: "Example Lifts" });
+  await apiSignin({ page, email: user.email, redirectPath: "/vendors" });
+  await waitForHydration(page, "main h1");
+  await page.getByRole("link", { name: /Example Lifts/ }).click();
+
+  const comments = page.locator("#comments");
+  const box = comments.getByRole("textbox", { name: "Comment on Example Lifts…" });
+
+  await box.fill("They came in two hours");
+  await box.press("ControlOrMeta+Enter");
+  await expect(comments.getByText("They came in two hours")).toBeVisible();
+  await expect(box).toHaveValue("");
+
+  await comments.getByRole("button", { name: "Reply", exact: true }).click();
+  await page.keyboard.type("At no charge");
+  await page.keyboard.press("ControlOrMeta+Enter");
+  await expect(comments.getByText("At no charge")).toBeVisible();
+
+  await comments.getByRole("button", { name: "Add reaction" }).first().click();
+  await page.getByRole("button", { name: "React with 👍" }).click();
+  await expect(comments.getByRole("button", { name: /👍/ })).toBeVisible();
+
+  await comments.getByRole("button", { name: "More for your comment" }).click();
+  await page.getByRole("menuitem", { name: "Edit" }).click();
+  await page.keyboard.type(" flat");
+  await comments.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(comments.getByText("(edited)")).toBeVisible();
+
+  await page.reload();
+  await waitForHydration(page, "main h1");
+  await expect(comments.getByText("They came in two hours flat")).toBeVisible();
+  await expect(comments.getByText("At no charge")).toBeVisible();
+  await expect(comments.getByRole("button", { name: /👍/ })).toBeVisible();
+
+  await comments.getByRole("button", { name: "More for your comment" }).click();
+  await page.getByRole("menuitem", { name: "Delete comment" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete", exact: true }).click();
+  await expect(comments.getByText("They came in two hours flat")).toBeHidden();
+  await expect(comments.getByText("At no charge")).toBeHidden();
+
+  await page.reload();
+  await waitForHydration(page, "main h1");
+  await expect(box).toBeVisible();
+  await expect(comments.getByText("They came in two hours flat")).toBeHidden();
+});

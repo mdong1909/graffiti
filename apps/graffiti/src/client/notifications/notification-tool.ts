@@ -12,6 +12,7 @@ const TOOL_HREFS: Record<NotificationSource, string | null> = {
   issues: "/issues",
   people: null,
   tenders: "/tenders",
+  vendors: "/vendors",
 };
 
 const PEOPLE: ShownNotification["tool"] = {

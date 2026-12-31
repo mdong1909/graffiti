@@ -10,9 +10,10 @@ import {
   issueVendors,
   projectVendors,
   tenderInvites,
+  vendorComments,
 } from "../../../db/schema/index";
 
-/** Which of `ids` anything links to, a file in the trash too. */
+/** Which of `ids` anything links to, a file in the trash and a comment too. */
 export const findLinkedVendorIds = async (
   reader: Pick<Tx, "select">,
   ids: ReadonlyArray<string>,
@@ -76,6 +77,12 @@ export const findLinkedVendorIds = async (
       })
       .from(estateMemberInvites)
       .where(inArray(estateMemberInvites.vendorId, [...ids])),
+    reader
+      .select({
+        id: vendorComments.vendorId,
+      })
+      .from(vendorComments)
+      .where(inArray(vendorComments.vendorId, [...ids])),
   );
 
   return new Set(rows.flatMap(({ id }) => id ?? []));
