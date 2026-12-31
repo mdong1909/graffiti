@@ -40,11 +40,17 @@ const createAuth = () => {
   });
 };
 
-let auth: ReturnType<typeof createAuth> | undefined;
+const authByDatabase = new WeakMap<object, ReturnType<typeof createAuth>>();
 
-/** Better Auth as `auth.ts` sets it up, for tests that hand it on. */
+/**
+ * Better Auth as `auth.ts` sets it up, for tests that hand it on. Each database gets its own, because an instance
+ * writes the address AI apps connect to into the first one it uses, and test files in one worker share this module.
+ */
 export const getTestAuth = () => {
-  auth ??= createAuth();
+  // `db` itself is one object whichever database it points at. Its `query` is that database's own.
+  const auth = authByDatabase.get(db.query) ?? createAuth();
+
+  authByDatabase.set(db.query, auth);
 
   return auth;
 };

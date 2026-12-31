@@ -2,6 +2,7 @@ import { IssueStatus } from "@graffiti/shared/records/enums.ts";
 
 import type { IssueDetails } from "../../tools/issues/find-issues.server";
 import { formatIssuePath } from "../../tools/issues/paths";
+import { hideEmails } from "../../tools/issues/visible-issues.server";
 import { cutText, formatMoment, joinLines, toLink, toName } from "./write-answer";
 
 export const ISSUE_STATUSES = {
@@ -29,13 +30,7 @@ export const describeIssue = (issue: IssueDetails) =>
     `last update: ${formatMoment(issue.updatedAt, issue.timeZone)}${
       issue.quietDays ? ` (${issue.quietDays} days ago)` : ""
     }`,
-    `latest: ${cutText(toLatest(issue.news), NEWS_LENGTH)}`,
+    // An event names people who gave no name, such as a replaced signer, by their email.
+    `latest: ${cutText(hideEmails(issue.news), NEWS_LENGTH)}`,
     toLink(formatIssuePath(issue.number)),
   ]);
-
-/** It starts with who did it, who may have only an email address. */
-const toLatest = (news: string) => {
-  const [first = "", ...rest] = news.split(" ");
-
-  return [first.includes("@") ? toName(first) : first, ...rest].join(" ");
-};

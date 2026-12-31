@@ -172,6 +172,13 @@ export const aiRequestRateLimit = createRateLimit({
   window: "1m",
 });
 
+// A link to an original works for some minutes, however often it's opened. Counted for the person it was made for.
+export const aiFileLinkRateLimit = createRateLimit({
+  action: "ai.file-link",
+  max: 60,
+  window: "1m",
+});
+
 // Each of these opens a page in a browser on Cloudflare, which only opens so many at once.
 export const aiDrawPagesRateLimit = createRateLimit({
   action: "ai.draw-pages",

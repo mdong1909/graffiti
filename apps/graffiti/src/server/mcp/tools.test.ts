@@ -9,9 +9,19 @@ import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
 
 import { db } from "../../../db/client";
-import { aiReads, files, issues, tenders, users } from "../../../db/schema/index";
+import {
+  aiReads,
+  envelopeItems,
+  files,
+  issueFiles,
+  issues,
+  tenders,
+  users,
+} from "../../../db/schema/index";
+import { seedPendingDocument } from "../../../db/seed/documents";
 import { seedTeam, seedTeamMember } from "../../../db/seed/teams";
 import { createTestDb } from "../../../db/testing/test-db";
+import { GET } from "../../../routes/api/ai-files/[token]";
 import { addUploadedPdf } from "../../tools/files/add-file.server";
 import { writeResult } from "../../tools/files/read-pdf-result";
 import { trashFile } from "../../tools/files/trash.server";
@@ -22,6 +32,8 @@ import { askGraffiti, connectAiApp } from "../ai-access/connect-ai-app";
 import type { TestAiApp } from "../ai-access/connect-ai-app";
 import { openFileLink } from "../ai-access/file-link";
 import { setAiAccess } from "../ai-access/set-ai-access";
+import { callRouteAs } from "../call-route-as";
+import { recordEvent } from "../events/record-event";
 import { callFateAs } from "../fate/call-fate-as";
 import { keepFilesInMemory } from "../upload/keep-files-in-memory";
 import { writePages } from "./tools/read-file";
@@ -244,6 +256,26 @@ describe("read_file", () => {
     await setAiAccess(owner.id, false);
     expect(await openFileLink(token, new Date())).toBe(null);
   });
+
+  it("stops opening a link that is used over and over, from any address", async () => {
+    const { owner, app } = await connect();
+    const { id } = await addPdf(owner.id, "Old scan", [""]);
+    const { text } = await callTool(app, "read_file", { file_id: id });
+    const path = /\/api\/ai-files\/\w+/.exec(text)?.[0] ?? "";
+    const open = async () =>
+      (await callRouteAs(null, { pattern: "/api/ai-files/:token", route: GET }, path)).status;
+
+    expect(await open()).toBe(200);
+
+    const statuses = [];
+
+    // Two windows' worth, in case one ends while the test runs.
+    for (let opened = 0; opened < 121; opened += 1) {
+      statuses.push(await open());
+    }
+
+    expect(statuses).toContain(429);
+  });
 });
 
 describe("writePages", () => {
@@ -297,6 +329,49 @@ describe("the issue tools", () => {
     }
 
     expect((await callTool(app, "search", { query: "gasket" })).text).toContain("Nothing matches");
+  });
+
+  it("leave out the email of a signer who was replaced", async () => {
+    const { owner, app, estateId } = await connect();
+    const contract = await seedPendingDocument(owner, estateId, ["old.signer@example.com"]);
+    const [item] = await db
+      .select()
+      .from(envelopeItems)
+      .where(eq(envelopeItems.envelopeId, contract.id));
+
+    await createIssue(owner.id, { title: "Sign the contract", description: "" });
+
+    const [issue] = await db.select().from(issues).where(eq(issues.estateId, estateId));
+
+    await db.insert(issueFiles).values({
+      issueId: issue.id,
+      fileId: item.fileId,
+      createdAt: new Date(),
+    });
+    await db.transaction(
+      async (tx) =>
+        await recordEvent(tx, {
+          kind: "esignature.signerReplaced",
+          estateId,
+          actor: { userId: owner.id },
+          thingId: contract.id,
+          data: {
+            title: "Contract",
+            from: "old.signer@example.com",
+            to: "new.signer@example.com",
+          },
+        }),
+    );
+
+    for (const { text } of [
+      await callTool(app, "list_issues"),
+      await callTool(app, "read_issue", { number: issue.number }),
+    ]) {
+      expect(text).toContain("someone");
+      expect(text).not.toContain("signer@example.com");
+    }
+
+    expect((await callTool(app, "recent_updates")).text).not.toContain("signer@example.com");
   });
 
   it("find nothing of another estate", async () => {
