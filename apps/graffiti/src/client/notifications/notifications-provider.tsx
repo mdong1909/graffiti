@@ -1,5 +1,8 @@
 import { useRefreshWhileVisible } from "@graffiti/client/useRefreshWhileVisible.ts";
 import { ONE_MINUTE } from "@graffiti/shared/constants/time.ts";
+import { withUnreadCount } from "@graffiti/shared/pageTitle.js";
+import { useDocumentVisibility } from "@mantine/hooks";
+import { useHead } from "@void/react";
 import { createContext, use, useEffect, useEffectEvent, useState } from "react";
 import type { ReactNode } from "react";
 import { useFateClient } from "react-fate";
@@ -49,8 +52,8 @@ type NotificationsProviderProps = {
 };
 
 /**
- * Keeps what the person was told for the bell, the dots in the navigation and whatever is open. It loads once the page
- * is up, then each minute and when they come back to the tab.
+ * Keeps what the person was told for the bell, the dots in the navigation, the count in the tab's title and whatever is
+ * open. It loads once the page is up, then each minute, in a background tab too, and when they come back to it.
  */
 export const NotificationsProvider = ({
   isSignedIn = true,
@@ -82,7 +85,7 @@ export const NotificationsProvider = ({
     void onStart();
   }, [isSignedIn]);
 
-  useRefreshWhileVisible(load, ONE_MINUTE);
+  useRefreshWhileVisible(load, ONE_MINUTE, { alsoHidden: true });
 
   const read = (toRead: ReadonlyArray<Told>) => {
     const entries = toRead.flatMap(({ id, unreadIds }) =>
@@ -110,6 +113,10 @@ export const NotificationsProvider = ({
   const asks = found && found.asks.map(leaveOutRead);
   const rows = found && found.rows.map(leaveOutRead);
 
+  const unread = [...(asks ?? []), ...(rows ?? [])].filter(({ unreadIds }) => unreadIds.length > 0);
+
+  useHead({ titleTemplate: withUnreadCount("%s", unread.length) });
+
   return (
     <NotificationsContext
       value={{
@@ -117,7 +124,7 @@ export const NotificationsProvider = ({
         rows,
         hasFailed: hasFailed && found === null,
         readHere,
-        unread: [...(asks ?? []), ...(rows ?? [])].filter(({ unreadIds }) => unreadIds.length > 0),
+        unread,
         read,
       }}
     >
@@ -128,20 +135,21 @@ export const NotificationsProvider = ({
 
 export const useNotifications = () => use(NotificationsContext);
 
-/** Marks what someone was told about a thing as read while they have it open: "issue:issue_1", or null for none. */
+/** Marks what someone was told about a thing as read while they have it open and are on the tab: "issue:issue_1", or null for none. */
 export const useReadWhileOpen = (thingKey: string | null) => {
   const { asks, unread, read } = useNotifications();
   const askIds = asks?.flatMap((ask) => (ask.thingKey === thingKey ? ask.id : [])) ?? [];
   const toRead = unread.filter(({ id }) => id === thingKey || askIds.includes(id));
-  const isUnread = toRead.length > 0;
+  const isVisible = useDocumentVisibility() === "visible";
+  const isReading = isVisible && toRead.length > 0;
 
   const onUnread = useEffectEvent(() => read(toRead));
 
   useEffect(() => {
-    if (isUnread) {
+    if (isReading) {
       onUnread();
     }
-  }, [isUnread, thingKey]);
+  }, [isReading, thingKey]);
 };
 
 const fetchNotifications = async (
