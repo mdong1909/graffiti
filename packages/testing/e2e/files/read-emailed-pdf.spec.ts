@@ -4,17 +4,23 @@ import path from "node:path";
 import { db } from "@db/client";
 import { fileVersions } from "@db/schema/index";
 import { seedUser } from "@db/seed/users";
+import { createFileDownloadToken } from "@graffiti/server/storage/file-download-token.ts";
+import { setConfigSource } from "@graffiti/shared/utils/config.ts";
 import { eq } from "drizzle-orm";
 
 import { apiSignin } from "../fixtures/authentication";
-import { REPO_DIR } from "../fixtures/dev-server";
-import { triggerScheduled } from "../fixtures/scheduled";
+import { E2E_BASE_URL, REPO_DIR } from "../fixtures/dev-server";
 import { expect, test } from "../fixtures/test";
 
-test("[FILES]: a PDF that came without a picture, as an emailed one does, is read by the server's browser", async ({
+// Opened as the server's browser opens it, without the daily job, which would read the files of every other test too.
+test("[FILES]: a link to one PDF has a browser with no session read it, and a wrong link reads nothing", async ({
   page,
+  browser,
 }) => {
-  test.setTimeout(90_000);
+  setConfigSource(() => ({
+    APP_URL: E2E_BASE_URL,
+    ENCRYPTION_SECONDARY_KEY: process.env.ENCRYPTION_SECONDARY_KEY,
+  }));
 
   const { user } = await seedUser();
 
@@ -31,29 +37,23 @@ test("[FILES]: a PDF that came without a picture, as an emailed one does, is rea
     },
   });
   const { id } = (await response.json()) as { id: string };
+  const [version] = await db.select().from(fileVersions).where(eq(fileVersions.fileId, id));
+  const token = createFileDownloadToken({ key: version?.storageKey ?? "", now: Date.now() });
 
-  await triggerScheduled({ cron: "11 10 * * *" });
+  const context = await browser.newContext({ storageState: undefined });
+  const reader = await context.newPage();
 
-  await expect
-    .poll(
-      async () => {
-        const [version] = await db.select().from(fileVersions).where(eq(fileVersions.fileId, id));
+  expect((await reader.goto(`/read-pdf/${token.slice(0, -4)}beef`))?.status()).toBe(404);
 
-        return {
-          hasPreview: version?.previewKey !== null,
-          hasSample: version?.sampleKey !== null,
-          text: version?.text?.includes("Signature Tests"),
-        };
-      },
-      { timeout: 60_000 },
-    )
-    .toEqual({ hasPreview: true, hasSample: true, text: true });
+  await reader.goto(`/read-pdf/${token}`);
 
-  await page.reload();
+  const read = reader.locator("#read-pdf");
 
-  const picture = page.getByRole("article", { name: "Lift contract" }).locator("img").first();
+  await expect(read).toContainText("Signature Tests", { timeout: 30_000 });
+  expect(JSON.parse((await read.textContent()) ?? "")).toMatchObject({
+    preview: expect.stringMatching(/^\/9j\//),
+    sample: expect.stringContaining("A PDF with 7 pages"),
+  });
 
-  await expect
-    .poll(async () => await picture.evaluate((image: HTMLImageElement) => image.naturalWidth))
-    .toBeGreaterThan(0);
+  await context.close();
 });
