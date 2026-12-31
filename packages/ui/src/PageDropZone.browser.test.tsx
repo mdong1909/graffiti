@@ -28,6 +28,21 @@ describe("PageDropZone", () => {
     expect(dropped).toEqual([["lease.pdf"]]);
   });
 
+  it("takes a drop with one file of the wrong type among them, counting only the ones it takes", async () => {
+    const { dropped, header } = drawPage();
+    const files = dragFiles(
+      ["lease.pdf", "application/pdf"],
+      ["tour.mp4", "video/mp4"],
+      ["annex.pdf", "application/pdf"],
+    );
+
+    header().dispatchEvent(dragEvent("dragover", files));
+    await expect.element(page.getByText("Drop to upload 2 files")).toBeVisible();
+
+    header().dispatchEvent(dragEvent("drop", files));
+    expect(dropped).toEqual([["lease.pdf", "tour.mp4", "annex.pdf"]]);
+  });
+
   it("says it won't take another kind of file while one is over it", async () => {
     const { header } = drawPage();
     const files = dragFiles(["photo.png", "image/png"]);

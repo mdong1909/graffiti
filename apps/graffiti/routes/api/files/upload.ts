@@ -3,7 +3,12 @@ import { hashBytes } from "@graffiti/server/crypto/hash-bytes.ts";
 import { getDocumentUploadSizeLimit } from "@graffiti/shared/constants/app.ts";
 import { SEE_FILES, UPLOAD_FILES } from "@graffiti/shared/constants/permissions.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { MAX_PHOTO_BYTES, PDF_TYPE, readUploadType } from "@graffiti/shared/files/file-types.ts";
+import {
+  MAX_PHOTO_BYTES,
+  PDF_TYPE,
+  readUploadType,
+  UNSUPPORTED_UPLOAD,
+} from "@graffiti/shared/files/file-types.ts";
 import { megabytesToBytes } from "@graffiti/shared/unit-convertions.ts";
 import { defineHandler } from "void";
 import { requireAuth } from "void/auth";
@@ -58,7 +63,7 @@ export const POST = defineHandler(async (c) => {
   const type = readUploadType(bytes);
 
   if (!type) {
-    return c.json({ error: "Only PDFs and photos can be uploaded" }, 415);
+    return c.json({ error: UNSUPPORTED_UPLOAD }, 415);
   }
 
   if (type !== PDF_TYPE && file.size > MAX_PHOTO_BYTES) {

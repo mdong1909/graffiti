@@ -40,6 +40,11 @@ export const getExtension = (type: string) => (isPhotoType(type) ? PHOTO_EXTENSI
 export const removeFileExtension = (name: string) =>
   name.replace(/\.(pdf|jpe?g|png|webp|hei[cf])$/i, "");
 
+export const UNSUPPORTED_UPLOAD = "Only PDFs and photos can be uploaded";
+
+/** Enough of a file's first bytes for `readUploadType`. */
+export const UPLOAD_TYPE_BYTES = 256;
+
 /** What a file is, from its first bytes and never its name, or null when it can't be uploaded. */
 export const readUploadType = (bytes: Uint8Array): UploadType | null => {
   const read = (from: number, to: number) => String.fromCharCode(...bytes.subarray(from, to));
@@ -60,7 +65,7 @@ export const readUploadType = (bytes: Uint8Array): UploadType | null => {
     return "image/webp";
   }
 
-  if (read(4, 8) === "ftyp" && isHeic(read(8, Math.min(readSize(bytes), 256)))) {
+  if (read(4, 8) === "ftyp" && isHeic(read(8, Math.min(readSize(bytes), UPLOAD_TYPE_BYTES)))) {
     return "image/heic";
   }
 

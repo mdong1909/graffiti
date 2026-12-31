@@ -18,14 +18,14 @@ export function PageDropZone({
   sendingLabel,
   previewOver,
 }: {
-  /** The files dropped. A drag's type is all that was checked, so check them again here. */
+  /** Every file dropped, ones of the wrong type among them included, so check each one here. */
   onFiles: (files: Array<File>) => void;
   /** As a file input's: `application/pdf`, `image/*`, `.har`. */
   accept?: string | undefined;
   disabled?: boolean | undefined;
   /** What the pill says while files it'll take are over it; 0 when the browser doesn't say how many. */
   overLabel?: ((count: number) => string) | undefined;
-  /** What it says while a file it won't take is over it. */
+  /** What it says while only files it won't take are over it. */
   refusedLabel?: string | undefined;
   /** Given while the files are sent: the pill stays up saying this, and no more are taken. */
   sendingLabel?: string | undefined;

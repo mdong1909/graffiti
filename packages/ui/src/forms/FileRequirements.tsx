@@ -1,3 +1,4 @@
+import { acceptsType } from "@graffiti/shared/upload/accept.ts";
 import { ActionIcon, Button, FileButton, Input, Paper, Select, Stack, Text } from "@mantine/core";
 import {
   CheckCircleIcon,
@@ -49,7 +50,15 @@ export const FileRequirements = ({
 }: FileRequirementsProps) => (
   <Input.Wrapper label={label} labelElement="div">
     <Stack gap={8}>
-      <FileDropZone accept={accept} onFiles={(added) => onAdd(added, null)}>
+      <FileDropZone
+        accept={accept}
+        onFiles={(added) =>
+          onAdd(
+            added.filter((file) => acceptsType(accept, file.type)),
+            null,
+          )
+        }
+      >
         Drop them all here, or add them one by one
       </FileDropZone>
       <Paper withBorder radius="md" className={classes.list}>
