@@ -47,6 +47,7 @@ import { MAX_ISSUE_TITLE } from "./schema";
 import { getSharedWith, seesIssue } from "./sees-issue";
 import type { IssueActions } from "./use-issue-actions";
 import { useIssueActivity } from "./use-issue-activity";
+import { useIssueDrops } from "./use-issue-drops";
 import { useTaggablePeople } from "./use-taggable-people";
 import type { IssueActivityRow, IssueRow, ProjectRow } from "./views";
 
@@ -92,6 +93,7 @@ export const IssuePane = ({
   const isHydrated = useHydrated();
 
   useReadWhileOpen(`issue:${id}`);
+  useIssueDrops(issue);
 
   const isOpening = useRef(true);
   const onSeen = useEffectEvent(() => void actions.read(id, { withActivity: !isOpening.current }));

@@ -21,6 +21,7 @@ import { Composer } from "./composer";
 import { ISSUES, REFERRED } from "./estate-issues";
 import { findProject } from "./estate-projects";
 import { FileChips } from "./file-rows";
+import { IssueDrops } from "./issue-drops";
 import {
   DueFact,
   FollowButton,
@@ -55,6 +56,7 @@ export const Ticket = ({ issue, desk, onFoundProblem, header }: TicketProps) => 
   );
   const [sharingWith, setSharingWith] = useState<string | null>(null);
   const stopSharing = (id: string) => setShared(shared.filter((vendor) => vendor.id !== id));
+  const seenBy = [...new Set([...(project?.vendors ?? []), ...shared.map(({ name }) => name)])];
   const mentions = findMentions(number);
   const canFollow = header === undefined && owner !== VIEWER;
 
@@ -158,14 +160,19 @@ export const Ticket = ({ issue, desk, onFoundProblem, header }: TicketProps) => 
       ]}
       foot={
         <Composer
-          sharedWith={[
-            ...new Set([...(project?.vendors ?? []), ...shared.map(({ name }) => name)]),
-          ]}
+          sharedWith={seenBy}
           onLink={() => setIsLinking(true)}
           onSend={(text, sent) => desk.comment(number, text, sent)}
         />
       }
     >
+      {header !== undefined && (
+        <IssueDrops
+          number={number}
+          sharedWith={seenBy}
+          onAttach={(name) => desk.addFile(number, name)}
+        />
+      )}
       <QuietNotice issue={issue} />
       <IssueVisit issue={issue} desk={desk} onFoundProblem={onFoundProblem} />
       {header === undefined && description !== "" && (
