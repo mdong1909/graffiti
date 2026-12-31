@@ -17,11 +17,11 @@ Don't reopen these without the owner.
 1. A bell, without Gravity's Inbox page or its "Your turn" list. The Tasks tool in [`0018`](0018_estate-app-architecture.md) stays a separate, later tool.
 2. Only what involves you, and never your own actions.
 3. In the app only: no push and no new emails. Emails sent today stay as they are.
-4. An open tab checks every minute, and when someone comes back to it. No live connection.
+4. An open tab checks every minute, in the background too since 2026-12-31 so its title keeps up, and when someone comes back to it. Nothing is read until they're on the tab. No live connection.
 5. Opening the bell reads everything in it. What was new stays marked until it closes. Opening an issue, contract or tender reads its own notifications.
 6. One row for each thing, with what happened last and "and 4 more", counted as 1.
 7. Commenting on an issue follows it.
-8. A dot on a tool in the navigation while something unread came from it, never a number. No count in the tab's title.
+8. A dot on a tool in the navigation while something unread came from it, never a number. The tab's title starts with the bell's count, "(2) Issues - Graffiti" (added 2026-12-31; it was left out at first).
 9. The newest 30 rows from the last 30 days. It starts empty at launch. No settings for each person.
 10. Mentions come later, as a feature of their own.
 

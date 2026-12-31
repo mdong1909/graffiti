@@ -1,5 +1,6 @@
 import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import { feedbackReceiptSchema } from "@graffiti/shared/feedback/feedback.ts";
+import { withUnreadCount } from "@graffiti/shared/pageTitle.js";
 import { attachFeedbackFile, SendFeedbackButton } from "@graffiti/shell/feedback/client/index.ts";
 import type { FeedbackHost } from "@graffiti/shell/feedback/client/index.ts";
 import { defineShortcut } from "@graffiti/ui/shortcuts";
@@ -42,7 +43,7 @@ export const SendFeedback = () => {
         }
       },
       attach: attachFeedbackFile,
-      pageTitle: (title) => title.replace(/ - Graffiti$/, ""),
+      pageTitle: (title) => withUnreadCount(title, 0).replace(/ - Graffiti$/, ""),
     }),
     [fate],
   );

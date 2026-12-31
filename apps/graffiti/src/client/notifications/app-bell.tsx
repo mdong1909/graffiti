@@ -1,5 +1,6 @@
 import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
 import { NotificationsBell } from "@graffiti/shell/notifications/NotificationsBell.tsx";
+import { useDocumentVisibility } from "@mantine/hooks";
 import { useRouter } from "@void/react";
 import { useEffect, useEffectEvent, useState } from "react";
 
@@ -21,8 +22,9 @@ export const AppBell = () => {
 
   const isOpen = openedOn === path;
 
-  // Also what comes in while it's open.
-  const isReading = isOpen && unread.length > 0;
+  // Also what comes in while it's open, once they're on the tab to see it.
+  const isVisible = useDocumentVisibility() === "visible";
+  const isReading = isOpen && isVisible && unread.length > 0;
   const onUnread = useEffectEvent(() => read(unread));
 
   useEffect(() => {
