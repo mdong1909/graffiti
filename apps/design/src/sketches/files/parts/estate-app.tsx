@@ -33,7 +33,7 @@ import { FilesView } from "./files-view";
 import type { Place } from "./files-view";
 import { ReadingPanel } from "./reading-panel";
 import { sendNowhere } from "./send-nowhere";
-import { DeleteFileDialog, TrashDialog } from "./trash";
+import { DeleteFileDialog } from "./trash";
 import { useDetails } from "./use-details";
 import { usePdfText } from "./use-pdf-text";
 import { VendorDialog } from "./vendor-dialog";
@@ -53,7 +53,6 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
   const files = all
     .filter(({ deletedOn }) => deletedOn === "")
     .toSorted((a, b) => b.addedOn.localeCompare(a.addedOn));
-  const trashed = all.filter(({ deletedOn }) => deletedOn !== "");
 
   const vendors = [...new Set(all.flatMap(({ vendor }) => vendor ?? []))].sort();
 
@@ -256,14 +255,12 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
         place={place}
         files={found}
         searched={searched}
-        hasTrash={trashed.length > 0}
         onOpen={(id, others = []) => {
           setBeside(others);
           setOpenId(id);
         }}
         onAction={onAction}
         onUpload={onUpload}
-        onOpenTrash={() => setDialog({ kind: "trash", ids: [] })}
         onClearSearch={() => {
           setWords("");
           setSearched("");
@@ -353,14 +350,6 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
           onClose={onClose}
         />
       )}
-
-      {dialog?.kind === "trash" && (
-        <TrashDialog
-          files={trashed}
-          onRestore={(id) => onChange([id], { deletedOn: "" })}
-          onClose={onClose}
-        />
-      )}
     </EstateShell>
   );
 };
@@ -391,7 +380,7 @@ const getMenu = (
 const SAMPLES = FILED_CONTRACTS.map(({ id }) => ({ id, files: ["PDF"] }));
 
 type Dialog = {
-  kind: "cancel" | "delete" | "trash" | "vendor";
+  kind: "cancel" | "delete" | "vendor";
   /** The files it's about. */
   ids: ReadonlyArray<string>;
 };

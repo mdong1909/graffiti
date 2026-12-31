@@ -71,11 +71,9 @@ export const DropWindow = ({ renderOver }: DropWindowProps) => {
               place="files"
               files={ESTATE_FILES}
               searched=""
-              hasTrash={false}
               onOpen={doNothing}
               onAction={doNothing}
               onUpload={doNothing}
-              onOpenTrash={doNothing}
               onClearSearch={doNothing}
             />
           </div>

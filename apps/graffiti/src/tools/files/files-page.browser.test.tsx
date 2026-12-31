@@ -61,6 +61,21 @@ const FINANCE = {
   color: "green" as const,
 };
 
+describe("uploading by email", () => {
+  it("is offered beside Upload when the estate has an address", async () => {
+    await drawFilesPage({ files: [LIFT], filesEmail: "estate@mail.example" });
+
+    await expect.element(page.getByRole("button", { name: "Upload via Email" })).toBeVisible();
+  });
+
+  it("isn't offered without an address", async () => {
+    await drawFilesPage({ files: [LIFT] });
+
+    await expect.element(page.getByRole("button", { name: "Upload", exact: true })).toBeVisible();
+    expect(page.getByRole("button", { name: "Upload via Email" }).query()).toBeNull();
+  });
+});
+
 describe("a file's details", () => {
   it("change where they are: a click opens the description, leaving saves it and Esc doesn't", async () => {
     await drawFilesPage({

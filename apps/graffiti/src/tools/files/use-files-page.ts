@@ -28,6 +28,7 @@ export const useFilesPage = (mode: FatePageMode) => {
       CategoryView,
       categoryItems.map(({ node }) => node),
     ),
+    filesEmail: page?.filesEmail ?? null,
     refetch,
   };
 };

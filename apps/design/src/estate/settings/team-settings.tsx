@@ -17,6 +17,7 @@ import {
   ESTATE_CATEGORIES,
 } from "../../sketches/files/parts/estate-categories";
 import { KESTREL_GARDENS } from "../../sketches/map/parts/kestrel-gardens";
+import { FILES_EMAIL } from "./files-email";
 import type { MemberChanges } from "./member-list";
 import { applyMemberChanges, MemberList } from "./member-list";
 import { PEOPLE } from "./people";
@@ -190,8 +191,6 @@ const FilesByEmail = () => (
     actions={<CopyButton value={FILES_EMAIL} label="Copy address" />}
   />
 );
-
-const FILES_EMAIL = "example-court@mail.example.com";
 
 type OpenSettingProps = {
   setting: Setting;

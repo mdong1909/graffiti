@@ -556,6 +556,7 @@ export const SECTION_GROUPS = [
         entries: [
           "TakePhotoButton",
           "UploadFilesButton",
+          "UploadByEmailButton",
           "FileTile",
           "FileProjectLine",
           "TagChip",

@@ -2,6 +2,7 @@ import {
   hasPermission,
   hasSomePermission,
   SEE_ISSUES,
+  UPLOAD_FILES,
 } from "@graffiti/shared/constants/permissions.ts";
 import { dataView, list } from "@nkzw/fate/server";
 import type { Entity } from "@nkzw/fate/server";
@@ -13,6 +14,7 @@ import { findVendorChoices } from "../vendors/find-or-create-vendor.server";
 import { findCategories } from "./categories.server";
 import type { CategoryDetails } from "./categories.server";
 import { filesEvents } from "./events";
+import { findFilesEmail } from "./find-files-email.server";
 import { findBriefFiles, findFiles } from "./find-files.server";
 import type { BriefFile } from "./find-files.server";
 import { tagOverview } from "./tag-overview.server";
@@ -80,6 +82,8 @@ type FilesPageRecord = {
   categories: Array<CategoryDetails>;
   /** The vendors there are to pick from. */
   vendorNames: Array<string>;
+  /** Where to forward an email to add its files. Null for someone who can't add any, or when there's no address. */
+  filesEmail: string | null;
 };
 
 export const filesPageDataView = dataView<FilesPageRecord>("FilesPage")({
@@ -87,6 +91,7 @@ export const filesPageDataView = dataView<FilesPageRecord>("FilesPage")({
   files: list(fileDataView),
   categories: list(categoryDataView),
   vendorNames: true,
+  filesEmail: true,
 });
 
 export type FilesPage = Entity<
@@ -214,10 +219,11 @@ export const filesPageType = fateType<FilesPageRecord>({
 
     const { estateId } = membership;
     const seesAll = hasPermission(membership, "files.view");
-    const [files, categories, vendorChoices] = await Promise.all([
+    const [files, categories, vendorChoices, filesEmail] = await Promise.all([
       plan.root.relations.has("files") ? findFileRecords(ctx) : [],
       seesAll ? findCategories(estateId) : [],
       seesAll ? findVendorChoices(estateId) : [],
+      hasSomePermission(membership, UPLOAD_FILES) ? findFilesEmail(estateId) : null,
     ]);
 
     return [
@@ -226,6 +232,7 @@ export const filesPageType = fateType<FilesPageRecord>({
         files,
         categories,
         vendorNames: vendorChoices.map(({ name }) => name),
+        filesEmail,
       },
     ];
   },

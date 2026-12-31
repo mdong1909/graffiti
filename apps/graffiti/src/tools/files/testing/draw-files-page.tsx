@@ -48,6 +48,8 @@ type FilesPageOptions = {
   categories?: ReadonlyArray<CategoryRow>;
   /** The vendors there are to pick from. */
   vendorNames?: Array<string>;
+  /** Where files are emailed to. */
+  filesEmail?: string | null;
   /** The files' requests for signatures, a file's last one last. */
   requests?: ReadonlyArray<SignatureRequest>;
   /** The words inside each file, by its id. */
@@ -66,6 +68,7 @@ export const drawFilesPage = async ({
   files,
   categories: firstCategories = [],
   vendorNames = [],
+  filesEmail = null,
   requests = [],
   words = {},
   copies = {},
@@ -117,6 +120,7 @@ export const drawFilesPage = async ({
       files: listOf(readFiles()),
       categories: listOf([...categories]),
       vendorNames,
+      filesEmail,
     }),
     file: ({ id }) => readFiles().find((file) => file.id === id) ?? null,
     fileSearch: ({ query }) => ({
@@ -234,12 +238,13 @@ export const drawFilesPage = async ({
  * which would hide what a change forgot to read again.
  */
 const FilesAfterFullLoad = () => {
-  const { files, categories, refetch } = useFilesPage("cache-first");
+  const { files, categories, filesEmail, refetch } = useFilesPage("cache-first");
 
   return (
     <FilesList
       files={files}
       categories={categories}
+      filesEmail={filesEmail}
       onChanged={async () => {
         await refetch();
       }}

@@ -14,6 +14,7 @@ import { TakePhotoButton } from "@graffiti/ui/files/TakePhotoButton";
 import { TileTags } from "@graffiti/ui/files/TileTags";
 import { TurnableSheet, turnClockwise } from "@graffiti/ui/files/TurnableSheet";
 import type { QuarterTurn } from "@graffiti/ui/files/TurnableSheet";
+import { UploadByEmailButton } from "@graffiti/ui/files/UploadByEmailButton";
 import { UploadFilesButton } from "@graffiti/ui/files/UploadFilesButton";
 import { FormSection } from "@graffiti/ui/FormSection";
 import { OverlayFooter } from "@graffiti/ui/OverlayFooter";
@@ -30,6 +31,7 @@ import { CheckIcon, DotsThreeVerticalIcon, LockSimpleIcon, UsersIcon } from "@ph
 import { useState } from "react";
 import type { ReactNode } from "react";
 
+import { FILES_EMAIL } from "../../estate/settings/files-email";
 import {
   addCategory,
   changeCategory,
@@ -52,6 +54,13 @@ export function Files() {
         purpose="Picks PDFs and photos to upload, by a click or with C, which its tip shows. On a phone it’s an icon."
       >
         <UploadFilesButton onUpload={() => {}} />
+      </Entry>
+      <Entry
+        name="UploadByEmailButton"
+        from="@graffiti/ui/files/UploadByEmailButton"
+        purpose="Copies the address to forward files to, and says what to do with it in a box that closes by itself. The box waits while it’s pointed at, and stays when the browser refuses the copy."
+      >
+        <UploadByEmailButton address={FILES_EMAIL} />
       </Entry>
       <Entry
         name="TakePhotoButton"

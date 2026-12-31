@@ -3,9 +3,10 @@ import { FILE_ORDERS, sortFiles } from "@graffiti/shared/files/sort-files.ts";
 import { requestedTags, selectTags } from "@graffiti/shared/tags/vocabulary.ts";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { FileTiles } from "@graffiti/ui/files/FileTile";
+import { UploadByEmailButton } from "@graffiti/ui/files/UploadByEmailButton";
 import { SortMenu } from "@graffiti/ui/SortMenu";
 import { Button, Group, Stack, Text, VisuallyHidden } from "@mantine/core";
-import { FolderIcon, MagnifyingGlassIcon, TrashIcon } from "@phosphor-icons/react";
+import { FolderIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
 
 import { useCurrentTeam } from "../../client/team/team-provider";
 import { usePickedParam } from "../../client/url/use-picked-param";
@@ -21,15 +22,17 @@ import { useFilesFoundInside } from "./use-files-found-inside";
 import type { CategoryRow, FileRow } from "./views";
 
 type FilesListProps = {
-  /** With the ones in the trash that the viewer can put back. */
+  /** With the deleted ones, which aren't shown. */
   files: ReadonlyArray<FileRow>;
   categories: ReadonlyArray<CategoryRow>;
+  /** Where to forward an email to add its files, for someone who can. */
+  filesEmail: string | null;
   /** A file or its request changed, so the list is out of date. */
   onChanged: () => Promise<void>;
 };
 
 /** Every file as a tile, in the picked order, or the ones in any of the picked categories. With words in the address, only the files that match them, the best match first. */
-export const FilesList = ({ files, categories, onChanged }: FilesListProps) => {
+export const FilesList = ({ files, categories, filesEmail, onChanged }: FilesListProps) => {
   const team = useCurrentTeam();
   const canUpload = hasSomePermission(team.access, UPLOAD_FILES);
 
@@ -37,7 +40,6 @@ export const FilesList = ({ files, categories, onChanged }: FilesListProps) => {
   const words = searchParams.get(SEARCH_PARAM)?.trim() ?? "";
   const isSearch = words !== "";
 
-  const hasTrash = files.some(({ deletedOn }) => deletedOn !== null);
   const [order, setOrder] = useSortParam(FILE_ORDERS, "newest");
   const kept = files.filter(({ deletedOn }) => deletedOn === null);
   const keys = requestedTags(words);
@@ -80,9 +82,9 @@ export const FilesList = ({ files, categories, onChanged }: FilesListProps) => {
 
   return (
     <FileBrowser files={files} categories={categories} shown={shown} onChanged={onChanged}>
-      {({ renderTile, openTrash }) => (
+      {({ renderTile }) => (
         <Stack gap="lg">
-          <Group gap="xs">
+          <Group gap="xs" wrap={isSearch ? "wrap" : "nowrap"}>
             {isSearch ? (
               <Text component="h1" size="sm" c="dimmed">
                 {`${shown.length} ${shown.length === 1 ? "file" : "files"} for “${words}”`}
@@ -107,18 +109,8 @@ export const FilesList = ({ files, categories, onChanged }: FilesListProps) => {
                 Clear search
               </Button>
             ) : (
-              <Group gap="xs" ml="auto">
-                {hasTrash && (
-                  <Button
-                    variant="subtle"
-                    color="gray"
-                    size="compact-sm"
-                    leftSection={<TrashIcon size={14} />}
-                    onClick={openTrash}
-                  >
-                    Trash
-                  </Button>
-                )}
+              <Group gap="xs" ml="auto" wrap="nowrap" flex="none">
+                {canUpload && filesEmail && <UploadByEmailButton address={filesEmail} />}
                 {canUpload && <FileUploadButton />}
               </Group>
             )}

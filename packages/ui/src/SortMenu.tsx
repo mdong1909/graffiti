@@ -1,4 +1,4 @@
-import { Button, Menu } from "@mantine/core";
+import { Button, Menu, Text } from "@mantine/core";
 import { CaretDownIcon, CheckIcon, SortAscendingIcon } from "@phosphor-icons/react";
 import { fbs } from "fbtee";
 
@@ -39,7 +39,9 @@ export function SortMenu<Order extends string>({
             "Names the button that says how a list is sorted (Recently updated) and opens the other ways",
           )}
         >
-          {current}
+          <Text span inherit truncate>
+            {current}
+          </Text>
         </Button>
       </Menu.Target>
       <Menu.Dropdown>

@@ -106,6 +106,7 @@
     "./files/TagChip": "./src/files/TagChip.tsx",
     "./files/TurnableSheet": "./src/files/TurnableSheet.tsx",
     "./files/TileTags": "./src/files/TileTags.tsx",
+    "./files/UploadByEmailButton": "./src/files/UploadByEmailButton.tsx",
     "./files/UploadFilesButton": "./src/files/UploadFilesButton.tsx",
     "./files/shortcuts": "./src/files/shortcuts.ts",
     "./files/TakePhotoButton": "./src/files/TakePhotoButton.tsx",
