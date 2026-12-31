@@ -1,5 +1,8 @@
 import type {
   accountTable,
+  oauthClientTable,
+  oauthConsentTable,
+  oauthRefreshTokenTable,
   passkeyTable,
   sessionTable,
   twoFactorTable,
@@ -8,6 +11,9 @@ import type {
 } from "../.void/better-auth-schema";
 import type {
   accounts,
+  oauthClients,
+  oauthConsents,
+  oauthRefreshTokens,
   passkeys,
   sessions,
   twoFactors,
@@ -35,4 +41,14 @@ export type AuthTableMirrors = [
   Expect<IsSame<typeof twoFactors.$inferInsert, typeof twoFactorTable.$inferInsert>>,
   Expect<IsSame<typeof passkeys.$inferSelect, typeof passkeyTable.$inferSelect>>,
   Expect<IsSame<typeof passkeys.$inferInsert, typeof passkeyTable.$inferInsert>>,
+  Expect<IsSame<typeof oauthClients.$inferSelect, typeof oauthClientTable.$inferSelect>>,
+  Expect<IsSame<typeof oauthClients.$inferInsert, typeof oauthClientTable.$inferInsert>>,
+  Expect<IsSame<typeof oauthConsents.$inferSelect, typeof oauthConsentTable.$inferSelect>>,
+  Expect<IsSame<typeof oauthConsents.$inferInsert, typeof oauthConsentTable.$inferInsert>>,
+  Expect<
+    IsSame<typeof oauthRefreshTokens.$inferSelect, typeof oauthRefreshTokenTable.$inferSelect>
+  >,
+  Expect<
+    IsSame<typeof oauthRefreshTokens.$inferInsert, typeof oauthRefreshTokenTable.$inferInsert>
+  >,
 ];

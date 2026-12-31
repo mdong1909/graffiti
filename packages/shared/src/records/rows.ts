@@ -80,6 +80,8 @@ const EstateGlobalSettingsSchema = z.object({
   issueOwnerId: zPostgresInteger().nullable(),
   filesEmail: z.string().nullable(),
   fileEmailSenderIds: z.array(zPostgresInteger()),
+  aiAccessSince: z.date().nullable(),
+  aiAccessById: zPostgresInteger().nullable(),
 });
 
 export const EnvelopeSchema = z.object({

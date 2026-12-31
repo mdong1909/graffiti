@@ -42,6 +42,13 @@ const createAuth = () => {
 
 let auth: ReturnType<typeof createAuth> | undefined;
 
+/** Better Auth as `auth.ts` sets it up, for tests that hand it on. */
+export const getTestAuth = () => {
+  auth ??= createAuth();
+
+  return auth;
+};
+
 /**
  * Sends one request to Better Auth as `auth.ts` sets it up, in this process, with the `cookie` of an earlier answer
  * to stay signed in. For tests, with `createTestDb()`. Void's middleware and the rate limits don't run: they are
@@ -51,9 +58,7 @@ export const callAuth = async (
   path: string,
   { body, cookie = "" }: { body?: unknown; cookie?: string } = {},
 ) => {
-  auth ??= createAuth();
-
-  return await auth.handler(
+  return await getTestAuth().handler(
     new Request(`${ORIGIN}/api/auth${path}`, {
       method: body === undefined ? "GET" : "POST",
       headers: {

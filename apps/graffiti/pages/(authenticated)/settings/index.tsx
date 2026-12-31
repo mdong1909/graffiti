@@ -1,3 +1,4 @@
+import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { Notice } from "@graffiti/ui/Notice";
 import { EmailChangeDialog } from "@graffiti/ui/people/EmailChangeDialog";
 import { Section } from "@graffiti/ui/Section";
@@ -9,6 +10,7 @@ import { AvatarRow } from "~/client/account/avatar-image";
 import { NameRow, SignatureRow, WhatsappRow } from "~/client/account/profile-rows";
 import { AccessRows, SecurityRows } from "~/client/account/security-rows";
 import { ViewerProfileView } from "~/client/account/views";
+import { OwnAiApps } from "~/client/ai-access/own-ai-apps";
 import { useSession } from "~/client/auth/session";
 import { AppFatePage } from "~/client/fate/app-fate-page";
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
@@ -27,7 +29,8 @@ export default function SettingsPage({
   emailChange,
   ...page
 }: Props) {
-  const { user } = useSession();
+  const { user, team } = useSession();
+  const canConnectAi = team !== null && hasPermission(team.access, "ai.connect");
   const fate = useFateClient();
 
   return (
@@ -77,6 +80,8 @@ export default function SettingsPage({
           <Section id="access" title="Signed in" icon={SignInIcon} card>
             <AccessRows />
           </Section>
+
+          {canConnectAi && <OwnAiApps />}
         </YourSettingsPage>
       )}
     </AppFatePage>

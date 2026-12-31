@@ -1,4 +1,5 @@
 export * from "./enums";
+export * from "./ai-access";
 export * from "./auth-tables";
 export * from "./documents";
 export * from "./envelopes";

@@ -150,6 +150,9 @@ export const fileVersions = pgTable(
     // The words of an upload, for search. Null when nobody's browser read any, as in a scan. A signed one has none, so
     // its upload's are searched and not the pages that sealing adds.
     text: text(),
+    // When the server read all of its words for search, or tried to. Null when it hasn't yet, and for a signed one and a
+    // bid, which it leaves alone.
+    textReadAt: timestamp({ precision: 3, mode: "date" }),
     // How many pages come before the certificate and history that sealing adds. Null for an upload, which has none.
     contentPageCount: integer(),
     // The SHA-256 of an upload as it was picked, before it was made smaller, to notice when it is uploaded again. Null

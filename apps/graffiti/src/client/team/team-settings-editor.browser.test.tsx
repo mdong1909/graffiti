@@ -148,6 +148,7 @@ const Editor = ({ issueOwnerId, readMembers }: EditorProps) => {
       refetchMembers={async () => await Promise.resolve(setMembers(readMembers()))}
       map={null}
       categories={null}
+      aiAccess={null}
     />
   );
 };

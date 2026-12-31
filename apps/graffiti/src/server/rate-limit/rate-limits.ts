@@ -162,3 +162,19 @@ export const confirmEmailChangeRateLimit = createRateLimit({
   globalMax: 40,
   window: "15m",
 });
+
+// ---- AI apps ----
+
+// An app asks several times to answer one question. Counted for each person, whichever of their apps asks.
+export const aiRequestRateLimit = createRateLimit({
+  action: "ai.request",
+  max: 120,
+  window: "1m",
+});
+
+// Each of these opens a page in a browser on Cloudflare, which only opens so many at once.
+export const aiDrawPagesRateLimit = createRateLimit({
+  action: "ai.draw-pages",
+  max: 30,
+  window: "5m",
+});

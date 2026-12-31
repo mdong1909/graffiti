@@ -4,6 +4,7 @@ import { useListView, useView, useViews } from "react-fate";
 import { usePageRequest } from "void-fate/react";
 import type { FatePageMode } from "void-fate/react";
 
+import { EstateAiAccess } from "~/client/ai-access/estate-ai-access";
 import { AppFatePage } from "~/client/fate/app-fate-page";
 import { EstateSettingsPage } from "~/client/settings/settings-page";
 import { notifyTeamDataChanged, useRefetchOnTeamDataChange } from "~/client/team/team-data-changed";
@@ -73,6 +74,7 @@ const LoadedTeamSettings = ({ mode, categories }: LoadedTeamSettingsProps) => {
       refetchMembers={notifyTeamDataChanged}
       map={canManageMap && <MapSettings mode={mode} />}
       categories={categories}
+      aiAccess={<EstateAiAccess mode={mode} />}
     />
   );
 };

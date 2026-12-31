@@ -14,20 +14,25 @@ const ZReadPdfResultSchema = z.object({
 export type ReadPdfResult = z.infer<typeof ZReadPdfResultSchema>;
 
 /** JSON with every character that a browser writes differently in HTML escaped, so it comes back out of the page as it went in. */
-export const writeReadPdfResult = (result: ReadPdfResult) =>
+export const writeResult = (result: unknown) =>
   JSON.stringify(result).replaceAll(
     /[<>&\u00A0\r]/g,
     (character) => `\\u${character.charCodeAt(0).toString(16).padStart(4, "0")}`,
   );
 
-/** What the page's HTML holds, or null when it never finished. */
-export const readReadPdfResult = (html: string): ReadPdfResult | null => {
-  const start = html.indexOf(`<pre id="${READ_PDF_ELEMENT_ID}">`);
+export const writeReadPdfResult = (result: ReadPdfResult) => writeResult(result);
+
+/** What the page's HTML holds in its element with that id, or null when it never finished. */
+export const readResult = <Result>(html: string, id: string, schema: z.ZodType<Result>) => {
+  const start = html.indexOf(`<pre id="${id}">`);
   const json = start === -1 ? "" : html.slice(html.indexOf(">", start) + 1).split("</pre>", 1)[0];
 
   try {
-    return ZReadPdfResultSchema.parse(JSON.parse(json));
+    return schema.parse(JSON.parse(json));
   } catch {
     return null;
   }
 };
+
+export const readReadPdfResult = (html: string): ReadPdfResult | null =>
+  readResult(html, READ_PDF_ELEMENT_ID, ZReadPdfResultSchema);

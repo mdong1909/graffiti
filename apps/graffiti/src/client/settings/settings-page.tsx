@@ -15,6 +15,7 @@ import {
   MapTrifoldIcon,
   SealCheckIcon,
   SignInIcon,
+  SparkleIcon,
   TagIcon,
   UserIcon,
   UsersIcon,
@@ -37,13 +38,23 @@ type SettingsPageProps = {
 export const YourSettingsPage = ({ isSubpage = false, children }: SettingsPageProps) => {
   const { team } = useSession();
 
+  const canConnectAi = team !== null && hasPermission(team.access, "ai.connect");
+  const sections = YOUR_SECTIONS.filter(({ id }) => id !== AI_APPS_SECTION || canConnectAi);
+
   const canOpenEstate = team !== null && canOpenEstateSettings(team.access);
 
   return (
     <SettingsFrame title="Your settings">
       <SettingsLayout
         top={canOpenEstate && <SettingsPageSwitch />}
-        sections={isSubpage ? LINKED_YOUR_SECTIONS : YOUR_SECTIONS}
+        sections={
+          isSubpage
+            ? sections.map((section) => ({
+                ...section,
+                href: `${YOUR_SETTINGS_PATH}#${section.id}`,
+              }))
+            : sections
+        }
         linkComponent={AppLink}
       >
         {children}
@@ -53,7 +64,7 @@ export const YourSettingsPage = ({ isSubpage = false, children }: SettingsPagePr
 };
 
 /** The estate's settings, all on one page. The list has only the sections the person may change. */
-export const EstateSettingsPage = ({ children }: Pick<SettingsPageProps, "children">) => {
+export const EstateSettingsPage = ({ isSubpage = false, children }: SettingsPageProps) => {
   const { access } = useCurrentTeam();
 
   const sections = ESTATE_SECTIONS.filter(({ permission }) => hasPermission(access, permission));
@@ -62,7 +73,9 @@ export const EstateSettingsPage = ({ children }: Pick<SettingsPageProps, "childr
     <SettingsFrame title="Estate settings">
       <SettingsLayout
         top={<SettingsPageSwitch note={getEstateNote(access)} />}
-        sections={sections.map(({ permission: _, ...section }) => section)}
+        sections={sections.map(({ permission: _, ...section }) =>
+          isSubpage ? { ...section, href: `${ESTATE_SETTINGS_PATH}#${section.id}` } : section,
+        )}
         linkComponent={AppLink}
       >
         {children}
@@ -98,16 +111,14 @@ const getEstateNote = (access: MemberAccess) => {
     : "Only admins can open the rest.";
 };
 
+const AI_APPS_SECTION = "ai-apps";
+
 const YOUR_SECTIONS: ReadonlyArray<SettingsNavItem> = [
   { id: "profile", label: "Profile", icon: UserIcon },
   { id: "security", label: "Security", icon: LockSimpleIcon },
   { id: "access", label: "Signed in", icon: SignInIcon },
+  { id: AI_APPS_SECTION, label: "AI apps", icon: SparkleIcon },
 ];
-
-const LINKED_YOUR_SECTIONS = YOUR_SECTIONS.map((section) => ({
-  ...section,
-  href: `${YOUR_SETTINGS_PATH}#${section.id}`,
-}));
 
 const ESTATE_SECTIONS: ReadonlyArray<SettingsNavItem & { permission: Permission }> = [
   { id: "general", label: "General", icon: IdentificationCardIcon, permission: "estate.manage" },
@@ -116,6 +127,7 @@ const ESTATE_SECTIONS: ReadonlyArray<SettingsNavItem & { permission: Permission 
   { id: "certificates", label: "Certificates", icon: SealCheckIcon, permission: "estate.manage" },
   { id: "documents", label: "Documents", icon: FileTextIcon, permission: "estate.manage" },
   { id: "issues", label: "Issues", icon: ListChecksIcon, permission: "estate.manage" },
+  { id: "ai-access", label: "AI access", icon: SparkleIcon, permission: "estate.manage" },
   { id: "map", label: "Map", icon: MapTrifoldIcon, permission: "map.manage" },
   { id: "categories", label: "Tags", icon: TagIcon, permission: "files.manage" },
 ];

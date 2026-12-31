@@ -1,8 +1,10 @@
+import { mcp } from "@better-auth/mcp";
 import { passkey } from "@better-auth/passkey";
 import { createAuthMiddleware } from "better-auth/api";
-import { admin, captcha, genericOAuth, twoFactor } from "better-auth/plugins";
+import { admin, captcha, genericOAuth, jwt, twoFactor } from "better-auth/plugins";
 import { defineAuth } from "void/auth";
 
+import { AI_READ_SCOPE, getAiResource } from "./src/server/ai-access/resource";
 import { createAuthPolicy, SESSION_LIFETIME_SECONDS } from "./src/server/auth/policy";
 import { hasTrustedKey } from "./src/server/trusted-key";
 
@@ -24,6 +26,28 @@ const UNUSED_ADMIN_PATHS = [
   "/admin/stop-impersonating",
   "/admin/unban-user",
   "/admin/update-user",
+];
+
+// AI apps connect by registering themselves and asking a person, whose connections the app manages itself. A JWT for a
+// session, made at `/token`, would be signed with the same key as an AI app's.
+const UNUSED_OAUTH_PATHS = [
+  "/oauth2/client/rotate-secret",
+  "/oauth2/continue",
+  "/oauth2/create-client",
+  "/oauth2/delete-client",
+  "/oauth2/delete-consent",
+  "/oauth2/end-session",
+  "/oauth2/get-client",
+  "/oauth2/get-clients",
+  "/oauth2/get-consent",
+  "/oauth2/get-consents",
+  "/oauth2/introspect",
+  "/oauth2/public-client",
+  "/oauth2/public-client-prelogin",
+  "/oauth2/update-client",
+  "/oauth2/update-consent",
+  "/oauth2/userinfo",
+  "/token",
 ];
 
 // User IDs stay integers (plan X10): thousands of call sites type `userId: number`.
@@ -52,7 +76,7 @@ export default defineAuth(({ defaults, env }) => {
   return {
     ...defaults,
     appName: "Graffiti",
-    disabledPaths: UNUSED_ADMIN_PATHS,
+    disabledPaths: [...UNUSED_ADMIN_PATHS, ...UNUSED_OAUTH_PATHS],
     advanced: {
       ...defaults.advanced,
       database: {
@@ -160,6 +184,23 @@ export default defineAuth(({ defaults, env }) => {
       twoFactor({
         issuer: "Graffiti",
       }),
+      jwt({
+        disableSettingJwtHeader: true,
+      }),
+      mcp({
+        resource: getAiResource(appUrl),
+        loginPage: "/connect/sign-in",
+        consentPage: "/connect",
+        scopes: [AI_READ_SCOPE, "offline_access"],
+        allowDynamicClientRegistration: true,
+        allowUnauthenticatedClientRegistration: true,
+        clientRegistrationDefaultApplicationType: "infer",
+        // A person's AI company registers its app from a few shared addresses.
+        rateLimit: {
+          register: { window: 60, max: 20 },
+          token: { window: 60, max: 60 },
+        },
+      }),
       passkey({
         rpID: appUrl ? new URL(appUrl).hostname : undefined,
         rpName: "Graffiti",
@@ -210,7 +251,9 @@ export default defineAuth(({ defaults, env }) => {
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
         const { guardPasskeyRegistration, recordSignOut } = await import("./src/server/auth/hooks");
+        const { guardAiConnection } = await import("./src/server/ai-access/guard-connection");
 
+        await guardAiConnection(ctx);
         await guardPasskeyRegistration(ctx);
         await recordSignOut(ctx);
       }),

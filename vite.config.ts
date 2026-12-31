@@ -303,6 +303,7 @@ export default defineConfig({
         files: [
           "apps/graffiti/src/tools/esignature/viewer/pdfjs.ts",
           "apps/graffiti/src/tools/files/read-upload.ts",
+          "apps/graffiti/src/tools/files/draw-stored-pdf.ts",
         ],
         rules: {
           "no-restricted-imports": [

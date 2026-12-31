@@ -436,6 +436,7 @@ const ROUTES = {
   ],
   /** Whoever holds the link, signed in or not. */
   link: [
+    "ai-files/[token]",
     "bid/[token]/company",
     "bid/[token]/decline",
     "bid/[token]/file",
@@ -470,6 +471,7 @@ const ROUTES = {
     "files/envelope/[envelopeId]/envelopeItem/[envelopeItemId]/replace-pdf",
     "files/envelope/create",
     "issues/transcribe",
+    "mcp",
     "tenders/bids/[id]",
     "vendors/logo",
   ],
