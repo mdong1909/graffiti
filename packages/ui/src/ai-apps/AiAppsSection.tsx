@@ -2,12 +2,13 @@ import type { PendingActionOutcome } from "@graffiti/client/loading/usePendingAc
 import { SparkleIcon } from "@phosphor-icons/react";
 
 import { CopyButton } from "../CopyButton.tsx";
+import { NumberedSteps } from "../NumberedSteps.tsx";
 import { Section } from "../Section.tsx";
 import { SettingsRow } from "../SettingsRow.tsx";
 import { AiAppRow } from "./AiAppRow.tsx";
 import type { AiApp } from "./AiAppRow.tsx";
 
-/** A person's own AI apps, in their settings: the address to connect one with, and the ones connected. */
+/** A person's own AI apps, in their settings: the address and steps to connect one, and the ones connected. */
 export const AiAppsSection = ({
   isOn,
   address,
@@ -24,9 +25,10 @@ export const AiAppsSection = ({
     {isOn ? (
       <SettingsRow
         label="Address"
-        description="Add it as a connector in Claude, ChatGPT or another AI app, then sign in here to allow it. The app can read what you can, and change nothing."
+        description="Connects Claude, ChatGPT or another AI app. The app can read what you can, and change nothing."
         value={address}
         actions={<CopyButton value={address} label="Copy address" />}
+        detail={<NumberedSteps steps={STEPS} />}
       />
     ) : (
       <SettingsRow
@@ -40,3 +42,10 @@ export const AiAppsSection = ({
     ))}
   </Section>
 );
+
+const STEPS = [
+  "Copy the address above.",
+  "In your AI app’s settings, add a custom connector and paste the address. In Claude, it’s under Connectors. Leave any client ID and secret empty.",
+  "Connect it, sign in to Graffiti and choose Allow.",
+  "Start a new chat with Graffiti turned on, and ask. Naming Graffiti in a chat doesn’t connect it.",
+];
