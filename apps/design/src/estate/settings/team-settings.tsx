@@ -8,7 +8,13 @@ import { FormBar } from "@graffiti/ui/forms/FormBar";
 import { Section } from "@graffiti/ui/Section";
 import { SettingsRow } from "@graffiti/ui/SettingsRow";
 import { Button } from "@mantine/core";
-import { MapTrifoldIcon, TagIcon, UserPlusIcon, UsersIcon } from "@phosphor-icons/react";
+import {
+  MapTrifoldIcon,
+  SparkleIcon,
+  TagIcon,
+  UserPlusIcon,
+  UsersIcon,
+} from "@phosphor-icons/react";
 import { Fragment, useState } from "react";
 
 import {
@@ -17,6 +23,7 @@ import {
   ESTATE_CATEGORIES,
 } from "../../sketches/files/parts/estate-categories";
 import { KESTREL_GARDENS } from "../../sketches/map/parts/kestrel-gardens";
+import { EstateAiAccess } from "./estate-ai-access";
 import { FILES_EMAIL } from "./files-email";
 import type { MemberChanges } from "./member-list";
 import { applyMemberChanges, MemberList } from "./member-list";
@@ -61,6 +68,7 @@ export const TeamSettings = ({ areas }: TeamSettingsProps) => {
         scope="team"
         sections={[
           ...areas.flatMap((area) => (area.id === "general" ? [area, MEMBERS_LINK] : [area])),
+          AI_ACCESS_LINK,
           MAP_LINK,
           CATEGORIES_LINK,
         ]}
@@ -102,6 +110,7 @@ export const TeamSettings = ({ areas }: TeamSettingsProps) => {
             )}
           </Fragment>
         ))}
+        <EstateAiAccess />
         <EstateMapSection />
         <Categories />
         {changedCount > 0 && (
@@ -165,6 +174,8 @@ const EstateMapSection = () => {
 };
 
 const MEMBERS_LINK = { id: "members", label: "Members", icon: UsersIcon };
+
+const AI_ACCESS_LINK = { id: "ai-access", label: "AI access", icon: SparkleIcon };
 
 const MAP_LINK = { id: "map", label: "Map", icon: MapTrifoldIcon };
 

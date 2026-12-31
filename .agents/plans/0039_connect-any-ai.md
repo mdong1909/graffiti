@@ -1,7 +1,7 @@
 ---
 date: 2026-12-31
 title: Let any AI app read Graffiti
-status: design agreed with the owner on 2026-12-31. Nothing is built, and each step waits for their go-ahead
+status: steps 1 to 3 built on 2026-12-31 and tested on a local copy. Not deployed, and not yet tried with a real AI app
 ---
 
 ## Goal
@@ -135,7 +135,7 @@ These matter more to the quality of answers than the connection does.
 
 **When something is missing.** Graffiti tells the AI when a file is a scan, and when a page's text is missing or cut short, so that the AI doesn't say "the contract doesn't mention this" about a page it never saw.
 
-**Bids need this too.** They are stored encrypted, with no text kept. Their text is taken only after the tender closes.
+**Bids need this too.** They are stored encrypted, with no text kept. Their text is read only after the tender closes, and never kept.
 
 ## Risks
 
@@ -203,9 +203,17 @@ Settled with the owner on 2026-12-31. Don't reopen these without them.
 
 17. Test on the live app with only the owner connected, if it still holds only test data.
 
+## As built
+
+Steps 1 to 3 are in the app, in one change. [`SECURITY.md`](../../apps/graffiti/SECURITY.md#ai-apps) lists what protects them. These differ from the notes below:
+
+- **Text is read when an AI asks for it**, by the server, from the PDF itself (`packages/server/src/pdf/read-pdf-pages.ts`). On the 36 PDFs in the repository it was as complete as pdf.js for all but one, and took milliseconds. So no page text is stored, a bid's text never sits in the database, and files already there need no conversion. Only the search needs a job (`read-file-texts`) to take in whole texts.
+- **A scan's pages are drawn by the server's own browser**, three for each answer. There is none on a developer's machine, so there a scan comes only as a link. Drawing in the real service hasn't been tried.
+- **Still to do in step 3:** try Claude, ChatGPT, Dots, Duet and Muse on the live app, scans above all.
+
 ## Technical notes
 
-For whoever builds it.
+Written before building it.
 
 - **Route:** `apps/graffiti/routes/api/mcp.ts`, with the tools in `apps/graffiti/src/server/mcp`. It accepts only an `Authorization` header, never the session cookie. `/api/*` has no section guard, so the handler checks its own caller.
 - **Protocol:** `createMcpHandler` from `@modelcontextprotocol/server` v2, which keeps no session between requests. Leave `legacy` at its default, `"stateless"`. Better Auth's example sets `"reject"`, which would shut out AI apps still on the 2025 versions of MCP.

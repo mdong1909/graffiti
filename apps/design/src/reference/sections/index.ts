@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 
 import { Access } from "./Access.tsx";
+import { AiApps } from "./AiApps.tsx";
 import { BadgesSection } from "./Badges.tsx";
 import { BenchmarkCharts } from "./BenchmarkCharts.tsx";
 import { BrandSection } from "./Brand.tsx";
@@ -109,6 +110,7 @@ export const SECTION_COMPONENTS: Record<SectionId, ComponentType> = {
   vendors: Vendors,
   "estate-map": EstateMaps,
   signing: Signing,
+  "ai-apps": AiApps,
   files: Files,
   issues: Issues,
   forms: Forms,
