@@ -149,10 +149,7 @@ const findActivity = async (
     issueId,
     timeZone,
     canErase: hasPermission(membership, "issues.erase"),
-    viewer: {
-      id: viewerId,
-      canSend: hasPermission(membership, "esignature.send"),
-    },
+    viewerId,
   });
 
 export const issueType = fateType<IssueRecord>({

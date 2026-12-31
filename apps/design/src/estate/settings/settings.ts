@@ -70,16 +70,6 @@ export const TEAM_AREAS: ReadonlyArray<SettingsArea> = [
         initial: "",
         standard: null,
       },
-      {
-        key: "email",
-        label: "Estate email",
-        description: "Shown to recipients, and used to find the estate’s documents.",
-        kind: "text",
-        placeholder: "office@example.com",
-        empty: "No email yet",
-        initial: "",
-        standard: null,
-      },
     ],
   },
   {

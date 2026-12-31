@@ -139,10 +139,13 @@ const Editor = ({ issueOwnerId, readMembers }: EditorProps) => {
 
   return (
     <TeamSettingsEditor
-      settings={{ ...generateDefaultTeamSettings(), issueOwnerId }}
+      settings={{
+        ...generateDefaultTeamSettings(),
+        issueOwnerId,
+        filesEmail: "harbour-view@mail.example",
+      }}
       members={members}
       refetchMembers={async () => await Promise.resolve(setMembers(readMembers()))}
-      teamEmail={null}
       map={null}
       categories={null}
     />
@@ -324,4 +327,15 @@ it("saves a trimmed MCST number and leaves nothing unsaved", async () => {
   await expect.element(save).not.toBeInTheDocument();
   await expect.element(field).toHaveValue("1234");
   expect(writes).toEqual(['{"mcstNumber":"1234"}']);
+});
+
+it("shows where members forward files, with nothing about it to change", async () => {
+  await drawTeamSettings();
+
+  const section = page.getByRole("region", { name: "Email", exact: true });
+
+  await expect.element(section.getByText("harbour-view@mail.example")).toBeVisible();
+  await expect.element(section.getByRole("button", { name: "Copy address" })).toBeVisible();
+  await expect.element(section.getByRole("textbox")).not.toBeInTheDocument();
+  await expect.element(page.getByText("Estate email")).not.toBeInTheDocument();
 });

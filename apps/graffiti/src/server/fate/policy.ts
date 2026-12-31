@@ -70,7 +70,6 @@ export const TYPE_POLICY: Readonly<Record<string, PolicyRule>> = {
   InvitingTeam: "own",
   TeamInvitation: "own",
   TeamInvitations: "own",
-  TeamEmail: "own",
 
   // The same for everyone signed in: which build is live.
   AppVersion: "own",
@@ -193,12 +192,6 @@ export const MUTATION_POLICY: Readonly<Record<string, PolicyRule>> = {
   "team.deleteInvites": "people.manage",
   "team.updateMember": "people.manage",
   "team.deleteMembers": "people.manage",
-  "teamEmail.update": "estate.manage",
-  "teamEmail.sendVerification": "estate.manage",
-  "teamEmail.resendVerification": "estate.manage",
-  "teamEmail.deleteVerification": "estate.manage",
-  // The person whose address it is may take it back; `deleteTeamEmail` asks anyone else for `estate.manage`.
-  "teamEmail.delete": "own",
 
   "notifications.read": "own",
 

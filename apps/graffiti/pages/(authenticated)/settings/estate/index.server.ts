@@ -1,4 +1,3 @@
-import { db } from "@db/client";
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { EstateMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
 import { defineHandler, defineHead } from "void";
@@ -39,63 +38,39 @@ export const loader = defineHandler(async (c) => {
       estateId: team.id,
       canManageEstate: false,
       canManageCategories,
-      teamEmail: null,
-      emailVerification: null,
     };
   }
 
-  const [page, teamWithEmail] = await Promise.all([
-    loadFatePage(c, (fate) =>
-      Promise.all([
-        fate.request(teamSettingsRequest()),
-        canManageCategories ? fate.request(tagSettingsRequest()) : null,
-        hasPermission(team.access, "map.manage") ? fate.request(mapRequest()) : null,
-        fate.request(teamWithMembersRequest()),
-        fate.request(adminUsersRequest(INITIAL_PEOPLE_FILTERS)),
-        // The default recipients picker.
-        fate.request(
-          teamMembersRequest({
-            estateId: team.id,
-            query: "",
-            page: 1,
-            perPage: 100,
-          }),
-        ),
-        fate.request(
-          teamMemberInvitesRequest({
-            estateId: team.id,
-            ...parseTeamTableSearchParams(c.req.query()),
-            status: EstateMemberInviteStatus.PENDING,
-          }),
-        ),
-      ]),
-    ),
-    db.query.estates.findFirst({
-      where: (estates, { eq }) => eq(estates.id, team.id),
-      with: {
-        teamEmail: {
-          columns: {
-            email: true,
-            name: true,
-          },
-        },
-        emailVerification: {
-          columns: {
-            email: true,
-            name: true,
-            expiresAt: true,
-          },
-        },
-      },
-    }),
-  ]);
+  const page = await loadFatePage(c, (fate) =>
+    Promise.all([
+      fate.request(teamSettingsRequest()),
+      canManageCategories ? fate.request(tagSettingsRequest()) : null,
+      hasPermission(team.access, "map.manage") ? fate.request(mapRequest()) : null,
+      fate.request(teamWithMembersRequest()),
+      fate.request(adminUsersRequest(INITIAL_PEOPLE_FILTERS)),
+      // The default recipients picker.
+      fate.request(
+        teamMembersRequest({
+          estateId: team.id,
+          query: "",
+          page: 1,
+          perPage: 100,
+        }),
+      ),
+      fate.request(
+        teamMemberInvitesRequest({
+          estateId: team.id,
+          ...parseTeamTableSearchParams(c.req.query()),
+          status: EstateMemberInviteStatus.PENDING,
+        }),
+      ),
+    ]),
+  );
 
   return {
     ...page,
     estateId: team.id,
     canManageEstate: true,
     canManageCategories,
-    teamEmail: teamWithEmail?.teamEmail ?? null,
-    emailVerification: teamWithEmail?.emailVerification ?? null,
   };
 });

@@ -1,5 +1,6 @@
 import { DATE_FORMATS } from "@graffiti/shared/constants/date-formats.ts";
 import { TIME_ZONES } from "@graffiti/shared/constants/time-zones.ts";
+import { CopyButton } from "@graffiti/ui/CopyButton";
 import { FormRow } from "@graffiti/ui/FormRow";
 import { SettingsRow } from "@graffiti/ui/SettingsRow";
 import { RecipientRoleSelect } from "@graffiti/ui/signing/RecipientRoleSelect";
@@ -129,13 +130,26 @@ export const DocumentRows = ({ control, estateId }: RowsProps & { estateId: numb
   </>
 );
 
-export const EmailRows = ({ control }: RowsProps) => (
-  <SwitchRow
-    control={control}
-    name="includeSenderDetails"
-    label="Sender’s name"
-    description="Shows who sent it beside the estate’s name in an invitation to sign."
-  />
+type EmailRowsProps = RowsProps & {
+  /** Where files are emailed to. Null when the estate has no address yet. */
+  filesEmail: string | null;
+};
+
+export const EmailRows = ({ control, filesEmail }: EmailRowsProps) => (
+  <>
+    <SettingsRow
+      label="Files by email"
+      description="Any member can forward an email here from the address they sign in with. Its PDFs and photos are added to Files."
+      value={filesEmail ?? "No address yet"}
+      actions={filesEmail && <CopyButton value={filesEmail} label="Copy address" />}
+    />
+    <SwitchRow
+      control={control}
+      name="includeSenderDetails"
+      label="Sender’s name"
+      description="Shows who sent it beside the estate’s name in an invitation to sign."
+    />
+  </>
 );
 
 export const CertificateRows = ({ control }: RowsProps) => (

@@ -71,7 +71,7 @@ Creating resources and setting secrets needs the owner's go-ahead each time.
 3. Make new secrets, save them in a password manager, and send them with `void secret sync <file> --project <slug>`. **Losing `ENCRYPTION_KEY` makes stored tender bids unreadable for good.**
 4. Save a deploy token, add the estate to the list and merge.
 5. Create the estate and its first admin at `/setup`, then delete `SETUP_KEY`.
-6. Set up its email. All estates receive on the platform's one mail domain, each at `<its name>@<domain>` (owner, 2026-12-29): name the project after the estate, or run `void email alias <name>`, then set `ESTATE_EMAIL`. A custom domain can't be shared, since Void gives each to one project. The shared sender only reaches verified addresses.
+6. Set up its email. All estates receive on the platform's one mail domain, each at `<its name>@<domain>` (owner, 2026-12-29): name the project after the estate, or run `void email alias <name>`, then save the address in `EstateGlobalSettings.filesEmail`. By hand for now; the admin sets it when onboarding the estate (owner, 2026-12-31). A custom domain can't be shared, since Void gives each to one project. The shared sender only reaches verified addresses.
 7. Send, sign and seal one document.
 
 Removing an estate needs a full export first. Deleting a Void project deletes its files, and nothing backs them up today.

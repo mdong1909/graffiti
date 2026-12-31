@@ -95,13 +95,6 @@ export const apiFateRateLimit = createRateLimit({
   window: "1m",
 });
 
-// Team uploads and token links that were tRPC procedures keep the limit tRPC gave them.
-export const apiTeamRouteRateLimit = createRateLimit({
-  action: "api.team-route",
-  max: 100,
-  window: "1m",
-});
-
 export const apiAccountRateLimit = createRateLimit({
   action: "api.account",
   max: 100,

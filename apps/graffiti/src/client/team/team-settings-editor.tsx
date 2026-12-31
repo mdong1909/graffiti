@@ -55,9 +55,7 @@ type TeamSettingsEditorProps = {
   settings: TTeamSettings;
   members: ReadonlyArray<TeamMemberItem>;
   refetchMembers: () => Promise<void>;
-  /** The team's address, which saves itself. */
-  teamEmail: ReactNode;
-  /** The estate's map, which saves itself too. */
+  /** The estate's map, which saves itself. */
   map: ReactNode;
   /** The categories of the estate's files, which save themselves too. */
   categories: ReactNode;
@@ -68,7 +66,6 @@ export const TeamSettingsEditor = ({
   settings,
   members,
   refetchMembers,
-  teamEmail,
   map,
   categories,
 }: TeamSettingsEditorProps) => {
@@ -205,7 +202,6 @@ export const TeamSettingsEditor = ({
                 />
               )}
             />
-            {teamEmail}
           </Section>
 
           <Section
@@ -234,7 +230,7 @@ export const TeamSettingsEditor = ({
           <TeamMemberInvitesTable />
 
           <Section id="email" title="Email" icon={EnvelopeSimpleIcon} card>
-            <EmailRows control={form.control} />
+            <EmailRows control={form.control} filesEmail={settings.filesEmail} />
           </Section>
 
           <Section id="certificates" title="Certificates" icon={SealCheckIcon} card>

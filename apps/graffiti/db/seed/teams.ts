@@ -6,14 +6,7 @@ import { eq } from "drizzle-orm";
 import { customAlphabet, nanoid as generateToken } from "nanoid";
 
 import { db } from "../client";
-import {
-  estateEmails,
-  estateEmailVerifications,
-  estateMemberInvites,
-  estateMembers,
-  estates,
-  users,
-} from "../schema/index";
+import { estateMemberInvites, estateMembers, estates, users } from "../schema/index";
 import { insertSeedTeam } from "./insert-team";
 import { insertSeedUser } from "./insert-user";
 import { seedTestEmail, seedUser } from "./users";
@@ -24,20 +17,15 @@ const nanoid = customAlphabet("1234567890abcdef", 10);
 
 type SeedTeamOptions = {
   createTeamMembers?: number;
-  createTeamEmail?: true | string;
 };
 
 /**
  * A team owned by a new user named "Owner", with `createTeamMembers` extra users as agents.
  * `members` lists those extra users in the order they were made; the owner is not in it.
  */
-export const seedTeam = async ({
-  createTeamMembers = 0,
-  createTeamEmail,
-}: SeedTeamOptions = {}) => {
+export const seedTeam = async ({ createTeamMembers = 0 }: SeedTeamOptions = {}) => {
   const { user: owner, team: seededTeam } = await seedUser({
     name: "Owner",
-    teamEmail: createTeamEmail === true ? `${nanoid()}@${EMAIL_DOMAIN}` : createTeamEmail,
   });
 
   const teamUrl = seededTeam.url;
@@ -55,7 +43,6 @@ export const seedTeam = async ({
     await db.query.estates.findFirst({
       where: eq(estates.id, seededTeam.id),
       with: {
-        teamEmail: true,
         estateGlobalSettings: true,
         members: {
           with: {
@@ -217,58 +204,6 @@ export const seedInvite = async ({
     .returning();
 
   return invite;
-};
-
-export const seedTeamEmail = async ({ email, estateId }: { email: string; estateId: number }) => {
-  const [teamEmail] = await db
-    .insert(estateEmails)
-    .values({
-      name: email,
-      email,
-      estateId,
-    })
-    .returning();
-
-  return teamEmail;
-};
-
-export const unseedTeamEmail = async ({ estateId }: { estateId: number }) => {
-  const [teamEmail] = await db
-    .delete(estateEmails)
-    .where(eq(estateEmails.estateId, estateId))
-    .returning();
-
-  return assertFound(teamEmail, "team email");
-};
-
-export const seedTeamEmailVerification = async ({
-  email,
-  estateId,
-}: {
-  email: string;
-  estateId: number;
-}) => {
-  const [verification] = await db
-    .insert(estateEmailVerifications)
-    .values({
-      estateId,
-      email,
-      name: email,
-      expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24),
-      token: Date.now().toString(),
-    })
-    .returning();
-
-  return verification;
-};
-
-export const unseedTeamEmailVerification = async ({ estateId }: { estateId: number }) => {
-  const [verification] = await db
-    .delete(estateEmailVerifications)
-    .where(eq(estateEmailVerifications.estateId, estateId))
-    .returning();
-
-  return assertFound(verification, "team email verification");
 };
 
 /**

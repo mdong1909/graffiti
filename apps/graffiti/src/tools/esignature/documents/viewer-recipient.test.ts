@@ -16,21 +16,16 @@ const asked = (
 });
 
 const AGENT = "agent@example.test";
-const ESTATE = "estate@example.test";
 
 const findFor = (
   recipients: Array<ReturnType<typeof asked>>,
-  {
-    status = DocumentStatus.PENDING,
-    teamEmail,
-  }: { status?: DocumentStatus; teamEmail?: string } = {},
+  { status = DocumentStatus.PENDING }: { status?: DocumentStatus } = {},
 ) => {
   const { recipient, canOpenLink } = findViewerRecipient({
     status,
     recipients,
     userId: 7,
     userEmail: AGENT,
-    teamEmail,
   });
 
   return { email: recipient?.email, canOpenLink };
@@ -48,27 +43,17 @@ describe("findViewerRecipient", () => {
     });
   });
 
-  it("lets someone sign for the estate's email only when they may", () => {
-    expect(findFor([asked(ESTATE)], { teamEmail: ESTATE })).toEqual({
-      email: ESTATE,
+  it("picks whichever of their two places is still to be signed", () => {
+    const linked = "old@example.test";
+
+    expect(findFor([asked(linked, { userId: 7, signed: true }), asked(AGENT)])).toEqual({
+      email: AGENT,
       canOpenLink: true,
     });
-    expect(findFor([asked(ESTATE)])).toEqual({ email: undefined, canOpenLink: false });
-  });
-
-  it("picks whichever of their two places is still to be signed", () => {
-    expect(findFor([asked(ESTATE, { signed: true }), asked(AGENT)], { teamEmail: ESTATE })).toEqual(
-      {
-        email: AGENT,
-        canOpenLink: true,
-      },
-    );
-    expect(findFor([asked(ESTATE), asked(AGENT, { signed: true })], { teamEmail: ESTATE })).toEqual(
-      {
-        email: ESTATE,
-        canOpenLink: true,
-      },
-    );
+    expect(findFor([asked(linked, { userId: 7 }), asked(AGENT, { signed: true })])).toEqual({
+      email: linked,
+      canOpenLink: true,
+    });
   });
 
   it("offers no link once it ran out, they signed or the document is closed", () => {

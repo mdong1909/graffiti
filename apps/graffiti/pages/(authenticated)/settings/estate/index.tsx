@@ -7,7 +7,6 @@ import type { FatePageMode } from "void-fate/react";
 import { AppFatePage } from "~/client/fate/app-fate-page";
 import { EstateSettingsPage } from "~/client/settings/settings-page";
 import { notifyTeamDataChanged, useRefetchOnTeamDataChange } from "~/client/team/team-data-changed";
-import { TeamEmailRow } from "~/client/team/team-email-row";
 import { useCurrentTeam } from "~/client/team/team-provider";
 import { TeamSettingsEditor } from "~/client/team/team-settings-editor";
 import { useTeamSettings } from "~/client/team/use-team-settings";
@@ -26,8 +25,6 @@ export default function EstateSettings({
   estateId,
   canManageEstate,
   canManageCategories,
-  teamEmail,
-  emailVerification,
   ...page
 }: Props) {
   return (
@@ -36,12 +33,7 @@ export default function EstateSettings({
         const categories = canManageCategories && <EstateCategories mode={mode} />;
 
         return canManageEstate ? (
-          <LoadedTeamSettings
-            mode={mode}
-            teamEmail={teamEmail}
-            emailVerification={emailVerification}
-            categories={categories}
-          />
+          <LoadedTeamSettings mode={mode} categories={categories} />
         ) : (
           <EstateSettingsPage>{categories}</EstateSettingsPage>
         );
@@ -50,17 +42,12 @@ export default function EstateSettings({
   );
 }
 
-type LoadedTeamSettingsProps = Pick<Props, "teamEmail" | "emailVerification"> & {
+type LoadedTeamSettingsProps = {
   mode: FatePageMode;
   categories: ReactNode;
 };
 
-const LoadedTeamSettings = ({
-  mode,
-  teamEmail,
-  emailVerification,
-  categories,
-}: LoadedTeamSettingsProps) => {
+const LoadedTeamSettings = ({ mode, categories }: LoadedTeamSettingsProps) => {
   const settings = useTeamSettings(mode);
   const canManageMap = hasPermission(useCurrentTeam().access, "map.manage");
 
@@ -84,7 +71,6 @@ const LoadedTeamSettings = ({
       settings={settings}
       members={members}
       refetchMembers={notifyTeamDataChanged}
-      teamEmail={<TeamEmailRow teamEmail={teamEmail} emailVerification={emailVerification} />}
       map={canManageMap && <MapSettings mode={mode} />}
       categories={categories}
     />

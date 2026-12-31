@@ -23,7 +23,6 @@ export const getTeamById = async ({ userId, estateId }: GetTeamByIdOptions) => {
         userId,
       }),
     with: {
-      teamEmail: true,
       members: {
         where: and(eq(estateMembers.userId, userId), isActiveMember(estateMembers)),
         columns: {

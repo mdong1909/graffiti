@@ -5,7 +5,7 @@ description: How Graffiti's pages read and write data through fate (`/fate`) —
 
 # Data with fate
 
-Graffiti's pages read and write data through [fate](https://fate.technology) at `/fate`. fate's own docs are in `node_modules/@nkzw/fate/docs/` (start with `guide/core-concepts.md`, `integrations/server.md` and `integrations/void.md`). tRPC stays only for areas that have not moved yet. Team email (`apps/graffiti/src/server/fate/team-email/`) is the reference area: copy its shape.
+Graffiti's pages read and write data through [fate](https://fate.technology) at `/fate`. fate's own docs are in `node_modules/@nkzw/fate/docs/` (start with `guide/core-concepts.md`, `integrations/server.md` and `integrations/void.md`). tRPC stays only for areas that have not moved yet. The team (`apps/graffiti/src/server/fate/team/`) is the reference area: copy its shape.
 
 Two rules bound everything here. **Every type and mutation has a rule in `src/server/fate/policy.ts`** (a permission, or `own`), checked before it runs, and the library function it calls checks the same permission for the record's team. There are **no live updates** (no `/fate-live`, no publishing, no browser persistence).
 

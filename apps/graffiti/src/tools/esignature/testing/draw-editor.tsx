@@ -188,7 +188,6 @@ export const TEAM = {
   avatarImageId: null,
   ownerUserId: 1,
   access: { role: EstateMemberRole.AGENT, isAdmin: false },
-  teamEmail: null,
   hasMap: true,
 };
 

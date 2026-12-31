@@ -33,8 +33,6 @@ import searchTypes from "./search/types";
 export * from "./search/types";
 import { searchMutations } from "./search/mutations";
 import teamAnalyticsTypes from "./team-analytics/types";
-import { teamEmailMutations } from "./team-email/mutations";
-import teamEmailTypes from "./team-email/types";
 import { teamMutations } from "./team/mutations";
 import teamTypes from "./team/types";
 import { viewerMutations } from "./viewer/mutations";
@@ -71,8 +69,6 @@ export * from "./notifications/mutations";
 export * from "./notifications/types";
 export * from "./search/mutations";
 export * from "./team-analytics/types";
-export * from "./team-email/mutations";
-export * from "./team-email/types";
 export * from "./team/mutations";
 export * from "./team/types";
 export * from "./viewer/mutations";
@@ -96,7 +92,6 @@ export const AREA_TYPES = [
   ...notificationsTypes,
   ...recipientSuggestionsTypes,
   ...teamAnalyticsTypes,
-  ...teamEmailTypes,
   ...teamTypes,
   ...tendersTypes,
   ...vendorsTypes,
@@ -115,7 +110,6 @@ export const AREA_MUTATIONS = {
   ...mapMutations,
   ...notificationsMutations,
   ...searchMutations,
-  ...teamEmailMutations,
   ...teamMutations,
   ...tendersMutations,
   ...vendorsMutations,

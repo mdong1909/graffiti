@@ -51,7 +51,6 @@ export const getActiveTeam = async (userId: number) => {
     with: {
       team: {
         with: {
-          teamEmail: true,
           estateGlobalSettings: true,
           estateMap: {
             columns: {
@@ -91,7 +90,7 @@ export const getTeamSession = async (userId: number): Promise<TeamSession | null
 export const toTeamSession = (team: ActiveTeam | null): TeamSession | null =>
   team &&
   ZTeamSessionSchema.parse(
-    hasPermission(team.access, "estate.view") ? team : { ...team, teamEmail: null, hasMap: false },
+    hasPermission(team.access, "estate.view") ? team : { ...team, hasMap: false },
   );
 
 /** With several, whether they hold any one of them. */

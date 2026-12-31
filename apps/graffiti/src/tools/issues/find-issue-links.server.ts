@@ -86,21 +86,16 @@ export const findIssueTenders = async ({
 };
 
 type FindIssueContractsOptions = {
-  estateId: number;
   /** The estate's. */
   timeZone: string;
-  viewer: {
-    id: number;
-    canSend: boolean;
-  };
+  viewerId: number;
   files: ReadonlyArray<{ id: string; name: string; signedAt: Date | null }>;
 };
 
 /** Which of an issue's files are contracts, and how their signing stands. A file only being prepared isn't one yet. */
 export const findIssueContracts = async ({
-  estateId,
   timeZone,
-  viewer,
+  viewerId,
   files,
 }: FindIssueContractsOptions) => {
   if (files.length === 0) {
@@ -110,8 +105,7 @@ export const findIssueContracts = async ({
   const requests = await findFileEnvelopes(files.map(({ id }) => id));
   const progress = await findSigningProgress({
     envelopeIds: [...requests.values()].map(({ envelopeId }) => envelopeId),
-    estateId,
-    viewer,
+    viewerId,
   });
 
   return files.flatMap(({ id, name, signedAt }) => {

@@ -5,12 +5,14 @@ import { PDF_TYPE, readUploadType } from "@graffiti/shared/files/file-types.ts";
 import type { UploadType } from "@graffiti/shared/files/file-types.ts";
 import { nanoid } from "@graffiti/shared/id.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
+import { eq } from "drizzle-orm";
 import { parseEmail, ParseEmailError } from "void/email";
 import type { ParsedEmail } from "void/email";
 
+import { db } from "../../../db/client";
+import { estateGlobalSettings, estates } from "../../../db/schema/index";
 import { fileEmailRateLimit } from "../../server/rate-limit/rate-limits";
 import { getActiveMembership } from "../../server/team/get-active-team";
-import { getTeamSettings } from "../../server/team/get-team-settings";
 import { findUserByProvidedEmail } from "../../server/user/find-user-by-provided-email";
 import { addUploadedPdf, addUploadedPhoto } from "./add-file.server";
 
@@ -20,17 +22,16 @@ const MAX_FILES = 20;
 const MIN_EMBEDDED_PHOTO_BYTES = 50 * 1024;
 
 /**
- * Adds the PDFs and photos of an email sent to `estateEmail` to the estate's files, for the members an admin picked in
- * its settings. Each estate runs as its own app, and Void brings an app only the emails to its own address. Whoever sent
- * it hears of a refusal from their own mail server.
+ * Adds the PDFs and photos of an email sent to an estate's address (`filesEmail`) to its files, for every member who may
+ * upload. Each estate runs as its own app, and Void brings an app only the emails to its own address. Whoever sent it
+ * hears of a refusal from their own mail server.
  */
-export const receiveFilesEmail = async (
-  message: Parameters<typeof parseEmail>[0],
-  estateEmail: string | undefined,
-) => {
+export const receiveFilesEmail = async (message: Parameters<typeof parseEmail>[0]) => {
   // Void also brings what is sent to the address with a tag, such as answers to `+noreply`, which the app's own emails
   // come from.
-  if (!estateEmail || message.to.toLowerCase() !== estateEmail.toLowerCase()) {
+  const estateId = await findEstate(message.to);
+
+  if (estateId === null) {
     message.setReject("This address doesn't take email.");
     return;
   }
@@ -48,11 +49,11 @@ export const receiveFilesEmail = async (
     return;
   }
 
-  const userId = await findUploader(email);
+  const userId = await findUploader(email, estateId);
 
   if (userId === null) {
     // The same answer to everyone, so it tells nobody who is a member.
-    message.setReject("This address only takes files from the people the estate has picked.");
+    message.setReject("This address only takes files from the estate's members.");
     return;
   }
 
@@ -90,8 +91,20 @@ export const receiveFilesEmail = async (
   }
 };
 
-/** Null unless the email is really from someone who may email files to their estate. */
-const findUploader = async ({ headerLines }: ParsedEmail) => {
+const findEstate = async (address: string) => {
+  const [estate] = await db
+    .select({
+      id: estates.id,
+    })
+    .from(estates)
+    .innerJoin(estateGlobalSettings, eq(estateGlobalSettings.id, estates.estateGlobalSettingsId))
+    .where(eq(estateGlobalSettings.filesEmail, address.toLowerCase()));
+
+  return estate?.id ?? null;
+};
+
+/** Null unless the email is really from a member of the estate who may add files to it. */
+const findUploader = async ({ headerLines }: ParsedEmail, estateId: number) => {
   const address = findAuthenticSender(headerLines);
   const user = address && (await findUserByProvidedEmail({ email: address }));
 
@@ -102,13 +115,9 @@ const findUploader = async ({ headerLines }: ParsedEmail) => {
 
   const membership = await getActiveMembership(user.id);
 
-  if (!membership || !hasSomePermission(membership, UPLOAD_FILES)) {
-    return null;
-  }
-
-  const { fileEmailSenderIds } = await getTeamSettings({ estateId: membership.estateId });
-
-  return fileEmailSenderIds.includes(user.id) ? user.id : null;
+  return membership?.estateId === estateId && hasSomePermission(membership, UPLOAD_FILES)
+    ? user.id
+    : null;
 };
 
 type EmailedFile = {

@@ -112,6 +112,8 @@ export const estateMemberInvites = pgTable(
   ],
 );
 
+// Nothing reads this table or `estateEmailVerifications` any more. They stay until the version before is no longer
+// running, and a later migration drops them.
 export const estateEmails = pgTable("EstateEmail", {
   estateId: integer()
     .primaryKey()
@@ -133,23 +135,39 @@ export const estateEmailVerifications = pgTable("EstateEmailVerification", {
   createdAt: timestamp({ precision: 3, mode: "date" }).notNull().defaultNow(),
 });
 
-export const estateGlobalSettings = pgTable("EstateGlobalSettings", {
-  id: text().primaryKey(),
-  mcstNumber: text(),
-  includeSenderDetails: boolean().notNull().default(true),
-  includeSigningCertificate: boolean().notNull().default(true),
-  documentTimezone: text().default("Asia/Singapore"),
-  documentDateFormat: text().notNull().default("yyyy-MM-dd hh:mm a"),
-  delegateDocumentOwnership: boolean().notNull().default(false),
-  defaultRecipients: jsonb().$type<Array<JsonTypes.DefaultRecipient>>(),
-  // The agent who gets new issues. `findDefaultOwner` picks one while it's null or they have left.
-  issueOwnerId: integer().references(() => users.id, { onDelete: "restrict", onUpdate: "cascade" }),
-  // Who may email files to the estate. Someone whose membership ended can still be in it, so it never decides alone.
-  fileEmailSenderIds: integer()
-    .array()
-    .notNull()
-    .default(sql`'{}'::integer[]`),
-});
+export const estateGlobalSettings = pgTable(
+  "EstateGlobalSettings",
+  {
+    id: text().primaryKey(),
+    mcstNumber: text(),
+    includeSenderDetails: boolean().notNull().default(true),
+    includeSigningCertificate: boolean().notNull().default(true),
+    documentTimezone: text().default("Asia/Singapore"),
+    documentDateFormat: text().notNull().default("yyyy-MM-dd hh:mm a"),
+    delegateDocumentOwnership: boolean().notNull().default(false),
+    defaultRecipients: jsonb().$type<Array<JsonTypes.DefaultRecipient>>(),
+    // The agent who gets new issues. `findDefaultOwner` picks one while it's null or they have left.
+    issueOwnerId: integer().references(() => users.id, {
+      onDelete: "restrict",
+      onUpdate: "cascade",
+    }),
+    // Where members forward emails to add their files: the app's own address on the platform's mail domain. Set in the
+    // database, since only whoever set up the app knows it. Null, all email is refused.
+    filesEmail: text().unique(),
+    // Unused: every member may email files. Dropped with `estateEmails`.
+    fileEmailSenderIds: integer()
+      .array()
+      .notNull()
+      .default(sql`'{}'::integer[]`),
+  },
+  // It's typed by hand, and an address that differed by a space or a capital would refuse every email.
+  (t) => [
+    check(
+      "EstateGlobalSettings_filesEmail_check",
+      sql`${t.filesEmail} = lower(btrim(${t.filesEmail}))`,
+    ),
+  ],
+);
 
 export const estateMonthlyStats = pgTable(
   "EstateMonthlyStat",

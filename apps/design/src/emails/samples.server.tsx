@@ -1,7 +1,6 @@
 import { AccessAuth2FAEmailTemplate } from "@graffiti/email/templates/access-auth-2fa";
 import { BidReceiptEmailTemplate } from "@graffiti/email/templates/bid-receipt";
 import { ConfirmEmailTemplate } from "@graffiti/email/templates/confirm-email";
-import { ConfirmTeamEmailTemplate } from "@graffiti/email/templates/confirm-team-email";
 import { DocumentCancelTemplate } from "@graffiti/email/templates/document-cancel";
 import { DocumentCompletedEmailTemplate } from "@graffiti/email/templates/document-completed";
 import { DocumentInviteEmailTemplate } from "@graffiti/email/templates/document-invite";
@@ -18,7 +17,6 @@ import { PasskeyCodeTemplate } from "@graffiti/email/templates/passkey-code";
 import { RecipientExpiredTemplate } from "@graffiti/email/templates/recipient-expired";
 import { RecipientRemovedByAdminEmailTemplate } from "@graffiti/email/templates/recipient-removed-by-admin";
 import { ResetPasswordTemplate } from "@graffiti/email/templates/reset-password";
-import { TeamEmailRemovedTemplate } from "@graffiti/email/templates/team-email-removed";
 import { TeamInviteEmailTemplate } from "@graffiti/email/templates/team-invite";
 import { TeamJoinEmailTemplate } from "@graffiti/email/templates/team-join";
 import { TeamLeaveEmailTemplate } from "@graffiti/email/templates/team-leave";
@@ -529,41 +527,6 @@ export const EMAIL_SAMPLES: ReadonlyArray<EmailSample> = [
         baseUrl={APP}
         memberName={SIGNER}
         memberEmail={SIGNER_EMAIL}
-        teamName={TEAM}
-      />
-    ),
-  },
-  {
-    slug: "confirm-team-email",
-    group: "Estate",
-    title: "Confirm an estate email",
-    subject: `A request to use your email has been initiated by ${TEAM} on Graffiti`,
-    to: "The address being added",
-    when: "Someone adds an estate email address.",
-    template: "confirm-team-email",
-    sentFrom: "apps/graffiti/src/server/team/create-team-email-verification.ts",
-    react: (
-      <ConfirmTeamEmailTemplate
-        assetBaseUrl={ASSETS}
-        baseUrl={APP}
-        teamName={TEAM}
-        token="sample"
-      />
-    ),
-  },
-  {
-    slug: "team-email-removed",
-    group: "Estate",
-    title: "Estate email removed",
-    subject: `Estate email has been revoked for ${TEAM}`,
-    to: "Estate owner",
-    when: "The estate email address is removed.",
-    template: "team-email-removed",
-    sentFrom: "apps/graffiti/src/server/team/delete-team-email.ts",
-    react: (
-      <TeamEmailRemovedTemplate
-        assetBaseUrl={ASSETS}
-        teamEmail="office@example.com"
         teamName={TEAM}
       />
     ),

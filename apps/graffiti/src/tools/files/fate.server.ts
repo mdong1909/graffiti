@@ -109,7 +109,6 @@ export const findFileRecords = async (ctx: FateContext, ids?: ReadonlyArray<stri
     viewer: {
       id: ctx.viewer.id,
       canManage: hasPermission(membership, "files.manage"),
-      canSend: hasPermission(membership, "esignature.send"),
       canSeeIssues: hasSomePermission(membership, SEE_ISSUES),
     },
     ids,

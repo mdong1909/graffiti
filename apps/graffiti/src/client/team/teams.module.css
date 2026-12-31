@@ -1,7 +1,0 @@
-@layer app {
-  .list {
-    margin: 0.125rem 0 0;
-    padding: 0;
-    list-style: disc inside;
-  }
-}

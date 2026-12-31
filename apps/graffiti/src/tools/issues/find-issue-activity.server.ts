@@ -36,10 +36,7 @@ type FindIssueActivityOptions = {
   timeZone: string;
   /** May read what deleted and edited comments said. */
   canErase: boolean;
-  viewer: {
-    id: number;
-    canSend: boolean;
-  };
+  viewerId: number;
 };
 
 /**
@@ -51,7 +48,7 @@ export const findIssueActivity = async ({
   issueId,
   timeZone,
   canErase,
-  viewer,
+  viewerId,
 }: FindIssueActivityOptions) => {
   const { estateId } = member;
   const seesAll = seesWholeIssue(member);
@@ -119,9 +116,8 @@ export const findIssueActivity = async ({
     findCommentTexts(comments.map(({ comment }) => comment.id)),
     seesAll
       ? findIssueContracts({
-          estateId,
           timeZone,
-          viewer,
+          viewerId,
           files: attached,
         })
       : [],

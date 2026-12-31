@@ -10,6 +10,7 @@ import { seedTeamMember } from "../../../db/seed/teams";
 import { seedUser } from "../../../db/seed/users";
 import { createTestDb } from "../../../db/testing/test-db";
 import { keepFilesInMemory } from "../../server/upload/keep-files-in-memory";
+import { findOrCreateVendor } from "../vendors/find-or-create-vendor.server";
 import { receiveFilesEmail } from "./receive-files-email.server";
 
 let testDb: Awaited<ReturnType<typeof createTestDb>>;
@@ -23,9 +24,8 @@ afterAll(async () => {
   await testDb.dispose();
 });
 
-const REFUSED = "This address only takes files from the people the estate has picked.";
+const REFUSED = "This address only takes files from the estate's members.";
 const PASSED = "mx.cloudflare.net; spf=pass; dkim=pass; dmarc=pass";
-const ESTATE_EMAIL = "harbour-view@mail.example";
 const LOGO = {
   name: "logo.png",
   body: "\u0089PNG\r\n\u001A\nlogo",
@@ -37,13 +37,13 @@ type Attached = { name: string; body: string; disposition?: string };
 const send = async (
   from: string,
   attached: Array<Attached>,
-  { results = PASSED, to = ESTATE_EMAIL }: { results?: string; to?: string } = {},
+  { results = PASSED, to }: { results?: string; to: string },
 ): Promise<ReadonlyArray<string>> => {
   const harness = createInboundTestHarness({
     routes: {
-      _default: defineEmail(async (message) => await receiveFilesEmail(message, ESTATE_EMAIL)),
+      _default: defineEmail(async (message) => await receiveFilesEmail(message)),
     },
-    slug: "harbour-view",
+    slug: to.split(/[+@]/)[0],
   });
 
   const { handler } = await harness.deliver({
@@ -61,7 +61,7 @@ const writeEmail = (from: string, attached: Array<Attached>, results: string) =>
   [
     `Authentication-Results: ${results}`,
     `From: Member <${from}>`,
-    "To: harbour-view@mail.example",
+    "To: The estate <estate@mail.example>",
     "Subject: Fwd: Lift contract",
     "MIME-Version: 1.0",
     'Content-Type: multipart/mixed; boundary="part"',
@@ -84,22 +84,21 @@ const writeEmail = (from: string, attached: Array<Attached>, results: string) =>
 
 const pdf = (name: string) => ({ name: `${name}.pdf`, body: `%PDF-1.7 ${name}` });
 
+/** An estate that takes email, with a council member. Each has its own address, as the tests share a database. */
 const seedCouncil = async () => {
-  const { team } = await seedUser();
+  const { user: owner, team } = await seedUser();
   const council = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.COUNCIL });
+  const slug = `estate-${team.id}`;
+  const to = `${slug}@mail.example`;
 
-  await pickSenders(team.estateGlobalSettingsId, [council.id]);
-
-  return { council, estateId: team.id, settingsId: team.estateGlobalSettingsId };
-};
-
-const pickSenders = async (settingsId: string, fileEmailSenderIds: Array<number>) => {
   await db
     .update(estateGlobalSettings)
     .set({
-      fileEmailSenderIds,
+      filesEmail: to,
     })
-    .where(eq(estateGlobalSettings.id, settingsId));
+    .where(eq(estateGlobalSettings.id, team.estateGlobalSettingsId));
+
+  return { owner, council, estateId: team.id, to };
 };
 
 const listFiles = async (estateId: number) =>
@@ -114,14 +113,13 @@ const listFiles = async (estateId: number) =>
 
 describe("receiveFilesEmail", () => {
   it("adds a member's PDFs as theirs, and leaves out logos and what isn't a PDF or photo", async () => {
-    const { council, estateId } = await seedCouncil();
+    const { council, estateId, to } = await seedCouncil();
 
-    const rejects = await send(council.email, [
-      pdf("Lift contract"),
-      LOGO,
-      { name: "fake.pdf", body: "<script>" },
-      pdf("Quote"),
-    ]);
+    const rejects = await send(
+      council.email,
+      [pdf("Lift contract"), LOGO, { name: "fake.pdf", body: "<script>" }, pdf("Quote")],
+      { to },
+    );
 
     expect(rejects).toEqual([]);
     expect(await listFiles(estateId)).toEqual([
@@ -131,19 +129,20 @@ describe("receiveFilesEmail", () => {
   });
 
   it("adds nothing when the same email comes again", async () => {
-    const { council, estateId } = await seedCouncil();
+    const { council, estateId, to } = await seedCouncil();
 
-    await send(council.email, [pdf("Minutes")]);
+    await send(council.email, [pdf("Minutes")], { to });
 
-    expect(await send(council.email, [pdf("Minutes")])).toEqual([]);
+    expect(await send(council.email, [pdf("Minutes")], { to })).toEqual([]);
     expect(await listFiles(estateId)).toHaveLength(1);
   });
 
   it("refuses an email that only says it is from a member", async () => {
-    const { council, estateId } = await seedCouncil();
+    const { council, estateId, to } = await seedCouncil();
 
     expect(
       await send(council.email, [pdf("Fake")], {
+        to,
         results: "mx.cloudflare.net; spf=pass; dmarc=fail",
       }),
     ).toEqual([REFUSED]);
@@ -151,10 +150,9 @@ describe("receiveFilesEmail", () => {
   });
 
   it("refuses a stranger, someone who left and an unverified address, all with the same words", async () => {
-    const { council: former, estateId, settingsId } = await seedCouncil();
+    const { council: former, estateId, to } = await seedCouncil();
     const unverified = await seedTeamMember({ estateId, role: EstateMemberRole.COUNCIL });
 
-    await pickSenders(settingsId, [former.id, unverified.id]);
     await db
       .update(estateMembers)
       .set({
@@ -169,32 +167,62 @@ describe("receiveFilesEmail", () => {
       .where(eq(users.id, unverified.id));
 
     for (const from of ["stranger@example.com", former.email, unverified.email]) {
-      expect(await send(from, [pdf("Lease")])).toEqual([REFUSED]);
+      expect(await send(from, [pdf("Lease")], { to })).toEqual([REFUSED]);
     }
 
     expect(await listFiles(estateId)).toEqual([]);
   });
 
-  it("refuses a member nobody picked, even an admin", async () => {
+  it("takes files from every member, an admin and a contractor included", async () => {
+    const { owner, estateId, to } = await seedCouncil();
+    const vendorId = await db.transaction(
+      async (tx) => await findOrCreateVendor(tx, estateId, "Lift Example"),
+    );
+    const contractor = await seedTeamMember({
+      estateId,
+      role: EstateMemberRole.CONTRACTOR,
+      vendorId,
+    });
+
+    expect(await send(owner.email, [pdf("Budget")], { to: to.toUpperCase() })).toEqual([]);
+    expect(await send(contractor.email, [pdf("Report")], { to })).toEqual([]);
+    expect(await listFiles(estateId)).toEqual([
+      { name: "Budget", uploadedById: owner.id },
+      { name: "Report", uploadedById: contractor.id },
+    ]);
+  });
+
+  it("refuses a member of another estate", async () => {
+    const { estateId, to } = await seedCouncil();
+    const { council: outsider, estateId: othersId } = await seedCouncil();
+
+    expect(await send(outsider.email, [pdf("Lease")], { to })).toEqual([REFUSED]);
+    expect(await listFiles(estateId)).toEqual([]);
+    expect(await listFiles(othersId)).toEqual([]);
+  });
+
+  it("refuses all email while the estate has no address", async () => {
     const { user: owner, team } = await seedUser();
 
-    expect(await send(owner.email, [pdf("Lease")])).toEqual([REFUSED]);
+    expect(await send(owner.email, [pdf("Lease")], { to: "unset@mail.example" })).toEqual([
+      "This address doesn't take email.",
+    ]);
     expect(await listFiles(team.id)).toEqual([]);
   });
 
   it("refuses an answer to the app's own emails", async () => {
-    const { council, estateId } = await seedCouncil();
+    const { council, estateId, to } = await seedCouncil();
 
-    expect(
-      await send(council.email, [pdf("Lease")], { to: "harbour-view+noreply@mail.example" }),
-    ).toEqual(["This address doesn't take email."]);
+    expect(await send(council.email, [pdf("Lease")], { to: to.replace("@", "+noreply@") })).toEqual(
+      ["This address doesn't take email."],
+    );
     expect(await listFiles(estateId)).toEqual([]);
   });
 
   it("tells a member when there is nothing to add", async () => {
-    const { council } = await seedCouncil();
+    const { council, to } = await seedCouncil();
 
-    expect(await send(council.email, [LOGO])).toEqual([
+    expect(await send(council.email, [LOGO], { to })).toEqual([
       "This email has no PDFs or photos attached.",
     ]);
   });
