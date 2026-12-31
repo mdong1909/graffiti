@@ -1,13 +1,12 @@
-import { AppError } from "@graffiti/shared/errors/app-error.ts";
+import type { ReactionEmoji } from "@graffiti/shared/reactions.ts";
 import { useFateClient } from "react-fate";
 
-import { unwrapMutation } from "../../client/fate/unwrap-mutation";
-import type { REACTION_EMOJI } from "./schema";
+import { settleMutation } from "../../client/fate/settle-mutation";
 import { FeedPostTalkView, FeedReadingView } from "./views";
 import type { FeedPostRow } from "./views";
 
 type Reaction = {
-  emoji: (typeof REACTION_EMOJI)[number];
+  emoji: ReactionEmoji;
   isOn: boolean;
   /** Everyone's once it's saved, to show at once. */
   shown: FeedPostRow["reactions"];
@@ -25,7 +24,7 @@ export const useFeedActions = () => {
 
   return {
     react: async (id: string, { emoji, isOn, shown }: Reaction) =>
-      await settle(
+      await settleMutation(
         fate.mutations.feedPost.react({
           input: {
             id,
@@ -39,7 +38,7 @@ export const useFeedActions = () => {
         }),
       ),
     reactToComment: async (id: string, { commentId, emoji, isOn, shown }: CommentReaction) =>
-      await settle(
+      await settleMutation(
         fate.mutations.feedPost.reactToComment({
           input: {
             id,
@@ -54,7 +53,7 @@ export const useFeedActions = () => {
         }),
       ),
     comment: async (id: string, text: string) =>
-      await settle(
+      await settleMutation(
         fate.mutations.feedPost.comment({
           input: {
             id,
@@ -64,7 +63,7 @@ export const useFeedActions = () => {
         }),
       ),
     deleteComment: async (id: string, commentId: string) =>
-      await settle(
+      await settleMutation(
         fate.mutations.feedPost.deleteComment({
           input: {
             id,
@@ -85,14 +84,4 @@ export const useFeedActions = () => {
         .catch(() => {});
     },
   };
-};
-
-const settle = async (write: Parameters<typeof unwrapMutation>[0]) => {
-  try {
-    await unwrapMutation(write);
-
-    return null;
-  } catch (error) {
-    return AppError.parseError(error).userMessage ?? "Couldn’t save it. Try again.";
-  }
 };

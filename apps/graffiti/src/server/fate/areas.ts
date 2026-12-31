@@ -20,6 +20,8 @@ import mapTypes from "../../tools/map/fate.server";
 import { mapMutations } from "../../tools/map/mutations.server";
 import tendersTypes from "../../tools/tenders/fate.server";
 import { tendersMutations } from "../../tools/tenders/mutations.server";
+import vendorConversationTypes from "../../tools/vendors/conversation.fate.server";
+import { conversationMutations } from "../../tools/vendors/conversation.mutations.server";
 import vendorsTypes from "../../tools/vendors/fate.server";
 import { vendorsMutations } from "../../tools/vendors/mutations.server";
 import { adminMutations } from "./admin/mutations";
@@ -67,6 +69,8 @@ export * from "../../tools/map/mutations.server";
 export * from "../../tools/map/fate.server";
 export * from "../../tools/tenders/mutations.server";
 export * from "../../tools/tenders/fate.server";
+export * from "../../tools/vendors/conversation.fate.server";
+export * from "../../tools/vendors/conversation.mutations.server";
 export * from "../../tools/vendors/mutations.server";
 export * from "../../tools/vendors/fate.server";
 export * from "./notifications/mutations";
@@ -100,6 +104,7 @@ export const AREA_TYPES = [
   ...teamTypes,
   ...tendersTypes,
   ...vendorsTypes,
+  ...vendorConversationTypes,
   ...viewerTypes,
 ];
 
@@ -119,5 +124,6 @@ export const AREA_MUTATIONS = {
   ...teamMutations,
   ...tendersMutations,
   ...vendorsMutations,
+  ...conversationMutations,
   ...viewerMutations,
 };

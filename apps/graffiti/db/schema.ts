@@ -25,6 +25,7 @@ export * from "./schema/estates";
 export * from "./schema/tenders";
 export * from "./schema/users";
 export * from "./schema/vendor-categories";
+export * from "./schema/vendor-comments";
 export * from "./schema/vendors";
 export * from "./relations";
 export * from "./schema/tag-decisions";

@@ -1,5 +1,7 @@
+import { newCommentId } from "@graffiti/shared/conversations/conversations.ts";
 import { nanoid } from "@graffiti/shared/id.ts";
 import { IssueStatus } from "@graffiti/shared/records/enums.ts";
+import { and, eq } from "drizzle-orm";
 
 import { reactToComment, reactToPost } from "../../../src/tools/feed/respond.server";
 import { setFileCategories } from "../../../src/tools/files/categories.server";
@@ -21,8 +23,14 @@ import {
   resendInvite,
 } from "../../../src/tools/tenders/invite-vendors.server";
 import { createVendor } from "../../../src/tools/vendors/change-vendor.server";
+import {
+  commentOnVendor,
+  editVendorComment,
+  reactToVendorComment,
+} from "../../../src/tools/vendors/comments.server";
 import { inviteContractors } from "../../../src/tools/vendors/vendor-access.server";
 import { db } from "../../client";
+import { vendors } from "../../schema/index";
 import { connectAiApps } from "./ai-apps";
 import {
   cancelContract,
@@ -79,6 +87,7 @@ export const tellStory = async (story: Story) => {
 
   await workOnIssues(story);
   await workWithConsultants(story);
+  await talkAboutLifts(story);
   await catchUp(story.people.agent);
   await letDaysPass(1);
 
@@ -314,7 +323,7 @@ const loseDaniel = async ({ people }: Story, contractId: string) => {
 
 const openCleaningTender = async ({ estateId, people, takeBidToken }: Story) => {
   const { agent, marcus } = people;
-  const vendors = [
+  const bidders = [
     { name: "Spotless Example Cleaners", email: SPOTLESS.email },
     { name: "Bright Broom Example Services", email: "bids@brightbroom.example.com" },
     { name: "Mop and Example", email: "hello@mopand.example.com" },
@@ -324,22 +333,22 @@ const openCleaningTender = async ({ estateId, people, takeBidToken }: Story) => 
     title: "Cleaning services for next year",
     description: "Daily cleaning of the lobbies, lifts and corridors of every block, for one year.",
     closesAt: timeFromNow(18.5).toISOString(),
-    vendors,
+    vendors: bidders,
   });
 
-  await submitBid(takeBidToken(vendors[0].email), {
-    ...(await toBid(writeBid(vendors[0].name, "$49,900 a year"))),
+  await submitBid(takeBidToken(bidders[0].email), {
+    ...(await toBid(writeBid(bidders[0].name, "$49,900 a year"))),
     uen: "53312345X",
   });
-  await submitBid(takeBidToken(vendors[1].email), {
-    ...(await toBid(writeBid(vendors[1].name, "$46,200 a year"))),
+  await submitBid(takeBidToken(bidders[1].email), {
+    ...(await toBid(writeBid(bidders[1].name, "$46,200 a year"))),
     uen: "201677889G",
   });
-  await declineToBid(takeBidToken(vendors[2].email));
+  await declineToBid(takeBidToken(bidders[2].email));
 
   const waiting = await db.query.tenderInvites.findFirst({
     where: (invites, { and, eq }) =>
-      and(eq(invites.tenderId, tenderId), eq(invites.email, vendors[3].email)),
+      and(eq(invites.tenderId, tenderId), eq(invites.email, bidders[3].email)),
   });
 
   if (waiting) {
@@ -490,6 +499,43 @@ const workWithConsultants = async ({ estateId, people }: Story) => {
     await uploadPhoto(painter, "Ramp with two coats", "ramp"),
   ]);
   await comment(painter, updates, "The third coat goes on this week, if it stays dry.");
+};
+
+/** What the estate's own people say about a vendor, which its contractors never see. */
+const talkAboutLifts = async ({ estateId, people }: Story) => {
+  const { admin, council, marcus, priya } = people;
+  const vendor = await db.query.vendors.findFirst({
+    where: and(eq(vendors.estateId, estateId), eq(vendors.name, "Up and Down Lifts Example")),
+  });
+
+  if (!vendor) {
+    return;
+  }
+
+  const say = async (person: { id: number }, text: string, parentId: string | null = null) => {
+    const id = newCommentId();
+
+    await commentOnVendor(person.id, { id, vendorId: vendor.id, parentId, text });
+
+    return id;
+  };
+
+  const fast = await say(
+    marcus,
+    "They came within two hours when lift 2 stopped, and the sensor they replaced has held since.",
+  );
+
+  await say(council, "Good to know. Did they charge for the evening call?", fast);
+  await say(marcus, "No, the contract covers it.", fast);
+  await reactToVendorComment(priya.id, { id: fast, emoji: "👍", isOn: true });
+  await reactToVendorComment(admin.id, { id: fast, emoji: "👍", isOn: true });
+
+  const prices = await say(priya, `@${council.name} their price goes up in March.`);
+
+  await editVendorComment(priya.id, {
+    id: prices,
+    markdown: `@${council.name} their price goes up in March, so ask for quotes from two others before we renew.`,
+  });
 };
 
 const askForSignatures = async ({ estateId, people }: Story) => {

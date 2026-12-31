@@ -45,7 +45,6 @@ export function CommentThread({
   comment: ref,
   previous = null,
   canReply,
-  isOwner,
   onReport,
   justPosted,
   saving,
@@ -55,7 +54,6 @@ export function CommentThread({
   previous?: ViewRef<"Comment"> | null;
   /** The viewer may reply in this conversation. */
   canReply: boolean;
-  isOwner: boolean;
   onReport: (id: string) => void;
   justPosted: boolean;
   saving: boolean;
@@ -98,7 +96,6 @@ export function CommentThread({
   return (
     <CommentCard
       comment={ref}
-      isOwner={isOwner}
       onReport={onReport}
       onReply={takesReplies ? () => open(null) : undefined}
       justPosted={justPosted}
@@ -119,7 +116,6 @@ export function CommentThread({
               key={node.id}
               comment={node}
               previous={shown[index - 1]?.node ?? null}
-              isOwner={isOwner}
               onReport={onReport}
               onReply={takesReplies ? open : undefined}
               justPosted={replied?.id === node.id}

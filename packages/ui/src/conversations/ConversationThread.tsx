@@ -19,7 +19,7 @@ import { ChatCircleIcon, ChatsCircleIcon, LockSimpleIcon } from "@phosphor-icons
 import type { Icon } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
 import type { ComponentType, ReactNode } from "react";
-import { useListView, useLiveView } from "react-fate";
+import { useListView, useView } from "react-fate";
 import type { ViewRef } from "react-fate";
 
 import { EmptyNote } from "../EmptyNote.tsx";
@@ -92,7 +92,7 @@ export interface ConversationThreadProps {
 
 /**
  * One conversation: the composer, or a line saying why the viewer can't comment, then comments,
- * newest first unless `order` says otherwise, each with reactions and its thread of replies, followed live. Its owner gets the
+ * newest first unless `order` says otherwise, each with reactions and its thread of replies. Its owner gets the
  * settings menu, which the `frame` places (a section's heading). Given `about`, its text comes
  * first, with the comments about its passages beside them. A conversation the viewer can't see
  * never reaches here: its read is missing.
@@ -115,7 +115,7 @@ export function ConversationThread({
   const slots = useConversationSlots();
   const { actions, ChoosePeople } = slots;
   const { CommentListView, ConversationView } = useConversationViews();
-  const conversation = useLiveView(ConversationView, ref);
+  const conversation = useView(ConversationView, ref);
   const [comments = []] = useListView(CommentListView, conversation.comments);
   const chosen = useMemo(
     () => conversation.chosen.items.map(({ node }) => node),
@@ -204,7 +204,6 @@ export function ConversationThread({
               comment={node}
               previous={whole[index - 1]?.node ?? null}
               canReply={conversation.canReply}
-              isOwner={conversation.canConfigure}
               onReport={setReporting}
               justPosted={posted?.id === node.id}
               saving={posted?.id === node.id && posted.saving}

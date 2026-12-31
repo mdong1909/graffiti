@@ -81,7 +81,14 @@ export const SECTION_GROUPS = [
       {
         id: "homepage",
         label: "Homepage",
-        entries: ["HomeSection", "PanelPreview", "Tile", "ReactionChips", "ConnectPrompt"],
+        entries: [
+          "HomeSection",
+          "PanelPreview",
+          "Tile",
+          "ReactionChips",
+          "EmojiReactions",
+          "ConnectPrompt",
+        ],
       },
       {
         id: "panes",
@@ -626,6 +633,7 @@ export const SECTION_GROUPS = [
         entries: [
           "ConversationThread",
           "ConversationPreview",
+          "PlainComments",
           "Compact",
           "CommentMargin",
           "CommentMarginGroup",

@@ -1,3 +1,4 @@
+import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
 import { AgentRequestButton } from "@graffiti/ui/AgentRequestButton";
 import { Badge } from "@graffiti/ui/Badge";
 import {
@@ -23,6 +24,10 @@ import type {
   ConversationSettingsState,
   ConversationSlots,
 } from "@graffiti/ui/conversations";
+import {
+  CommentPeopleContext,
+  PLAIN_COMMENT_PARTS,
+} from "@graffiti/ui/conversations/PlainComments";
 import { RequestCard } from "@graffiti/ui/RequestCard";
 import { RequestChoices } from "@graffiti/ui/RequestChoices";
 import { Box, Stack, Text } from "@mantine/core";
@@ -177,6 +182,42 @@ function DemoWall({
         settingsLabel="Wall settings"
       />
     </DemoProvider>
+  );
+}
+
+const TAGGABLE = (["sitamet", "caseycorp"] as const).map((key) => ({
+  id: key,
+  name: person(key).name,
+  face: <AccountAvatar name={person(key).name} size={28} />,
+}));
+
+const PLAIN_SLOTS: ConversationSlots = {
+  ...PLAIN_COMMENT_PARTS,
+  actions: ACTIONS,
+  viewer: person("thealexample"),
+};
+
+function PlainCommentsDemo() {
+  return (
+    <ConversationsProvider slots={PLAIN_SLOTS}>
+      <CommentPeopleContext value={TAGGABLE}>
+        <ConversationPreview
+          comments={[
+            said(
+              "sitamet",
+              `@${person("caseycorp").name} can you ask them for a new quote?`,
+              "2026-12-14T16:20:00.000Z",
+              [said("caseycorp", "Asked this morning.", "2026-12-14T16:40:00.000Z")],
+            ),
+          ]}
+          conversation={{ ...OWN_WALL, commenting: "everyone", canConfigure: false, chosen: [] }}
+          name="Comments on Example Lifts"
+          owner={null}
+          placeholder="Comment on Example Lifts…"
+          nouns={{ subject: "this vendor", thread: "the comments" }}
+        />
+      </CommentPeopleContext>
+    </ConversationsProvider>
   );
 }
 
@@ -647,6 +688,16 @@ export function Conversations() {
       >
         <Variant label="A thread as a reader sees it, with a long one folded">
           <DemoWall viewer="caseycorp" conversation={{ canComment: true, canReply: true }} />
+        </Variant>
+      </Entry>
+
+      <Entry
+        name="PlainComments"
+        from="@graffiti/ui/conversations/PlainComments"
+        purpose="PLAIN_COMMENT_PARTS, the slots for an app whose comments are plain text: a text field that tags people with @, their names on a tint, and initials for a face. Spread them into ConversationsProvider’s slots, and give CommentPeopleContext who can be tagged. A vendor’s comments use it."
+      >
+        <Variant label="plain text, as someone who can comment sees it">
+          <PlainCommentsDemo />
         </Variant>
       </Entry>
 

@@ -50,6 +50,7 @@ describe("hasPermission", () => {
       "issues.erase",
       "map.manage",
       "vendors.merge",
+      "vendors.moderate",
       "feed.moderate",
     ] as const) {
       for (const role of [EstateMemberRole.AGENT, EstateMemberRole.COUNCIL]) {
