@@ -52,7 +52,7 @@ describe("readFileText", () => {
 
     expect(await findUnreadTextIds()).toContain(id);
     await readFileText(id, new Date());
-    expect(await readText(id)).toBe("First page\nLast page");
+    expect(await readText(id)).toBe("First page\fLast page");
     expect(await findUnreadTextIds()).not.toContain(id);
   });
 

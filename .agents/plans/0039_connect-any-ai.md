@@ -207,7 +207,8 @@ Settled with the owner on 2026-12-31. Don't reopen these without them.
 
 Steps 1 to 3 are in the app, in one change. [`SECURITY.md`](../../apps/graffiti/SECURITY.md#ai-apps) lists what protects them. These differ from the notes below:
 
-- **Text is read when an AI asks for it**, by the server, from the PDF itself (`packages/server/src/pdf/read-pdf-pages.ts`). On the 36 PDFs in the repository it was as complete as pdf.js for all but one, and took milliseconds. So no page text is stored, a bid's text never sits in the database, and files already there need no conversion. Only the search needs a job (`read-file-texts`) to take in whole texts.
+- **Text is read when an AI asks for it**, by the server, from the PDF itself (`packages/server/src/pdf/read-pdf-pages.ts`). On the 36 PDFs in the repository it was as complete as pdf.js for all but one, and took milliseconds. So answers never come from stored text, a bid's text never sits in the database, and files already there need no conversion. Only the search needs a job (`read-file-texts`) to take in whole texts. It keeps where each page ends, so search can say which pages match best.
+- **Answers are kept short**, because each one costs the person's AI tokens. `read_file` can stop at a page (`to_page`), `recent_updates` gives each issue's owner, due date and description, and a file's id is only in its link.
 - **A scan's pages are drawn by the server's own browser**, three for each answer. There is none on a developer's machine, so there a scan comes only as a link. Drawing in the real service hasn't been tried.
 - **Still to do in step 3:** try Claude, ChatGPT, Dots, Duet and Muse on the live app, scans above all.
 

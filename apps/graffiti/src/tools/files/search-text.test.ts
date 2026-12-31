@@ -11,8 +11,13 @@ describe("buildSearchText", () => {
     const text = buildSearchText(["a", "石".repeat(LIMIT)]);
 
     expect(toBytes(text).length).toBeLessThanOrEqual(LIMIT);
-    expect(text.startsWith("a\n石")).toBe(true);
+    expect(text.startsWith("a\f石")).toBe(true);
     expect(text.endsWith("石")).toBe(true);
+  });
+
+  it("keeps a place for a page without words, and is empty when no page has any", () => {
+    expect(buildSearchText(["", "gate", "a\fb"])).toBe("\fgate\fa b");
+    expect(buildSearchText(["", " "])).toBe("");
   });
 });
 
@@ -24,8 +29,12 @@ describe("readSearchText", () => {
     );
   });
 
+  it("keeps the breaks of first pages that have no words", async () => {
+    expect(await readSearchText(new File(["\f\fgate"], "text.txt"))).toBe("\f\fgate");
+  });
+
   it("is null when there are no words", async () => {
     expect(await readSearchText(null)).toBe(null);
-    expect(await readSearchText(new File([" \n"], "text.txt"))).toBe(null);
+    expect(await readSearchText(new File([" \n\f"], "text.txt"))).toBe(null);
   });
 });

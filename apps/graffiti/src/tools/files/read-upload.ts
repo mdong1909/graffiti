@@ -49,7 +49,7 @@ export const readUpload = async (
   }
 
   const sample = buildSample(read);
-  const text = buildSearchText(read.pages).trim();
+  const text = buildSearchText(read.pages);
 
   return {
     ...(read.preview && { preview: read.preview }),

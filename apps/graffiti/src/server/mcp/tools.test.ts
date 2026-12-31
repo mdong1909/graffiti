@@ -13,6 +13,7 @@ import {
   aiReads,
   envelopeItems,
   files,
+  fileVersions,
   issueFiles,
   issues,
   tenders,
@@ -23,6 +24,7 @@ import { seedTeam, seedTeamMember } from "../../../db/seed/teams";
 import { createTestDb } from "../../../db/testing/test-db";
 import { GET } from "../../../routes/api/ai-files/[token]";
 import { addUploadedPdf } from "../../tools/files/add-file.server";
+import { readFileText } from "../../tools/files/read-file-texts.server";
 import { writeResult } from "../../tools/files/read-pdf-result";
 import { trashFile } from "../../tools/files/trash.server";
 import { createIssue } from "../../tools/issues/change-issue.server";
@@ -147,6 +149,46 @@ describe("read_file", () => {
     expect(text).toContain("[page 2 of 3]\n(No text on this page.");
     expect(text).toContain("[page 3 of 3]\nThe fee is $900 a month.");
     expect(text).toContain(`/files?file=${id}`);
+  });
+
+  it("starts at the page that search named, and stops where it's told", async () => {
+    const { owner, app } = await connect();
+    const { id } = await addPdf(owner.id, "Lift contract", [
+      "",
+      "The fee is $900 a month.",
+      "Either side may give notice of termination.",
+      "Notice goes to the office.",
+    ]);
+    const [version] = await db.select().from(fileVersions).where(eq(fileVersions.fileId, id));
+
+    await readFileText(version.id, new Date());
+
+    const found = await callTool(app, "search", { query: "termination notice" });
+
+    expect(found.text).toContain("best pages: 3\n");
+    expect((await callTool(app, "search", { query: "notice" })).text).toContain(
+      "best pages: 3, 4\n",
+    );
+
+    const link = /\S+\/files\?file=\w+/.exec(found.text)?.[0] ?? "";
+    const { text } = await callTool(app, "read_file", { file_id: link, from_page: 3, to_page: 3 });
+
+    expect(text).toContain("[page 3 of 4]\nEither side may give notice");
+    expect(text).not.toContain("[page 4 of 4]");
+    expect(text).toContain("from_page 4");
+  });
+
+  it("says that a file missing from storage can't be read, and not to ask again", async () => {
+    const { owner, app } = await connect();
+    const { id } = await addPdf(owner.id, "Lift contract", ["It excludes damage."]);
+
+    await db.update(fileVersions).set({ storageKey: "gone" }).where(eq(fileVersions.fileId, id));
+
+    const { text, isError } = await callTool(app, "read_file", { file_id: id });
+
+    expect(isError).toBeFalsy();
+    expect(text).toContain("Lift contract (PDF)");
+    expect(text).toContain("Asking again won't help");
   });
 
   it("hands over a scan as pictures, and as a link when there are none", async () => {
@@ -329,6 +371,18 @@ describe("the issue tools", () => {
     }
 
     expect((await callTool(app, "search", { query: "gasket" })).text).toContain("Nothing matches");
+  });
+
+  it("give each issue's owner and description with the recent updates", async () => {
+    const { owner, app } = await connect();
+
+    await createIssue(owner.id, { title: "Leaking pump", description: "In the basement" });
+
+    const { text } = await callTool(app, "recent_updates");
+
+    expect(text).toContain("description: In the basement");
+    expect(text).toContain("owner: ");
+    expect(text).not.toContain(owner.email);
   });
 
   it("leave out the email of a signer who was replaced", async () => {

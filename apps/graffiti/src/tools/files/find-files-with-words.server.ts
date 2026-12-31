@@ -4,6 +4,7 @@ import { alias, unionAll } from "drizzle-orm/pg-core";
 
 import { db } from "../../../db/client";
 import { files, fileVersions } from "../../../db/schema/index";
+import { writeWordQuery } from "./word-query";
 
 /** For each word, the ids of the team's files whose newest upload has a word that starts with it. */
 export const findFilesWithWords = async (estateId: number, words: ReadonlyArray<string>) => {
@@ -20,8 +21,6 @@ export const findFilesWithWords = async (estateId: number, words: ReadonlyArray<
 
 const selectFilesWithWord = (estateId: number, word: string) => {
   const newer = alias(fileVersions, "newer");
-  // Quoted, so what was typed is only ever words and never the operators of a search.
-  const query = `'${word.replaceAll(/['\\]/g, (character) => character + character)}':*`;
 
   return db
     .select({
@@ -35,7 +34,7 @@ const selectFilesWithWord = (estateId: number, word: string) => {
         eq(files.estateId, estateId),
         isNull(files.deletedAt),
         eq(fileVersions.kind, FileVersionKind.UPLOADED),
-        sql`to_tsvector('simple', ${fileVersions.text}) @@ to_tsquery('simple', ${query})`,
+        sql`to_tsvector('simple', ${fileVersions.text}) @@ to_tsquery('simple', ${writeWordQuery(word)})`,
         notExists(
           db
             .select({

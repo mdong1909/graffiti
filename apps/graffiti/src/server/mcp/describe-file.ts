@@ -66,7 +66,6 @@ const getFileStatus = (file: AiFile) => {
 export const describeFile = (file: AiFile) =>
   joinLines([
     `${file.name} (${file.isPhoto ? "photo" : "PDF"})`,
-    `file id: ${file.id}`,
     `status: ${getFileStatus(file)}`,
     file.vendor && `vendor: ${file.vendor}`,
     file.broker && `broker: ${file.broker}`,

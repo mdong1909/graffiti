@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { pageSize, tools } from "../../../shared/estate-search";
+import { findPagesWithWords } from "../../../tools/files/find-pages-with-words.server";
 import { splitWords } from "../../../tools/files/matches-words";
 import { findCommentsWithWords } from "../../../tools/issues/find-comments-with-words.server";
 import { formatIssuePath } from "../../../tools/issues/paths";
@@ -31,6 +32,7 @@ export const ZSearchInputSchema = z.object({
 
 const MAX_COMMENTS = 10;
 const COMMENT_LENGTH = 400;
+const MAX_PAGES = 5;
 
 export const search = async (
   { membership }: AiReader,
@@ -43,6 +45,10 @@ export const search = async (
     getEstateTimeZone(membership.estateId),
   ]);
 
+  const pages = await findPagesWithWords(membership.estateId, {
+    fileIds: hits.flatMap(({ id, group }) => (group === "Files" ? id : [])),
+    words: splitWords(query),
+  });
   const matching = type === undefined ? total : null;
 
   return answerText(
@@ -57,7 +63,7 @@ export const search = async (
         `\n${group}: ${title}${status ? ` (${status.label})` : ""}`,
         // A vendor's line can be how to reach them.
         group !== "Vendors" && subtitle,
-        group === "Files" && `file id: ${id}`,
+        group === "Files" && describePages(pages.get(id)),
         toLink(href),
       ]),
     ),
@@ -71,3 +77,7 @@ export const search = async (
     ),
   );
 };
+
+const describePages = (pages: ReadonlyArray<number> = []) =>
+  pages.length > 0 &&
+  `best pages: ${pages.slice(0, MAX_PAGES).join(", ")}${pages.length > MAX_PAGES ? " and more" : ""}`;

@@ -55,7 +55,7 @@ export const createGraffitiMcpServer = (reader: AiReader) => {
                 type: "text",
                 text:
                   AppError.parseError(error).userMessage ??
-                  "Something went wrong in Graffiti. Try again, and tell the person if it keeps happening.",
+                  "Something went wrong in Graffiti. Try once more at most, then tell the person.",
               },
             ],
           };
@@ -69,7 +69,7 @@ export const createGraffitiMcpServer = (reader: AiReader) => {
     {
       title: "Search",
       description:
-        "Finds files, issues, comments, vendors, equipment, tenders and map notes by key words, including the text inside files that aren't scans.",
+        "Finds files, issues, comments, vendors, equipment, tenders and map notes by key words, including the text inside files that aren't scans, and says which pages of a file match best.",
       input: ZSearchInputSchema,
     },
     search,
@@ -117,7 +117,8 @@ export const createGraffitiMcpServer = (reader: AiReader) => {
     "recent_updates",
     {
       title: "Recent updates",
-      description: "What happened across the estate, the latest first, with what people said.",
+      description:
+        "What happened across the estate, the latest first. Each issue comes with its owner, due date, description and last comments, so open one only for more than that.",
       input: ZRecentUpdatesInputSchema,
     },
     recentUpdates,

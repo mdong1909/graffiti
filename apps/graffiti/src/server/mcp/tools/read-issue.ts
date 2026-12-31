@@ -58,7 +58,7 @@ export const readIssue = async (
       files.length > 0 && "\nFiles:",
       ...files.map(({ id, name, isPhoto, isBid }) =>
         joinLines([
-          `- ${name}${isPhoto ? " (photo)" : ""}${isBid ? " (bid)" : ""}, file id: ${id}`,
+          `- ${name}${isPhoto ? " (photo)" : ""}${isBid ? " (bid)" : ""}`,
           `  ${toLink(formatFilePath(id))}`,
         ]),
       ),

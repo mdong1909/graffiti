@@ -68,7 +68,7 @@ export const readFileText = async (versionId: string, now: Date) => {
     throw error;
   }
 
-  const text = buildSearchText((bytes && (await readPdfPages(bytes))) ?? []).trim();
+  const text = buildSearchText((bytes && (await readPdfPages(bytes))) ?? []);
 
   if (text !== "") {
     await db

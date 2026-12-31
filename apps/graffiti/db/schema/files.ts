@@ -148,7 +148,7 @@ export const fileVersions = pgTable(
     // The R2 object key of what the AI reads of an upload. Null when nobody's browser took one.
     sampleKey: text(),
     // The words of an upload, for search. Null when nobody's browser read any, as in a scan. A signed one has none, so
-    // its upload's are searched and not the pages that sealing adds.
+    // its upload's are searched and not the pages that sealing adds. A form feed is between two pages.
     text: text(),
     // When the server read all of its words for search, or tried to. Null when it hasn't yet, and for a signed one and a
     // bid, which it leaves alone.
