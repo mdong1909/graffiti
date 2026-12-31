@@ -7,7 +7,7 @@ const ZCategorizeFileSchema = z.object({
   fileId: z.string(),
 });
 
-/** Has the AI pick a new upload's categories. When it fails, the file stays uncategorized. */
+/** Has the AI pick a new upload's categories, after reading a PDF that no browser has. When it fails, the file stays uncategorized. */
 export const CATEGORIZE_FILE_JOB_DEFINITION = {
   id: CATEGORIZE_FILE_JOB_ID,
   name: "Categorize File",
@@ -20,8 +20,14 @@ export const CATEGORIZE_FILE_JOB_DEFINITION = {
     const { askClefFlash } = await import("@graffiti/server/ai/clef-flash.ts");
     const { extractEvidence } = await import("./filing-evidence.server");
     const { categorizeFile, recordCategorizingFailed } = await import("./categorize-files.server");
+    const { hasBrowser, openPage } = await import("@graffiti/server/browser/browser-run.ts");
+    const { readUnreadPdf } = await import("./read-unread-pdf.server");
 
     try {
+      if (hasBrowser()) {
+        await io.runTask("read", async () => await readUnreadPdf({ fileId, openPage }));
+      }
+
       await io.runTask(
         "categorize",
         async () => await categorizeFile({ fileId, ask: askClefFlash, extract: extractEvidence }),

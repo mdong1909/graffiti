@@ -32,6 +32,7 @@ export default defineConfig({
       "/api/bid/*": ["Cache-Control: private, no-store"],
       "/api/sign/*": ["Cache-Control: private, no-store"],
       "/api/files/*": ["Cache-Control: private, no-store"],
+      "/read-pdf/*": ["Cache-Control: private, no-store"],
       "/share/qr_*": ["Cache-Control: private, no-store"],
       "/report/*": ["Cache-Control: private, no-store"],
     },
@@ -96,5 +97,6 @@ export default defineConfig({
   },
   cloudflare: {
     images: { binding: "IMAGES" },
+    browser: { binding: "BROWSER" },
   },
 });
