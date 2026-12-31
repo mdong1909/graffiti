@@ -6,7 +6,7 @@ import { IssueInbox } from "./parts/issue-inbox";
 export const sketch: SketchInfo = {
   title: "In the app",
   summary:
-    "The issues page as it is now: the list down the left with a line for a new one, and the open issue beside it with its facts down the side. A phone shows one at a time.",
+    "The issues page as it is now: the list down the left with a line for a new one, and the open issue beside it with its facts down the side. A file dropped anywhere goes on the open issue. A phone shows one at a time.",
   tradeOff:
     "The list is narrow even on a wide screen, and the open issue’s facts take width from what was said about it.",
   status: "mirror",
