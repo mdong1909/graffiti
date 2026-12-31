@@ -7,7 +7,7 @@ import { answerMcp } from "../mcp/answer-mcp";
 import { getConnectStep } from "./sign-in-request";
 
 const ORIGIN = "http://localhost";
-const RESOURCE = `${ORIGIN}/api/mcp`;
+const RESOURCE = `${ORIGIN}/mcp`;
 const REDIRECT_URI = "https://ai.example/callback";
 
 const ZRegistered = z.object({ client_id: z.string() });

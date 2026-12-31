@@ -18,12 +18,12 @@ This version only reads. Writing is [left for later](#later-writing).
 
 There are four parts:
 
-| Part            | What it is                                       | In our case                         |
-| --------------- | ------------------------------------------------ | ----------------------------------- |
-| **The AI app**  | Where you type your question                     | Claude, ChatGPT, Cursor, and so on  |
-| **The server**  | The part of Graffiti that AI apps talk to        | One new address, such as `/api/mcp` |
-| **The tools**   | A short menu of things the AI may ask the server | "Search", "read a file"             |
-| **The sign-in** | How Graffiti knows who the AI is asking for      | Your normal Graffiti login          |
+| Part            | What it is                                       | In our case                        |
+| --------------- | ------------------------------------------------ | ---------------------------------- |
+| **The AI app**  | Where you type your question                     | Claude, ChatGPT, Cursor, and so on |
+| **The server**  | The part of Graffiti that AI apps talk to        | One new address, `/mcp`            |
+| **The tools**   | A short menu of things the AI may ask the server | "Search", "read a file"            |
+| **The sign-in** | How Graffiti knows who the AI is asking for      | Your normal Graffiti login         |
 
 The "server" isn't another machine to run. It is a new address inside the Graffiti app.
 
@@ -216,7 +216,7 @@ Steps 1 to 3 are in the app, in one change. [`SECURITY.md`](../../apps/graffiti/
 
 Written before building it.
 
-- **Route:** `apps/graffiti/routes/api/mcp.ts`, with the tools in `apps/graffiti/src/server/mcp`. It accepts only an `Authorization` header, never the session cookie. `/api/*` has no section guard, so the handler checks its own caller.
+- **Route:** `apps/graffiti/routes/mcp.ts`, with the tools in `apps/graffiti/src/server/mcp`. It accepts only an `Authorization` header, never the session cookie. `/mcp` has no section guard, so the handler checks its own caller.
 - **Protocol:** `createMcpHandler` from `@modelcontextprotocol/server` v2, which keeps no session between requests. Leave `legacy` at its default, `"stateless"`. Better Auth's example sets `"reject"`, which would shut out AI apps still on the 2025 versions of MCP.
 - **Sign-in:** `@better-auth/mcp` with its `jwt` plugin, and one scope for reading. The package needs `better-auth` 1.7.32 and the app has 1.7.31. It adds tables, so there is a migration.
 - **Self-registration:** `allowDynamicClientRegistration` and `allowUnauthenticatedClientRegistration`, with the default scopes cut to reading, a rate limit, and a clean-up of apps nobody approved.

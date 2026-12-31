@@ -107,8 +107,8 @@ Pages read and write data through [fate](https://fate.technology) at `/fate` (`r
 
 ## AI apps (`src/server/mcp`)
 
-- `routes/api/mcp.ts` answers people's own AI apps over MCP. An app gets its key through Better Auth's OAuth provider (`auth.ts`), after its person allows it on `/connect`. `src/server/ai-access/` decides who may connect one and when a connection ends.
-- `routes/mcp.ts` is only for people and apps that guess the address: it tells them the right one.
+- `routes/mcp.ts` answers people's own AI apps over MCP. An app gets its key through Better Auth's OAuth provider (`auth.ts`), after its person allows it on `/connect`. `src/server/ai-access/` decides who may connect one and when a connection ends.
+- `routes/api/mcp.ts` is the old address: it only names the new one.
 - **The tools only read, and answer as the person**: each in `src/server/mcp/tools/` calls the same functions as the pages, with the person's membership, so a tool never decides access itself. Every use is recorded by `logAiRead`, which `createGraffitiMcpServer` does for all of them.
 - **Leave out email addresses and phone numbers.** Much of the app shows an email when someone has no name: pass names through `toName` and event texts through `hideEmails`.
 - Graffiti never reads a scan itself. `read_file` hands its pages over as pictures, which the server's browser draws on `/draw-pdf/[token]`, and a link to the original that lasts 10 minutes.

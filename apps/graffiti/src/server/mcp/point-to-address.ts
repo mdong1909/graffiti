@@ -1,5 +1,5 @@
 /**
- * What `/mcp` answers, an address people and AI apps guess. It doesn't redirect: an app checks that the address it was
+ * What `/api/mcp` answers, where AI apps first connected. It doesn't redirect: an app checks that the address it was
  * given is the one it signs in for, so one that followed a redirect would fail later, without saying why.
  */
 export const pointToMcpAddress = (method: string, address: string) => {

@@ -139,7 +139,7 @@ Then the page or route runs. A page's `.server.ts` loader returns its props; rea
 
 ### AI apps
 
-People's own AI apps read Graffiti over MCP at `/api/mcp` (`apps/graffiti/src/server/mcp`), as the person who connected them and changing nothing. Better Auth's OAuth provider signs them in, once an admin has turned AI access on. The reasons are in [`.agents/plans/0039_connect-any-ai.md`](.agents/plans/0039_connect-any-ai.md).
+People's own AI apps read Graffiti over MCP at `/mcp` (`apps/graffiti/src/server/mcp`), as the person who connected them and changing nothing. Better Auth's OAuth provider signs them in, once an admin has turned AI access on. The reasons are in [`.agents/plans/0039_connect-any-ai.md`](.agents/plans/0039_connect-any-ai.md).
 
 ### Crons
 
