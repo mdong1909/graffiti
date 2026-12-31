@@ -20,11 +20,10 @@ import { OpenFile } from "./open-file";
 import { OPEN_FILE_PARAM } from "./paths";
 import { getFilePreparation } from "./prepare-file";
 import { getTilePicture } from "./tile-picture";
-import { TrashDialog } from "./trash-dialog";
 import type { CategoryRow, FileRow } from "./views";
 
 type FileBrowserProps = {
-  /** With the ones in the trash that the viewer can put back. */
+  /** With the deleted ones, which aren't shown. */
   files: ReadonlyArray<FileRow>;
   categories: ReadonlyArray<CategoryRow>;
   /** The ones the page shows, in its order, for going from one to the next. */
@@ -37,7 +36,6 @@ type FileBrowserProps = {
 type Browser = {
   renderTile: (file: FileRow) => ReactNode;
   openFile: (id: string) => void;
-  openTrash: () => void;
 };
 
 /** A page that shows files: their tiles, what can be done to one, and the panel with the one that's open. */
@@ -57,7 +55,6 @@ export const FileBrowser = ({
   usePdfViewerWhenIdle(all.length > 0);
 
   const files = all.filter(({ deletedOn }) => deletedOn === null);
-  const trashed = all.filter(({ deletedOn }) => deletedOn !== null);
 
   const [openId, setOpenId] = useLinkedId(OPEN_FILE_PARAM, ["action"]);
   const [dialog, setDialog] = useState<Dialog | null>(null);
@@ -117,15 +114,9 @@ export const FileBrowser = ({
     />
   );
 
-  const openTrash = () => {
-    // A file just deleted would come back over the trash once it's restored.
-    setOpenId(null);
-    setDialog({ kind: "trash", ids: [] });
-  };
-
   return (
     <EnvelopeScreenRefreshProvider refresh={refresh}>
-      <TilesPage>{children({ renderTile, openFile: setOpenId, openTrash })}</TilesPage>
+      <TilesPage>{children({ renderTile, openFile: setOpenId })}</TilesPage>
 
       {open && (
         <OpenFile
@@ -154,13 +145,12 @@ export const FileBrowser = ({
           onOpenChange={onCloseDialog}
         />
       )}
-      {dialog?.kind === "trash" && <TrashDialog files={trashed} onClose={onCloseDialog} />}
     </EnvelopeScreenRefreshProvider>
   );
 };
 
 type Dialog = {
-  kind: "delete" | "duplicate" | "cancel" | "trash";
+  kind: "delete" | "duplicate" | "cancel";
   /** The files it's about. */
   ids: ReadonlyArray<string>;
 };

@@ -230,9 +230,7 @@ test("[FILES]: two people asking for signatures on one file at once start one re
   ).toHaveLength(1);
 });
 
-test("[FILES]: a deleted file goes to the trash, and comes back when it's restored", async ({
-  page,
-}) => {
+test("[FILES]: a deleted file stays gone, and a signed one can't be deleted", async ({ page }) => {
   const { team } = await seedUser();
   const agent = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.AGENT });
 
@@ -263,19 +261,9 @@ test("[FILES]: a deleted file goes to the trash, and comes back when it's restor
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(tileOf(page, "Old minutes")).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Trash" }).click();
-
-  const trash = page.getByRole("dialog", { name: "Trash" });
-
-  await expect(trash.getByText(`Deleted by ${agent.name}`)).toBeVisible();
-  await trash.getByRole("button", { name: "Restore Old minutes" }).click();
-  await expect(trash.getByText("The trash is empty")).toBeVisible();
-  await expect(page.getByRole("dialog", { name: "Old minutes" })).toHaveCount(0);
-  await trash.getByRole("button", { name: "Close" }).click();
-  await expect(tileOf(page, "Old minutes")).toBeVisible();
-
   await page.reload();
-  await expect(tileOf(page, "Old minutes")).toBeVisible();
+  await expect(tileOf(page, "Lift contract")).toBeVisible();
+  await expect(tileOf(page, "Old minutes")).toHaveCount(0);
 });
 
 test("[FILES]: home opens a linked file that none of its posts is about", async ({ page }) => {

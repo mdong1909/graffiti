@@ -51,8 +51,8 @@ export const DeleteFilesDialog = ({
         onDeleted?.();
       }}
     >
-      {isOne ? `${files[0].name} goes` : "They go"} to the trash for {TRASH_DAYS} days, then{" "}
-      {isOne ? "it’s" : "they’re"} gone for good.
+      {isOne ? `${files[0].name} is` : "They’re"} removed from Files, and you can’t undo it.{" "}
+      {isOne ? "It’s" : "They’re"} erased for good after {TRASH_DAYS} days.
       {files.some(({ envelopeStatus }) => envelopeStatus === "DRAFT") &&
         (isOne
           ? " It also comes out of its draft request for signatures."

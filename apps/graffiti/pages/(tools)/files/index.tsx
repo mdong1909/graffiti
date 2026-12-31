@@ -24,12 +24,13 @@ export default function FilesPage(page: Props) {
 }
 
 const FilesContent = ({ mode }: { mode: FatePageMode }) => {
-  const { files, categories, refetch } = useFilesPage(mode);
+  const { files, categories, filesEmail, refetch } = useFilesPage(mode);
 
   return (
     <FilesList
       files={files}
       categories={categories}
+      filesEmail={filesEmail}
       onChanged={async () => {
         await refetch();
       }}

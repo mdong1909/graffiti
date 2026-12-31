@@ -92,6 +92,7 @@ export const CategoryListView = {
 
 export const FilesPageView = view<FilesPage>()({
   id: true,
+  filesEmail: true,
   files: FileListView,
   categories: CategoryListView,
 });

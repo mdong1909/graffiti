@@ -18,6 +18,7 @@ import { seedTeamMember } from "../../../db/seed/teams";
 import { seedTestEmail, seedUser } from "../../../db/seed/users";
 import { createTestDb } from "../../../db/testing/test-db";
 import { callFateAs, refusalCodeOf } from "../../server/fate/call-fate-as";
+import { findOrCreateVendor } from "../vendors/find-or-create-vendor.server";
 import { addUploadedPdf } from "./add-file.server";
 import { readFileVersion } from "./read-file.server";
 
@@ -184,6 +185,42 @@ describe("reading files", () => {
     expect(JSON.stringify(alone)).not.toContain("Roof plan");
     expect(both).toMatchObject({
       data: { files: { items: [{ node: { name: "Roof plan" } }] } },
+    });
+  });
+
+  it("gives a contractor who may add files the address to email them to, and nobody another estate's", async () => {
+    const { owner, estateId } = await seedEstate();
+    const other = await seedEstate();
+    const vendorId = await db.transaction(
+      async (tx) => await findOrCreateVendor(tx, estateId, "Lift Example"),
+    );
+    const contractor = await seedTeamMember({
+      estateId,
+      role: EstateMemberRole.CONTRACTOR,
+      vendorId,
+    });
+    const filesEmail = `estate-${estateId}@mail.example`;
+    const estate = await db.query.estates.findFirst({
+      where: eq(estates.id, estateId),
+    });
+
+    expect(await listFiles(owner.id, ["filesEmail"])).toMatchObject({
+      data: { filesEmail: null },
+    });
+
+    await db
+      .update(estateGlobalSettings)
+      .set({
+        filesEmail,
+      })
+      .where(eq(estateGlobalSettings.id, estate?.estateGlobalSettingsId ?? ""));
+
+    for (const { id } of [owner, contractor]) {
+      expect(await listFiles(id, ["filesEmail"])).toMatchObject({ data: { filesEmail } });
+    }
+
+    expect(await listFiles(other.owner.id, ["filesEmail"])).toMatchObject({
+      data: { filesEmail: null },
     });
   });
 

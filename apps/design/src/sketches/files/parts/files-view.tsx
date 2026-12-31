@@ -4,19 +4,20 @@ import { TilesPage } from "@graffiti/shell/layouts/TilesPage.tsx";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { EstateWordmark } from "@graffiti/ui/EstateWordmark";
 import { FileTile, FileTiles } from "@graffiti/ui/files/FileTile";
+import { UploadByEmailButton } from "@graffiti/ui/files/UploadByEmailButton";
 import { UploadFilesButton } from "@graffiti/ui/files/UploadFilesButton";
 import { SortMenu } from "@graffiti/ui/SortMenu";
 import { Box, Button, Group, Stack, Text, VisuallyHidden } from "@mantine/core";
 import { FolderIcon, LockSimpleIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
+import { FILES_EMAIL } from "../../../estate/settings/files-email";
 import { EstateFeed } from "../../feed/parts/estate-feed";
 import { getFileStatus } from "./estate-files";
 import type { EstateFile } from "./estate-files";
 import { FileMenu } from "./file-actions";
 import type { FileAction } from "./file-actions";
 import { FileState, FileTags, getPicture } from "./file-tile";
-import { TrashButton } from "./trash";
 
 export type Place = "home" | "files";
 
@@ -34,12 +35,10 @@ type FilesViewProps = {
   files: ReadonlyArray<EstateFile>;
   /** What was searched for, or empty for every file. */
   searched: string;
-  hasTrash: boolean;
   /** `beside` are the files of the post it's opened from. */
   onOpen: (id: string, beside?: ReadonlyArray<string>) => void;
   onAction: (action: FileAction, files: ReadonlyArray<EstateFile>) => void;
   onUpload: (files: ReadonlyArray<File>) => void;
-  onOpenTrash: () => void;
   onClearSearch: () => void;
 };
 
@@ -49,11 +48,9 @@ export const FilesView = ({
   place,
   files,
   searched,
-  hasTrash,
   onOpen,
   onAction,
   onUpload,
-  onOpenTrash,
   onClearSearch,
 }: FilesViewProps) => {
   const [isCleared, setIsCleared] = useState(false);
@@ -87,8 +84,8 @@ export const FilesView = ({
       Clear search
     </Button>
   ) : (
-    <Group gap="xs" ml="auto">
-      {hasTrash && <TrashButton isCompact onClick={onOpenTrash} />}
+    <Group gap="xs" ml="auto" wrap="nowrap" flex="none">
+      <UploadByEmailButton address={FILES_EMAIL} />
       <UploadFilesButton onUpload={onUpload} />
     </Group>
   );
@@ -104,7 +101,7 @@ export const FilesView = ({
           </Box>
         ) : (
           <Stack gap="lg">
-            <Group gap="xs">
+            <Group gap="xs" wrap={isSearch ? "wrap" : "nowrap"}>
               {isSearch ? (
                 <Text component="h1" size="sm" c="dimmed">
                   {`${files.length} ${files.length === 1 ? "file" : "files"} for “${searched}”`}

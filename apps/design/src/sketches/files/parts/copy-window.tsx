@@ -48,11 +48,9 @@ export const CopyWindow = () => {
         place="files"
         files={ESTATE_FILES}
         searched=""
-        hasTrash={false}
         onOpen={doNothing}
         onAction={doNothing}
         onUpload={() => show(scene)}
-        onOpenTrash={doNothing}
         onClearSearch={doNothing}
       />
       {list.length > 0 && (
