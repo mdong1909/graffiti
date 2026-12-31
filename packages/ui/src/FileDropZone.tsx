@@ -1,6 +1,6 @@
 import { isNode } from "@graffiti/shared/dom.ts";
 import { numberFormats } from "@graffiti/shared/format/format.js";
-import { acceptsType } from "@graffiti/shared/upload/accept.ts";
+import { acceptsType, judgeDrag } from "@graffiti/shared/upload/accept.ts";
 import type { FileUploads } from "@graffiti/shared/upload/fileUploads.ts";
 import { Button, UnstyledButton } from "@mantine/core";
 import { UploadSimpleIcon, WarningCircleIcon } from "@phosphor-icons/react";
@@ -15,10 +15,11 @@ import classes from "./FileDropZone.module.css";
 type DropState = "idle" | "over" | "refused" | "sending";
 
 /**
- * Where files are dropped or picked. It checks a dragged file's type against `accept` as it
- * comes over, so one it won't take is refused before it's dropped, and says how many it'll take
- * (“Drop to attach 3 files”). Dropped and picked files go to `onFiles`, whose own checks have
- * the last word; `problem` shows what they refused until the next pick.
+ * Where files are dropped or picked. It checks dragged files' types against `accept` as they
+ * come over, so a drag with none it'll take is refused before it's dropped, and says how many it'll
+ * take (“Drop to attach 3 files”). Every dropped and picked file goes to `onFiles`, ones of the wrong
+ * type among them included, and its own checks have the last word; `problem` shows what they refused
+ * until the next pick.
  *
  * By default it's a dashed box that opens the file picker when clicked, with `children` as its
  * idle text, and shows `uploads` sending. With `cover`, it wraps an area instead (a composer):
@@ -28,6 +29,7 @@ export function FileDropZone({
   onFiles,
   accept,
   multiple = true,
+  together = false,
   children,
   action,
   cover = false,
@@ -42,6 +44,8 @@ export function FileDropZone({
   /** As a file input's: `image/png,image/jpeg`, `image/*`, `.har`. */
   accept?: string | undefined;
   multiple?: boolean | undefined;
+  /** The files become one thing, so one it won't take refuses them all. */
+  together?: boolean | undefined;
   children: ReactNode;
   /** What clicking does, "Upload a PDF", drawn as a button at the zone's end. For where people come to send a file. */
   action?: string | undefined;
@@ -54,7 +58,7 @@ export function FileDropZone({
   uploads?: FileUploads | undefined;
   /** What the zone says while files it'll take are over it. */
   overLabel?: ((count: number) => string) | undefined;
-  /** What it says while a file it won't take is over it. */
+  /** What it says while files it won't take are over it. */
   refusedLabel?: string | undefined;
   /** Draws it as if this many files it takes were over it, for a preview like `/ui`'s. */
   previewOver?: number | undefined;
@@ -74,13 +78,12 @@ export function FileDropZone({
       if (!event.dataTransfer.types.includes("Files")) {
         return;
       }
-      const items = [...event.dataTransfer.items].filter((item) => item.kind === "file");
-      const takes = items.every((item) => acceptsType(accept, item.type));
+      const { state, count } = judgeDrag(accept, event.dataTransfer.items, { together });
       // Prevented even when refused, or the browser opens the dropped file in place of the page.
       event.preventDefault();
-      event.dataTransfer.dropEffect = takes ? "copy" : "none";
-      setDrag(takes ? "over" : "refused");
-      setCount(items.length);
+      event.dataTransfer.dropEffect = state === "over" ? "copy" : "none";
+      setDrag(state);
+      setCount(multiple ? count : Math.min(count, 1));
     },
     onDragLeave: (event: DragEvent<HTMLElement>) => {
       const to = event.relatedTarget;
@@ -93,7 +96,9 @@ export function FileDropZone({
       setDrag(null);
       const files = [...event.dataTransfer.files];
       if (files.length > 0) {
-        onFiles(multiple ? files : files.slice(0, 1));
+        onFiles(
+          multiple ? files : [files.find((file) => acceptsType(accept, file.type)) ?? files[0]],
+        );
       }
     },
   };

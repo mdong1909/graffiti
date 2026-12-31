@@ -1,5 +1,7 @@
 import { useFileUploads } from "@graffiti/client/upload/useFileUploads.ts";
+import { PDF_TYPE } from "@graffiti/shared/files/file-types.ts";
 import { numberFormats } from "@graffiti/shared/format/format.js";
+import { acceptsType } from "@graffiti/shared/upload/accept.ts";
 import { summarize } from "@graffiti/shared/upload/fileUploads.ts";
 import type {
   FileUpload,
@@ -167,13 +169,18 @@ function FeedbackDemo() {
   );
 }
 
+const IMAGES = "image/png,image/jpeg,image/gif";
+
+const nameTaken = (files: ReadonlyArray<File>, accept: string) =>
+  files
+    .filter((file) => acceptsType(accept, file.type))
+    .map((file) => file.name)
+    .join(", ");
+
 function DropZoneDemo() {
   const [picked, setPicked] = useState<string | null>(null);
   return (
-    <FileDropZone
-      accept="image/png,image/jpeg,image/gif"
-      onFiles={(files) => setPicked(files.map((file) => file.name).join(", "))}
-    >
+    <FileDropZone accept={IMAGES} onFiles={(files) => setPicked(nameTaken(files, IMAGES))}>
       <Text size="sm">
         {picked ??
           "Drop images here, or click to choose them. Try dragging a file that isn’t an image."}
@@ -196,10 +203,10 @@ function PageDropDemo() {
         onChange={(event) => setIsShown(event.currentTarget.checked)}
       />
       <PageDropZone
-        accept="application/pdf"
+        accept={PDF_TYPE}
         refusedLabel="Only PDF files can be added here."
         previewOver={isShown ? 2 : undefined}
-        onFiles={(files) => setDropped(files.map((file) => file.name).join(", "))}
+        onFiles={(files) => setDropped(nameTaken(files, PDF_TYPE))}
       />
     </Stack>
   );
@@ -422,7 +429,7 @@ export function Uploads() {
       <Entry
         name="FileDropZone"
         from="@graffiti/ui/FileDropZone"
-        purpose="Where files are dropped or picked. It refuses a file of the wrong type as it’s dragged over, says how many it’ll take, and shows its uploads sending. cover wraps an area instead, like a composer, with a veil over it while files are over it."
+        purpose="Where files are dropped or picked. As files are dragged over it says how many it’ll take, and refuses them when none are the right type, or with together, when any isn’t. It shows its uploads sending. cover wraps an area instead, like a composer, with a veil over it while files are over it."
       >
         <Variant label="Drop or pick images">
           <DropZoneDemo />
@@ -451,7 +458,7 @@ export function Uploads() {
       <Entry
         name="PageDropZone"
         from="@graffiti/ui/PageDropZone"
-        purpose="Takes files dropped anywhere in the window, for a page whose main action is an upload, like home. The window gets an outline and a pill says what a drop will do, with the page still readable. A FileDropZone on the page keeps its own drops, and nothing is taken while a dialog is open, unless it’s a side panel marked data-takes-page-drops."
+        purpose="Takes files dropped anywhere in the window, for a page whose main action is an upload, like home. The window gets an outline and a pill says what a drop will do and how many of the files it’ll take, with the page still readable. A FileDropZone on the page keeps its own drops, and nothing is taken while a dialog is open, unless it’s a side panel marked data-takes-page-drops."
       >
         <Variant label="Drop a PDF anywhere">
           <PageDropDemo />

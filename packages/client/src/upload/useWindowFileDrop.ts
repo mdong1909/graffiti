@@ -1,4 +1,4 @@
-import { acceptsType } from "@graffiti/shared/upload/accept.ts";
+import { judgeDrag } from "@graffiti/shared/upload/accept.ts";
 import { useEffect, useState } from "react";
 
 import { useLatestRef } from "../hooks/use-latest-ref.ts";
@@ -7,12 +7,13 @@ const BLOCKING_DIALOG = '[aria-modal="true"]:not([data-takes-page-drops])';
 
 type FileDrag = {
   state: "over" | "refused";
-  /** How many files are over the window, or 0 in a browser that doesn't say until they're dropped. */
+  /** How many of the files over the window will be taken, or 0 in a browser that doesn't say until they're dropped. */
   count: number;
 };
 
 /**
- * Takes files dropped anywhere in the window, and gives the drag that's over it now. A drop zone
+ * Takes files dropped anywhere in the window, and gives the drag that's over it now. Files of the wrong
+ * type dropped with ones it takes are given to `onFiles` too, which says why they're refused. A drop zone
  * inside the page keeps its own drops. While `disabled` or under an open dialog nothing is taken,
  * but the browser is still kept from opening the file in place of the page. A side panel that leaves
  * the page usable is marked `data-takes-page-drops`, because Mantine calls every drawer modal.
@@ -49,16 +50,11 @@ export const useWindowFileDrop = ({
         setDrag(null);
         return;
       }
-      const files = [...transfer.items].filter((item) => item.kind === "file");
-      const state = files.every((item) => acceptsType(latest.current.accept, item.type))
-        ? "over"
-        : "refused";
+      const { state, count } = judgeDrag(latest.current.accept, transfer.items);
       transfer.dropEffect = state === "over" ? "copy" : "none";
       // A drag fires this many times a second, so an unchanged one keeps its object.
       setDrag((current) =>
-        current?.state === state && current.count === files.length
-          ? current
-          : { state, count: files.length },
+        current?.state === state && current.count === count ? current : { state, count },
       );
     };
 

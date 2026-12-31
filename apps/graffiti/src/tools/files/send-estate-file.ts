@@ -1,3 +1,8 @@
+import {
+  readUploadType,
+  UNSUPPORTED_UPLOAD,
+  UPLOAD_TYPE_BYTES,
+} from "@graffiti/shared/files/file-types.ts";
 import type { FileUploadContext, SendFileUpload } from "@graffiti/shared/upload/fileUploads.ts";
 import { sendFile } from "@graffiti/shared/upload/sendFile.ts";
 import type { useFateClient } from "react-fate";
@@ -22,6 +27,13 @@ export const sendNewEstateFile = async (
   picked: File,
   context: FileUploadContext,
 ): ReturnType<SendFileUpload> => {
+  // Before it's read whole and sent: it can be a large video dropped among PDFs.
+  const start = new Uint8Array(await picked.slice(0, UPLOAD_TYPE_BYTES).arrayBuffer());
+
+  if (!readUploadType(start)) {
+    return UNSUPPORTED_UPLOAD;
+  }
+
   const sha256 = await hashFile(picked);
 
   if (context.isCopyAllowed) {

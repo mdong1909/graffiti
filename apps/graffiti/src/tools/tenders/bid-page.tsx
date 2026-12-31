@@ -304,6 +304,7 @@ export const BidPage = ({
                     </>
                   ) : (
                     <FileDropZone
+                      together
                       accept="application/pdf"
                       problem={choose.error ?? undefined}
                       refusedLabel="Only PDFs can be sent"
