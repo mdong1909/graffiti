@@ -1,3 +1,4 @@
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import {
   readUploadType,
   UNSUPPORTED_UPLOAD,
@@ -27,31 +28,42 @@ export const sendNewEstateFile = async (
   picked: File,
   context: FileUploadContext,
 ): ReturnType<SendFileUpload> => {
+  const answer = await addNewFile(fate, picked, context);
+
+  return "copyOf" in answer ? answer : null;
+};
+
+/** Gives the id of the very file when the estate has it already, and otherwise adds it. */
+export const findOrSendEstateFile = async (
+  fate: FateClient,
+  picked: File,
+  context: FileUploadContext,
+) => {
+  const answer = await addNewFile(fate, picked, context);
+
+  return "copyOf" in answer ? answer.copyOf.id : answer.id;
+};
+
+const addNewFile = async (fate: FateClient, picked: File, context: FileUploadContext) => {
   // Before it's read whole and sent: it can be a large video dropped among PDFs.
   const start = new Uint8Array(await picked.slice(0, UPLOAD_TYPE_BYTES).arrayBuffer());
 
   if (!readUploadType(start)) {
-    return UNSUPPORTED_UPLOAD;
+    throw new AppError(AppErrorCode.INVALID_REQUEST, {
+      message: UNSUPPORTED_UPLOAD,
+    });
   }
 
   const sha256 = await hashFile(picked);
 
   if (context.isCopyAllowed) {
-    await postFile(picked, context, { sha256 });
-
-    return null;
+    return await postFile(picked, context, { sha256 });
   }
 
   // Before a large file is made smaller and sent. The server looks again, so one that can't be asked about still goes.
   const copyOf = await findCopy(fate, sha256).catch(() => null);
 
-  if (copyOf) {
-    return { copyOf };
-  }
-
-  const answer = await postFile(picked, context, { sha256, refuseCopy: "1" });
-
-  return "copyOf" in answer ? answer : null;
+  return copyOf ? { copyOf } : await postFile(picked, context, { sha256, refuseCopy: "1" });
 };
 
 const findCopy = async (fate: FateClient, sha256: string) => {

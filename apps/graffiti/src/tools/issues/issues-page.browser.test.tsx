@@ -15,6 +15,7 @@ import { TeamProvider } from "../../client/team/team-provider";
 import type { IssuesPage } from "../../server/fate/server";
 import { PageWithoutServer } from "../esignature/testing/browser-page";
 import { SESSION, TEAM } from "../esignature/testing/draw-editor";
+import { EstateUploads, EstateUploadsNotice } from "../files/file-upload";
 import { IssueInbox } from "./issue-inbox";
 import { IssuePane } from "./issue-pane";
 import { useIssueActions } from "./use-issue-actions";
@@ -187,7 +188,10 @@ const drawInApp = async ({
       >
         <TeamProvider team={team}>
           <TimeProvider clock={{ timeZone: "Asia/Singapore" }} renderedAt={NOW}>
-            {children}
+            <EstateUploads takesDrops>
+              {children}
+              <EstateUploadsNotice />
+            </EstateUploads>
           </TimeProvider>
         </TeamProvider>
       </SessionProvider>
@@ -1400,4 +1404,89 @@ it("writes an issue's number from its title, and links the ones that are there t
 
   await inText.first().click();
   await expect.element(page.getByRole("article", { name: "Fix the pool pump" })).toBeVisible();
+});
+
+/** The SHA-256 of "%PDF-". */
+const PDF_HASH = "38523c087796e5d5dd1cf9bad1fb026781a838dd9dd2cf8af58b9f6502a46778";
+
+const dropPdf = (type: "dragover" | "drop") => {
+  const dataTransfer = new DataTransfer();
+
+  dataTransfer.items.add(new File(["%PDF-"], "Quote.pdf", { type: "application/pdf" }));
+  document.body.dispatchEvent(
+    new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer }),
+  );
+};
+
+it("attaches a file dropped anywhere to the open issue, and tries again when only that failed", async () => {
+  const attached: Array<unknown> = [];
+  let isRefused = true;
+
+  await drawIssuesPage({
+    issues: [LIFT],
+    address: "/issues?issue=42",
+    answers: {
+      fileCopy: ({ sha256 }) =>
+        sha256 === PDF_HASH ? { id: PDF_HASH, fileId: "quote", name: "Lift quote" } : null,
+      "issue.addFile": (input) => {
+        if (isRefused) {
+          throw new Error("The issue is locked");
+        }
+
+        attached.push(input);
+
+        return {
+          ...withVendors([]),
+          activity: {
+            ...withVendors([]).activity,
+            files: [
+              {
+                id: "quote",
+                name: "Lift quote",
+                commentId: null,
+                isBid: false,
+                isPhoto: false,
+                previewId: null,
+              },
+            ],
+          },
+        };
+      },
+    },
+  });
+
+  const issue = page.getByRole("article", { name: LIFT.title });
+
+  await expect.element(issue).toBeVisible();
+  dropPdf("dragover");
+  await expect
+    .element(page.getByText("Drop to attach 1 file to #42", { exact: true }))
+    .toBeVisible();
+  dropPdf("drop");
+  await expect
+    .element(page.getByText("It’s in Files, but couldn’t be attached to #42"))
+    .toBeVisible();
+
+  isRefused = false;
+  await page.getByRole("button", { name: "Retry Quote.pdf" }).click();
+  await expect.element(issue.getByRole("link", { name: "Lift quote" })).toBeVisible();
+  expect(attached).toEqual([{ id: LIFT.id, fileId: "quote" }]);
+});
+
+it("says which vendor will see a file before it's dropped, and offers a plain upload with no issue open", async () => {
+  await drawIssuesPage({
+    issues: [{ ...LIFT, sharedWith: [{ id: "up", name: "Up Example" }] }],
+    address: "/issues?issue=42",
+  });
+
+  await expect.element(page.getByRole("article", { name: LIFT.title })).toBeVisible();
+  dropPdf("dragover");
+  await expect
+    .element(page.getByText("Drop to attach 1 file to #42, which Up Example can see"))
+    .toBeVisible();
+
+  await userEvent.keyboard("{Escape}");
+  await expect.element(page.getByRole("article", { name: LIFT.title })).not.toBeInTheDocument();
+  dropPdf("dragover");
+  await expect.element(page.getByText("Drop to upload 1 file")).toBeVisible();
 });

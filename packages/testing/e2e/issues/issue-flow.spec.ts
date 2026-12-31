@@ -100,6 +100,47 @@ test("[ISSUES]: a council member opens one and updates it with a photo, and it's
   ).toBeVisible();
 });
 
+test("[ISSUES]: a photo dropped on the open issue is attached to it, and is in Files", async ({
+  page,
+}) => {
+  const { user, team } = await seedUser();
+
+  await db.insert(issues).values({
+    estateId: team.id,
+    number: 1,
+    title: "Lobby tiles",
+    createdById: user.id,
+    ownerId: user.id,
+    lastUpdateAt: new Date(),
+    createdAt: new Date(),
+  });
+
+  await apiSignin({ page, email: user.email, redirectPath: "/issues?issue=1" });
+  await waitForHydration(page, "main h1");
+
+  const issue = page.getByRole("article", { name: "Lobby tiles" });
+  const photo = (await page.screenshot()).toString("base64");
+  const dataTransfer = await page.evaluateHandle((content) => {
+    const transfer = new DataTransfer();
+    const bytes = Uint8Array.from(atob(content), (char) => char.charCodeAt(0));
+
+    transfer.items.add(new File([bytes], "Cracked tile.png", { type: "image/png" }));
+
+    return transfer;
+  }, photo);
+
+  await issue.dispatchEvent("dragover", { dataTransfer });
+  await expect(page.getByText("Drop to attach 1 file to #1")).toBeVisible();
+  await issue.dispatchEvent("drop", { dataTransfer });
+  await expect(issue.getByRole("link", { name: "Cracked tile" })).toBeVisible();
+
+  await page.getByRole("link", { name: "Show files" }).click();
+  await expect(page.getByRole("article", { name: "Cracked tile" })).toBeVisible();
+
+  await page.goto("/issues?issue=1");
+  await expect(issue.getByRole("link", { name: "Cracked tile" })).toBeVisible();
+});
+
 test("[ISSUES]: an issue shared with a vendor is theirs to work on until it's stopped", async ({
   page,
   browser,
