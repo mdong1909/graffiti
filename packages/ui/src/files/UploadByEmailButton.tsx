@@ -91,8 +91,7 @@ export const UploadByEmailButton = ({
             {address}
           </Text>
           <Text size="sm" c="dimmed">
-            Forward an email to it from the address you sign in with. Its PDFs and photos are added
-            here.
+            Send emails to upload
           </Text>
         </Stack>
       </Popover.Dropdown>
