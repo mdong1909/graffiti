@@ -6,7 +6,6 @@ import { view } from "react-fate";
 import type {
   RecipientSuggestions,
   Team,
-  TeamEmail,
   TeamInvitations,
   TeamMember,
   TeamMemberInvitesPage,
@@ -17,10 +16,6 @@ import type {
  * A team by id alone, for the answer of a write that the page follows with a refetch.
  */
 export const TeamIdView = view<Team>()({
-  id: true,
-});
-
-export const TeamEmailIdView = view<TeamEmail>()({
   id: true,
 });
 
@@ -191,27 +186,9 @@ export const teamInvitationsRequest = (status: EstateMemberInviteStatus) =>
     },
   }) as const;
 
-export const TeamEmailView = view<TeamEmail>()({
-  id: true,
-  email: true,
-  name: true,
-  teamName: true,
-});
-
-/**
- * The team email that is the viewer's own address, or null.
- */
-export const viewerTeamEmailRequest = () =>
-  ({
-    viewerTeamEmail: {
-      view: TeamEmailView,
-    },
-  }) as const;
-
-/** The person's own settings: the invitations waiting for them, and the team email if it is their address. */
+/** The person's own settings: the invitations waiting for them. */
 export const ownSettingsPageRequests = definePageRequests(() => ({
   invitations: teamInvitationsRequest(EstateMemberInviteStatus.PENDING),
-  teamEmail: viewerTeamEmailRequest(),
 }));
 
 export const RecipientSuggestionsView = view<RecipientSuggestions>()({

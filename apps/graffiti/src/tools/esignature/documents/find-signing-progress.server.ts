@@ -10,10 +10,10 @@ import {
   isCcRecipient,
   isRecipientExpired,
 } from "@graffiti/shared/utils/recipients.ts";
-import { eq, inArray, sql } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
-import { envelopes, estateEmails, users } from "../../../../db/schema/index";
+import { envelopes, users } from "../../../../db/schema/index";
 
 type SigningProgress = {
   signedCount: number;
@@ -22,30 +22,22 @@ type SigningProgress = {
   isYourTurn: boolean;
 };
 
-type Viewer = {
-  id: number;
-  /** They also sign what the estate's own email was asked to. */
-  canSend: boolean;
-};
-
 type FindSigningProgressOptions = {
   envelopeIds: ReadonlyArray<string>;
-  estateId: number;
   /** Null when whose turn it is doesn't matter: `isYourTurn` is then always false. */
-  viewer: Viewer | null;
+  viewerId: number | null;
 };
 
 /** How far each request for signatures is, by its id. */
 export const findSigningProgress = async ({
   envelopeIds,
-  estateId,
-  viewer,
+  viewerId,
 }: FindSigningProgressOptions) => {
   if (envelopeIds.length === 0) {
     return new Map<string, SigningProgress>();
   }
 
-  const [requests, address] = await Promise.all([
+  const [requests, viewer] = await Promise.all([
     db.query.envelopes.findMany({
       where: inArray(envelopes.id, [...envelopeIds]),
       columns: {
@@ -72,7 +64,15 @@ export const findSigningProgress = async ({
         },
       },
     }),
-    viewer ? findSigningEmails(estateId, viewer) : undefined,
+    viewerId === null
+      ? undefined
+      : db.query.users.findFirst({
+          where: eq(users.id, viewerId),
+          columns: {
+            id: true,
+            email: true,
+          },
+        }),
   ]);
 
   return new Map(
@@ -90,10 +90,8 @@ export const findSigningProgress = async ({
             request.status === DocumentStatus.PENDING &&
             signers.some(
               (signer) =>
-                viewer !== null &&
-                address !== undefined &&
-                (isAccountRecipient(signer, viewer.id, address.own) ||
-                  (signer.userId === null && signer.email === address.estates)) &&
+                viewer !== undefined &&
+                isAccountRecipient(signer, viewer.id, viewer.email) &&
                 signer.signingStatus === SigningStatus.NOT_SIGNED &&
                 !isRecipientExpired(signer) &&
                 (!isInOrder ||
@@ -105,17 +103,4 @@ export const findSigningProgress = async ({
       ];
     }),
   );
-};
-
-const findSigningEmails = async (estateId: number, { id, canSend }: Viewer) => {
-  const [found] = await db
-    .select({
-      own: users.email,
-      estates: estateEmails.email,
-    })
-    .from(users)
-    .leftJoin(estateEmails, canSend ? eq(estateEmails.estateId, estateId) : sql`false`)
-    .where(eq(users.id, id));
-
-  return found;
 };

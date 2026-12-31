@@ -1,0 +1,3 @@
+ALTER TABLE "EstateGlobalSettings" ADD COLUMN "filesEmail" text;--> statement-breakpoint
+ALTER TABLE "EstateGlobalSettings" ADD CONSTRAINT "EstateGlobalSettings_filesEmail_unique" UNIQUE("filesEmail");--> statement-breakpoint
+ALTER TABLE "EstateGlobalSettings" ADD CONSTRAINT "EstateGlobalSettings_filesEmail_check" CHECK ("EstateGlobalSettings"."filesEmail" = lower(btrim("EstateGlobalSettings"."filesEmail")));

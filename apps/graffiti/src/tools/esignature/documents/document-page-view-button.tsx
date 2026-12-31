@@ -1,4 +1,3 @@
-import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { DocumentStatus, RecipientRole } from "@graffiti/shared/records/enums.ts";
 import { Button } from "@mantine/core";
 import { DownloadSimpleIcon, EyeIcon, PencilSimpleIcon } from "@phosphor-icons/react";
@@ -21,14 +20,11 @@ export const DocumentPageViewButton = ({ envelope }: DocumentPageViewButtonProps
   const { user } = useSession();
   const team = useCurrentTeam();
 
-  const canSend = hasPermission(team.access, "esignature.send");
-
   const { recipient, canOpenLink } = findViewerRecipient({
     status: envelope.status,
     recipients: envelope.recipients,
     userId: user.id,
     userEmail: user.email,
-    teamEmail: canSend ? team.teamEmail?.email : undefined,
   });
 
   const recipientAction = match(recipient?.role)

@@ -4,20 +4,15 @@ import { RecipientRole } from "../records/enums.ts";
 import { findAccountRecipient, sortRecipientsForSigningOrder } from "./recipients.ts";
 
 describe("findAccountRecipient", () => {
-  const team = { userId: null, email: "estate@example.com" };
-  const agent = { userId: null, email: "agent@example.com" };
+  it("prefers the place linked to the account to one with its address, and never takes another's", () => {
+    const linked = { userId: 7, email: "old@example.com" };
+    const addressed = { userId: null, email: "agent@example.com" };
+    const others = { userId: 9, email: "agent@example.com" };
+    const viewer = { userId: 7, userEmail: "agent@example.com" };
 
-  it("prefers the person's own address to the team's, whichever comes first", () => {
-    const options = { userId: 7, userEmail: agent.email, teamEmail: team.email };
-
-    expect(findAccountRecipient({ recipients: [team, agent], ...options })).toBe(agent);
-    expect(findAccountRecipient({ recipients: [team], ...options })).toBe(team);
-  });
-
-  it("leaves the team's place alone for someone who may not use it", () => {
-    expect(
-      findAccountRecipient({ recipients: [team], userId: 7, userEmail: agent.email }),
-    ).toBeUndefined();
+    expect(findAccountRecipient({ recipients: [addressed, linked], ...viewer })).toBe(linked);
+    expect(findAccountRecipient({ recipients: [others, addressed], ...viewer })).toBe(addressed);
+    expect(findAccountRecipient({ recipients: [others], ...viewer })).toBeUndefined();
   });
 });
 

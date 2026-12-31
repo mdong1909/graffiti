@@ -12,13 +12,7 @@ export type DocumentInviteEmailTemplateProps = Partial<TemplateDocumentInvitePro
   customBody?: string;
   role: RecipientRole;
   teamName?: string;
-  teamEmail?: string;
   includeSenderDetails?: boolean;
-
-  /**
-   * The user's own email, not a team email, so the recipient can verify who
-   * actually contacted them.
-   */
 };
 
 export const DocumentInviteEmailTemplate = ({

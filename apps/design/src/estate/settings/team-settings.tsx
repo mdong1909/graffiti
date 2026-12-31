@@ -1,5 +1,6 @@
 import { planTagMerge } from "@graffiti/shared/tags/administration.ts";
 import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
+import { CopyButton } from "@graffiti/ui/CopyButton";
 import { MapSection } from "@graffiti/ui/estate-map/MapSection";
 import { CategoriesSection } from "@graffiti/ui/files/CategoriesSection";
 import { FormRow } from "@graffiti/ui/FormRow";
@@ -73,6 +74,7 @@ export const TeamSettings = ({ areas }: TeamSettingsProps) => {
               card
             >
               {area.id === "general" && <TeamPicture />}
+              {area.id === "email" && <FilesByEmail />}
               {area.settings.map((setting) => (
                 <OpenSetting
                   key={setting.key}
@@ -178,6 +180,18 @@ const TeamPicture = () => (
     }
   />
 );
+
+/** Whoever sets up the estate gives it its address, so nobody changes it here. */
+const FilesByEmail = () => (
+  <SettingsRow
+    label="Files by email"
+    description="Any member can forward an email here from the address they sign in with. Its PDFs and photos are added to Files."
+    value={FILES_EMAIL}
+    actions={<CopyButton value={FILES_EMAIL} label="Copy address" />}
+  />
+);
+
+const FILES_EMAIL = "example-court@mail.example.com";
 
 type OpenSettingProps = {
   setting: Setting;

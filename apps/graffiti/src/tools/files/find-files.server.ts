@@ -46,7 +46,6 @@ type FindRowsOptions = {
 
 type FindFilesOptions = FindRowsOptions & {
   viewer: {
-    canSend: boolean;
     canSeeIssues: boolean;
   };
 };
@@ -162,7 +161,6 @@ export type BriefFile = ReturnType<typeof describeBriefly>;
 
 /** The files a member may see, the last added first, with their days in the estate's time zone. */
 export const findFiles = async ({ member, viewer, ids, now }: FindFilesOptions) => {
-  const { estateId } = member;
   const seesAll = hasPermission(member, "files.view");
   const rows = await findRows({ member, viewer, ids, now });
   const fileIds = rows.map(({ file }) => file.id);
@@ -174,8 +172,7 @@ export const findFiles = async ({ member, viewer, ids, now }: FindFilesOptions) 
   ]);
   const progress = await findSigningProgress({
     envelopeIds: [...requests.values()].map(({ envelopeId }) => envelopeId),
-    estateId,
-    viewer,
+    viewerId: viewer.id,
   });
   const timeZone = rows.at(0)?.estateTimeZone ?? DEFAULT_DOCUMENT_TIME_ZONE;
 

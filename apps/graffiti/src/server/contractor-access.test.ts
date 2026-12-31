@@ -391,7 +391,6 @@ const OPEN_TYPES = [
   "PasskeyProof",
   "SecurityAuditLog",
   "SecurityAuditLogsPage",
-  "TeamEmail",
   "TeamInvitation",
   "TeamInvitations",
   "Viewer",
@@ -418,7 +417,6 @@ const OPEN_MUTATIONS = [
   "passkeyProof.confirm",
   "passkeyProof.createChallenge",
   "passkeyProof.sendCode",
-  "teamEmail.delete",
   "viewer.confirmEmailChange",
   "viewer.updateProfile",
 ];
@@ -434,7 +432,6 @@ const ROUTES = {
     "feedback/[id]/index",
     "health",
     "setup",
-    "team-email/verify",
     "theme",
   ],
   /** Whoever holds the link, signed in or not. */
@@ -536,13 +533,10 @@ describe("what is open to a contractor", () => {
       // All of every post's files at once is more than one request may ask for. `FeedPost` is asked for them.
       const select = fieldsOf(source.view).filter((field) => !field.startsWith("posts.files."));
 
-      // It is asked for by the estate's number, and no other id fits its column.
-      const askedIds = name === "TeamEmail" ? [String(estateId)] : ids;
-
       const result = await callFateAs(contractor.id, {
         kind: "byId",
         type: name,
-        ids: askedIds,
+        ids,
         select,
       });
 
@@ -642,7 +636,7 @@ describe("what is open to a contractor", () => {
       });
     }
 
-    expect(await getTeamSession(contractor.id)).toMatchObject({ teamEmail: null, hasMap: false });
+    expect(await getTeamSession(contractor.id)).toMatchObject({ hasMap: false });
   });
 
   it("is only the pages of home, Issues, Files and search, and their account", async () => {

@@ -193,7 +193,6 @@ export const getEnvelopeForRecipientSigning = async ({
           name: true,
         },
         with: {
-          teamEmail: true,
           estateGlobalSettings: {
             columns: {
               includeSenderDetails: true,
@@ -240,7 +239,7 @@ export const getEnvelopeForRecipientSigning = async ({
         name: envelope.user.name || "",
       }
     : {
-        email: envelope.team.teamEmail?.email || "",
+        email: "",
         name: envelope.team.name || "",
       };
 

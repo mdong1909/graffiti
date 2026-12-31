@@ -178,8 +178,6 @@ export const estateMapsRelations = relations(schema.estateMaps, ({ one }) => ({
 
 export const estatesRelations = relations(schema.estates, ({ many, one }) => ({
   estateMap: one(schema.estateMaps),
-  teamEmail: one(schema.estateEmails),
-  emailVerification: one(schema.estateEmailVerifications),
   avatarImage: one(schema.avatarImages, {
     fields: [schema.estates.avatarImageId],
     references: [schema.avatarImages.id],
@@ -194,23 +192,6 @@ export const estatesRelations = relations(schema.estates, ({ many, one }) => ({
     references: [schema.estateGlobalSettings.id],
   }),
 }));
-
-export const estateEmailsRelations = relations(schema.estateEmails, ({ one }) => ({
-  team: one(schema.estates, {
-    fields: [schema.estateEmails.estateId],
-    references: [schema.estates.id],
-  }),
-}));
-
-export const estateEmailVerificationsRelations = relations(
-  schema.estateEmailVerifications,
-  ({ one }) => ({
-    team: one(schema.estates, {
-      fields: [schema.estateEmailVerifications.estateId],
-      references: [schema.estates.id],
-    }),
-  }),
-);
 
 export const siteSettingsRelations = relations(schema.siteSettings, ({ one }) => ({
   lastModifiedByUser: one(schema.users, {

@@ -3,9 +3,7 @@ import { EmailChangeDialog } from "@graffiti/ui/people/EmailChangeDialog";
 import { Section } from "@graffiti/ui/Section";
 import { SettingsRow } from "@graffiti/ui/SettingsRow";
 import { LockSimpleIcon, SignInIcon, UserIcon } from "@phosphor-icons/react";
-import { useFateClient, useRefetch, useView } from "react-fate";
-import { usePageRequest } from "void-fate/react";
-import type { FatePageMode } from "void-fate/react";
+import { useFateClient } from "react-fate";
 
 import { AvatarRow } from "~/client/account/avatar-image";
 import { NameRow, SignatureRow, WhatsappRow } from "~/client/account/profile-rows";
@@ -15,13 +13,8 @@ import { useSession } from "~/client/auth/session";
 import { AppFatePage } from "~/client/fate/app-fate-page";
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
 import { YourSettingsPage } from "~/client/settings/settings-page";
-import { TeamEmailUsage } from "~/client/team/team-email-usage";
 import { TeamInvitations } from "~/client/team/team-invitations";
-import {
-  ownSettingsPageRequests,
-  TeamEmailView,
-  viewerTeamEmailRequest,
-} from "~/client/team/views";
+import { ownSettingsPageRequests } from "~/client/team/views";
 
 import type { Props } from "./index.server";
 
@@ -39,7 +32,7 @@ export default function SettingsPage({
 
   return (
     <AppFatePage {...page} record={userId}>
-      {(mode) => (
+      {() => (
         <YourSettingsPage>
           <TeamInvitations />
           {emailChange === null && (
@@ -77,8 +70,6 @@ export default function SettingsPage({
             <SignatureRow />
           </Section>
 
-          <ViewerTeamEmail mode={mode} />
-
           <Section id="security" title="Security" icon={LockSimpleIcon} card>
             <SecurityRows hasPassword={hasPassword} passwordChangedAt={passwordChangedAt} />
           </Section>
@@ -91,20 +82,3 @@ export default function SettingsPage({
     </AppFatePage>
   );
 }
-
-const ViewerTeamEmail = ({ mode }: { mode: FatePageMode }) => {
-  const request = viewerTeamEmailRequest();
-
-  const { viewerTeamEmail } = usePageRequest(request, { mode });
-  const refetch = useRefetch(request);
-
-  const teamEmail = useView(TeamEmailView, viewerTeamEmail);
-
-  return (
-    teamEmail && (
-      <Section card>
-        <TeamEmailUsage teamEmail={teamEmail} onRevoked={() => void refetch()} />
-      </Section>
-    )
-  );
-};

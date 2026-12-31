@@ -13,7 +13,6 @@ export type RowMirrors = [
   Expect<IsSame<rows.User, typeof schema.users.$inferSelect>>,
   Expect<IsSame<rows.Estate, typeof schema.estates.$inferSelect>>,
   Expect<IsSame<rows.EstateMember, typeof schema.estateMembers.$inferSelect>>,
-  Expect<IsSame<rows.EstateEmail, typeof schema.estateEmails.$inferSelect>>,
   Expect<IsSame<rows.EstateGlobalSettings, typeof schema.estateGlobalSettings.$inferSelect>>,
   Expect<IsSame<rows.Envelope, typeof schema.envelopes.$inferSelect>>,
   Expect<IsSame<rows.EnvelopeItem, typeof schema.envelopeItems.$inferSelect>>,

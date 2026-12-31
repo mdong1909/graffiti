@@ -29,9 +29,6 @@ export const send2FATokenEmail = async ({ token, envelopeId }: Send2FATokenEmail
         columns: {
           name: true,
         },
-        with: {
-          teamEmail: true,
-        },
       },
     },
   });

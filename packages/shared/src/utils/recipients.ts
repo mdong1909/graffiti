@@ -148,23 +148,18 @@ export const isAccountRecipient = (
     ? recipient.email.trim().toLowerCase() === userEmail.toLowerCase()
     : recipient.userId === userId;
 
-/** The person's own place among the recipients, or their team's when they have none. */
+/** The person's own place among the recipients. */
 export const findAccountRecipient = <T extends { email: string; userId: number | null }>({
   recipients,
   userId,
   userEmail,
-  teamEmail,
 }: {
   recipients: Array<T>;
   userId: number;
   userEmail: string;
-  teamEmail?: string | null;
 }) =>
   recipients.find((recipient) => recipient.userId === userId) ??
-  recipients.find((recipient) => isAccountRecipient(recipient, userId, userEmail)) ??
-  (teamEmail
-    ? recipients.find((recipient) => recipient.userId === null && recipient.email === teamEmail)
-    : undefined);
+  recipients.find((recipient) => isAccountRecipient(recipient, userId, userEmail));
 
 export const isRecipientEmailValidForSending = (recipient: Pick<TRecipientLite, "email">) => {
   return zEmail().safeParse(recipient.email).success;

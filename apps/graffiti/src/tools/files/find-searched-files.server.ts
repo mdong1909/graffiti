@@ -46,7 +46,6 @@ export const findSearchedFiles = async (
     tags: Array<string>;
   },
 ): Promise<Array<FoundRow>> => {
-  const { estateId } = member;
   const seesAll = hasPermission(member, "files.view");
   const word = candidates?.word;
   const filter = candidates?.selected.length
@@ -138,8 +137,7 @@ export const findSearchedFiles = async (
     envelopeIds: [...requests.values()].flatMap(({ status, envelopeId }) =>
       status === "PENDING" ? [envelopeId] : [],
     ),
-    estateId,
-    viewer: null,
+    viewerId: null,
   });
   const timeZone = rows.at(0)?.estateTimeZone ?? DEFAULT_DOCUMENT_TIME_ZONE;
 

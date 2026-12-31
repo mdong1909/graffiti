@@ -15,11 +15,7 @@ import type { Page } from "../fixtures/test";
 test.describe.configure({ mode: "parallel" });
 
 const seedCancelDocumentsTestRequirements = async () => {
-  const [sender, recipientA, recipientB] = await Promise.all([
-    seedUser({ setTeamEmailAsOwner: true }),
-    seedUser({ setTeamEmailAsOwner: true }),
-    seedUser({ setTeamEmailAsOwner: true }),
-  ]);
+  const [sender, recipientA, recipientB] = await Promise.all([seedUser(), seedUser(), seedUser()]);
 
   const pendingDocument = await seedPendingDocument(
     sender.user,

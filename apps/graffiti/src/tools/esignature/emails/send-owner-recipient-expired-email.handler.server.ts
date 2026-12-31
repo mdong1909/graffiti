@@ -40,9 +40,6 @@ export const run = async ({
           name: true,
           url: true,
         },
-        with: {
-          teamEmail: true,
-        },
       },
     },
   });

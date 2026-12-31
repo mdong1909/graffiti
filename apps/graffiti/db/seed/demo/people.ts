@@ -9,8 +9,8 @@ import { tellOfJoining } from "../../../src/server/team/tell-admins";
 import { updateTeamSettings } from "../../../src/server/team/update-team-settings";
 import { recordUserSecurityEvent } from "../../../src/server/user/record-user-security-event";
 import { db } from "../../client";
-import { users } from "../../schema/index";
-import { seedTeamEmail, seedTeamMembers } from "../teams";
+import { estateGlobalSettings, users } from "../../schema/index";
+import { seedTeamMembers } from "../teams";
 import { assertFound } from "../utils";
 import { drawBadge } from "./pictures";
 
@@ -137,8 +137,11 @@ export const fillInEstate = async (estateId: number, { admin, marcus }: People) 
     data: {
       mcstNumber: "0000",
       issueOwnerId: marcus.id,
-      fileEmailSenderIds: [admin.id, marcus.id],
     },
+  });
+  // No page sets it.
+  await db.update(estateGlobalSettings).set({
+    filesEmail: "harbour-view@mail.graffiti.test",
   });
   await setAvatarImage({
     userId: admin.id,
@@ -149,7 +152,6 @@ export const fillInEstate = async (estateId: number, { admin, marcus }: People) 
     bytes: toBuffer(await drawBadge("HV", "#1f5f8b")).toString("base64"),
     requestMetadata: REQUEST,
   });
-  await seedTeamEmail({ estateId, email: "office@harbourview.test" });
 };
 
 export const invite = async (estateId: number, { admin }: People, email: string) => {

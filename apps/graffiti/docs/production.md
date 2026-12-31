@@ -116,11 +116,15 @@ pnpm exec void project token list
 
 ## Files by email
 
-`email/_default.ts` receives at `<project slug>@<the platform's mail domain>`, only from the members in the estate's `fileEmailSenderIds`, a list of user ids that starts empty. No page changes it yet: an admin saves it with the `team.updateSettings` mutation. Every estate's app gets such an address on the same domain, and Void brings each app only its own email. An app whose slug isn't the name people should write to can claim one, for good, with `void email alias <name>`.
+`email/_default.ts` receives at `<project slug>@<the platform's mail domain>`, from any member of the estate, at the address they sign in with. Every estate's app gets such an address on the same domain, and Void brings each app only its own email. An app whose slug isn't the name people should write to can claim one, for good, with `void email alias <name>`.
 
-`void email alias` shows the address. Set `ESTATE_EMAIL` to it: until then all email is refused.
+`void email alias` shows the address. The app has to know it too, in `EstateGlobalSettings.filesEmail`, in lower case: until then all email is refused. No page sets it yet, so the owner does, once:
 
-After the first deploy with it, pick a member, forward a PDF from their address, and check that it is in Files. If it is refused, look at the first `Authentication-Results` line the Worker got: it must be Cloudflare's, with `dmarc=pass`, which also needs the member's own domain to have a DMARC record.
+```sh
+pnpm exec void db execute --remote "UPDATE \"EstateGlobalSettings\" SET \"filesEmail\" = '<address>'"
+```
+
+The estate settings then show it. Forward a PDF from a member's address, and check that it is in Files. If it is refused, look at the first `Authentication-Results` line the Worker got: it must be Cloudflare's, with `dmarc=pass`, which also needs the member's own domain to have a DMARC record.
 
 ## Changing it
 

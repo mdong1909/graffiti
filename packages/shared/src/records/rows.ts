@@ -68,13 +68,6 @@ export const EstateMemberSchema = z.object({
   endedAt: z.date().nullable(),
 });
 
-export const EstateEmailSchema = z.object({
-  estateId: zPostgresInteger(),
-  createdAt: z.date(),
-  name: z.string(),
-  email: z.string(),
-});
-
 const EstateGlobalSettingsSchema = z.object({
   id: z.string(),
   mcstNumber: z.string().nullable(),
@@ -85,6 +78,7 @@ const EstateGlobalSettingsSchema = z.object({
   delegateDocumentOwnership: z.boolean(),
   defaultRecipients: ZDefaultRecipientsSchema.nullable(),
   issueOwnerId: zPostgresInteger().nullable(),
+  filesEmail: z.string().nullable(),
   fileEmailSenderIds: z.array(zPostgresInteger()),
 });
 
@@ -174,7 +168,6 @@ export const SignatureSchema = z.object({
 export type User = z.infer<typeof UserSchema>;
 export type Estate = z.infer<typeof EstateSchema>;
 export type EstateMember = z.infer<typeof EstateMemberSchema>;
-export type EstateEmail = z.infer<typeof EstateEmailSchema>;
 export type EstateGlobalSettings = z.infer<typeof EstateGlobalSettingsSchema>;
 type ParsedEnvelope = z.infer<typeof EnvelopeSchema>;
 

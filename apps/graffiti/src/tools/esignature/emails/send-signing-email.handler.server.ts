@@ -68,9 +68,6 @@ export const run = async ({
             url: true,
             name: true,
           },
-          with: {
-            teamEmail: true,
-          },
         },
       },
     }),
@@ -132,13 +129,12 @@ export const run = async ({
   const template = createElement(DocumentInviteEmailTemplate, {
     documentName: envelope.title,
     inviterName: user.name || undefined,
-    inviterEmail: team.teamEmail?.email || user.email,
+    inviterEmail: user.email,
     assetBaseUrl,
     signDocumentLink,
     customBody: emailMessage,
     role: recipient.role,
     teamName: team?.name,
-    teamEmail: team?.teamEmail?.email,
     includeSenderDetails: settings.includeSenderDetails,
   });
 

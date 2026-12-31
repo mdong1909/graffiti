@@ -90,9 +90,6 @@ export const resendDocument = async ({
           name: true,
           type: true,
         },
-        with: {
-          teamEmail: true,
-        },
       },
     },
   });
@@ -203,7 +200,7 @@ export const resendDocument = async ({
       const template = createElement(DocumentInviteEmailTemplate, {
         documentName: envelope.title,
         inviterName: user.name || undefined,
-        inviterEmail: envelope.team?.teamEmail?.email || user.email,
+        inviterEmail: user.email,
         assetBaseUrl,
         signDocumentLink,
         customBody: emailMessage,

@@ -204,7 +204,6 @@ describe("searchFiles", () => {
       viewer: {
         id: owner.id,
         canManage: true,
-        canSend: true,
         canSeeIssues: true,
       },
       now: NOW,
@@ -244,7 +243,7 @@ describe("searchFiles", () => {
     const readShown = async () => {
       const [shown] = await findFiles({
         member: { estateId: team.id, role: EstateMemberRole.AGENT, isAdmin: true, vendorId: null },
-        viewer: { id: user.id, canManage: true, canSend: true, canSeeIssues: true },
+        viewer: { id: user.id, canManage: true, canSeeIssues: true },
         now: NOW,
       });
 

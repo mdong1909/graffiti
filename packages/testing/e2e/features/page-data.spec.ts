@@ -12,7 +12,7 @@ const PAGES = [
   { name: "Equipment", path: "/equipment", reads: "equipment" },
   { name: "Tenders", path: "/tenders", reads: "tenders" },
   { name: "Vendors", path: "/vendors", reads: "vendors" },
-  { name: "Settings", path: "/settings", reads: "viewerTeamEmail" },
+  { name: "Settings", path: "/settings", reads: "teamInvitations" },
 ];
 
 test("[PAGES]: a page asks for its data without waiting for its loader", async ({ page }) => {

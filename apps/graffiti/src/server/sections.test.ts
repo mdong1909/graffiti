@@ -17,7 +17,6 @@ describe("getSection", () => {
     expect(getSection("/sign/abc123")).toBe("public");
     expect(getSection("/share/xyz")).toBe("public");
     expect(getSection("/team/invite/tok")).toBe("public");
-    expect(getSection("/team/verify/email/tok")).toBe("public");
   });
 });
 

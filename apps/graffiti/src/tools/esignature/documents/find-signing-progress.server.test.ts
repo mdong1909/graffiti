@@ -7,7 +7,7 @@ import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { db } from "../../../../db/client";
-import { documentMetas, recipients, estateEmails } from "../../../../db/schema/index";
+import { documentMetas, recipients } from "../../../../db/schema/index";
 import { seedPendingDocument } from "../../../../db/seed/documents";
 import { seedTeamMember } from "../../../../db/seed/teams";
 import { seedUser } from "../../../../db/seed/users";
@@ -29,15 +29,11 @@ const seedRequest = async () => {
   const council = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.COUNCIL });
   const envelope = await seedPendingDocument(owner, team.id, ["vendor@example.test", council]);
 
-  const find = async (userId: number, canSend = false) =>
+  const find = async (userId: number) =>
     (
       await findSigningProgress({
         envelopeIds: [envelope.id],
-        estateId: team.id,
-        viewer: {
-          id: userId,
-          canSend,
-        },
+        viewerId: userId,
       })
     ).get(envelope.id);
 
@@ -49,7 +45,7 @@ const seedRequest = async () => {
       })
       .where(and(eq(recipients.envelopeId, envelope.id), eq(recipients.email, email)));
 
-  return { owner, council, envelope, team, find, answer };
+  return { owner, council, envelope, find, answer };
 };
 
 describe("findSigningProgress", () => {
@@ -74,19 +70,6 @@ describe("findSigningProgress", () => {
     await answer(council.email, SigningStatus.SIGNED);
 
     expect(await find(council.id)).toEqual({ signedCount: 1, signerCount: 2, isYourTurn: false });
-  });
-
-  it("counts what the estate's own email was asked to sign, only for people who can send", async () => {
-    const { owner, team, find } = await seedRequest();
-
-    await db.insert(estateEmails).values({
-      estateId: team.id,
-      name: "Estate Example",
-      email: "vendor@example.test",
-    });
-
-    expect((await find(owner.id, true))?.isYourTurn).toBe(true);
-    expect((await find(owner.id))?.isYourTurn).toBe(false);
   });
 
   it("waits for whoever signs before them when there is an order", async () => {

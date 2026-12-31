@@ -92,10 +92,6 @@ const estateMutations = ({ team, owner }: Estate) => [
     name: "team.updateSettings",
     input: { estateId: team.id, data: { includeSigningCertificate: false } },
   },
-  {
-    name: "teamEmail.sendVerification",
-    input: { estateId: team.id, name: "Estate", email: VENDOR },
-  },
   { name: "adminUser.update", input: { id: owner.id, name: "Taken over" } },
   { name: "adminUser.disable", input: { id: owner.id } },
 ];

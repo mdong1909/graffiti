@@ -1,6 +1,6 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { TUpdateTeamSettingsRequest } from "@graffiti/shared/types/team/update-team-settings.types.ts";
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import { estateGlobalSettings, estateMembers } from "../../../db/schema/index";
@@ -24,7 +24,6 @@ export const updateTeamSettings = async ({ userId, estateId, data }: UpdateTeamS
     defaultRecipients,
     delegateDocumentOwnership,
     issueOwnerId,
-    fileEmailSenderIds,
   } = data;
 
   if (Object.values(data).length === 0) {
@@ -68,29 +67,6 @@ export const updateTeamSettings = async ({ userId, estateId, data }: UpdateTeamS
     }
   }
 
-  const senderIds = fileEmailSenderIds && [...new Set(fileEmailSenderIds)];
-
-  if (senderIds && senderIds.length > 0) {
-    const members = await db
-      .select({
-        userId: estateMembers.userId,
-      })
-      .from(estateMembers)
-      .where(
-        and(
-          eq(estateMembers.estateId, estateId),
-          inArray(estateMembers.userId, senderIds),
-          isActiveMember(estateMembers),
-        ),
-      );
-
-    if (members.length !== senderIds.length) {
-      throw new AppError(AppErrorCode.INVALID_REQUEST, {
-        message: "Only active members of the estate can email files to it",
-      });
-    }
-  }
-
   await db
     .update(estateGlobalSettings)
     .set({
@@ -102,7 +78,6 @@ export const updateTeamSettings = async ({ userId, estateId, data }: UpdateTeamS
       defaultRecipients,
       delegateDocumentOwnership,
       issueOwnerId,
-      fileEmailSenderIds: senderIds,
     })
     .where(eq(estateGlobalSettings.id, team.estateGlobalSettingsId));
 };
