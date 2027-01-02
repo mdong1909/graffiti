@@ -72,8 +72,9 @@ const drawBell = ({
   openThing?: string;
 }) => {
   const read: Array<unknown> = [];
+  const notifications = vi.fn(() => ({ id: "1", asks, rows: [...rows] }));
   const fate = createAnsweredFate({
-    notifications: () => ({ id: "1", asks, rows }),
+    notifications,
     "notifications.read": ({ ids }) => {
       read.push(ids);
 
@@ -94,7 +95,7 @@ const drawBell = ({
     </PageWithoutServer>,
   );
 
-  return { read };
+  return { read, notifications };
 };
 
 const bell = (name: string) => page.getByRole("button", { name, exact: true });
@@ -213,7 +214,7 @@ it("stays closed when someone comes back to the page they opened it on", async (
   await expect.element(bell("Notifications")).toHaveAttribute("aria-expanded", "false");
 });
 
-it("counts what comes in while the tab is in the background, and reads it only once they're back", async () => {
+it("pauses notification requests in a hidden tab and catches up on return", async () => {
   vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "Date"] });
   onTestFinished(() => void vi.useRealTimers());
 
@@ -227,20 +228,22 @@ it("counts what comes in while the tab is in the background, and reads it only o
   };
 
   const rows: Array<NotificationRow> = [];
-  const { read } = drawBell({ rows, openThing: "issue:issue_1" });
+  const { read, notifications } = drawBell({ rows, openThing: "issue:issue_1" });
 
   await userEvent.click(bell("Notifications"));
   await expect.element(page.getByText("Nothing new.")).toBeVisible();
   await show("hidden");
 
+  notifications.mockClear();
   rows.push(GATE, LIFT);
-  await act(async () => await vi.advanceTimersByTimeAsync(60_000));
+  await act(async () => await vi.advanceTimersByTimeAsync(600_000));
 
-  await expect.element(bell("Notifications, 2 new")).toBeVisible();
+  expect(notifications).not.toHaveBeenCalled();
   expect(read).toEqual([]);
 
   await show("visible");
+  expect(notifications).toHaveBeenCalledTimes(1);
 
   await expect.element(bell("Notifications")).toBeVisible();
-  expect(read.flat()).toEqual(expect.arrayContaining([3, 2, 1, 4]));
+  await expect.poll(() => read.flat()).toEqual(expect.arrayContaining([3, 2, 1, 4]));
 });
