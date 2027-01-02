@@ -53,7 +53,7 @@ type NotificationsProviderProps = {
 
 /**
  * Keeps what the person was told for the bell, the dots in the navigation, the count in the tab's title and whatever is
- * open. It loads once the page is up, then each minute, in a background tab too, and when they come back to it.
+ * open. It loads once the page is up, then each minute while visible and when they return to the tab.
  */
 export const NotificationsProvider = ({
   isSignedIn = true,
@@ -85,7 +85,7 @@ export const NotificationsProvider = ({
     void onStart();
   }, [isSignedIn]);
 
-  useRefreshWhileVisible(load, ONE_MINUTE, { alsoHidden: true });
+  useRefreshWhileVisible(load, ONE_MINUTE);
 
   const read = (toRead: ReadonlyArray<Told>) => {
     const entries = toRead.flatMap(({ id, unreadIds }) =>
